@@ -254,6 +254,38 @@ func (g *game) caserneHUD(dst *ebiten.Image) {
 	}
 }
 
+// ppiSpeedLines : la vitesse des PPI, et le calcul en toutes lettres (demande : être transparent ;
+// ce qu'apporte un chargé de plus, ou des points d'université).
+func (g *game) ppiSpeedLines() []string {
+	gs := g.sim
+	n, b := gs.PrevOfficers(), gs.PPIBonus()
+	if n == 0 {
+		return []string{
+			tr.T("Vitesse actuelle : aucun chargé de prévention, donc aucun PPI."),
+			tr.T("Le calcul : chaque chargé de prévention rapporte 1 PPI toutes les 2 heures."),
+		}
+	}
+	out := []string{
+		tr.F("Vitesse actuelle : 1 PPI toutes les {t}.", "t", duration(gs.PPIEvery(n, b))),
+		tr.F("Le calcul : chaque chargé rapporte 1 PPI toutes les 2 heures ; avec {n} chargé(s), 2 heures ÷ {n}. Les points d'université (Formation, « Chargés de prévention ») ajoutent 1 % de vitesse chacun : {b} point(s), +{b} %.", "n", itoa(n), "b", itoa(b)),
+	}
+	switch f := gs.PPIGift(); {
+	case f > 1:
+		out = append(out, tr.F("Cadeau de la caserne en cours : les PPI arrivent {m} fois plus vite.", "m", itoa(int(f))))
+	case f < 1:
+		out = append(out, tr.T("Commande de la caserne ratée : les PPI arrivent 2 fois moins vite."))
+	}
+	more := tr.F("Avec 10 points d'université de plus : 1 PPI toutes les {t}.", "t", duration(gs.PPIEvery(n, b+10)))
+	if n < sim.CasOffN {
+		more = tr.F("Avec un chargé de plus ({n}) : 1 PPI toutes les {t}.", "n", itoa(n+1), "t", duration(gs.PPIEvery(n+1, b))) + " " + more
+	}
+	out = append(out, more)
+	for _, l := range out {
+		tr.Seen(l) // (déjà traduites)
+	}
+	return out
+}
+
 // drawCasernePanel : deux onglets : la prévention (répartir les PPI), les camions (améliorations).
 func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	gs := g.sim
@@ -271,11 +303,21 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	if g.casTab == 0 {
 		txt := tr.F("PPI à répartir : {n}.", "n", itoa(gs.PPI()))
 		if n := gs.PrevOfficers(); n > 0 {
-			txt += " " + tr.F("Prochain PPI dans {duree} ({n} chargé(s) de prévention).", "duree", clock(gs.PPINext()), "n", itoa(n))
+			txt += " " + tr.F("Prochain PPI dans {duree} ({n} chargé(s) de prévention).", "duree", duration(gs.PPINext()), "n", itoa(n))
 		}
 		tr.Seen(txt)
 		sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
 		say(dst, "Chaque lieu commence à 100 % de risque : 10 PPI le baissent de 1 % (10 % au moins).", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
+		// la vitesse des PPI et son calcul
+		yy := y + 66
+		for _, l := range g.ppiSpeedLines() {
+			for _, s := range wrap(l, 17, w-100, false) {
+				tr.Seen(s)
+				say(dst, s, x+w/2, yy, 17, false, 0, rgb(0x2b5a3a))
+				yy += 24
+			}
+		}
+		y = yy - 70 // (les lieux en dessous)
 		i := 0
 		for _, id := range sim.HotPlaces() {
 			q := gs.Place(id)
@@ -283,9 +325,9 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 				continue
 			}
 			id := id
-			ry := y + 80 + float64(i)*96
+			ry := y + 80 + float64(i)*90
 			i++
-			roundRect(dst, x+30, ry, w-60, 84, 16, rgb(0xf1e6d2))
+			roundRect(dst, x+30, ry, w-60, 80, 16, rgb(0xf1e6d2))
 			say(dst, mapNames[id], x+60, ry+26, 22, true, -1, rgb(0x2b3a5a))
 			risk := int(math.Round(100 * gs.FireRisk(id)))
 			sub := tr.F("Risque d'incendie : {p} % ({z} zone(s) chaude(s), {n} PPI)", "p", itoa(risk), "z", itoa(gs.HotZones(id)), "n", itoa(gs.PPIOf(id)))

@@ -464,6 +464,20 @@ func (g *Game) PPIRate() float64 {
 	return (1 + float64(g.Levels["caserne.pts_prevention"])/100) * g.ppiMult() // (et le cadeau de ses commandes)
 }
 
+// PPIBonus : les points d'université placés sur les chargés de prévention (+1 % de vitesse chacun).
+func (g *Game) PPIBonus() int { return g.Levels["caserne.pts_prevention"] }
+
+// PPIGift : le cadeau (×2, ×4) ou la pénalité (0,5) des commandes de la caserne (1 : rien).
+func (g *Game) PPIGift() float64 { return g.ppiMult() }
+
+// PPIEvery : le temps pour gagner 1 PPI avec n chargés et b points d'université (0 : jamais).
+func (g *Game) PPIEvery(n, b int) float64 {
+	if n <= 0 {
+		return 0
+	}
+	return PPITime / (float64(n) * (1 + float64(b)/100) * g.ppiMult())
+}
+
 // PPI : les points de prévention incendie à répartir.
 func (g *Game) PPI() int { return g.Levels["pts.ppi"] }
 

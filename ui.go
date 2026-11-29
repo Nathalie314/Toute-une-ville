@@ -1911,7 +1911,13 @@ func (g *game) drawPlaceHelp(dst *ebiten.Image) {
 	}
 	var ps []para
 	hh := 0.0
-	for _, t := range placeHelp(p.ID) {
+	help := placeHelp(p.ID)
+	if p.ID == "caserne" { // (la vitesse des PPI, calculée avec ce que le joueur a)
+		l := g.ppiSpeedLines()[0] + " " + tr.T("(Le calcul en détail : case « Prévention » du hall.)")
+		tr.Seen(l)
+		help = append(help, l)
+	}
+	for _, t := range help {
 		tip := strings.HasPrefix(t, "Conseil")
 		ps = append(ps, para{wrap(t, size, w-140, tip), tip})
 		hh += float64(len(ps[len(ps)-1].lines))*lh + gap
