@@ -17,20 +17,21 @@ const (
 
 // Vehicle : un véhicule de client (ou de passage, sans client).
 type Vehicle struct {
-	Kind   VehKind
-	Pos    V
-	Dir    V
-	Look   int
-	Rider  bool // quelqu'un est dessus (ou dedans)
-	Moving bool
-	State  int // 0 arrive, 1 garé, 2 repart
-	T      float64
-	path   []V
-	spot   *PSpot
-	speed  float64
-	waitT  float64
-	cust   *Customer
-	Hidden bool // garée dans le parking à étages (on ne la voit plus)
+	Kind    VehKind
+	Pos     V
+	Dir     V
+	Look    int
+	Rider   bool // quelqu'un est dessus (ou dedans)
+	Moving  bool
+	State   int // 0 arrive, 1 garé, 2 repart
+	T       float64
+	path    []V
+	spot    *PSpot
+	speed   float64
+	waitT   float64
+	cust    *Customer
+	Hidden  bool // garée dans le parking à étages (on ne la voit plus)
+	backing bool // supermarché : elle sort de sa place en marche arrière (elle a attendu que l'allée soit libre)
 }
 
 // PSpot : une place de parking.
@@ -316,7 +317,21 @@ func (p *Place) stepVehicles(dt float64) {
 				stop = true
 			}
 		}
-		if !stop {
+		if v.backing && v.Pos == v.spot.Pos {
+			// supermarché : on ne sort de sa place que si l'allée est libre de chaque côté
+			// (la voiture déjà dans l'allée a la priorité) ; une fois partie, on ne s'arrête plus
+			// (avant, les deux voitures s'attendaient l'une l'autre)
+			for _, o := range p.Vehicles {
+				near := math.Abs(o.Pos.X-v.Pos.X) < 150
+				inAisle := math.Abs(o.Pos.Y-v.spot.Aisle) < 40
+				out := o.backing && o.spot != nil && o.spot.Aisle == v.spot.Aisle && o.Pos != o.spot.Pos // (le voisin d'en face recule déjà)
+				if o != v && o.State != 1 && !o.Hidden && near && (inAisle || out) {
+					stop = true
+					break
+				}
+			}
+		}
+		if !stop && !v.backing {
 			for _, o := range p.Vehicles {
 				if o == v || o.State == 1 || o.Hidden {
 					continue
@@ -330,7 +345,11 @@ func (p *Place) stepVehicles(dt float64) {
 				}
 			}
 		}
-		if stop && v.waitT < 4 {
+		patience := 4.0 // (au-delà, on passe quand même : jamais de blocage pour de bon)
+		if v.backing {
+			patience = 15
+		}
+		if stop && v.waitT < patience {
 			v.waitT += dt
 			v.Moving = false
 			alive = append(alive, v)
@@ -355,6 +374,9 @@ func (p *Place) stepVehicles(dt float64) {
 		}
 		if d.Len() > 0.5 {
 			v.Dir = dir
+		}
+		if v.backing && v.spot != nil && math.Abs(v.Pos.Y-v.spot.Aisle) < 0.5 {
+			v.backing = false // (dans l'allée : on roule comme les autres)
 		}
 		if v.State == 2 && len(v.path) <= 2 && v.spot != nil {
 			v.spot.used = false // la place est libre dès qu'on a quitté l'allée

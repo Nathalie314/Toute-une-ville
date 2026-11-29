@@ -5,7 +5,7 @@ import "math"
 // Le parking du supermarché (à droite, entre les deux routes) et ses caddies.
 // Tous les clients viennent en voiture et prennent un caddie. S'il n'y a plus
 // de place ou plus de caddie, le client repart mécontent.
-// Au départ : 10 places et 10 caddies ; on en achète 10 par 10 (300 au plus).
+// Au départ : 10 places et 10 caddies ; on en achète 10 par 10 (500 au plus).
 // Au-delà des places au sol, les voitures montent dans le parking à étages.
 
 // géométrie du parking
@@ -35,8 +35,26 @@ func SuperExitX() float64 { return SuperParkX + 21*superSpotW + 140 }
 // SuperEtageX : le parking à étages, de l'autre côté de la route de sortie.
 func SuperEtageX() float64 { return SuperExitX() + 110 }
 
-// SuperEtageDoor : l'entrée (voitures) et la porte (piétons) du parking à étages.
+// SuperEtageDoor : la porte (piétons) du parking à étages, côté allées.
 func SuperEtageDoor() V { return V{SuperEtageX(), SuperAisles[2]} }
+
+// Le parking à étages a sa propre entrée et sa propre sortie (29/11 : ses voitures traversaient
+// tout le parking au sol par l'allée du bas, qui était embouteillée) : une rampe monte de la
+// route du bas jusqu'à son pied, une autre descend de son toit jusqu'à la route du haut.
+const (
+	SuperEtageW      = 380.0 // largeur du bâtiment
+	superEtageBottom = 1090.0
+)
+
+// SuperEtageIn, SuperEtageOut : x de la rampe d'entrée (en bas) et de la rampe de sortie (en haut).
+func SuperEtageIn() float64  { return SuperEtageX() + 110 }
+func SuperEtageOut() float64 { return SuperEtageX() + 290 }
+
+// SuperEtageBottom : le pied du bâtiment (où arrive la rampe d'entrée).
+func SuperEtageBottom() float64 { return superEtageBottom }
+
+// SuperEtageTop : le toit du bâtiment de e étages.
+func SuperEtageTop(e int) float64 { return superEtageBottom - 260 - 140*float64(e) }
 
 func (p *Place) setupSuperParking() {
 	// places au sol, les plus proches des caddies d'abord
@@ -200,13 +218,12 @@ func (p *Place) superSpawn() {
 	c.cartRes = true
 	spot.used = true
 	v := &Vehicle{Kind: VCar, Look: c.Look, Rider: true, spot: spot, cust: c, speed: 300}
-	ax, ex := SuperAccessX(), SuperExitX()
+	ax := SuperAccessX()
 	// on arrive par la route du bas (voie la plus proche), on monte la route d'accès
 	v.Pos = V{p.W + 250, laneW}
 	if spot.Etage {
-		// parking à étages : par l'allée du bas, puis la route de sortie jusqu'à sa porte
-		low := SuperAisles[len(SuperAisles)-1]
-		v.path = []V{{ax, laneW}, {ax, low}, {ex, low}, {ex, SuperEtageDoor().Y}, SuperEtageDoor()}
+		// parking à étages : sa rampe, depuis la route du bas
+		v.path = []V{{SuperEtageIn(), laneW}, {SuperEtageIn(), superEtageBottom}}
 	} else {
 		v.path = []V{{ax, laneW}, {ax, spot.Aisle}, {spot.Pos.X, spot.Aisle}, spot.Pos}
 	}
@@ -250,14 +267,15 @@ func (p *Place) superDepart(v *Vehicle) {
 	ex := SuperExitX()
 	v.Hidden = false
 	if s.Etage {
-		v.Pos = SuperEtageDoor()
-		v.path = []V{{ex, s.Aisle}}
+		// par le toit et la rampe de sortie, droit sur la route du haut
+		v.Pos = V{SuperEtageOut(), SuperEtageTop(p.Etages())}
+		v.path = []V{{SuperEtageOut(), superTopE}, {p.W + 300, superTopE}}
 	} else {
-		// on recule dans l'allée, on continue vers la droite jusqu'à la sortie
-		v.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}}
+		// on recule dans l'allée (quand elle est libre : stepVehicles), on continue vers la
+		// droite jusqu'à la sortie, qui monte jusqu'à la route du haut ; on repart vers la droite
+		v.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}, {ex, superTopE}, {p.W + 300, superTopE}}
+		v.backing = true
 	}
-	// la route de sortie monte jusqu'à la route du haut ; on repart vers la droite
-	v.path = append(v.path, V{ex, superTopE}, V{p.W + 300, superTopE})
 	v.cust = nil
 }
 

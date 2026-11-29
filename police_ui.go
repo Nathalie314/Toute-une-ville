@@ -299,7 +299,7 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		case other > 0 || g.patrolledBy(id) > 0:
 			col = 0x9a8ab8
 		}
-		car := g.patrolledBy(id) > 0 // (déjà protégé par une voiture : pas de capitaine)
+		car := g.patrolledBy(id) > 0          // (déjà protégé par une voiture : pas de capitaine)
 		attack := gs.UnderAttack(id) && !mine // (attaque en cours : on ne peut pas y mettre un capitaine)
 		if attack {
 			col = 0xc0504d
