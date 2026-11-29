@@ -592,12 +592,20 @@ func (p *Place) stepSchool(dt float64, active bool) {
 		// (sinon l'école, plus rapide, attendait ses élèves)
 		// (et la file peut s'allonger autant qu'il y a de places libres : les élèves
 		// mettent du temps à venir du bout de la rue)
-		free := p.freeSeats(Primaire)
-		p.spawnT = 8 + 4*p.rand()
+		// (29/11, demande : avec le cadeau ×4 de la cantine, la moitié de l'école restait vide :
+		// la file était bornée à 16 élèves, qui mettent longtemps à venir du bout de la rue, et
+		// l'inscription prenait 0,8 s. Les arrivées suivent maintenant la vitesse de l'école.)
+		// les tables qui vont se libérer pendant qu'un élève vient du bout de la rue (une
+		// douzaine de secondes) : il faut qu'il soit déjà en route
+		free := p.freeSeats(Primaire) + int(float64(p.seatsOf(Primaire))*12/g.FormationTime(Primaire))
+		fast := g.boostF("ecole", "")
+		// (et quand il y a déjà assez d'élèves en route, on revient voir très vite : avant, on
+		// attendait 8 à 12 s, alors qu'une table se libère toutes les secondes ou presque)
+		p.spawnT = (1 + p.rand()) / fast
 		if free > waiting {
-			p.spawnT = 0.4 + 0.4*p.rand()
+			p.spawnT = (0.15 + 0.15*p.rand()) / fast
 		}
-		if waiting < max(6, min(16, free+3)) {
+		if waiting < max(6, min(60, free+3)) {
 			from := p.SpawnL
 			if p.rand() < 0.5 {
 				from = p.SpawnR
@@ -625,10 +633,11 @@ func (p *Place) stepSchool(dt float64, active bool) {
 		pl := g.Player
 		by := 0.0
 		if reg.Cashier != nil {
-			by = 0.8 // la secrétaire
+			by = 0.3 // la secrétaire
 		} else if active && pl != nil && reg.Zone.Has(pl.Pos) {
-			by = 1.2 // le joueur
+			by = 0.6 // le joueur
 		}
+		by /= g.boostF("ecole", "") // (cadeau de la cantine : l'inscription suit)
 		if by > 0 {
 			if r, n := p.freeSeat(Primaire, false); r != nil {
 				p.regT += dt
@@ -648,7 +657,7 @@ func (p *Place) stepSchool(dt float64, active bool) {
 	for _, s := range p.Students {
 		switch s.State {
 		case 1:
-			if p.walk(s.A, s.Room.SeatPos(s.Seat).Add(V{0, 40}), 320, dt) { // (vite : la table attend)
+			if p.walk(s.A, s.Room.SeatPos(s.Seat).Add(V{0, 40}), 320*math.Min(2, g.boostF("ecole", "")), dt) { // (vite : la table attend ; ils courent pendant le cadeau de la cantine)
 				s.State = 2
 				s.A.Face = V{0, -1}
 			}
@@ -719,6 +728,17 @@ func (p *Place) freeSeat(level int, needProf bool) (*Room, int) {
 		}
 	}
 	return nil, 0
+}
+
+// seatsOf : toutes les tables d'un niveau (classes construites).
+func (p *Place) seatsOf(level int) int {
+	n := 0
+	for _, r := range p.Rooms {
+		if r.built && r.Level == level {
+			n += p.Tables(r)
+		}
+	}
+	return n
 }
 
 // freeSeats : tables libres d'un niveau (classes construites).
