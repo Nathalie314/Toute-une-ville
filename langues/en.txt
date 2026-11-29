@@ -2230,3 +2230,4 @@ Commandes de la caserne, selon les rangs (commandant, chargés de prévention, c
 Il faut d'abord un commissaire au commissariat. = You need a police chief at the police station first.
 encore {t} = {t} left
 Prochaine libération dans {t}. = Next release in {t}.
+attaque en cours = robbery in progress

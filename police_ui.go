@@ -300,7 +300,11 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 			col = 0x9a8ab8
 		}
 		car := g.patrolledBy(id) > 0 // (déjà protégé par une voiture : pas de capitaine)
-		g.btn(dst, mapNames[id], bx, by, bw, 58, col, can && !car, func() {
+		attack := gs.UnderAttack(id) && !mine // (attaque en cours : on ne peut pas y mettre un capitaine)
+		if attack {
+			col = 0xc0504d
+		}
+		g.btn(dst, mapNames[id], bx, by, bw, 58, col, can && !car && !attack, func() {
 			if mine {
 				gs.SetCamera(g.vidSel, "")
 			} else {
@@ -308,6 +312,8 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 			}
 		})
 		switch {
+		case attack:
+			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+68, 13, true, 0, bw, rgb(0xc0504d))
 		case other > 0 && !mine:
 			sayFit(dst, tr.F("bureau n° {n}", "n", itoa(other)), bx+bw/2, by+68, 13, false, 0, bw, rgb(0x6a5a8a))
 		case g.patrolledBy(id) > 0:
