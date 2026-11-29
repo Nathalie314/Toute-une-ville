@@ -167,6 +167,8 @@ func drawSuperGround(dst *ebiten.Image, g *game, p *sim.Place, tl, br V) {
 		if y0-100 > 60 {
 			arrowUp(out, y0-30)
 		}
+		roundRect(dst, out-55, 112, 110, 26, 8, rgb(0xd9534f))
+		say(dst, "SORTIE", out, 125, 14, true, 0, rgb(0xffffff))
 		roundRect(dst, in-55, sim.RoadY-50, 110, 30, 8, rgb(0x2fa86b))
 		say(dst, "ENTRÉE", in, sim.RoadY-35, 15, true, 0, rgb(0xffffff))
 		rect(dst, ex, y0, sim.SuperEtageW, h, rgb(0x9aa0a6))

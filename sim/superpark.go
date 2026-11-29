@@ -272,8 +272,10 @@ func (p *Place) superDepart(v *Vehicle) {
 		v.path = []V{{SuperEtageOut(), superTopE}, {p.W + 300, superTopE}}
 	} else {
 		// on recule dans l'allée (quand elle est libre : stepVehicles), on continue vers la
-		// droite jusqu'à la sortie, qui monte jusqu'à la route du haut ; on repart vers la droite
-		v.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}, {ex, superTopE}, {p.W + 300, superTopE}}
+		// droite jusqu'à la sortie, qui monte jusqu'à la route du haut ; on repart vers la GAUCHE
+		// (29/11, demande : deux sorties séparées. Avant, les voitures du rez-de-chaussée et
+		// celles des étages se rejoignaient sur la même voie, en haut à droite, et s'attendaient.)
+		v.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}, {ex, superTopW}, {-300, superTopW}}
 		v.backing = true
 	}
 	v.cust = nil
