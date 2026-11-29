@@ -93,12 +93,13 @@ func newSaveShots(dir, file string) *saveShots {
 				lv["caserne."+k] = 1
 			}
 			lv["pts.ppi"] = 35
+			lv["caserne.pts_prevention"] = 25
 			if v == "2" {
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(g.sim.Place("caserne"))
 					g.openPanel(panelCaserne)
 					return "caserne_menu"
-				}, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.closePanel(); return "" })
+				}, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
 		if os.Getenv("CAPPRIS") != "" { // CAPPRIS=1 : une prison bien équipée, avec des détenus
