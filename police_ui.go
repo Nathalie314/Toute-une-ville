@@ -317,6 +317,9 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	// la garde à vue
 	places := gs.PolCellsOwned() * sim.PolCellCap
 	txt := tr.F("Garde à vue : {n} voleur(s) sur {m} place(s). Voleurs en liberté : {v}.", "n", itoa(gs.InCustody()), "m", itoa(places), "v", itoa(gs.Thieves()))
+	if gs.InCustody() > 0 {
+		txt += " " + tr.F("Prochaine libération dans {t}.", "t", clock(gs.NextRelease()))
+	}
 	if places == 0 {
 		txt = tr.F("Aucune cellule de garde à vue : les voleurs repérés restent libres. Voleurs en liberté : {v}.", "v", itoa(gs.Thieves()))
 	}

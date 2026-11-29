@@ -554,6 +554,29 @@ func (g *Game) InCustody() int {
 	return n
 }
 
+// CustodyLeft : le temps qu'il reste à chaque voleur en garde à vue, dans l'ordre des cellules
+// (les premiers arrêtés d'abord, comme au dessin).
+func (g *Game) CustodyLeft() []float64 {
+	var out []float64
+	for _, c := range g.Custody {
+		for k := 0; k < c.N; k++ {
+			out = append(out, c.Left)
+		}
+	}
+	return out
+}
+
+// NextRelease : le temps avant la prochaine libération (0 : personne en garde à vue).
+func (g *Game) NextRelease() float64 {
+	m := 0.0
+	for _, c := range g.Custody {
+		if m == 0 || c.Left < m {
+			m = c.Left
+		}
+	}
+	return m
+}
+
 // CellRoom : les places libres en garde à vue.
 func (g *Game) CellRoom() int { return max(0, g.PolCellsOwned()*PolCellCap-g.InCustody()) }
 

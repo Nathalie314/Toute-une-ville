@@ -233,6 +233,7 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	}
 	// la garde à vue : des barreaux ; dedans, les voleurs arrêtés
 	left := g.sim.InCustody()
+	times := g.sim.CustodyLeft()
 	for n := 1; n <= sim.PolCellN; n++ {
 		n, r := n, sim.PolCell(n)
 		if g.sim.Levels["commissariat.cellule_"+itoa(n)] == 0 {
@@ -240,8 +241,26 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		}
 		in := min(left, sim.PolCellCap)
 		left -= in
+		if in > 0 {
+			// le temps qu'il reste au premier relâché de la cellule
+			soon := times[0]
+			for _, v := range times[:in] {
+				soon = math.Min(soon, v)
+			}
+			times = times[in:]
+			lbl := tr.F("encore {t}", "t", clock(soon))
+			tr.Seen(lbl)
+			ly := r.Y + 20 // (au fond de la cellule, contre le mur, au-dessus des voleurs)
+			if n > 5 {
+				ly = r.Y + 150 // (sous les barreaux)
+			}
+			ds = append(ds, drawable{x: r.C().X, y: r.Y + r.H + 1, fn: func() {
+				rect(dst, r.C().X-75, ly-16, 150, 32, rgba(0x1b2230, 0.8))
+				sayFit(dst, lbl, r.C().X, ly, 18, true, 0, 140, rgb(0xffd166))
+			}})
+		}
 		for k := 0; k < in; k++ {
-			y0 := r.Y + 110 // (au fond de la cellule, loin des barreaux)
+			y0 := r.Y + 125 // (au fond de la cellule, loin des barreaux, sous le temps restant)
 			if n > 5 {
 				y0 = r.Y + 210
 			}
