@@ -155,9 +155,21 @@ func drawSuperGround(dst *ebiten.Image, g *game, p *sim.Place, tl, br V) {
 	if e := p.Etages(); e > 0 {
 		ex := sim.SuperEtageX()
 		d := sim.SuperEtageDoor()
-		h := 260 + 140*float64(e)
-		y0 := d.Y + 120 - h
-		rect(dst, ex, y0, 380, h, rgb(0x9aa0a6))
+		y0 := sim.SuperEtageTop(e)
+		h := sim.SuperEtageBottom() - y0
+		// ses rampes : l'entrée monte de la route du bas, la sortie descend du toit à la route du haut
+		in, out := sim.SuperEtageIn(), sim.SuperEtageOut()
+		rect(dst, in-55, sim.SuperEtageBottom()-10, 110, sim.RoadY-sim.SuperEtageBottom()+20, rgb(0x5f6368))
+		rect(dst, out-55, 100, 110, y0-90, rgb(0x5f6368))
+		for y := sim.SuperEtageBottom() + 150; y < sim.RoadY-60; y += 220 {
+			arrowUp(in, y)
+		}
+		if y0-100 > 60 {
+			arrowUp(out, y0-30)
+		}
+		roundRect(dst, in-55, sim.RoadY-50, 110, 30, 8, rgb(0x2fa86b))
+		say(dst, "ENTRÉE", in, sim.RoadY-35, 15, true, 0, rgb(0xffffff))
+		rect(dst, ex, y0, sim.SuperEtageW, h, rgb(0x9aa0a6))
 		for k := 0; k <= e+1; k++ {
 			y := y0 + float64(k)*140
 			rect(dst, ex, y, 380, 18, rgb(0x7f858b))
@@ -166,8 +178,8 @@ func drawSuperGround(dst *ebiten.Image, g *game, p *sim.Place, tl, br V) {
 			}
 		}
 		rect(dst, ex-6, d.Y-50, 70, 100, rgb(0x3b3f45)) // l'entrée des voitures
-		roundRect(dst, ex+120, y0-60, 140, 60, 10, rgb(0x2b6cd6))
-		say(dst, "P", ex+190, y0-30, 40, true, 0, rgb(0xffffff))
+		roundRect(dst, ex+20, y0+26, 70, 60, 10, rgb(0x2b6cd6))
+		say(dst, "P", ex+55, y0+56, 40, true, 0, rgb(0xffffff))
 		say(dst, itoa(e)+" étage(s)", ex+190, y0+30, 18, true, 0, rgb(0x2b2b2b))
 	}
 }
@@ -181,9 +193,14 @@ func drawCartColumn(dst *ebiten.Image, p *sim.Place) {
 	x0 := sim.SuperCartX + 24
 	n := p.CartsFree()
 	// rangées de 12 caddies emboîtés (25 rangées au plus)
+	// (500 caddies : 20 par rangée, plus serrés)
+	per, step := 12, 19.0
+	if sim.SuperMaxPark > 300 {
+		per, step = 20, 12.5
+	}
 	for i := min(n, sim.SuperMaxPark) - 1; i >= 0; i-- {
-		row, col := i/12, i%12
-		x := x0 + 24 + float64(col)*19
+		row, col := i/per, i%per
+		x := x0 + 24 + float64(col)*step
 		y := 618 + float64(row)*27
 		polygon(dst, []V{{X: x - 14, Y: y - 14}, {X: x + 14, Y: y - 14}, {X: x + 11, Y: y + 2}, {X: x - 10, Y: y + 2}}, rgb(0xb8c2cc))
 		roundStroke(dst, x-14, y-14, 28, 16, 2, 1.5, rgb(0x6c7a89))

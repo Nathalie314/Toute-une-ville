@@ -103,14 +103,14 @@ const (
 	SuperBarY4   = 1410.0 // bas des espaces à quatre rangées (plus loin que les caisses)
 	SuperRegs    = 12
 	superRegStep = 380.0 // les caisses, serrées près de l'entrée (caisse et case de la caissière)
-	SuperMaxPark = 300   // places et caddies au maximum
+	SuperMaxPark = 500   // places et caddies au maximum (300 avant le 29/11 : 3 étages de plus)
 	superStart   = 10    // au départ : 10 places et 10 caddies
 )
 
 // SuperMaxClients : jamais plus de clients à la fois, même avec beaucoup de
-// rayons et de marketing (une marge sous les 300 places : des voitures
+// rayons et de marketing (une marge sous les 500 places : des voitures
 // arrivent et repartent). (Une variable : les tests la font varier.)
-var SuperMaxClients = 290
+var SuperMaxClients = 490
 
 // SuperYardY : haut de la zone du joueur (sous la route du bas).
 const SuperYardY = roadY + 210

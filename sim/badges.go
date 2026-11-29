@@ -241,9 +241,9 @@ var Badges = []Badge{
 			return false
 		}},
 	{ID: "s_parking", Place: "super", Name: "Parking géant", Desc: "300 places de parking.", Icon: IconCart,
-		Check: func(g *Game) bool { return g.sup().ParkTotal() >= SuperMaxPark }},
+		Check: func(g *Game) bool { return g.sup().ParkTotal() >= 300 }},
 	{ID: "s_caddies", Place: "super", Name: "Armée de caddies", Desc: "300 caddies.", Icon: IconCart,
-		Check: func(g *Game) bool { return g.sup().CartsTotal() >= SuperMaxPark }},
+		Check: func(g *Game) bool { return g.sup().CartsTotal() >= 300 }},
 	{ID: "s_1000", Place: "super", Name: "Hypermarché", Desc: "Servir 1 000 clients au supermarché.", Icon: IconHeart,
 		Check: func(g *Game) bool { return g.sup().Served >= 1000 }},
 	{ID: "s_10000", Place: "super", Name: "Le rendez-vous de la ville", Desc: "Servir 10 000 clients au supermarché.", Icon: IconHeart,

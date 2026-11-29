@@ -2228,3 +2228,6 @@ PPI ×{n} = FPP ×{n}
 PPI ÷2 = FPP ÷2
 Commandes de la caserne, selon les rangs (commandant, chargés de prévention, conducteurs des camions) : à la boulangerie (brioche, pains au chocolat, croissants), à la crèmerie (fromage de brebis, fromages de chèvre, yaourts), à la pâtisserie (fraisier, tartes au citron meringuées, gâteaux au chocolat) et à la crêperie (deux crêpes nature par pompier). Livrée : les PPI arrivent 2 fois plus vite ; ratée : 2 fois moins vite. = Fire station orders, by rank (fire chief, prevention officers, truck drivers): at the bakery (brioche, chocolate croissants, croissants), at the dairy (sheep's cheese, goat's cheeses, yogurts), at the pastry shop (strawberry cake, lemon meringue tarts, chocolate cakes) and at the creperie (two plain crepes per firefighter). Delivered: FPP come twice as fast; missed: half as fast.
 Il faut d'abord un commissaire au commissariat. = You need a police chief at the police station first.
+encore {t} = {t} left
+Prochaine libération dans {t}. = Next release in {t}.
+attaque en cours = robbery in progress

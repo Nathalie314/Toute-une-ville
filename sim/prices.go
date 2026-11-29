@@ -2,6 +2,7 @@ package sim
 
 import (
 	"math"
+	"sort"
 	"strings"
 )
 
@@ -189,6 +190,56 @@ func (g *Game) applyMapPrices() {
 		}
 		for _, s := range p.Stations {
 			s.scale = p.Scale
+		}
+		p.capStaff()
+	}
+}
+
+// isStaffKey : une amélioration qui embauche des employés de production (pas la caissière).
+func isStaffKey(id string) bool {
+	return id == "ouvriers" || strings.HasPrefix(id, "ouvriers_") || id == "serveurs"
+}
+
+// capStaff : LA RÈGLE DES EMPLOYÉS (29/11, demande : les serveurs du glacier coûtaient
+// jusqu'à 35 fois sa plus chère machine). Les employés d'un lieu, du moins cher au plus
+// cher, coûtent chacun au plus la moitié de la machine (déblocage) de même rang, du moins
+// cher au plus cher (au-delà de la dernière machine : la moitié de la dernière). Leurs prix
+// ne montent jamais : seuls les trop chers baissent. Suit le coefficient du lieu.
+func (p *Place) capStaff() {
+	var machines []float64
+	for _, u := range p.Unlocks {
+		if u.Cost > 0 {
+			machines = append(machines, u.Cost)
+		}
+	}
+	if len(machines) == 0 || p.Scale <= 0 {
+		return
+	}
+	sort.Float64s(machines)
+	type lv struct {
+		u *Upgrade
+		l int
+	}
+	var all []lv
+	for _, u := range p.PlaceUpgrades() {
+		id := strings.TrimPrefix(u.Key, p.ID+".")
+		if u.Pts != "" || !isStaffKey(id) {
+			continue
+		}
+		c := make([]float64, u.Max) // (une copie : les listes de prix sont partagées entre les parties)
+		for l := range c {
+			c[l] = u.rawCost(l)
+		}
+		u.Costs = c
+		for l := range c {
+			all = append(all, lv{u, l})
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].u.Costs[all[i].l] < all[j].u.Costs[all[j].l] })
+	for j, e := range all {
+		m := machines[min(j, len(machines)-1)] / 2 / p.Scale
+		if e.u.Costs[e.l] > m {
+			e.u.Costs[e.l] = m
 		}
 	}
 }

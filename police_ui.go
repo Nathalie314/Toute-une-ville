@@ -299,8 +299,12 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		case other > 0 || g.patrolledBy(id) > 0:
 			col = 0x9a8ab8
 		}
-		car := g.patrolledBy(id) > 0 // (déjà protégé par une voiture : pas de capitaine)
-		g.btn(dst, mapNames[id], bx, by, bw, 58, col, can && !car, func() {
+		car := g.patrolledBy(id) > 0          // (déjà protégé par une voiture : pas de capitaine)
+		attack := gs.UnderAttack(id) && !mine // (attaque en cours : on ne peut pas y mettre un capitaine)
+		if attack {
+			col = 0xc0504d
+		}
+		g.btn(dst, mapNames[id], bx, by, bw, 58, col, can && !car && !attack, func() {
 			if mine {
 				gs.SetCamera(g.vidSel, "")
 			} else {
@@ -308,6 +312,8 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 			}
 		})
 		switch {
+		case attack:
+			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+68, 13, true, 0, bw, rgb(0xc0504d))
 		case other > 0 && !mine:
 			sayFit(dst, tr.F("bureau n° {n}", "n", itoa(other)), bx+bw/2, by+68, 13, false, 0, bw, rgb(0x6a5a8a))
 		case g.patrolledBy(id) > 0:
@@ -317,6 +323,9 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	// la garde à vue
 	places := gs.PolCellsOwned() * sim.PolCellCap
 	txt := tr.F("Garde à vue : {n} voleur(s) sur {m} place(s). Voleurs en liberté : {v}.", "n", itoa(gs.InCustody()), "m", itoa(places), "v", itoa(gs.Thieves()))
+	if gs.InCustody() > 0 {
+		txt += " " + tr.F("Prochaine libération dans {t}.", "t", clock(gs.NextRelease()))
+	}
 	if places == 0 {
 		txt = tr.F("Aucune cellule de garde à vue : les voleurs repérés restent libres. Voleurs en liberté : {v}.", "v", itoa(gs.Thieves()))
 	}

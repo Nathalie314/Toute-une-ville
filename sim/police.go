@@ -480,6 +480,9 @@ func (g *Game) SetCamera(n int, id string) {
 	if id != "" && g.PatrolAssigned(id) > 0 {
 		return // (un lieu confié à une voiture de police n'a pas besoin de capitaine)
 	}
+	if id != "" && g.UnderAttack(id) && g.PolCamera(n) != id {
+		return // (pas de « triche » : seul le capitaine qui surveillait au début de l'attaque peut repérer les voleurs)
+	}
 	if id != "" {
 		for c := 1; c <= PolOffices(); c++ {
 			if g.PolCamera(c) == id {
@@ -492,6 +495,11 @@ func (g *Game) SetCamera(n int, id string) {
 	} else {
 		delete(g.Levels, "commissariat.camera_"+itoa(n))
 	}
+}
+
+// UnderAttack : des voleurs sont en train de dévaliser ce lieu (pas un incendie).
+func (g *Game) UnderAttack(id string) bool {
+	return g.Theft != nil && !g.Theft.Fire && g.Theft.Place == id
 }
 
 // CameraOf : le capitaine qui surveille ce lieu (0 : aucun).
@@ -552,6 +560,29 @@ func (g *Game) InCustody() int {
 		n += c.N
 	}
 	return n
+}
+
+// CustodyLeft : le temps qu'il reste à chaque voleur en garde à vue, dans l'ordre des cellules
+// (les premiers arrêtés d'abord, comme au dessin).
+func (g *Game) CustodyLeft() []float64 {
+	var out []float64
+	for _, c := range g.Custody {
+		for k := 0; k < c.N; k++ {
+			out = append(out, c.Left)
+		}
+	}
+	return out
+}
+
+// NextRelease : le temps avant la prochaine libération (0 : personne en garde à vue).
+func (g *Game) NextRelease() float64 {
+	m := 0.0
+	for _, c := range g.Custody {
+		if m == 0 || c.Left < m {
+			m = c.Left
+		}
+	}
+	return m
 }
 
 // CellRoom : les places libres en garde à vue.
