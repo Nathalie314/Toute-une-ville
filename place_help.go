@@ -156,7 +156,7 @@ func placeHelp(id string) []string {
 			"Le parc d'attractions ne consomme rien et ne livre rien : les visiteurs paient l'entrée (plus chère à chaque nouvelle attraction) et viennent pour les attractions, qui grandissent avec leur taille.",
 			"Un employé (ou toi) fait monter et descendre les visiteurs ; l'attente fait baisser leur bonheur.",
 			"Les stands (ballons, glaces, pop-corn…) n'ont besoin de personne : les visiteurs heureux qui passent devant y dépensent un peu.",
-			"Il passe des commandes à la ferme (maïs), à la ferme exotique (sucre en poudre), au glacier (glaces) et à la crêperie (crêpes nature) : livrées, ses gains sont multipliés ; ratées, ils sont divisés par deux pendant 5 minutes.",
+			"Il passe des commandes pour les stands qu'il a : à la ferme (maïs, pour le pop-corn), à la ferme exotique (sucre en poudre, pour la barbe à papa), au glacier (glaces, pour le marchand de glaces) et à la crêperie (crêpes nature, pour le stand de crêpes) : livrées, ses gains sont multipliés ; ratées, ils sont divisés par deux pendant 5 minutes.",
 			"Au parc, tu roules en trottinette.",
 			"Le parc n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien, et ses visiteurs reprennent leur visite à ton retour.",
 		}
