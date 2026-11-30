@@ -106,6 +106,16 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelPolice)
 		return
 	}
+	// I : la caserne (comme Incendie), de partout, dès que le commandant est là
+	if inpututil.IsKeyJustPressed(ebiten.KeyI) {
+		if cas := g.sim.Place("caserne"); cas == nil || !cas.Owned || !g.sim.HasCommander() {
+			g.toast("Il faut d'abord un commandant à la caserne.", "")
+			return
+		}
+		g.casTab = 0
+		g.openPanel(panelCaserne)
+		return
+	}
 	p := g.sim.Cur
 	if g.scene != scenePlace || p == nil {
 		g.busT = 0
