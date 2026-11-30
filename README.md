@@ -37,14 +37,18 @@ La partie est enregistrée automatiquement, dans un fichier à côté du jeu (`T
 | Flèches, ZQSD ou clic maintenu | Se déplacer |
 | Molette, + et − | Zoomer |
 | Tab | Carte de la ville |
-| 1 à 9, 0 | Aller dans un lieu favori |
-| , ou ? | Aide |
-| B | Badges |
-| V | Mairie |
-| P | Personnage |
-| O | Patrouilles (commissariat) |
+| 1 à 9, 0 | Lieux du haut de la carte (au départ dans l'ordre de la carte ; sur la carte, mets la main sur un lieu et appuie sur un chiffre pour changer) |
+| E ou K | Aller à l'école |
+| R ou G | Aller à la prison |
 | C | Vidéosurveillance (commissariat) |
-| I | Caserne de pompiers (incendies) |
+| O | Patrouilles (commissariat) |
+| I ou F | Caserne de pompiers (incendies) |
+| H | Hôpital (bientôt) |
+| J | Historique : les 10 derniers événements (aussi au kiosque à journaux de ta zone) |
+| V ou T | Mairie (points de l'école) |
+| P | Personnage |
+| B | Badges |
+| ? ou F1 | Aide (onglet « Touches » : tous les raccourcis) |
 | $ | Gestion de l'argent (tableau des gains) |
 | Échap | Quitter le jeu (la partie est enregistrée) |
 | M | Couper le son (les boutons du son coupent aussi séparément les sons du jeu, le téléphone, la musique) |
@@ -135,14 +139,18 @@ Your game is saved automatically, in a file next to the game (`ToutUneVille_sauv
 | Arrow keys, WASD/ZQSD or hold the mouse button | Move |
 | Mouse wheel, + and − | Zoom |
 | Tab | Town map |
-| 1 to 9, 0 | Go to a favourite place |
-| , or ? | Help |
-| B | Badges |
-| V | City Hall |
-| P | Character |
-| O | Patrols (police station) |
+| 1 to 9, 0 | Places in the top row of the map (in map order at first; on the map, point at a place and press a number to change it) |
+| E or K | Go to the school |
+| R or G | Go to the prison |
 | C | CCTV (police station) |
-| I | Fire station (fires) |
+| O | Patrols (police station) |
+| I or F | Fire station (fires) |
+| H | Hospital (coming soon) |
+| J | History: the last 10 events (also at the newsstand in your area) |
+| V or T | City Hall (school points) |
+| P | Character |
+| B | Badges |
+| ? or F1 | Help ("Keys" tab: every shortcut) |
 | $ | Money management (earnings table) |
 | Esc | Quit the game (your game is saved) |
 | M | Mute (the sound buttons can also mute the game sounds, the phone, the music separately) |

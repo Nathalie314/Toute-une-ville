@@ -61,6 +61,7 @@ const (
 	panelPoliceTuto
 	panelPrison  // la prison : les améliorations (points d'école)
 	panelCaserne // la caserne : la prévention (PPI), les camions
+	panelHistory // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
 )
 
 type button struct {
@@ -79,6 +80,7 @@ type game struct {
 	scene      scene
 	panel      panel
 	helpPage   int       // page de l'aide (petits écrans : l'aide tient sur plusieurs pages)
+	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
 	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
 	polSlot    int       // … et sa case (0 ou 1)
 	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
@@ -117,6 +119,7 @@ type game struct {
 	refusedWhat          string
 	busT                 float64   // attente sur un téléporteur de l'hélicoptère
 	vestDone             bool      // la page « Personnage » s'est ouverte au vestiaire (on attend qu'il en sorte)
+	kioskDone            bool      // l'historique s'est ouvert au kiosque à journaux (on attend qu'il en sorte)
 	hand                 handState // la main (menus au clavier)
 	panelBtn0            int       // premier bouton de la fenêtre ouverte
 	lastPay              float64
@@ -252,7 +255,7 @@ func (g *game) input(dt float64) {
 		g.openPanel(panelQuit) // Échap, rien d'ouvert : quitter ?
 	}
 	// l'aide : la touche « , ? » (avec ou sans majuscule), aussi sur la carte
-	if g.panel == panelNone && g.typedAny(',', '?') && !g.tutoLock() {
+	if g.panel == panelNone && (g.typedAny(',', '?') || inpututil.IsKeyJustPressed(ebiten.KeyF1)) && !g.tutoLock() {
 		g.openHelp()
 	}
 	if g.panel != panelNone {
@@ -263,9 +266,6 @@ func (g *game) input(dt float64) {
 	if g.scene == scenePlace {
 		if inpututil.IsKeyJustPressed(ebiten.KeyB) {
 			g.openPanel(panelBadges)
-		}
-		if inpututil.IsKeyJustPressed(ebiten.KeyH) || inpututil.IsKeyJustPressed(ebiten.KeyF1) {
-			g.openHelp()
 		}
 		// zoom : molette, ou + et - au clavier
 		if inpututil.IsKeyJustPressed(ebiten.KeyEqual) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadAdd) {
@@ -444,6 +444,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawWelcome(dst)
 	case panelHelp:
 		g.drawHelp(dst)
+	case panelHistory:
+		g.drawHistoryPanel(dst)
 	case panelPlaceHelp:
 		g.drawPlaceHelp(dst)
 	case panelQuit:

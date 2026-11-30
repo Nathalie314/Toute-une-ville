@@ -243,6 +243,7 @@ func (g *Game) stepOrders(dt float64) {
 			}
 			g.emit(Event{Kind: EvLevel, Pos: at, Text: txt})
 			g.emit(Event{Kind: EvAngry, Pos: at})
+			g.hist(o.Place(), -1, txt)
 			g.Order = nil
 			g.orderT = g.eventGap()
 		}
@@ -501,6 +502,7 @@ func (g *Game) finishOrder(at V) {
 			txt = tr.F("Livraison express : {qui} !", "qui", tr.T(o.Who)) + GiftSep + tr.F("Cadeau doublé : {cadeau}", "cadeau", gift)
 		}
 		g.emit(Event{Kind: EvLevel, Pos: at, Text: txt})
+		g.hist(o.Place(), 1, txt)
 		return
 	}
 	gain, txt := o.Reward, "" // (ancienne commande d'une sauvegarde : payée en argent)
@@ -509,7 +511,9 @@ func (g *Game) finishOrder(at V) {
 		txt = " " + tr.T("Livraison express : gain doublé !")
 	}
 	g.earnBonus(gain, at, o.Place())
-	g.emit(Event{Kind: EvLevel, Pos: at, Text: tr.F("Commande livrée ({qui}) : +{prix} !", "qui", tr.T(o.Who), "prix", moneyText(gain)) + txt})
+	txt = tr.F("Commande livrée ({qui}) : +{prix} !", "qui", tr.T(o.Who), "prix", moneyText(gain)) + txt
+	g.emit(Event{Kind: EvLevel, Pos: at, Text: txt})
+	g.hist(o.Place(), 1, txt)
 }
 
 // schoolCrepes : la cantine commande des crêpes nature à la crêperie : une par élève

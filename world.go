@@ -949,6 +949,8 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		drawFlowerStore(dst, s)
 	case "vestiaire":
 		g.drawVestiaire(dst, p, s)
+	case "kiosque":
+		g.drawKiosque(dst, p, s)
 	case "poubelle":
 		// local à compost : bac en lattes de bois sous un petit toit
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.6, 12, rgba(0x000000, 0.2))

@@ -618,7 +618,9 @@ func (p *Place) stepPrison(dt float64, active bool) {
 					c := PrisCell(v.Cell)
 					pr := &Prisoner{Pos: c.C(), Face: V{0, 1}, Look: 600 + 41*v.Cell + p.rng.Intn(40), Cell: v.Cell, Recid: PrisRecid, Need: -1}
 					pz.Pris = append(pz.Pris, pr)
-					g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: c.C(), Text: tr.F("Un prisonnier arrive en cellule n° {n}.", "n", itoa(v.Cell))})
+					txt := tr.F("Un prisonnier arrive en cellule n° {n}.", "n", itoa(v.Cell))
+					g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: c.C(), Text: txt})
+					g.hist(p.ID, 0, txt)
 				}
 				v.Carry = false
 			}
@@ -655,10 +657,14 @@ func (p *Place) stepPrisoner(pr *Prisoner, dt float64) bool {
 			roll := 1 + p.rng.Intn(100)
 			if roll > pr.Recid {
 				g.Levels["prison.reinseres"]++
-				g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: pr.Pos, Text: tr.F("Un prisonnier sort réinséré ({r} points de récidive) : un voleur de moins en ville !", "r", itoa(max(0, pr.Recid)))})
+				txt := tr.F("Un prisonnier sort réinséré ({r} points de récidive) : un voleur de moins en ville !", "r", itoa(max(0, pr.Recid)))
+				g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: pr.Pos, Text: txt})
+				g.hist(p.ID, 1, txt)
 			} else {
 				g.Levels["prison.recidivistes"]++
-				g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: pr.Pos, Text: tr.F("Un prisonnier sort ({r} points de récidive) : il retourne voler.", "r", itoa(pr.Recid))})
+				txt := tr.F("Un prisonnier sort ({r} points de récidive) : il retourne voler.", "r", itoa(pr.Recid))
+				g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: pr.Pos, Text: txt})
+				g.hist(p.ID, -1, txt)
 			}
 			return false
 		}

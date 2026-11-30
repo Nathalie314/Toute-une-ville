@@ -152,7 +152,9 @@ func (g *Game) tryFire(id string) {
 	}
 	if g.rng.Float64() >= g.FireRisk(id) {
 		g.Levels["caserne.evites"]++
-		g.emit(Event{Kind: EvLevel, Place: id, Pos: p.Gate, Text: tr.F("Un début d'incendie s'est déclaré {alieu}, mais la prévention incendie a permis d'éviter le pire.", "alieu", placeAt(id), "lieu", theName(id))})
+		txt := tr.F("Un début d'incendie s'est déclaré {alieu}, mais la prévention incendie a permis d'éviter le pire.", "alieu", placeAt(id), "lieu", theName(id))
+		g.emit(Event{Kind: EvLevel, Place: id, Pos: p.Gate, Text: txt})
+		g.hist(id, 1, txt)
 		g.orderT = g.eventGap()
 		return
 	}
@@ -393,7 +395,9 @@ func (g *Game) burn(p *Place) {
 	}
 	p.applyCaps()
 	p.syncStaff()
-	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: p.Gate, Text: tr.F("L'incendie {delieu} est éteint : les pompiers ont sauvé {n} élément(s) sur {m}. Tout le reste est détruit.", "delieu", placeOf(p.ID), "lieu", theName(p.ID), "n", itoa(cap), "m", itoa(len(elems)))})
+	txt := tr.F("L'incendie {delieu} est éteint : les pompiers ont sauvé {n} élément(s) sur {m}. Tout le reste est détruit.", "delieu", placeOf(p.ID), "lieu", theName(p.ID), "n", itoa(cap), "m", itoa(len(elems)))
+	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: p.Gate, Text: txt})
+	g.hist(p.ID, -1, txt)
 }
 
 // ---------------------------------------------------------------- la caserne

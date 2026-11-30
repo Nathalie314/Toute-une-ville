@@ -49,6 +49,7 @@ func (p *Place) setupYardH(x, y float64) {
 	v.place = p.ID
 	p.Stations = append(p.Stations, v)
 	p.Vestiaire = Rect{x + 1250, y + 250, 180, 90}
+	p.addKiosque(Rect{x + 1290, y + 15, 150, 130}, Rect{x + 1285, y + 160, 160, 70})
 	p.Start = V{p.Yard.X + 150, y + 330}
 }
 
@@ -88,8 +89,20 @@ func (p *Place) setupYard(x float64) {
 	v.place = p.ID
 	p.Stations = append(p.Stations, v)
 	p.Vestiaire = Rect{ux(520), 1350, 180, 90}
+	// le kiosque à journaux (l'historique), à gauche des commandes
+	p.addKiosque(Rect{ux(28), 1180, 130, 130}, Rect{ux(28), 1330, 130, 90})
 	// on arrive en hélicoptère
 	p.Start = V{ux(150), 450}
+}
+
+// addKiosque : le kiosque à journaux (décor) et la case devant lui (ouvre l'historique).
+func (p *Place) addKiosque(body, zone Rect) {
+	k := &Station{ID: "kiosque", Name: "Kiosque", Kind: Trash, Built: true, yard: true}
+	k.Body = body
+	k.Zone = Rect{-1000, -1000, 0, 0}
+	k.place = p.ID
+	p.Stations = append(p.Stations, k)
+	p.Kiosque = zone
 }
 
 func (p *Place) spot(id string) *Spot {

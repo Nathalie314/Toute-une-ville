@@ -217,6 +217,7 @@ func (g *Game) stepTheft(dt float64) {
 			g.orderT = g.eventGap()
 			return
 		}
+		g.hist(th.Place, -1, tr.F("Des voleurs ont attaqué {lieu} : {prix} volés.", "lieu", theName(th.Place), "prix", moneyText(th.Stolen)))
 		if th.Spotted {
 			g.arrest(th.Place, len(th.Robbers), CustodyTime)
 		}

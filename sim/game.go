@@ -146,6 +146,7 @@ type incomeRec struct {
 
 type Game struct {
 	Theft    *Theft                  // le vol en cours (événements)
+	History  []HistEntry             // les 10 derniers événements, le plus récent en premier (history.go)
 	Custody  []*Custody              // des voleurs en garde à vue (commissariat)
 	comingTo map[string]*[NItems]int // (palletRoom : ce qui arrive vers chaque lieu, recalculé à chaque pas)
 	comingT  float64
@@ -175,9 +176,18 @@ type Game struct {
 	rng          *rand.Rand
 }
 
-// DefaultFav : les favoris au départ (les touches d'avant).
-var DefaultFav = map[string]string{"1": "ferme", "2": "ecole", "3": "super", "4": "cremerie", "5": "exotique",
-	"6": "boulangerie", "7": "glacier", "8": "elevage", "9": "boucherie", "0": "port"}
+// DefaultFav : les favoris au départ : les dix premiers lieux de la rangée du haut de la carte,
+// dans l'ordre (30/11 : l'école, en bas, a ses lettres, E et K ; avant, elle était sur le 2).
+func DefaultFav() map[string]string {
+	f := map[string]string{}
+	for i, id := range TopRow() {
+		if i >= 10 {
+			break
+		}
+		f[itoa((i+1)%10)] = id
+	}
+	return f
+}
 
 // FavKey : la touche d'un lieu ("" : pas un favori).
 func (g *Game) FavKey(id string) string {
@@ -192,6 +202,9 @@ func (g *Game) FavKey(id string) string {
 // SetFav : ce lieu va sur cette touche (il quitte son ancienne touche ; le lieu
 // qui y était n'a plus de touche).
 func (g *Game) SetFav(key, id string) {
+	if BottomRow[id] {
+		return // (les lieux du bas ont leurs lettres)
+	}
 	for k, v := range g.Fav {
 		if v == id {
 			delete(g.Fav, k)
@@ -202,10 +215,8 @@ func (g *Game) SetFav(key, id string) {
 
 func NewGame() *Game {
 	g := &Game{Levels: map[string]int{}, Badges: map[string]bool{}, Owned: map[string]bool{"fermier": true}, Outfit: "fermier", rng: rand.New(rand.NewSource(7))}
-	g.Fav = map[string]string{}
-	for k, v := range DefaultFav {
-		g.Fav[k] = v
-	}
+	g.Fav = DefaultFav()
+	g.Levels["migr.fav2"] = 1
 	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPolice(g), newPrison(g), newCaserne(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
