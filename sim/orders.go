@@ -450,7 +450,7 @@ func (g *Game) schoolOrder(at string) *Order {
 	return o
 }
 
-// parcOrder : le parc d'attractions commande de quoi faire tourner ses stands : du
+// parcOrder : le parc d'attractions commande de quoi faire tourner ses stands (ceux qu'il a) : du
 // maïs à la ferme (le pop-corn), du sucre en poudre à la ferme exotique (la barbe à
 // papa), des glaces au glacier (le marchand de glaces). Livrée : ses gains sont
 // multipliés ; ratée : divisés par deux pendant 5 min.
@@ -469,11 +469,24 @@ func (g *Game) parcOrder() *Order {
 		at    string
 		lines []OrderLine
 	}
-	cmds := []cmd{{"ferme", []OrderLine{{It: Mais, N: 200}}}}
-	if p := g.Place("exotique"); p != nil && p.Owned {
+	// (30/11, demande : seulement pour les stands que le parc a ; avant, il commandait du sucre
+	// sans avoir la barbe à papa)
+	stand := func(id string) bool {
+		pc := g.Place("parc")
+		if pc == nil {
+			return false
+		}
+		st := pc.Station("stand_" + id)
+		return st != nil && st.Built
+	}
+	var cmds []cmd
+	if stand("popcorn") {
+		cmds = append(cmds, cmd{"ferme", []OrderLine{{It: Mais, N: 200}}})
+	}
+	if p := g.Place("exotique"); p != nil && p.Owned && stand("barbe") {
 		cmds = append(cmds, cmd{"exotique", []OrderLine{{It: SucrePoudre, N: 50}}})
 	}
-	if p := g.Place("glacier"); p != nil && p.Owned {
+	if p := g.Place("glacier"); p != nil && p.Owned && stand("glaces") {
 		var ls []OrderLine
 		for _, s := range p.Stations {
 			if s.Kind == Shelf && !s.NoSale {
@@ -482,8 +495,11 @@ func (g *Game) parcOrder() *Order {
 		}
 		cmds = append(cmds, cmd{"glacier", ls})
 	}
-	if p := g.Place("creperie"); p != nil && p.Owned {
+	if p := g.Place("creperie"); p != nil && p.Owned && stand("canards") {
 		cmds = append(cmds, cmd{"creperie", []OrderLine{{It: CrepeNature, N: 100}}}) // (le stand de crêpes)
+	}
+	if len(cmds) == 0 {
+		return nil // (pas encore de stand : le parc ne commande rien)
 	}
 	c := cmds[g.rng.Intn(len(cmds))]
 	return &Order{Who: "le parc d'attractions", At: c.at, Lines: c.lines, Left: schoolTime, Total: schoolTime, Fast: 180}
