@@ -885,9 +885,6 @@ func (g *game) drawWelcome(dst *ebiten.Image) {
 			say(dst, l, x+w/2, y+130+float64(i)*38, 28, false, 0, rgb(0x5a4a3a))
 		}
 	}
-	if g.welcome.points > 0 {
-		say(dst, tr.F("L'école a formé {n} élève(s) : des points à répartir à la mairie.", "n", itoa(g.welcome.points)), x+w/2, y+262, 22, true, 0, rgb(0x8a6a10))
-	}
 	g.btn(dst, "Super !", x+w/2-130, y+h-180, 260, 76, 0x2fa86b, true, func() { g.closePanel() })
 }
 

@@ -59,7 +59,6 @@ Bon retour à Clairbourg ! = Welcome back to ClearTown!
 Pendant ton absence ({duree}) : = While you were away ({duree}):
 Tes employés ont bien travaillé. = Your staff did a great job.
 Personne n'a encaissé les clients. Embauche une caissière pour gagner de l'argent même quand le jeu est fermé. = Nobody rang up the customers. Hire a cashier to earn money even while the game is closed.
-L'école a formé {n} élève(s) : des points à répartir à la mairie. = The school trained {n} student(s): points to spend at City Hall.
 Super ! = Great!
 Comment jouer = How to play
 • Déplace-toi avec les flèches (ou ZQSD, ou la souris). Carte et menus : une main suit les flèches ; reste sur un bouton (ou Entrée). = • Move with the arrow keys (or WASD, or the mouse). Map and menus: a hand follows the arrows; stay on a button (or press Enter).

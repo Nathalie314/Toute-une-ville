@@ -1034,25 +1034,6 @@ func (p *Place) restoreStudents(es []EleveSave) {
 	}
 }
 
-// offlineSchool : pendant l'absence, les classes avec un prof continuent
-// (à moitié moins vite) ; chaque formation finie rapporte un point.
-func (p *Place) offlineSchool(secs float64) {
-	if !p.Owned {
-		return
-	}
-	for _, r := range p.Rooms {
-		if !r.built || !p.HasProf(r) {
-			continue
-		}
-		n := int(float64(p.Tables(r)) * secs * 0.5 / p.g.FormationTime(r.Level))
-		if n > 0 {
-			p.g.Levels["pts."+PointTypes[r.Level]] += n
-			p.g.Levels["ecole.diplomes"] += n
-			p.g.Levels["ecole.absence"] += n
-		}
-	}
-}
-
 // schoolOK : tables et prof ne s'achètent que pour une salle ouverte.
 func (g *Game) schoolOK(key string) bool {
 	p := g.Place("ecole")
