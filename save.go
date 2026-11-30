@@ -111,8 +111,7 @@ func (g *game) load() {
 	g.helpSeen = true
 	g.sim.Enter(g.sim.Places[0])
 	g.camPos = g.sim.Player.Pos
-	g.welcome.points = g.sim.Levels["ecole.absence"]
-	delete(g.sim.Levels, "ecole.absence")
+	delete(g.sim.Levels, "ecole.absence") // (anciennes parties : l'école n'avance plus jeu fermé)
 	if secs > 120 {
 		g.welcome.amount, g.welcome.secs = amount, secs
 		g.openPanel(panelWelcome)

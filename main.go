@@ -107,7 +107,6 @@ type game struct {
 	pressUI bool
 	welcome struct {
 		amount, secs float64
-		points       int
 	}
 	pending              map[string]int // points de l'école choisis mais pas encore validés
 	ptsTab               int            // onglet des points (primaire…)
