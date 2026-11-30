@@ -2241,3 +2241,6 @@ Avec un chargé de plus ({n}) : 1 PPI toutes les {t}. = With one more officer ({
 (Le calcul en détail : case « Prévention » du hall.) = (Full calculation: the "Prevention" spot in the hall.)
 Chaque lieu commence à 100 % de risque : chaque PPI le baisse de 0,1 % (10 PPI : 1 % ; 10 % au moins). = Each place starts at 100% risk: each FPP lowers it by 0.1% (10 FPP: 1%; 10% at least).
 Il faut d'abord un commandant à la caserne. = You need a fire chief at the fire station first.
+{n} éléments sur {m} (les camions en sauvent {s}) = {n} items out of {m} (the trucks save {s})
+{lieu} {n}/{m} = {lieu} {n}/{m}
+Éléments par lieu (aujourd'hui / tout acheté) : = Items per place (now / everything bought):
