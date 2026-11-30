@@ -96,8 +96,10 @@ type drawable struct {
 
 func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	staffPlace = p.ID
-	theftPlace = ""
-	if th := g.sim.Theft; th != nil {
+	theftPlace, firePlace = "", ""
+	if th := g.sim.Theft; th != nil && th.Fire {
+		firePlace = th.Place
+	} else if th != nil {
 		theftPlace = th.Place
 	}
 	cam = g.worldView(scr.K)
@@ -1473,6 +1475,16 @@ func drawAgent(dst *ebiten.Image, place string, a *sim.Agent, t float64) {
 	}
 	lk := staffLook(place, a.Kind, a.Look)
 	lk.crate = place != "ferme"
+	if place == firePlace {
+		// un incendie : tout le monde crie et fuit (avant, la caissière restait et levait les
+		// bras comme devant des voleurs : « les flammes la braquent avec une arme ? »)
+		// (ils courent se réfugier au vestiaire)
+		lk.mouth = 1
+		drawPerson(dst, a.Pos, a.Face, a.WalkT, a.Moving, lk, nil)
+		circle(dst, a.Pos.X, a.Pos.Y-118, 17, rgb(0xffffff))
+		say(dst, "!", a.Pos.X, a.Pos.Y-118, 26, true, 0, rgb(0xe53935))
+		return
+	}
 	if place == theftPlace { // des voleurs : ceux qui sont restés lèvent les bras
 		lk.armsUp = true
 		drawPerson(dst, a.Pos, a.Face, 0, false, lk, nil)

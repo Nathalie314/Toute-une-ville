@@ -469,8 +469,13 @@ func (p *Place) step(dt float64, active bool) {
 		defer p.stepCreperie(dt, active) // (la cuisine comme un atelier, puis la salle)
 	}
 	// une caissière sans client s'ennuie (elle sifflote : dessin)
+	// (un incendie : elle fuit au vestiaire, comme les autres employés ; devant des voleurs, elle
+	// reste et lève les bras)
+	burning := p.Burning()
 	for _, r := range p.Registers() {
-		if c := r.Cashier; c != nil {
+		if c := r.Cashier; c != nil && burning {
+			p.hideWorker(c, dt)
+		} else if c != nil {
 			if p.QueueAt(r) == 0 {
 				c.Bored += dt
 			} else {

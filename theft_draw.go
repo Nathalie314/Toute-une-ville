@@ -15,6 +15,9 @@ import (
 // theftPlace : le lieu attaqué en ce moment ("" : aucun) ; les employés y lèvent les bras.
 var theftPlace string
 
+// firePlace : le lieu en feu en ce moment ("" : aucun) ; ceux qui y restent crient, affolés.
+var firePlace string
+
 var robberSkins = []uint32{0xf1c9a5, 0xc68863, 0x8d5a3b, 0xe0ac85, 0x5c3a24}
 
 func drawRobber(dst *ebiten.Image, r *sim.Robber, t float64) {

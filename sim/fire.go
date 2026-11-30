@@ -79,6 +79,12 @@ func (g *Game) firesActive() bool {
 	return q != nil && q.Owned
 }
 
+// Burning : ce lieu est en feu.
+func (p *Place) Burning() bool {
+	th := p.g.TheftAt(p.ID)
+	return th != nil && th.Fire
+}
+
 // PPIOf : la prévention placée sur ce lieu.
 func (g *Game) PPIOf(id string) int { return g.Levels["caserne.ppi_"+id] }
 
@@ -319,8 +325,14 @@ func (g *Game) burn(p *Place) {
 	for _, r := range p.Registers() {
 		r.Cashier = nil
 	}
-	if cp := p.Crep; cp != nil && len(cp.Waiters) > g.Levels[p.key("serveurs")] {
-		cp.Waiters = cp.Waiters[:g.Levels[p.key("serveurs")]]
+	if cp := p.Crep; cp != nil {
+		if len(cp.Waiters) > g.Levels[p.key("serveurs")] {
+			cp.Waiters = cp.Waiters[:g.Levels[p.key("serveurs")]]
+		}
+		for i, w := range cp.Waiters { // (les serveurs sauvés sortent du vestiaire et reprennent leur place)
+			w.A.Hidden, w.A.Moving = false, false
+			w.A.Pos = p.crepWaiterRest(i)
+		}
 	}
 	if g.Player != nil && g.Cur == p {
 		g.Player.Carry = nil

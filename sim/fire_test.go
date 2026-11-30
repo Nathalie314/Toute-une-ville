@@ -116,3 +116,37 @@ func TestIncendieLivraisons(t *testing.T) {
 		t.Fatal("le four racheté après l'incendie ne reçoit pas de farine")
 	}
 }
+
+// Pendant un incendie, la caissière fuit au vestiaire (elle ne lève pas les bras comme devant
+// des voleurs) ; après, celle qui est sauvée est de retour à sa caisse.
+func TestIncendieCaissiereFuit(t *testing.T) {
+	g := NewGame()
+	b := g.Place("boulangerie")
+	b.Owned = true
+	for _, u := range b.Unlocks {
+		if u.ID == "four_baguette" {
+			b.complete(u) // (une zone chaude)
+		}
+	}
+	g.Levels["boulangerie.caissiere"] = 1
+	b.syncStaff()
+	g.Levels["caserne.commandant"], g.Levels["caserne.camion_1"], g.Levels["caserne.pompier_1"] = 1, 1, 1
+	g.StartFire("boulangerie")
+	if g.Theft == nil || !g.Theft.Fire {
+		t.Fatal("pas d'incendie")
+	}
+	for i := 0; i < 30*20; i++ {
+		g.Step(1.0 / 30)
+	}
+	c := b.Registers()[0].Cashier
+	if c == nil || !c.Hidden {
+		t.Fatal("la caissière n'est pas au vestiaire pendant l'incendie")
+	}
+	for i := 0; i < 30*120 && g.Theft != nil; i++ {
+		g.Step(1.0 / 30)
+	}
+	r := b.Registers()[0]
+	if r.Cashier == nil || r.Cashier.Hidden || r.Cashier.Pos != r.Spot {
+		t.Fatal("la caissière sauvée n'est pas revenue à sa caisse")
+	}
+}
