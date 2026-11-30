@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 
 	"ville/sim"
+	"ville/tr"
 )
 
 // L'hélicoptère : dans la zone du joueur de chaque lieu, à côté de l'hélisurface,
@@ -51,6 +52,20 @@ func (g *game) busGo(id string) {
 	}
 }
 
+// anyKey : une de ces touches vient d'être enfoncée.
+func anyKey(ks ...ebiten.Key) bool {
+	for _, k := range ks {
+		if inpututil.IsKeyJustPressed(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// FixedKeys : les lettres des lieux du bas de la carte (écrites sur la carte et l'hélicoptère).
+// L'école et la prison : on y va ; le commissariat, la caserne : leur menu s'ouvre de partout.
+var FixedKeys = map[string]string{"ecole": "E·K", "commissariat": "C·O", "prison": "R·G", "caserne": "I·F", "hopital": "H", "mairie": "V·T", "vetements": "P"}
+
 // updateBus : attente sur une case de l'arrêt, et raccourcis clavier.
 func (g *game) updateBus(dt float64) {
 	if g.panel != panelNone {
@@ -67,6 +82,10 @@ func (g *game) updateBus(dt float64) {
 	for i := range keys {
 		if inpututil.IsKeyJustPressed(keys[i]) || inpututil.IsKeyJustPressed(pad[i]) {
 			k := itoa((i + 1) % 10)
+			if g.scene == sceneMap && sim.BottomRow[g.mapHover] {
+				g.toast(tr.F("{lieu} a ses propres touches : {k}.", "lieu", tr.T(busNames[g.mapHover]), "k", FixedKeys[g.mapHover]), "")
+				return
+			}
 			if g.scene == sceneMap && g.mapHover != "" {
 				// sur la carte, un chiffre sur un lieu : il devient un favori
 				g.sim.SetFav(k, g.mapHover)
@@ -85,9 +104,25 @@ func (g *game) updateBus(dt float64) {
 			return
 		}
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyV) {
+	// les lettres (30/11) : les lieux du bas de la carte ont les leurs (FixedKeys) ; chiffres :
+	// les lieux du haut (favoris). V, T : la mairie (points de l'école).
+	if anyKey(ebiten.KeyV, ebiten.KeyT) {
 		g.openPanel(panelMairie)
 		return
+	}
+	// E, K : aller à l'école ; R, G : aller à la prison
+	for _, d := range []struct {
+		id   string
+		keys []ebiten.Key
+	}{{"ecole", []ebiten.Key{ebiten.KeyE, ebiten.KeyK}}, {"prison", []ebiten.Key{ebiten.KeyR, ebiten.KeyG}}} {
+		if anyKey(d.keys...) {
+			if q := g.sim.Place(d.id); q != nil && q.Owned {
+				g.busGo(d.id)
+			} else {
+				g.toast(tr.F("{lieu} : pas encore ouvert", "lieu", tr.T(busNames[d.id])), "")
+			}
+			return
+		}
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyP) {
 		g.openPanel(panelWardrobe)
@@ -106,13 +141,13 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelPolice)
 		return
 	}
-	// H : l'historique (les 10 derniers événements), de partout
-	if inpututil.IsKeyJustPressed(ebiten.KeyH) {
+	// J : l'historique (les 10 derniers événements), de partout (H : l'hôpital, plus tard)
+	if inpututil.IsKeyJustPressed(ebiten.KeyJ) {
 		g.openPanel(panelHistory)
 		return
 	}
-	// I : la caserne (comme Incendie), de partout, dès que le commandant est là
-	if inpututil.IsKeyJustPressed(ebiten.KeyI) {
+	// I, F : la caserne (comme Incendie, Fire), de partout, dès que le commandant est là
+	if anyKey(ebiten.KeyI, ebiten.KeyF) {
 		if cas := g.sim.Place("caserne"); cas == nil || !cas.Owned || !g.sim.HasCommander() {
 			g.toast("Il faut d'abord un commandant à la caserne.", "")
 			return
@@ -185,6 +220,9 @@ func (g *game) drawBus(dst *ebiten.Image, p *sim.Place) {
 		key := "Tab"
 		if d.id != "" {
 			key = g.sim.FavKey(d.id)
+		}
+		if d.id == "ecole" || d.id == "prison" { // (leurs lettres)
+			key = FixedKeys[d.id]
 		}
 		if key != "" {
 			say(dst, "touche "+key, r.C().X, r.Y+r.H-26, 14, false, 0, rgb(0xffffff))

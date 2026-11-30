@@ -10,7 +10,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-// L'historique : les 10 derniers événements de la ville (touche H, ou le kiosque à journaux de
+// L'historique : les 10 derniers événements de la ville (touche J, ou le kiosque à journaux de
 // la zone du joueur). Le plus récent en haut ; vert : bonne nouvelle, rouge : mauvaise.
 
 // agoText : « à l'instant », « il y a 12 min », « il y a 3 h », « il y a 2 j ».
@@ -110,5 +110,5 @@ func (g *game) drawKiosque(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	roundRect(dst, z.X, z.Y, z.W, z.H, 14, rgba(0x2e7d4f, 0.22))
 	dashedRect(dst, z.X+3, z.Y+3, z.W-6, z.H-6, 4, 12, g.t*25, rgb(0x2e7d4f))
 	say(dst, "Historique", z.C().X, z.C().Y-8, 18, true, 0, rgb(0x1f5a38))
-	say(dst, "touche H", z.C().X, z.C().Y+18, 14, false, 0, rgb(0x1f5a38))
+	say(dst, "touche J", z.C().X, z.C().Y+18, 14, false, 0, rgb(0x1f5a38))
 }

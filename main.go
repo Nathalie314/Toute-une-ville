@@ -61,7 +61,7 @@ const (
 	panelPoliceTuto
 	panelPrison  // la prison : les améliorations (points d'école)
 	panelCaserne // la caserne : la prévention (PPI), les camions
-	panelHistory // l'historique : les 10 derniers événements (touche H, kiosque à journaux)
+	panelHistory // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
 )
 
 type button struct {
@@ -80,6 +80,7 @@ type game struct {
 	scene      scene
 	panel      panel
 	helpPage   int       // page de l'aide (petits écrans : l'aide tient sur plusieurs pages)
+	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
 	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
 	polSlot    int       // … et sa case (0 ou 1)
 	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
@@ -254,7 +255,7 @@ func (g *game) input(dt float64) {
 		g.openPanel(panelQuit) // Échap, rien d'ouvert : quitter ?
 	}
 	// l'aide : la touche « , ? » (avec ou sans majuscule), aussi sur la carte
-	if g.panel == panelNone && g.typedAny(',', '?') && !g.tutoLock() {
+	if g.panel == panelNone && (g.typedAny(',', '?') || inpututil.IsKeyJustPressed(ebiten.KeyF1)) && !g.tutoLock() {
 		g.openHelp()
 	}
 	if g.panel != panelNone {
@@ -265,9 +266,6 @@ func (g *game) input(dt float64) {
 	if g.scene == scenePlace {
 		if inpututil.IsKeyJustPressed(ebiten.KeyB) {
 			g.openPanel(panelBadges)
-		}
-		if inpututil.IsKeyJustPressed(ebiten.KeyF1) { // (H : l'historique)
-			g.openHelp()
 		}
 		// zoom : molette, ou + et - au clavier
 		if inpututil.IsKeyJustPressed(ebiten.KeyEqual) || inpututil.IsKeyJustPressed(ebiten.KeyNumpadAdd) {

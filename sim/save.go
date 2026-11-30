@@ -267,6 +267,10 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	if s.Favoris != nil {
 		g.Fav = s.Favoris
 	}
+	if g.Levels["migr.fav2"] == 0 { // (30/11 : les favoris renumérotés dans l'ordre de la carte, sans l'école)
+		g.Fav = DefaultFav()
+		g.Levels["migr.fav2"] = 1
+	}
 	if s.Badges != nil {
 		g.Badges = s.Badges
 	}

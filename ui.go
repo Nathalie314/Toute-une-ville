@@ -249,7 +249,7 @@ func (g *game) hint() (string, V, bool) {
 	// l'école : des élèves attendent à l'accueil et personne ne les inscrit
 	// (après les tout premiers clients de la ferme, pour ne pas cacher les premiers conseils)
 	if sc := gs.Place("ecole"); sc != nil && p.ID != "ecole" && gs.Place("ferme").Served >= 5 && sc.NeedsWelcome() {
-		return "Va accueillir les élèves à l'école (touche 2) !", V{}, false
+		return "Va accueillir les élèves à l'école (touche E) !", V{}, false
 	}
 	// près d'une amélioration au sol : on explique à quoi elle sert
 	for _, sp := range p.Spots {
@@ -898,6 +898,21 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 	}
 	x, y := g.panelFrame(dst, "Comment jouer", w, h)
 	g.langButton(dst, x+20, y-75)
+	// deux onglets : l'aide, les touches du clavier
+	for i, lbl := range []string{"Aide", "Touches"} {
+		i := i
+		col := uint32(0x8a9ab8)
+		if g.helpTab == i {
+			col = 0x5b8bd9
+		}
+		g.btn(dst, lbl, x+w/2-310+float64(i)*320, y+10, 300, 56, col, true, func() { g.helpTab = i })
+	}
+	y += 70
+	h -= 70
+	if g.helpTab == 1 {
+		g.drawKeysTab(dst, x, y, w, h)
+		return
+	}
 	if screenTipUseful() { // téléphone ou tablette, dans le navigateur : jouer en plein écran
 		g.btn(dst, "Plein écran", x+w-330, y-75, 230, 56, 0x2fa86b, true, func() {
 			g.closePanel()
@@ -915,7 +930,7 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 		"• À côté des bâtiments : « Niveau » (plus rapide) et « Stock + » (stocks plus grands).",
 		"• Chaque zone a ses ouvriers (case sous le champ). Les quais des camions : un drone par étal, ou toi.",
 		"• L'école (offerte) forme des élèves : chacun qui part te donne un point, à répartir dans tes lieux depuis la mairie.",
-		"• Zone grise réservée au joueur : hélicoptère vers les autres lieux (ou touches 1 à 9 et 0 : tes favoris, à choisir sur la carte ; Tab : carte de la ville), vestiaire (P), V : mairie, O : patrouilles, C : vidéosurveillance, I : caserne (incendies), H : historique (ou le kiosque à journaux).",
+		"• Zone grise réservée au joueur : hélicoptère vers les autres lieux, vestiaire (personnage), kiosque à journaux (historique). Sur ordinateur, tous les raccourcis du clavier sont dans l'onglet « Touches ».",
 		"• Tu n'arrives pas à te débarrasser de quelque chose ? Arrête-toi au compost, tout à droite.",
 		"• Supermarché, boulangerie, crèmerie, glacier (sur la carte) : chacun a son quai à la ferme, un camion y emmène les produits.",
 		"• La réputation (étoiles) monte avec les clients contents et attire du monde. B : tes badges.",
@@ -979,6 +994,46 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 	if g.helpPage < len(pages)-1 {
 		g.btn(dst, "Suite →", x+w/2-150, y+h-190, 300, 76, 0x5b8bd9, true, func() { g.helpPage++ })
 		return
+	}
+	g.btn(dst, "C'est parti !", x+w/2-150, y+h-190, 300, 76, 0x2fa86b, true, func() { g.closePanel() })
+}
+
+// keyRows : les raccourcis du clavier (onglet « Touches » de l'aide), touche → action.
+var keyRows = [][2]string{
+	{"Flèches, ZQSD, WASD", "Se déplacer (ou clic maintenu)"},
+	{"Molette, + et −", "Zoomer"},
+	{"Tab", "Carte de la ville"},
+	{"1 à 9, 0", "Lieux du haut de la carte (modifiables sur la carte)"},
+	{"E ou K", "Aller à l'école"},
+	{"R ou G", "Aller à la prison"},
+	{"C", "Commissariat : vidéosurveillance"},
+	{"O", "Commissariat : patrouilles"},
+	{"I ou F", "Caserne de pompiers"},
+	{"H", "Hôpital (bientôt)"},
+	{"J", "Historique (les 10 derniers événements)"},
+	{"V ou T", "Mairie : les points de l'école"},
+	{"P", "Personnage"},
+	{"B", "Badges"},
+	{"$", "Le comptable : le tableau des gains"},
+	{"? ou F1", "L'aide"},
+	{"M", "Couper le son"},
+	{"F11", "Plein écran ou fenêtre"},
+	{"Entrée", "Appuyer sur le bouton sous la main"},
+	{"Échap", "Fermer une fenêtre (ou quitter le jeu)"},
+}
+
+// drawKeysTab : les touches du clavier, sur deux colonnes.
+func (g *game) drawKeysTab(dst *ebiten.Image, x, y, w, h float64) {
+	half := (len(keyRows) + 1) / 2
+	cw := (w - 100) / 2
+	rowH := math.Min(64, (h-230)/float64(half))
+	for i, r := range keyRows {
+		cx := x + 40 + float64(i/half)*(cw+20)
+		ry := y + 20 + float64(i%half)*rowH
+		roundRect(dst, cx, ry, cw, rowH-8, 12, rgb(0xf1e6d2))
+		roundRect(dst, cx+8, ry+6, 190, rowH-20, 10, rgb(0x2b2140))
+		sayFit(dst, r[0], cx+103, ry+(rowH-8)/2, 19, true, 0, 176, rgb(0xffe066))
+		sayFit(dst, r[1], cx+215, ry+(rowH-8)/2, 19, false, -1, cw-230, rgb(0x3b2a10))
 	}
 	g.btn(dst, "C'est parti !", x+w/2-150, y+h-190, 300, 76, 0x2fa86b, true, func() { g.closePanel() })
 }
@@ -1312,10 +1367,18 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
 		}
-		if k := g.sim.FavKey(id); id != "" && k != "" { // sa touche de favori
+		k := ""
+		if id != "" {
+			k = g.sim.FavKey(id) // sa touche de favori
+		}
+		if fk, ok := FixedKeys[tl.id]; ok { // (les lieux du bas, la mairie, le personnage : leurs lettres)
+			k = fk
+		}
+		if k != "" {
 			by := y + th*160/236 - 46 // (juste au-dessus du nom, sous les étoiles)
-			roundRect(dst, x+8, by, 40, 40, 10, rgba(0x2b2140, 0.85))
-			say(dst, k, x+28, by+21, 24, true, 0, rgb(0xffe066))
+			kw := math.Max(40, textWidth(k, 24, true)+18)
+			roundRect(dst, x+8, by, kw, 40, 10, rgba(0x2b2140, 0.85))
+			say(dst, k, x+8+kw/2, by+21, 24, true, 0, rgb(0xffe066))
 		}
 		if vol := g.sim.Theft; vol != nil && (vol.Place == tl.place || vol.Place == tl.id) {
 			k := 0.5 + 0.5*math.Sin(g.t*6)

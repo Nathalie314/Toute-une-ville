@@ -105,6 +105,11 @@ func newSaveShots(dir, file string) *saveShots {
 				}, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
+		if os.Getenv("CAPKEYS") != "" { // CAPKEYS=1 : la carte (lettres des lieux) et l'onglet « Touches » de l'aide
+			s.queue = append(s.queue, func(g *game) string { g.goMap(); return "carte" },
+				func(g *game) string { g.helpTab = 1; g.openPanel(panelHelp); return "touches" },
+				func(g *game) string { g.helpTab = 0; return "aide" }, func(g *game) string { g.closePanel(); return "" })
+		}
 		if os.Getenv("CAPHIST") != "" { // CAPHIST=1 : un historique rempli, et sa fenêtre
 			now := time.Now().Unix()
 			g.sim.History = []sim.HistEntry{
