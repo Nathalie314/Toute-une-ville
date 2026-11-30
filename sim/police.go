@@ -597,11 +597,14 @@ func (g *Game) arrest(id string, n int, left float64) {
 	k := min(n, g.CellRoom())
 	if k <= 0 {
 		g.emit(Event{Kind: EvLevel, Place: id, Pos: at, Text: "La vidéosurveillance a repéré les voleurs, mais il n'y a pas de place en garde à vue : ils restent libres."})
+		g.hist(id, -1, tr.T("La vidéosurveillance a repéré les voleurs, mais il n'y a pas de place en garde à vue : ils restent libres."))
 		return
 	}
 	g.Custody = append(g.Custody, &Custody{N: k, Left: left})
 	g.Levels["commissariat.arrestations"] += k
-	g.emit(Event{Kind: EvLevel, Place: id, Pos: at, Text: tr.F("Grâce à la vidéosurveillance, {n} voleur(s) arrêté(s) en partant : garde à vue pendant 30 minutes.", "n", itoa(k))})
+	txt := tr.F("Grâce à la vidéosurveillance, {n} voleur(s) arrêté(s) en partant : garde à vue pendant 30 minutes.", "n", itoa(k))
+	g.emit(Event{Kind: EvLevel, Place: id, Pos: at, Text: txt})
+	g.hist(id, 1, txt)
 }
 
 // stepCustody : le temps de la garde à vue s'écoule ; au bout, les voleurs sont relâchés.
@@ -611,7 +614,9 @@ func (g *Game) stepCustody(dt float64) {
 		if c.Left -= dt; c.Left > 0 {
 			keep = append(keep, c)
 		} else {
-			g.emit(Event{Kind: EvLevel, Text: tr.F("Fin de la garde à vue : {n} voleur(s) relâché(s).", "n", itoa(c.N))})
+			txt := tr.F("Fin de la garde à vue : {n} voleur(s) relâché(s).", "n", itoa(c.N))
+			g.emit(Event{Kind: EvLevel, Text: txt})
+			g.hist("commissariat", 0, txt)
 		}
 	}
 	g.Custody = keep

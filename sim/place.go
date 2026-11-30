@@ -341,6 +341,7 @@ type Place struct {
 	salt           *Dredge // le râteau du marais salant (port)
 	boatsInit      bool
 	Vestiaire      Rect      // porte du vestiaire : on s'y arrête pour ouvrir la page « Personnage »
+	Kiosque        Rect      // devant le kiosque à journaux : on s'y arrête pour ouvrir l'historique
 	Parc           *Parc     // parc d'attractions : attractions, caisses, visiteurs
 	Crep           *Creperie // crêperie : tables, clients, serveurs
 	Pol            *Police   // commissariat : commissaire, lieutenants

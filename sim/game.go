@@ -146,6 +146,7 @@ type incomeRec struct {
 
 type Game struct {
 	Theft    *Theft                  // le vol en cours (événements)
+	History  []HistEntry             // les 10 derniers événements, le plus récent en premier (history.go)
 	Custody  []*Custody              // des voleurs en garde à vue (commissariat)
 	comingTo map[string]*[NItems]int // (palletRoom : ce qui arrive vers chaque lieu, recalculé à chaque pas)
 	comingT  float64

@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"ville/sim"
+	"ville/tr"
 )
 
 // Captures d'une vraie sauvegarde (développement) : CAPSAVE=fichier.json et
@@ -102,6 +104,18 @@ func newSaveShots(dir, file string) *saveShots {
 					return "caserne_menu"
 				}, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
 			}
+		}
+		if os.Getenv("CAPHIST") != "" { // CAPHIST=1 : un historique rempli, et sa fenêtre
+			now := time.Now().Unix()
+			g.sim.History = []sim.HistEntry{
+				{Unix: now - 30, Place: "boulangerie", Good: 1, Text: tr.F("Commande livrée : {qui} !", "qui", tr.T("la cantine de l'école")) + " — " + tr.F("Cadeau : {cadeau}", "cadeau", "formations ×2 (5 min)")},
+				{Unix: now - 700, Place: "boucherie", Good: 1, Text: tr.F("Grâce à la vidéosurveillance, {n} voleur(s) arrêté(s) en partant : garde à vue pendant 30 minutes.", "n", "5")},
+				{Unix: now - 720, Place: "boucherie", Good: -1, Text: tr.F("Des voleurs ont attaqué {lieu} : {prix} volés.", "lieu", "la boucherie", "prix", money(52859))},
+				{Unix: now - 3000, Place: "creperie", Good: -1, Text: tr.F("L'incendie {delieu} est éteint : les pompiers ont sauvé {n} élément(s) sur {m}. Tout le reste est détruit.", "delieu", "de la crêperie", "n", "3", "m", "31")},
+				{Unix: now - 5000, Place: "commissariat", Text: tr.F("Fin de la garde à vue : {n} voleur(s) relâché(s).", "n", "5")},
+				{Unix: now - 9000, Place: "prison", Good: 1, Text: tr.F("Un prisonnier sort réinséré ({r} points de récidive) : un voleur de moins en ville !", "r", "0")},
+			}
+			s.queue = append(s.queue, func(g *game) string { g.openPanel(panelHistory); return "historique" }, func(g *game) string { g.closePanel(); return "" })
 		}
 		if os.Getenv("CAPPRIS") != "" { // CAPPRIS=1 : une prison bien équipée, avec des détenus
 			lv := g.sim.Levels

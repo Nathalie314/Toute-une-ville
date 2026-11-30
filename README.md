@@ -45,6 +45,7 @@ La partie est enregistrée automatiquement, dans un fichier à côté du jeu (`T
 | O | Patrouilles (commissariat) |
 | C | Vidéosurveillance (commissariat) |
 | I | Caserne de pompiers (incendies) |
+| H | Historique : les 10 derniers événements (aussi au kiosque à journaux de ta zone) |
 | $ | Gestion de l'argent (tableau des gains) |
 | Échap | Quitter le jeu (la partie est enregistrée) |
 | M | Couper le son (les boutons du son coupent aussi séparément les sons du jeu, le téléphone, la musique) |
@@ -143,6 +144,7 @@ Your game is saved automatically, in a file next to the game (`ToutUneVille_sauv
 | O | Patrols (police station) |
 | C | CCTV (police station) |
 | I | Fire station (fires) |
+| H | History: the last 10 events (also at the newsstand in your area) |
 | $ | Money management (earnings table) |
 | Esc | Quit the game (your game is saved) |
 | M | Mute (the sound buttons can also mute the game sounds, the phone, the music separately) |

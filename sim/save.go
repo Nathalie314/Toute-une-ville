@@ -25,6 +25,7 @@ type Save struct {
 	Garde    []GardeSave       `json:",omitempty"` // les voleurs en garde à vue (commissariat)
 	Prison   *PrisonSave       `json:",omitempty"` // la prison : ses détenus, ses fourgons en route
 	Favoris  map[string]string `json:",omitempty"` // touches 1 à 9 et 0 → lieu
+	Histo    []HistEntry       `json:",omitempty"` // les 10 derniers événements (history.go)
 }
 
 type PlaceSave struct {
@@ -49,7 +50,7 @@ type PlaceSave struct {
 
 func (g *Game) Snapshot(unix int64) *Save {
 	s := &Save{Version: SaveVersion, Money: g.Money, Levels: g.Levels, Outfit: g.Outfit, Owned: g.Owned, Stats: g.Stats,
-		Rate: g.RateOffline(), Unix: unix, Places: map[string]*PlaceSave{}, Badges: g.Badges, Commande: g.Order, Cadeau: g.Boost, Favoris: g.Fav, Vol: g.theftSave(), Garde: g.custodySave(), Prison: g.prisonSave()}
+		Rate: g.RateOffline(), Unix: unix, Places: map[string]*PlaceSave{}, Badges: g.Badges, Commande: g.Order, Cadeau: g.Boost, Favoris: g.Fav, Vol: g.theftSave(), Garde: g.custodySave(), Prison: g.prisonSave(), Histo: g.History}
 	for _, p := range g.Places {
 		ps := &PlaceSave{Paid: map[string]float64{}, Stock: map[string]int{}, Pile: map[string]int{}, Buf: map[string][]int{}, Pousses: map[string]int{}, PoussePaye: map[string]float64{}, NiveauPaye: map[string]float64{}, StockPaye: map[string]float64{}, CasePaye: map[string]float64{}}
 		// les montants payés sont écrits sans le coefficient du lieu (prices.go) :
@@ -424,6 +425,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		g.Levels["migr.depart"] = 1
 	}
 	g.Custody = nil
+	g.History = s.Histo
 	g.prisonRestore(s.Prison)
 	for _, c := range s.Garde { // (le commissariat ne fonctionne pas jeu fermé : la garde à vue reprend où elle en était)
 		left := c.Reste

@@ -106,6 +106,11 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelPolice)
 		return
 	}
+	// H : l'historique (les 10 derniers événements), de partout
+	if inpututil.IsKeyJustPressed(ebiten.KeyH) {
+		g.openPanel(panelHistory)
+		return
+	}
 	// I : la caserne (comme Incendie), de partout, dès que le commandant est là
 	if inpututil.IsKeyJustPressed(ebiten.KeyI) {
 		if cas := g.sim.Place("caserne"); cas == nil || !cas.Owned || !g.sim.HasCommander() {
@@ -130,6 +135,15 @@ func (g *game) updateBus(dt float64) {
 		}
 	} else {
 		g.vestDone = false
+	}
+	// kiosque à journaux : l'historique (une fois par passage)
+	if p.Kiosque.W > 0 && p.Kiosque.Has(pl.Pos) {
+		if !pl.Moving && !g.kioskDone {
+			g.kioskDone = true
+			g.openPanel(panelHistory)
+		}
+	} else {
+		g.kioskDone = false
 	}
 	for _, d := range g.busDests(p) {
 		if d.zone.Has(pl.Pos) && !pl.Moving && !d.here {

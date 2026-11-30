@@ -61,6 +61,7 @@ const (
 	panelPoliceTuto
 	panelPrison  // la prison : les améliorations (points d'école)
 	panelCaserne // la caserne : la prévention (PPI), les camions
+	panelHistory // l'historique : les 10 derniers événements (touche H, kiosque à journaux)
 )
 
 type button struct {
@@ -117,6 +118,7 @@ type game struct {
 	refusedWhat          string
 	busT                 float64   // attente sur un téléporteur de l'hélicoptère
 	vestDone             bool      // la page « Personnage » s'est ouverte au vestiaire (on attend qu'il en sorte)
+	kioskDone            bool      // l'historique s'est ouvert au kiosque à journaux (on attend qu'il en sorte)
 	hand                 handState // la main (menus au clavier)
 	panelBtn0            int       // premier bouton de la fenêtre ouverte
 	lastPay              float64
@@ -264,7 +266,7 @@ func (g *game) input(dt float64) {
 		if inpututil.IsKeyJustPressed(ebiten.KeyB) {
 			g.openPanel(panelBadges)
 		}
-		if inpututil.IsKeyJustPressed(ebiten.KeyH) || inpututil.IsKeyJustPressed(ebiten.KeyF1) {
+		if inpututil.IsKeyJustPressed(ebiten.KeyF1) { // (H : l'historique)
 			g.openHelp()
 		}
 		// zoom : molette, ou + et - au clavier
@@ -444,6 +446,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawWelcome(dst)
 	case panelHelp:
 		g.drawHelp(dst)
+	case panelHistory:
+		g.drawHistoryPanel(dst)
 	case panelPlaceHelp:
 		g.drawPlaceHelp(dst)
 	case panelQuit:
