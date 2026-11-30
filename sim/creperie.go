@@ -628,7 +628,12 @@ func (p *Place) stepCreperie(dt float64, active bool) {
 		}
 	}
 	cp.Groups = alive
+	burning := p.Burning()
 	for _, w := range cp.Waiters {
+		if burning { // (un incendie : ils fuient au vestiaire)
+			p.hideWorker(w.A, dt)
+			continue
+		}
 		if robbed {
 			w.A.Moving = false
 			continue
