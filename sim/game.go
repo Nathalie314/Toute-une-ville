@@ -101,8 +101,14 @@ func (u *Upgrade) Cost(lvl int) float64 {
 	if CostMult != nil {
 		c = math.Round(c * CostMult(u.Key))
 	}
+	if InsureMult != nil {
+		c = math.Round(c * InsureMult(u.Key, lvl))
+	}
 	return c
 }
+
+// InsureMult : l'assurance incendie (racheter un niveau qui a brûlé coûte moins cher) ; nil : 1.
+var InsureMult func(key string, lvl int) float64
 
 // CostScale : coefficient des prix selon le rang du lieu de l'amélioration sur la carte.
 var CostScale func(key string) float64
@@ -219,6 +225,7 @@ func NewGame() *Game {
 	// les rayons du supermarché (d'après les prix de base des lieux d'origine : le
 	// supermarché garde ses prix), puis les prix selon le rang du lieu sur la carte
 	g.fixRayonCosts()
+	InsureMult = g.insureMult
 	CostScale = g.keyScale
 	PtsMult = g.ptsMult
 	g.applyMapPrices()

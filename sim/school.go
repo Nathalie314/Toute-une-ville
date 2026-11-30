@@ -782,8 +782,9 @@ type PointKind struct {
 // TypeOfLevel : type de point d'un niveau (onglet).
 func TypeOfLevel(l int) string { return PointTypes[l] }
 
-func pctVal(n int) string   { return "+" + itoa(n) + " %" }
-func per10Val(n int) string { return "+" + itoa(n/10) + " objet(s)" }
+func pctVal(n int) string    { return "+" + itoa(n) + " %" }
+func insureVal(n int) string { return tr.F("−{p} % au rachat", "p", itoa(min(n, InsureMax))) }
+func per10Val(n int) string  { return "+" + itoa(n/10) + " objet(s)" }
 
 // animalIDs : bâtiments à animaux (Soigneurs) ; les autres machines de la ferme sont pour les mécaniciens.
 var animalIDs = map[string]bool{"poulailler": true, "mare": true, "etable": true, "chevrerie": true, "bergerie": true, "porcherie": true, "ruche": true}
@@ -820,8 +821,17 @@ func (p *Place) PointKinds() []PointKind {
 		}
 		ks = append(ks, k)
 	}
+	// lycée : l'assurance incendie, dans les lieux qui peuvent brûler (90 points au plus : −90 %)
+	insure := func() {
+		if _, hot := hotIDs[p.ID]; hot {
+			add("pts_assurance", "comptable", "Assurance incendie", "Rachat après un incendie",
+				"Racheter ce qui a brûlé coûte moins cher (−1 % par point, −90 % au plus).", insureVal)
+			ks[len(ks)-1].Max = InsureMax
+		}
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
+		insure()
 		return ks
 	}
 	// primaire
@@ -934,6 +944,7 @@ func (p *Place) PointKinds() []PointKind {
 		add("pts_comptable", "comptable", "Comptables", "Gains", "Les ventes rapportent plus (+1 % par point).", pctVal)
 	}
 	// (« Négociation » ne s'achète plus : inutile une fois tout acheté ; les points déjà placés comptent toujours)
+	insure()
 	if p.hasOrders() {
 		add("pts_logist", "comptable", "Logistique", "Commandes", "Plus de temps pour livrer les commandes (+1 % par point).", pctVal)
 	}

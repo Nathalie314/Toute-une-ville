@@ -85,6 +85,54 @@ func (p *Place) Burning() bool {
 	return th != nil && th.Fire
 }
 
+// L'ASSURANCE INCENDIE (30/11, demande ; à la place de « Négociation » pour les lieux qui
+// peuvent brûler). Des points du lycée placés dans le lieu (pts_assurance, 90 au plus) : racheter
+// ce qui a brûlé coûte 1 % de moins par point. À l'incendie, on note ce qui est perdu, dans Levels
+// (sauvegardé) : « assur.<clé> » = le niveau qu'avait l'amélioration (employés, étals, drones,
+// niveaux et stocks des machines…), « assurm.<lieu>.<déblocage> » = 1 pour une machine détruite.
+// La réduction s'applique au rachat de ces niveaux-là (Upgrade.Cost) ; pour une machine, l'assurance
+// en paie d'avance une part (Paid), même si les points sont placés après l'incendie.
+const InsureMax = 90
+
+// Insurance : la réduction de l'assurance incendie dans ce lieu (0 à 0,9).
+func (g *Game) Insurance(id string) float64 {
+	return float64(min(g.Levels[id+".pts_assurance"], InsureMax)) / 100
+}
+
+// insureMult : le prix d'un niveau d'amélioration, s'il a brûlé (assurance incendie).
+func (g *Game) insureMult(key string, lvl int) float64 {
+	if lvl < g.Levels["assur."+key] {
+		id, _, _ := strings.Cut(key, ".")
+		return 1 - g.Insurance(id)
+	}
+	return 1
+}
+
+// insureLost : note ce que l'incendie fait perdre (avant de l'effacer).
+func (g *Game) insureLost(key string, before int) {
+	if before > g.Levels["assur."+key] {
+		g.Levels["assur."+key] = before
+	}
+}
+
+// stepInsurance : les machines détruites : l'assurance en paie d'avance sa part (et on oublie
+// celles qui sont rachetées).
+func (p *Place) stepInsurance() {
+	g := p.g
+	f := g.Insurance(p.ID)
+	for _, u := range p.Unlocks {
+		k := "assurm." + p.ID + "." + u.ID
+		if g.Levels[k] == 0 {
+			continue
+		}
+		if u.Done {
+			delete(g.Levels, k)
+			continue
+		}
+		u.Paid = math.Max(u.Paid, math.Round(u.Cost*f))
+	}
+}
+
 // PPIOf : la prévention placée sur ce lieu.
 func (g *Game) PPIOf(id string) int { return g.Levels["caserne.ppi_"+id] }
 
@@ -280,6 +328,7 @@ func (g *Game) burn(p *Place) {
 		if u == nil {
 			continue
 		}
+		g.insureLost(u.Key, g.Levels[u.Key])
 		g.Levels[u.Key] = keepStaff[u.Key]
 		if g.Levels[u.Key] == 0 {
 			delete(g.Levels, u.Key)
@@ -292,6 +341,7 @@ func (g *Game) burn(p *Place) {
 		if u.Done && !keepObj[u] {
 			u.Done, u.Paid = false, 0
 			gone[u.ID] = true
+			g.Levels["assurm."+p.ID+"."+u.ID] = 1
 		}
 	}
 	for _, s := range p.Stations {
@@ -307,10 +357,14 @@ func (g *Game) burn(p *Place) {
 		}
 		if s.Unlock == "" || gone[s.Unlock] { // (et son niveau, son stock agrandi)
 			if s.Upgradable() {
-				delete(g.Levels, p.StationUpgrade(s).Key)
+				k := p.StationUpgrade(s).Key
+				g.insureLost(k, g.Levels[k])
+				delete(g.Levels, k)
 			}
 			if s.Stockable() {
-				delete(g.Levels, p.StockUpgrade(s).Key)
+				k := p.StockUpgrade(s).Key
+				g.insureLost(k, g.Levels[k])
+				delete(g.Levels, k)
 			}
 			s.LvlPaid, s.StkPaid = 0, 0
 		}

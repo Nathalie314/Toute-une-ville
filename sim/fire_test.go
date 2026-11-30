@@ -1,6 +1,9 @@
 package sim
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 // TestIncendie : zones chaudes, prévention, ce que sauvent les camions, le lieu remis à zéro.
 func TestIncendie(t *testing.T) {
@@ -148,5 +151,49 @@ func TestIncendieCaissiereFuit(t *testing.T) {
 	r := b.Registers()[0]
 	if r.Cashier == nil || r.Cashier.Hidden || r.Cashier.Pos != r.Spot {
 		t.Fatal("la caissière sauvée n'est pas revenue à sa caisse")
+	}
+}
+
+// L'assurance incendie : racheter ce qui a brûlé coûte moins cher (même avec des points placés après).
+func TestIncendieAssurance(t *testing.T) {
+	g := NewGame()
+	b := g.Place("boulangerie")
+	b.Owned = true
+	var four *Unlock
+	for _, u := range b.Unlocks {
+		if u.ID == "brioches" {
+			four = u
+			b.complete(u)
+		}
+	}
+	var etals *Upgrade
+	for _, u := range b.PlaceUpgrades() {
+		if u.Key == "boulangerie.etals" {
+			etals = u
+		}
+	}
+	plein0, plein2 := etals.Cost(0), etals.Cost(2)
+	g.Levels["boulangerie.etals"] = 3
+	g.burn(b) // (aucun camion : tout brûle)
+	if four.Done || g.Levels["boulangerie.etals"] != 0 {
+		t.Fatal("l'incendie n'a rien détruit")
+	}
+	if etals.Cost(0) != plein0 {
+		t.Fatal("réduction sans assurance")
+	}
+	g.Levels["boulangerie.pts_assurance"] = 50 // (placés après l'incendie)
+	g.Step(1.0 / 30)
+	if c := etals.Cost(2); math.Abs(c-plein2/2) > plein2*0.02 {
+		t.Fatalf("étals niveau 3 : %v au lieu de %v", c, plein2/2)
+	}
+	if c := etals.Cost(3); c < plein2 {
+		t.Fatal("un niveau jamais acheté ne doit pas être réduit")
+	}
+	if math.Abs(four.Paid-four.Cost/2) > four.Cost*0.02 {
+		t.Fatalf("machine : l'assurance a payé %v sur %v", four.Paid, four.Cost)
+	}
+	g.Levels["boulangerie.pts_assurance"] = 500
+	if g.Insurance("boulangerie") != 0.9 {
+		t.Fatal("assurance au-delà de 90 %")
 	}
 }

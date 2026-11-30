@@ -472,6 +472,9 @@ func (p *Place) step(dt float64, active bool) {
 	// (un incendie : elle fuit au vestiaire, comme les autres employés ; devant des voleurs, elle
 	// reste et lève les bras)
 	burning := p.Burning()
+	if _, hot := hotIDs[p.ID]; hot {
+		p.stepInsurance() // (l'assurance incendie paie d'avance sa part des machines détruites)
+	}
 	for _, r := range p.Registers() {
 		if c := r.Cashier; c != nil && burning {
 			p.hideWorker(c, dt)
