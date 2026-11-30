@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -254,6 +255,20 @@ func (g *game) caserneHUD(dst *ebiten.Image) {
 	}
 }
 
+// pct1 : un risque en pour cent, au dixième près (0,991 → « 99,1 » ; 0,99 → « 99 »).
+// (Demande : 9 PPI affichaient 99 %, arrondi, alors qu'il faut 10 PPI pour 1 % : c'est 99,1 %.)
+func pct1(v float64) string {
+	t := int(math.Round(v * 1000))
+	if t%10 == 0 {
+		return itoa(t / 10)
+	}
+	sep := ","
+	if tr.English() {
+		sep = "."
+	}
+	return itoa(t/10) + sep + itoa(t%10)
+}
+
 // ppiSpeedLines : la vitesse des PPI, et le calcul en toutes lettres (demande : être transparent ;
 // ce qu'apporte un chargé de plus, ou des points d'université).
 func (g *game) ppiSpeedLines() []string {
@@ -307,7 +322,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 		}
 		tr.Seen(txt)
 		sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
-		say(dst, "Chaque lieu commence à 100 % de risque : 10 PPI le baissent de 1 % (10 % au moins).", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
+		say(dst, "Chaque lieu commence à 100 % de risque : chaque PPI le baisse de 0,1 % (10 PPI : 1 % ; 10 % au moins).", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
 		// la vitesse des PPI et son calcul
 		yy := y + 66
 		for _, l := range g.ppiSpeedLines() {
@@ -329,8 +344,11 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 			i++
 			roundRect(dst, x+30, ry, w-60, 80, 16, rgb(0xf1e6d2))
 			say(dst, mapNames[id], x+60, ry+26, 22, true, -1, rgb(0x2b3a5a))
-			risk := int(math.Round(100 * gs.FireRisk(id)))
-			sub := tr.F("Risque d'incendie : {p} % ({z} zone(s) chaude(s), {n} PPI)", "p", itoa(risk), "z", itoa(gs.HotZones(id)), "n", itoa(gs.PPIOf(id)))
+			// (demande : le joueur a le droit de savoir, lieu par lieu, ce qu'un incendie détruirait)
+			el := tr.F("{n} éléments sur {m} (les camions en sauvent {s})", "n", itoa(gs.FireElems(id)), "m", itoa(gs.FireElemsMax(id)), "s", itoa(min(gs.SaveCapacity(), gs.FireElems(id))))
+			tr.Seen(el)
+			say(dst, el, x+330, ry+26, 17, true, -1, rgb(0x8a3a2a))
+			sub := tr.F("Risque d'incendie : {p} % ({z} zone(s) chaude(s), {n} PPI)", "p", pct1(gs.FireRisk(id)), "z", itoa(gs.HotZones(id)), "n", itoa(gs.PPIOf(id)))
 			tr.Seen(sub)
 			say(dst, sub, x+60, ry+58, 17, false, -1, rgb(0x5a4a3a))
 			for j, n := range []int{10, 100} {
@@ -352,6 +370,19 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	tr.Seen(txt)
 	sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
 	say(dst, "D'abord la caissière, puis les employés, puis les objets du plus cher au moins cher.", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
+	// les éléments de chaque lieu à risque (aujourd'hui / tout acheté)
+	var parts []string
+	for _, id := range sim.HotPlaces() {
+		if q := gs.Place(id); q != nil && q.Owned {
+			parts = append(parts, tr.F("{lieu} {n}/{m}", "lieu", tr.T(mapNames[id]), "n", itoa(gs.FireElems(id)), "m", itoa(gs.FireElemsMax(id))))
+		}
+	}
+	if len(parts) > 0 {
+		el := tr.T("Éléments par lieu (aujourd'hui / tout acheté) :") + " " + strings.Join(parts, " · ")
+		tr.Seen(el)
+		sayFit(dst, el, x+w/2, y+62, 17, true, 0, w-60, rgb(0x8a3a2a))
+	}
+	y += 20
 	for k := 1; k <= sim.CasTruckN; k++ {
 		k := k
 		ry := y + 80 + float64(k-1)*110

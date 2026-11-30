@@ -94,6 +94,7 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			lv["pts.ppi"] = 35
 			lv["caserne.pts_prevention"] = 25
+			lv["caserne.ppi_boulangerie"] = 9
 			if v == "2" {
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(g.sim.Place("caserne"))

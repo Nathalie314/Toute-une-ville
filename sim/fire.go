@@ -207,19 +207,33 @@ func (p *Place) fireElems() []fireElem {
 func (g *Game) MaxFireElems() int {
 	best := 0
 	for _, id := range HotPlaces() {
-		p := g.Place(id)
-		if p == nil {
-			continue
-		}
-		n := len(p.Unlocks)
-		for _, sp := range p.Spots {
-			if u := p.SpotUpgrade(sp); u != nil && staffKey(sp.ID) {
-				n += u.Max
-			}
-		}
-		best = max(best, n)
+		best = max(best, g.FireElemsMax(id))
 	}
 	return best
+}
+
+// FireElemsMax : les éléments d'un lieu quand tout y est acheté (employés et déblocages).
+func (g *Game) FireElemsMax(id string) int {
+	p := g.Place(id)
+	if p == nil {
+		return 0
+	}
+	n := len(p.Unlocks)
+	for _, sp := range p.Spots {
+		if u := p.SpotUpgrade(sp); u != nil && staffKey(sp.ID) {
+			n += u.Max
+		}
+	}
+	return n
+}
+
+// FireElems : les éléments qu'un lieu a aujourd'hui (ce qu'un incendie détruirait, ce que les
+// camions peuvent sauver : caissière, employés, puis objets du plus cher au moins cher).
+func (g *Game) FireElems(id string) int {
+	if p := g.Place(id); p != nil {
+		return len(p.fireElems())
+	}
+	return 0
 }
 
 // TruckLvlMax : les améliorations au plus d'un camion.
