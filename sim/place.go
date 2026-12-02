@@ -690,11 +690,29 @@ func (p *Place) agentSpeed(a *Agent) float64 {
 	g := p.g
 	if a.Kind == PlayerAgent {
 		if p.ID == "parc" {
+			if p.onBuyZone(a.Pos) {
+				return 250 * g.playerSpeedF() // (2/12, demande : il freine sur une case d'achat, qu'on visait mal à pleine vitesse)
+			}
 			return 600 * g.playerSpeedF() // (au parc, immense, le joueur roule en trottinette)
 		}
 		return 300 * g.playerSpeedF()
 	}
 	return 170 * (1 + 0.15*float64(g.Levels[p.key("vitesse")])) * (1 + p.ptsF("pts_ent_vit")) * p.whistleBoost(a)
+}
+
+// onBuyZone : le point est sur une case d'achat visible (amélioration ou déblocage pas encore fini).
+func (p *Place) onBuyZone(at V) bool {
+	for _, sp := range p.Spots {
+		if sp.Zone.Has(at) && p.SpotVisible(sp) {
+			return true
+		}
+	}
+	for _, u := range p.Unlocks {
+		if !u.Done && u.Zone.Has(at) && p.Visible(u) {
+			return true
+		}
+	}
+	return false
 }
 
 // interact fait un échange (au plus) toutes les quelques fractions de seconde.

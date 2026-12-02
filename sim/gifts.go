@@ -25,6 +25,15 @@ type Boost struct {
 	Mult  int `json:",omitempty"` // ×2 (×4 en livraison express ; 0 : ×2)
 }
 
+// giftPtsKey : les points du collège qui allongent les cadeaux des commandes de ce lieu. À la
+// crêperie, « Réclame » fait venir plus de clients : ses cadeaux ont leurs propres points (2/12).
+func giftPtsKey(p *Place) string {
+	if p.Crep != nil {
+		return "pts_cadeaux"
+	}
+	return "pts_reclame"
+}
+
 // giftOf : le cadeau qu'offre cette personne pour une commande livrée à « at ».
 func giftOf(who string) string {
 	switch who {
@@ -59,7 +68,7 @@ func giftOf(who string) string {
 // collège) fait venir plus souvent une personne au cadeau spécial.
 func (g *Game) orderPerson(at string) string {
 	who := g.orderPerson0()
-	if p := g.Place(at); p != nil && giftOf(who) == "ventes" && g.rng.Float64() < math.Min(0.5, p.ptsF("pts_reclame")/2) {
+	if p := g.Place(at); p != nil && giftOf(who) == "ventes" && g.rng.Float64() < math.Min(0.5, p.ptsF(giftPtsKey(p))/2) {
 		for i := 0; i < 40; i++ { // (on retire jusqu'à tomber sur quelqu'un de spécial)
 			if w := g.orderPerson0(); giftOf(w) != "ventes" {
 				return w

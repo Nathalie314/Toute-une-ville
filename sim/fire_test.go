@@ -197,3 +197,24 @@ func TestIncendieAssurance(t *testing.T) {
 		t.Fatal("assurance au-delà de 90 %")
 	}
 }
+
+// Le parking de la crêperie ne brûle pas (il est dehors).
+func TestIncendieParking(t *testing.T) {
+	g := NewGame()
+	c := g.Place("creperie")
+	c.Owned = true
+	g.Levels["creperie.parking"] = 3
+	g.burn(c)
+	if g.Levels["creperie.parking"] != 3 {
+		t.Fatalf("parking après l'incendie : %d", g.Levels["creperie.parking"])
+	}
+	found := false
+	for _, k := range c.PointKinds() {
+		if k.Key == "pts_cadeaux" && k.Type == "marketing" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("pas de « Cadeaux » dans les points du collège de la crêperie")
+	}
+}

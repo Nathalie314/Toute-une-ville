@@ -1469,6 +1469,7 @@ func (p *Place) crepPointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_chef_suc_rent", "ouvrier", "Chefs des crêpes sucrées", "Rentabilité", "Chaque crêpe sucrée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	// collège : plus de clients à la fois ; les absences (comme partout)
 	add("pts_reclame", "marketing", "Réclame", "Clients", "Plus de tables de clients à la fois (+1 % par point) : attention à ne pas les faire trop attendre.", pctVal)
+	add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes de la crêperie durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
 	// (la crêperie n'est ouverte que quand on joue : pas de « Clients fidèles », mais des clients plus patients)
 	add("pts_bonheur", "marketing", "Clients heureux", "Bonheur", "La jauge de bonheur des clients baisse moins vite (-0,5 % par point).",
 		func(n int) string { return "-" + itoa(n/2) + " %" })
