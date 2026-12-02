@@ -294,12 +294,33 @@ type Parc struct {
 	// StandSales : ventes des stands (badges)
 	StandSales int
 	cars       map[*Vehicle]int // visiteurs pas encore revenus à chaque voiture
+	Bays       []*PSpot         // le parking des autocars (sa propre aire, à gauche du parking)
+	Buses      int              // autocars arrivés (badges, statistiques)
 }
+
+// LES AUTOCARS (2/12, demande : les caisses 5 à 10 ne servaient à rien, les voitures arrivaient
+// trop lentement pour les remplir). De temps en temps, un car dépose 20 à 40 visiteurs d'un coup :
+// la file des caisses explose, et chaque caisse en plus raccourcit l'attente (qui fait perdre de
+// la joie). Les cars comptent dans la limite de visiteurs du parc : il en vient un seulement s'il
+// reste de la place pour tout le groupe, et une aire libre sur leur parking (3 aires).
+const (
+	ParcBusN    = 3
+	ParcBusY    = roadY + 245 // l'aire des cars : une contre-allée le long de la route
+	parcBusX0   = 2700.0      // centre de la première aire
+	ParcBusStep = 520.0
+	ParcBusLen  = 380.0
+)
+
+// ParcBusBay : le centre de l'aire n° i.
+func ParcBusBay(i int) V { return V{parcBusX0 + float64(i)*ParcBusStep, ParcBusY} }
 
 func newParc(g *Game) *Place {
 	p := &Place{ID: "parc", Name: "Le parc d'attractions", W: ParcW, H: ParcH, Top: ParcTop, g: g, rng: rand.New(rand.NewSource(77)), Rep: 3, Price: 1, SellMult: 1}
 	p.Parc = &Parc{cars: map[*Vehicle]int{}}
 	pc := p.Parc
+	for i := 0; i < ParcBusN; i++ {
+		pc.Bays = append(pc.Bays, &PSpot{Pos: ParcBusBay(i), Aisle: ParcAisles[0]}) // (à pied : par la première allée)
+	}
 	p.Gate = V{ParcAvX, roadY + 40}
 	p.SpawnL, p.SpawnR = V{-250, laneE}, V{ParcW + 250, laneW}
 	k := p.key
@@ -552,6 +573,9 @@ const (
 	parcJoyStart = 60.0
 	parcJoyWait  = 6.0 // jauge perdue par minute d'attente
 	parcJoyNext  = 75.0
+	// ParcPatience : au-delà de 3 minutes d'attente prévue, un visiteur renonce à une attraction
+	// (la première, payée à l'entrée, il la fait quand même).
+	ParcPatience = 180.0
 )
 
 func (p *Place) stepParc(dt float64, active bool) {
@@ -569,9 +593,13 @@ func (p *Place) stepParc(dt float64, active bool) {
 		p.spawnT = math.Max(p.spawnT, 1)
 	}
 	if p.spawnT <= 0 {
-		p.spawnT = 1.2 + 1.6*p.rand()
+		// (2/12 : les voitures arrivent plus vite avec la réputation et la réclame, comme le parc
+		// attire plus de monde ; avant, le rythme était fixe et trois caisses suffisaient toujours)
+		p.spawnT = (1.2 + 1.6*p.rand()) / p.parcPull()
 		if p.ParcSeats() > 0 && len(pc.Visitors) < p.ParcTarget() {
-			p.parcSpawn()
+			if !p.parcBus() {
+				p.parcSpawn()
+			}
 		}
 	}
 	for _, r := range pc.Regs {
@@ -618,6 +646,49 @@ func (p *Place) parcStaff() {
 			g.emit(Event{Kind: EvHire, Pos: b.C()})
 		}
 	}
+}
+
+// parcPull : l'attrait du parc (réputation et réclame) : les voitures arrivent d'autant plus vite.
+func (p *Place) parcPull() float64 {
+	return (1 + (p.Rep-1)/4) * (1 + p.ptsF("pts_reclame"))
+}
+
+// parcBus : peut-être un autocar (20 à 40 visiteurs), s'il reste de la place pour tout le groupe
+// et une aire libre. Plus le parc attire, plus ils viennent souvent.
+func (p *Place) parcBus() bool {
+	pc := p.Parc
+	if p.rand() > 0.04*p.parcPull() {
+		return false
+	}
+	n := 20 + p.rng.Intn(21)
+	if len(pc.Visitors)+n > p.ParcTarget() {
+		return false
+	}
+	var bay *PSpot
+	for _, b := range pc.Bays {
+		if !b.used {
+			bay = b
+			break
+		}
+	}
+	if bay == nil {
+		return false
+	}
+	bay.used = true
+	pc.Buses++
+	veh := &Vehicle{Kind: VBus, Look: p.rng.Intn(1 << 20), Rider: true, spot: bay, speed: 260}
+	veh.Pos = V{-450, laneE}
+	// il se range sur son aire (en biais, depuis la voie la plus proche), sans gêner les autres aires
+	veh.path = []V{{bay.Pos.X - 420, laneE}, {bay.Pos.X - 120, ParcBusY}, bay.Pos}
+	veh.Dir = V{1, 0}
+	p.Vehicles = append(p.Vehicles, veh)
+	pc.cars[veh] = n
+	for i := 0; i < n; i++ {
+		v := &Visitor{Pos: bay.Pos, Look: p.rng.Intn(1 << 20), Joy: parcJoyStart, State: vCar, veh: veh}
+		v.exitT = 0.4 + float64(i)*0.35 // (ils descendent l'un après l'autre)
+		pc.Visitors = append(pc.Visitors, v)
+	}
+	return true
 }
 
 // parcSpawn : une voiture arrive (1 à 4 visiteurs) ; sans place, elle repart.
@@ -727,6 +798,10 @@ func (p *Place) stepVisitor(v *Visitor, dt float64) {
 			v.State = vRegQ
 		}
 	case vRegQ:
+		// (2/12 : l'attente aux caisses fait perdre de la joie, comme dans les files des attractions)
+		if v.reg != nil && len(v.reg.Queue) > 0 && v.reg.Queue[0] != v {
+			v.Joy = math.Max(0, v.Joy-parcJoyWait*dt/60*math.Max(0, 1-p.ptsF("pts_bonheur")/2))
+		}
 		// il avance dans la file (sa place est donnée par son rang)
 		for i, o := range v.reg.Queue {
 			if o == v {
@@ -855,7 +930,11 @@ func (p *Place) parcNext(v *Visitor, from V, after *Ride) {
 			}
 			// attente estimée : la file, au rythme de l'attraction, plus le trajet
 			per := p.RideTime(r) + 8
-			wait := float64(len(r.Queue))/float64(max(1, p.RideSeats(r)))*per + from.Dist(r.Entrance())/(parcWalk*1.5)
+			queue := float64(len(r.Queue)) / float64(max(1, p.RideSeats(r))) * per
+			if after != nil && queue > ParcPatience {
+				continue // (2/12 : trop d'attente, il y renonce ; avant, tout le parc s'entassait devant la dernière attraction)
+			}
+			wait := queue + from.Dist(r.Entrance())/(parcWalk*1.5)
 			if !p.RideManned(r) {
 				wait += 120
 			}
@@ -894,6 +973,10 @@ func (p *Place) parcFromPlace(from V) []V {
 func (p *Place) parcDepart(veh *Vehicle) {
 	veh.State, veh.Rider = 2, true
 	s := veh.spot
+	if veh.Kind == VBus { // (il repart en avant, rejoint la voie, s'en va vers la droite)
+		veh.path = []V{{s.Pos.X + 160, ParcBusY}, {s.Pos.X + 460, laneE}, {ParcW + 450, laneE}}
+		return
+	}
 	ex := p.ParcExitX()
 	veh.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}, {ex, laneE}, {ParcW + 300, laneE}}
 }
@@ -1027,6 +1110,7 @@ type ParcVisitorSave struct {
 	Done, Shopped uint32
 	Trott         bool
 	Pos           V
+	Bus           bool `json:",omitempty"` // venu en autocar
 }
 
 // saveVisitors : les visiteurs déjà entrés (ceux qui arrivent ou repartent ne sont pas gardés).
@@ -1043,7 +1127,7 @@ func (p *Place) saveVisitors() []ParcVisitorSave {
 			cars[v.veh] = c
 		}
 		out = append(out, ParcVisitorSave{Car: c, Look: v.Look, Holding: v.Holding, Joy: v.Joy, HoldT: v.HoldT,
-			Done: v.done, Shopped: v.shopped, Trott: v.Trott, Pos: v.Pos})
+			Done: v.done, Shopped: v.shopped, Trott: v.Trott, Pos: v.Pos, Bus: v.veh != nil && v.veh.Kind == VBus})
 	}
 	return out
 }
@@ -1054,6 +1138,18 @@ func (p *Place) restoreVisitors(vs []ParcVisitorSave) {
 	cars := map[int]*Vehicle{}
 	for _, s := range vs {
 		veh, ok := cars[s.Car]
+		if !ok && s.Bus { // (son autocar, sur une aire libre)
+			for _, b := range pc.Bays {
+				if !b.used {
+					b.used = true
+					veh = &Vehicle{Kind: VBus, Look: s.Look, State: 1, Pos: b.Pos, Dir: V{1, 0}, spot: b, speed: 260}
+					p.Vehicles = append(p.Vehicles, veh)
+					break
+				}
+			}
+			ok = veh != nil
+			cars[s.Car] = veh
+		}
 		if !ok {
 			for _, sp := range p.Parks[:p.ParcParkTotal()] {
 				if !sp.used {

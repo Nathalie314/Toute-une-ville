@@ -76,6 +76,39 @@ func drawParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 }
 
 // drawVehicle : une voiture, un vélo, une moto ou une trottinette.
+// drawBus : un autocar, de profil (il roule et se gare à l'horizontale).
+func drawBus(dst *ebiten.Image, v *sim.Vehicle, bump float64) {
+	x, y := v.Pos.X, v.Pos.Y
+	fx := 1.0 // l'avant
+	if v.Dir.X < 0 {
+		fx = -1
+	}
+	col := []uint32{0x2b6cd6, 0xe0a020, 0x2fa86b, 0xd9534f}[(v.Look/11)%4]
+	L := sim.ParcBusLen / 2
+	ellipse(dst, x, y+4, L+10, 14, rgba(0x000000, 0.25))
+	roundRect(dst, x-L, y-128-bump, 2*L, 118, 18, rgb(col))
+	rect(dst, x-L+6, y-60-bump, 2*L-12, 10, rgb(0xffffff)) // la bande
+	// les vitres (le pare-brise devant)
+	for k := 0; k < 7; k++ {
+		wx := x - L + 40 + float64(k)*44
+		if fx < 0 {
+			wx = x + L - 40 - 34 - float64(k)*44
+		}
+		roundRect(dst, wx, y-116-bump, 34, 40, 5, rgb(0xbfe3f5))
+	}
+	roundRect(dst, x+fx*(L-22)-14, y-120-bump, 28, 70, 6, rgb(0xbfe3f5))
+	// la porte, à l'avant
+	rect(dst, x+fx*(L-70)-14, y-74-bump, 28, 60, rgb(shade32(col, 0.7)))
+	// phares, feux
+	circle(dst, x+fx*(L-4), y-30-bump, 6, rgb(0xfff3b0))
+	circle(dst, x-fx*(L-4), y-30-bump, 5, rgb(0xe74c3c))
+	for _, wx := range []float64{-L + 70, L - 80} {
+		circle(dst, x+wx, y-10, 17, rgb(0x2b2b2b))
+		circle(dst, x+wx, y-10, 8, rgb(0xb0b0b0))
+	}
+	sayFit(dst, "AUTOCARS", x, y-90-bump, 16, true, 0, 120, rgb(0xffffff))
+}
+
 func drawVehicle(dst *ebiten.Image, v *sim.Vehicle) {
 	x, y := v.Pos.X, v.Pos.Y
 	side := math.Abs(v.Dir.X) > math.Abs(v.Dir.Y) // vu de profil (sur la route)
@@ -86,6 +119,8 @@ func drawVehicle(dst *ebiten.Image, v *sim.Vehicle) {
 		bump = math.Abs(math.Sin(v.T*18)) * 1.2
 	}
 	switch v.Kind {
+	case sim.VBus:
+		drawBus(dst, v, bump)
 	case sim.VCar:
 		if side {
 			fx := v.Dir.X // l'avant

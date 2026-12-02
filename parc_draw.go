@@ -79,6 +79,18 @@ func (g *game) parcGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		line(dst, s.Pos.X-42, t+4, s.Pos.X-42, t+112, 3, rgba(0xffffff, 0.85))
 		line(dst, s.Pos.X+42, t+4, s.Pos.X+42, t+112, 3, rgba(0xffffff, 0.85))
 	}
+	// le parking des autocars : une contre-allée le long de la route, ses aires peintes
+	b0, bn := sim.ParcBusBay(0), sim.ParcBusBay(sim.ParcBusN-1)
+	bx0, bx1 := b0.X-sim.ParcBusLen/2-460, bn.X+sim.ParcBusLen/2+480
+	rect(dst, bx0-6, parcRoadY+150, bx1-bx0+12, sim.ParcBusY+70-parcRoadY-150, edge)
+	rect(dst, bx0, parcRoadY+150, bx1-bx0, sim.ParcBusY+64-parcRoadY-150, asph)
+	for i := 0; i < sim.ParcBusN; i++ {
+		c := sim.ParcBusBay(i)
+		strokeRect(dst, c.X-sim.ParcBusLen/2-20, c.Y-140, sim.ParcBusLen+40, 190, 4, rgba(0xffffff, 0.85))
+		say(dst, "BUS", c.X, c.Y-40, 40, true, 0, rgba(0xffffff, 0.35))
+	}
+	roundRect(dst, bx0+20, sim.ParcBusY+80, 260, 40, 10, rgb(0x2b6cd6))
+	say(dst, "Parking des autocars", bx0+150, sim.ParcBusY+100, 16, true, 0, rgb(0xffffff))
 	// les terrains des attractions
 	for _, r := range p.Parc.Rides {
 		g.drawRidePlot(dst, p, r)
