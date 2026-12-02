@@ -116,8 +116,8 @@ const (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	PrisCellW    = 170.0
-	PrisCellH    = 250.0
+	PrisCellW    = 230.0 // (2/12 : agrandies, pour reconnaître le mobilier)
+	PrisCellH    = 310.0
 	PrisCellGap  = 34.0
 	PrisCorH     = 180.0 // le couloir d'un quartier de cellules
 	PrisPassW    = 130.0 // le passage d'un quartier vers le grand couloir

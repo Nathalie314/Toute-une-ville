@@ -1838,3 +1838,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   - L'attente aux caisses fait perdre de la joie, comme celle des attractions.
   - Patience : au-delà de 3 minutes d'attente prévue, un visiteur renonce à une attraction (pas à la première) ; s'il n'en reste pas, il rentre (avant : tout le parc s'entassait devant la dernière attraction, à 4 places).
   - Mesure (partie au max, 15 min) : 3 à 6 autocars ; files des caisses jusqu'à 7. Le vrai plafond des entrées reste la capacité du parc divisée par la durée d'une visite (~30 min) : une dizaine d'entrées par minute, qu'une caisse suffit à encaisser hors des cars.
+- Prison, dessins (2/12, demande avec capture) :
+  - Cellules agrandies (230 × 310 au lieu de 170 × 250) et mobilier reconnaissable (drawCellFurniture) : lit à cadre de métal, matelas, oreiller contre le mur du fond, couverture (bleue dès le « lit confortable ») ; puis, niveau après niveau, comme CellItems : lavabo (et robinet), toilettes (réservoir, cuvette), armoire (deux portes), miroir au-dessus du lavabo, tapis rouge, table, chaise, télé sur la table, console et sa manette. (Avant, les objets étaient décalés d'un niveau.)
+  - Cantine : ceux du bas de la table sont vus de dos ; une assiette garnie (trois menus) et un verre d'eau devant chacun (drawPlate).
+  - Salle de sport : animations (drawSportsman) : il court sur le tapis, pédale sur le vélo, soulève (banc, haltères), frappe le sac (de dos, face au sac), saute au basket, saute à la corde, sautille au ping-pong.
+  - Captures : CAPPRIS=3 met des détenus à table et au sport.

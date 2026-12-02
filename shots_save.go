@@ -127,14 +127,32 @@ func newSaveShots(dir, file string) *saveShots {
 			lv["commissariat.arrestations"] = 5
 			g.sim.Place("prison").Owned = true
 			for _, k := range []string{"directeur", "surveillant_1", "surveillant_2", "surveillant_3", "cellule_1", "cellule_2", "cellule_3", "cellule_4", "cellule_5",
-				"fourgon_1", "fourgon_2", "cantine", "table_1", "table_2", "bains", "cabine_1", "cabine_2", "cabine_3", "sport", "agres_1", "agres_2", "agres_6",
+				"fourgon_1", "fourgon_2", "cantine", "table_1", "table_2", "bains", "cabine_1", "cabine_2", "cabine_3", "sport", "agres_1", "agres_2", "agres_5", "agres_6",
 				"famille_1", "famille_2", "travail", "poste_1", "poste_2", "psy", "as"} {
 				lv["prison."+k] = 1
 			}
-			lv["prison.niv_cellule_1"], lv["prison.niv_cellule_2"], lv["prison.niv_cantine"] = 10, 4, 3
+			lv["prison.niv_cellule_1"], lv["prison.niv_cellule_2"], lv["prison.niv_cellule_3"], lv["prison.niv_cantine"] = 10, 4, 7, 3
 			g.sim.Custody = append(g.sim.Custody, &sim.Custody{N: 5, Left: 1500})
 			for i := 0; i < 30*60*12; i++ { // (12 minutes : les détenus vivent leur vie)
 				g.sim.Step(1.0 / 30)
+			}
+			if os.Getenv("CAPPRIS") == "3" { // des détenus à table et au sport (captures)
+				spots := []struct {
+					need int
+					at   sim.V
+				}{
+					{sim.NeedRepas, sim.V{X: sim.PrisTable(1).X + 40, Y: sim.PrisTable(1).Y - 10}},
+					{sim.NeedRepas, sim.V{X: sim.PrisTable(1).X + 160, Y: sim.PrisTable(1).Y + sim.PrisTable(1).H + 40}},
+					{sim.NeedRepas, sim.V{X: sim.PrisTable(2).X + 40, Y: sim.PrisTable(2).Y + sim.PrisTable(2).H + 40}},
+					{sim.NeedSport, sim.V{X: sim.PrisAgresAt(5).X + 50, Y: sim.PrisAgresAt(5).Y + sim.PrisAgresAt(5).H - 20}},
+					{sim.NeedSport, sim.V{X: sim.PrisAgresAt(1).X + 50, Y: sim.PrisAgresAt(1).Y + sim.PrisAgresAt(1).H - 20}},
+					{sim.NeedSport, sim.V{X: sim.PrisAgresAt(6).X + 50, Y: sim.PrisAgresAt(6).Y + sim.PrisAgresAt(6).H - 20}},
+				}
+				for i, pr := range g.sim.Place("prison").Pris.Pris {
+					if i < len(spots) {
+						pr.Need, pr.State, pr.Pos, pr.Moving, pr.Left = spots[i].need, 2, spots[i].at, false, 1e9
+					}
+				}
 			}
 			if os.Getenv("CAPPRIS") == "2" {
 				s.queue = append(s.queue, func(g *game) string {
