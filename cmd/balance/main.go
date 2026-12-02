@@ -21,13 +21,14 @@ func main() {
 	human := flag.Bool("humain", false, "séances courtes et absences")
 	session := flag.Float64("seance", 30, "durée d'une séance (minutes)")
 	pause := flag.Float64("pause", 120, "pause entre deux séances dans la journée (minutes)")
+	depart := flag.String("depart", "", "repartir d'une vraie sauvegarde (fichier .json) au lieu d'une partie neuve")
 	flag.Parse()
 	if *human {
 		days := 7.0
 		if flag.NArg() > 0 {
 			days, _ = strconv.ParseFloat(flag.Arg(0), 64)
 		}
-		runHuman(days, *session*60, *pause*60)
+		runHuman(days, *session*60, *pause*60, *depart)
 		return
 	}
 	hours := 3.0
@@ -67,13 +68,29 @@ func clock(t float64) string {
 // runHuman : la partie commence un dimanche à 15 h ; la joueuse joue des séances
 // courtes entre 8 h et 23 h ; entre deux séances, le jeu est fermé (sauvegarde
 // écrite, relue à la séance suivante : gains hors ligne compris).
-func runHuman(days, session, pause float64) {
+func runHuman(days, session, pause float64, depart string) {
 	g := sim.NewGame()
+	if depart != "" { // (une vraie partie : on compare où le bot en est après autant de jours qu'elle)
+		raw, err := os.ReadFile(depart)
+		if err != nil {
+			panic(err)
+		}
+		var f struct {
+			Jeu *sim.Save `json:"jeu"`
+		}
+		if err := json.Unmarshal(raw, &f); err != nil {
+			panic(err)
+		}
+		g.Restore(f.Jeu, f.Jeu.Unix)
+	}
 	b := &sim.Bot{Human: true}
 	const dt = 1.0 / 30
 	now := 15 * 3600.0 // dimanche 15 h (horloge réelle, en secondes)
 	end := now + days*86400
 	owned := map[string]bool{}
+	for _, p := range g.Places {
+		owned[p.ID] = p.Owned // (une sauvegarde : ce qu'elle a déjà ne compte pas)
+	}
 	nSess := 0
 	offTotal := 0.0
 	for now < end {
