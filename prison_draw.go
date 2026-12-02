@@ -194,39 +194,7 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		}
 		top := ((n-1)%10)%2 == 0 // (la cellule du haut de sa colonne : barreaux en bas)
 		l := lv("niv_cellule_" + itoa(n))
-		add(r.C().X, r.Y+10, func() {
-			by := r.Y + 14
-			if !top {
-				by = r.Y + r.H - 70
-			}
-			// le lit (plus beau avec le 1er niveau), puis le reste
-			bc := uint32(0x8a8a8a)
-			if l >= 1 {
-				bc = 0x4a78c2
-			}
-			roundRect(dst, r.X+12, by, 60, 56, 6, rgb(bc))
-			rect(dst, r.X+16, by+4, 52, 14, rgb(0xf2f2f2))
-			items := []func(x, y float64){
-				nil,
-				func(x, y float64) { roundRect(dst, x, y, 24, 18, 6, rgb(0xe8eef2)) },                                     // lavabo
-				func(x, y float64) { circle(dst, x+12, y+10, 11, rgb(0xf2f2f2)) },                                         // toilettes
-				func(x, y float64) { rect(dst, x, y, 26, 40, rgb(0x8a5a33)) },                                             // armoire
-				func(x, y float64) { roundRect(dst, x, y, 18, 26, 4, rgb(0xbfe3f5)) },                                     // miroir
-				func(x, y float64) { roundRect(dst, x-6, y, 40, 22, 6, rgb(0xc0392b)) },                                   // tapis
-				func(x, y float64) { rect(dst, x, y, 30, 22, rgb(0xa47447)) },                                             // table
-				func(x, y float64) { rect(dst, x+6, y, 16, 16, rgb(0x6e4322)) },                                           // chaise
-				func(x, y float64) { rect(dst, x, y, 30, 20, rgb(0x2b2b2b)); rect(dst, x+3, y+3, 24, 14, rgb(0x5b9bd5)) }, // télé
-				func(x, y float64) { roundRect(dst, x, y, 26, 14, 5, rgb(0x3a3a3a)) },                                     // console
-			}
-			for k := 1; k < len(items) && k <= l; k++ {
-				x := r.X + 84 + float64((k-1)%3)*28
-				y := by + float64((k-1)/3)*22 - 6
-				if !top {
-					y = by - float64((k-1)/3)*22 + 30
-				}
-				items[k](x, y)
-			}
-		})
+		add(r.C().X, r.Y+10, func() { drawCellFurniture(dst, r, top, l) })
 		add(r.C().X, r.Y+r.H, func() { // les barreaux
 			y := r.Y + r.H - 8
 			if !top {
@@ -291,6 +259,25 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	if p.Pris != nil {
 		for i, pr := range p.Pris.Pris {
 			pr, i := pr, i
+			busy := pr.State == 2 && !pr.Moving
+			// à la cantine : ceux du bas de la table sont vus de dos ; une assiette devant chacun
+			if busy && pr.Need == sim.NeedRepas {
+				if tb, ok := prisTableAt(pr.Pos); ok {
+					face, py := V{Y: 1}, tb.Y+48.0
+					if pr.Pos.Y > tb.C().Y {
+						face, py = V{Y: -1}, tb.Y+tb.H-48
+					}
+					add(pr.Pos.X, tb.Y+tb.H+1, func() { drawPlate(dst, pr.Pos.X, py, pr.Look) })
+					add(pr.Pos.X, pr.Pos.Y, func() { drawPerson(dst, pr.Pos, face, 0, false, prisonerLook(pr.Look), nil) })
+					continue
+				}
+			}
+			// à la salle de sport : il s'entraîne
+			if busy && pr.Need == sim.NeedSport {
+				k := prisAgresAt(pr.Pos)
+				add(pr.Pos.X, pr.Pos.Y, func() { drawSportsman(dst, pr, k, t) })
+				continue
+			}
 			add(pr.Pos.X, pr.Pos.Y, func() {
 				drawPerson(dst, pr.Pos, pr.Face, pr.WalkT, pr.Moving, prisonerLook(pr.Look), nil)
 			})
@@ -330,6 +317,164 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	}
 	_ = t
 	return ds
+}
+
+// drawCellFurniture : le mobilier d'une cellule (2/12, demande : des objets qu'on reconnaisse).
+// Le lit contre le mur du fond (confortable au 1er niveau), puis, niveau après niveau (CellItems) :
+// lavabo, toilettes, armoire, miroir, tapis, table, chaise, télé, console. Cellule du haut : le fond est en haut ; du bas : en bas.
+func drawCellFurniture(dst *ebiten.Image, r sim.Rect, top bool, l int) {
+	// fy : une hauteur mesurée depuis le mur du fond (h : la hauteur de l'objet)
+	fy := func(y, h float64) float64 {
+		if top {
+			return r.Y + y
+		}
+		return r.Y + r.H - y - h
+	}
+	x0 := r.X
+	// le lit : cadre de métal, matelas, oreiller contre le mur, couverture (bleue dès le 1er niveau)
+	bx, by := x0+14, fy(12, 150)
+	rect(dst, bx, by, 76, 150, rgb(0x5a5f66))
+	roundRect(dst, bx+4, by+4, 68, 142, 6, rgb(0xe9e4d8))
+	py := fy(18, 30)
+	roundRect(dst, bx+10, py, 56, 30, 10, rgb(0xffffff))
+	strokeRect(dst, bx+10, py, 56, 30, 2, rgb(0xc9c3b8))
+	cov := uint32(0x8a8f96)
+	if l >= 1 {
+		cov = 0x3f6fb8
+	}
+	cy := fy(56, 90)
+	roundRect(dst, bx+4, cy, 68, 90, 6, rgb(cov))
+	fold := fy(56, 12)
+	rect(dst, bx+4, fold, 68, 12, rgb(shade32(cov, 1.25)))
+	if l >= 2 { // lavabo : vasque blanche, robinet ; le miroir au-dessus dès le 4e niveau
+		sx, sy := x0+112, fy(10, 30)
+		roundRect(dst, sx, sy, 46, 30, 10, rgb(0xf4f6f8))
+		ellipse(dst, sx+23, sy+15, 15, 9, rgb(0xb8d4e6))
+		rect(dst, sx+20, fy(8, 8), 6, 8, rgb(0x9aa3ad))
+		if l >= 5 {
+			mx := sx + 7
+			roundRect(dst, mx, fy(2, 8), 32, 8, 3, rgb(0x8a6a44))
+			rect(dst, mx+3, fy(3, 6), 26, 6, rgb(0xcfe8f7))
+		}
+	}
+	if l >= 3 { // toilettes : réservoir contre le mur, cuvette
+		tx := x0 + r.W - 46
+		rect(dst, tx+4, fy(8, 16), 30, 16, rgb(0xf4f6f8))
+		ellipse(dst, tx+19, fy(26, 28)+14, 15, 14, rgb(0xf4f6f8))
+		ellipse(dst, tx+19, fy(26, 28)+14, 9, 8, rgb(0xb8d4e6))
+	}
+	if l >= 4 { // armoire, contre le mur de droite : deux portes, deux poignées
+		ax, ay := x0+r.W-40, fy(70, 80)
+		rect(dst, ax, ay, 32, 80, rgb(0x8a5a33))
+		line(dst, ax+16, ay+4, ax+16, ay+76, 2, rgb(0x5e3a1e))
+		circle(dst, ax+12, ay+40, 2.5, rgb(0xf2c14e))
+		circle(dst, ax+20, ay+40, 2.5, rgb(0xf2c14e))
+	}
+	if l >= 6 { // tapis rouge à bordure
+		tx, ty := x0+96, fy(178, 50)
+		ellipse(dst, tx+44, ty+25, 46, 25, rgb(0xa8322a))
+		ellipse(dst, tx+44, ty+25, 36, 18, rgb(0xd9534f))
+		ellipse(dst, tx+44, ty+25, 14, 7, rgb(0xf2c14e))
+	}
+	if l >= 7 { // table de bois
+		tx, ty := x0+104, fy(100, 44)
+		rect(dst, tx, ty, 60, 44, rgb(0xa47447))
+		strokeRect(dst, tx, ty, 60, 44, 2, rgb(0x7a5230))
+	}
+	if l >= 8 { // chaise (dossier côté couloir)
+		cx, cy := x0+122, fy(150, 24)
+		rect(dst, cx, cy, 24, 24, rgb(0x6e4322))
+		rect(dst, cx, fy(170, 6), 24, 6, rgb(0x4a2c14))
+	}
+	if l >= 9 { // télé, sur la table
+		tx, ty := x0+110, fy(102, 26)
+		rect(dst, tx, ty, 40, 26, rgb(0x222222))
+		rect(dst, tx+3, ty+3, 34, 18, rgb(0x5b9bd5))
+		rect(dst, tx+3, ty+3, 34, 6, rgb(0x8cc4f0))
+	}
+	if l >= 10 { // console et sa manette
+		rect(dst, x0+154, fy(108, 12), 8, 12, rgb(0x2b2b2b))
+		mx, my := x0+130, fy(196, 12)
+		roundRect(dst, mx, my, 28, 12, 6, rgb(0x2b2b2b))
+		circle(dst, mx+7, my+6, 2, rgb(0xd9534f))
+		circle(dst, mx+21, my+6, 2, rgb(0x4a90d9))
+	}
+}
+
+// prisTableAt : la table de la cantine près de laquelle on est assis.
+func prisTableAt(at V) (sim.Rect, bool) {
+	for k := 1; k <= sim.PrisTableN; k++ {
+		r := sim.PrisTable(k)
+		if at.X >= r.X-10 && at.X <= r.X+r.W+10 && at.Y >= r.Y-60 && at.Y <= r.Y+r.H+80 {
+			return r, true
+		}
+	}
+	return sim.Rect{}, false
+}
+
+// prisAgresAt : l'équipement de la salle de sport où l'on est (0 : aucun).
+func prisAgresAt(at V) int {
+	for k := 1; k <= sim.PrisAgresN; k++ {
+		r := sim.PrisAgresAt(k)
+		if at.X >= r.X-20 && at.X <= r.X+r.W+20 && at.Y >= r.Y-40 && at.Y <= r.Y+r.H+60 {
+			return k
+		}
+	}
+	return 0
+}
+
+// drawPlate : une assiette garnie (2/12, demande : qu'on voie ce qu'il mange), un verre.
+func drawPlate(dst *ebiten.Image, x, y float64, look int) {
+	ellipse(dst, x, y, 22, 14, rgb(0xf4f6f8))
+	ellipse(dst, x, y, 16, 10, rgb(0xe2e6ea))
+	switch look % 3 {
+	case 0: // steak, purée, haricots
+		ellipse(dst, x-5, y, 8, 6, rgb(0x7a3b22))
+		circle(dst, x+7, y-2, 5, rgb(0xf4e3a8))
+		line(dst, x-2, y+5, x+8, y+5, 2.5, rgb(0x4a9a3a))
+	case 1: // pâtes à la sauce tomate
+		circle(dst, x, y, 9, rgb(0xf2d48a))
+		circle(dst, x+1, y-1, 5, rgb(0xc0392b))
+	default: // poisson, riz, carottes
+		ellipse(dst, x-4, y, 9, 5, rgb(0xd9c7a8))
+		circle(dst, x+7, y+1, 5, rgb(0xfaf6ee))
+		circle(dst, x+3, y-6, 2.5, rgb(0xe67e22))
+	}
+	roundRect(dst, x+24, y-10, 10, 16, 3, rgba(0xbfe3f5, 0.9)) // le verre d'eau
+}
+
+// drawSportsman : un détenu à son agrès (2/12, demande : des animations).
+func drawSportsman(dst *ebiten.Image, pr *sim.Prisoner, k int, t float64) {
+	lk := prisonerLook(pr.Look)
+	ph := t*1.0 + float64(pr.Look%7)
+	pos := pr.Pos
+	r := sim.PrisAgresAt(max(1, k))
+	switch k {
+	case 1: // tapis de course : il court dessus
+		drawPerson(dst, V{X: r.C().X, Y: r.Y + 52}, V{X: 1}, ph*1.6, true, lk, nil)
+		return
+	case 2: // vélo : il pédale, en selle
+		drawPerson(dst, V{X: r.C().X, Y: r.Y + 46 - 3*math.Abs(math.Sin(ph*5))}, V{X: 1}, ph*1.4, true, lk, nil)
+		return
+	case 3, 4: // développé couché, haltères : il soulève (bras en haut, en bas)
+		lk.armsUp = math.Sin(ph*4) > 0
+		drawPerson(dst, pos, V{Y: 1}, 0, false, lk, nil)
+	case 5: // sac de frappe : face au sac (de dos), il frappe et recule
+		dy := -10 * math.Max(0, math.Sin(ph*7))
+		lk.armsUp = math.Sin(ph*7) > 0.6
+		drawPerson(dst, V{X: r.C().X, Y: pos.Y + dy}, V{Y: -1}, 0, false, lk, nil)
+	case 6: // basket : il saute, bras levés
+		dy := -18 * math.Abs(math.Sin(ph*3))
+		lk.armsUp = dy < -8
+		drawPerson(dst, pos.Add(V{Y: dy}), V{Y: -1}, 0, false, lk, nil)
+	case 8: // corde à sauter : petits sauts
+		dy := -12 * math.Abs(math.Sin(ph*6))
+		drawPerson(dst, pos.Add(V{Y: dy}), V{Y: 1}, 0, false, lk, nil)
+		ring(dst, pos.X, pos.Y-50+dy, 34, 2, rgb(0xe67e22))
+	default: // ping-pong et le reste : il sautille
+		dy := -6 * math.Abs(math.Sin(ph*5))
+		drawPerson(dst, pos.Add(V{Y: dy}), V{X: 1}, ph, true, lk, nil)
+	}
 }
 
 func drawAgres(dst *ebiten.Image, k int, r sim.Rect) {

@@ -13,6 +13,7 @@ const (
 	VBike
 	VMoto
 	VTrot
+	VBus // un autocar (le parc d'attractions)
 )
 
 // Vehicle : un véhicule de client (ou de passage, sans client).
