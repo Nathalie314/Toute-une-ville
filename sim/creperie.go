@@ -1207,22 +1207,53 @@ func (p *Place) crepAvail(it Item) (int, *Station) {
 	return sh.Stock - p.Crep.claims[it], sh
 }
 
+// crepStillNeeded : ce que la table attend encore, moins ce que d'autres serveurs lui apportent
+// déjà (sur leur plateau ou en chemin vers le comptoir).
+func (p *Place) crepStillNeeded(cg *CrepGroup) []Item {
+	coming := map[Item]int{}
+	for _, w := range p.Crep.Waiters {
+		if w.task != 2 || w.table != cg.Table {
+			continue
+		}
+		for _, st := range w.stops {
+			coming[st.it]++
+		}
+		for _, it := range w.A.Carry {
+			coming[it]++
+		}
+	}
+	var need []Item
+	for _, it := range cg.Wants {
+		if coming[it] > 0 {
+			coming[it]--
+			continue
+		}
+		need = append(need, it)
+	}
+	return need
+}
+
 // waiterPick : la prochaine tâche du serveur. D'abord servir ce qui est prêt (les
 // plats refroidissent), puis prendre les commandes, puis nettoyer.
 func (p *Place) waiterPick(w *waiter) {
 	cp := p.Crep
 	a := w.A
 	cap := 4 // (un plateau)
-	// servir : une table qui attend quelque chose de disponible (la plus ancienne)
+	// servir : une table qui attend quelque chose de disponible (la plus ancienne). Plusieurs
+	// serveurs peuvent servir la même table (1/12, demande : une table de 6 attendait ses 12 plats,
+	// un seul serveur les apportait 4 par 4 pendant que les autres ne faisaient rien) : chacun
+	// prend ce que les autres n'apportent pas déjà.
 	var best *CrepGroup
+	var bestNeed []Item
 	for _, cg := range cp.Groups {
-		if cg.State != cgWaitFood || cg.Table == nil || cg.Table.claim != nil {
+		if cg.State != cgWaitFood || cg.Table == nil {
 			continue
 		}
-		for _, it := range cg.Wants {
+		need := p.crepStillNeeded(cg)
+		for _, it := range need {
 			if n, _ := p.crepAvail(it); n > 0 {
 				if best == nil || cg.wait > best.wait {
-					best = cg
+					best, bestNeed = cg, need
 				}
 				break
 			}
@@ -1232,7 +1263,7 @@ func (p *Place) waiterPick(w *waiter) {
 		t := best.Table
 		var stops []crepStop
 		taken := map[Item]int{}
-		for _, it := range best.Wants {
+		for _, it := range bestNeed {
 			if len(stops) >= cap {
 				break
 			}
@@ -1246,7 +1277,6 @@ func (p *Place) waiterPick(w *waiter) {
 		}
 		sort.SliceStable(stops, func(i, j int) bool { return stops[i].from.Body.X < stops[j].from.Body.X })
 		w.task, w.table, w.stops = 2, t, stops
-		t.claim = a
 		w.path = crepWalk(a.Pos, crepStopAt(stops[0].from))
 		return
 	}
