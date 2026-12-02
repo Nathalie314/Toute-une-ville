@@ -1843,3 +1843,4 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   - Cantine : ceux du bas de la table sont vus de dos ; une assiette garnie (trois menus) et un verre d'eau devant chacun (drawPlate).
   - Salle de sport : animations (drawSportsman) : il court sur le tapis, pédale sur le vélo, soulève (banc, haltères), frappe le sac (de dos, face au sac), saute au basket, saute à la corde, sautille au ping-pong.
   - Captures : CAPPRIS=3 met des détenus à table et au sport.
+- Capitaines (3/12, demande ; vu sur la partie d'un testeur : 146 h de jeu, 3 capitaines sur 6, 10 001 points du lycée pour un 4e à 50 000) : leur prix double d'un bureau à l'autre au lieu d'être ×10 : 50, 100, 200, 400, 800, 1 600 points du lycée. CaptCost ; aide.

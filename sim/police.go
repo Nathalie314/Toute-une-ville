@@ -453,8 +453,9 @@ func (g *Game) openPolice() {
 
 // ---------------------------------------------------------------- vidéosurveillance, garde à vue
 
-// CaptCost : points du lycée pour former le capitaine n° n (50, 500, 5 000… : ×10).
-func CaptCost(n int) int { return 50 * int(math.Pow(10, float64(n-1))) }
+// CaptCost : points du lycée pour former le capitaine n° n (50, 100, 200, 400… : ×2 ; 3/12, demande :
+// avec ×10, même un joueur de 146 heures s'arrêtait au 3e).
+func CaptCost(n int) int { return 50 * int(math.Pow(2, float64(n-1))) }
 
 // PolOfficeOwned : le bureau n° n est-il construit ?
 func (g *Game) PolOfficeOwned(n int) bool { return g.Levels["commissariat.bureau_"+itoa(n)] > 0 }
