@@ -327,8 +327,8 @@ func (g *Game) burn(p *Place) {
 	// les cases : les employés sauvés restent ; tout le reste revient à zéro (drones, étals…)
 	for _, sp := range p.Spots {
 		u := p.SpotUpgrade(sp)
-		if u == nil {
-			continue
+		if u == nil || sp.ID == "parking" {
+			continue // (2/12, demande : le parking, dehors, ne brûle pas)
 		}
 		g.insureLost(u.Key, g.Levels[u.Key])
 		g.Levels[u.Key] = keepStaff[u.Key]

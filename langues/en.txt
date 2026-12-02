@@ -2287,3 +2287,4 @@ Fermer une fenêtre (ou quitter le jeu) = Close a window (or quit the game)
 {lieu} a ses propres touches : {k}. = {lieu} has its own keys: {k}.
 {lieu} : pas encore ouvert = {lieu}: not open yet
 Va accueillir les élèves à l'école (touche E) ! = Go welcome the students at the school (E key)!
+Les cadeaux des commandes de la crêperie durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent. = Gifts from the creperie's orders last longer (+1% per point) and special gifts come more often.

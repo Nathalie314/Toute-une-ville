@@ -283,7 +283,7 @@ func (g *Game) stepOrders(dt float64) {
 	}
 	o.Gift, o.Reward = giftOf(o.Who), 0
 	if p := g.Place(o.Place()); p != nil {
-		o.Dur = BoostTime * (1 + p.ptsF("pts_reclame")) // réclame (points du collège)
+		o.Dur = BoostTime * (1 + p.ptsF(giftPtsKey(p))) // réclame (points du collège)
 	}
 	g.Order = o
 	p, box := g.orderBox(o)
