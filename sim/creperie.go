@@ -464,7 +464,7 @@ func newCreperie(g *Game) *Place {
 		&Spot{ID: "parking", Label: "Parking +5", Zone: Rect{180, 1080, 140, 124}, Done: func(l int) string { return itoa(p.CrepParkN(l)) + " places de parking !" }},
 	)
 	if sp := p.spot("ouvriers"); sp != nil {
-		sp.Label = "Commis +1"
+		sp.Label = "Commis" // (le dessin ajoute « +1 »)
 		sp.Zone = Rect{180, -150, 140, 124} // (en cuisine, en bas à gauche)
 	}
 	if sp := p.spot("entrepot"); sp != nil {

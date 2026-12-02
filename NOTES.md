@@ -1831,3 +1831,4 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   - Parc : sur une case d'achat (amélioration ou déblocage), la trottinette freine (250 au lieu de 600) : à pleine vitesse, on la ratait. onBuyZone.
   - Crêperie : « Réclame : Cadeaux » dans ses points du collège (pts_cadeaux), comme les autres lieux qui ont des commandes. Sa « Réclame » à elle (pts_reclame) fait venir plus de clients ; elle allongeait aussi ses cadeaux sans le dire : ce sont maintenant les points « Cadeaux » qui le font (giftPtsKey).
   - Incendie : le parking (dehors) ne brûle plus (burn saute la case « parking »). Test TestIncendieParking.
+- Crêperie : la case des commis affichait « Commis +1 +1 » (son nom contenait déjà « +1 », que le dessin ajoute) : « Commis +1 » (2/12, signalé).
