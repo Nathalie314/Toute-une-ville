@@ -829,6 +829,11 @@ func (p *Place) PointKinds() []PointKind {
 			ks[len(ks)-1].Max = InsureMax
 		}
 	}
+	if p.ID == "pizzeria" {
+		p.pizzaPointKinds(add)
+		insure()
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()

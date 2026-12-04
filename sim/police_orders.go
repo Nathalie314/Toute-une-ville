@@ -10,6 +10,8 @@ import "math"
 //                 baguette (voleurs en garde à vue : leur sandwich)
 //   pâtisserie  : fraisier (commissaire), tarte au citron meringuée (capitaines), éclair au café (lieutenants)
 //   ferme exotique : un café moulu par policier (la machine à café du commissariat)
+//   pizzeria    : une pizza par personne : magret-figues-noix (commissaire), jambon-fromage
+//                 (capitaines), 3 fromages (lieutenants), crème-saumon (voleurs en garde à vue)
 //   livrée : les policiers coûtent 2 fois moins de points d'école (pub auprès de leurs amis) ;
 //   ratée : 2 fois plus, pendant le temps du cadeau.
 // La prison (dès qu'elle a son directeur) :
@@ -17,7 +19,11 @@ import "math"
 //   crèmerie    : yaourt de vache, fromage de vache, fromage de brebis
 //   boucherie   : steak haché, rôti de bœuf, foie gras        } seulement si la cantine
 //   ferme       : pommes de terre, salade, fraises            } de la prison est ouverte
+//   pizzeria    : une pizza par personne : crème-saumon (détenus), poulet-ananas (personnel),
+//                 magret-figues-noix (directeur)
 //   livrée : chaque besoin rempli retire 2 fois plus de points de récidive ; ratée : 2 fois moins.
+// La caserne, à la pizzeria : magret-figues-noix (commandant), jambon-fromage (chargés de
+// prévention), œuf-olives (pompiers).
 
 const (
 	whoPolice = "le commissariat"
@@ -95,6 +101,8 @@ func (g *Game) policeOrder(at string) *Order {
 		return g.crewOrder(whoPolice, at, [][2]int{{int(CafeMoulu), c + k + l}})
 	case "creperie": // deux crêpes par policier, une par voleur en garde à vue
 		return g.crewOrder(whoPolice, at, [][2]int{{int(CrepeNature), 2*(c+k+l) + g.InCustody()}})
+	case "pizzeria": // une pizza par personne, selon son rang (les voleurs en garde à vue aussi)
+		return g.crewOrder(whoPolice, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), k}, {int(Pizza3Fromages), l}, {int(PizzaCremeSaumon), g.InCustody()}})
 	}
 	return nil
 }
@@ -113,6 +121,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(Yaourt), in}, {int(Fromage), st}, {int(FromageBrebis), w}})
 	case "creperie": // deux crêpes par employé (le directeur compris), une par détenu
 		return g.crewOrder(whoPrison, at, [][2]int{{int(CrepeNature), 2*(st+w) + in}})
+	case "pizzeria": // une pizza par personne : détenus, personnel, directeur
+		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
 	case "boucherie":
 		if cantine {
 			return g.crewOrder(whoPrison, at, [][2]int{{int(SteakHache), in}, {int(RotiBoeuf), st}, {int(FoieGras), w}})
@@ -187,6 +197,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Fraisier), c}, {int(TarteCitron), pv}, {int(Gateau), d}})
 	case "creperie": // deux crêpes par pompier, quel que soit son grade
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(CrepeNature), 2 * (c + pv + d)}})
+	case "pizzeria": // une pizza par pompier, selon son rang
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
 	}
 	return nil
 }

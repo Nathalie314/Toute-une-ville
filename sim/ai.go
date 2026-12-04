@@ -31,6 +31,10 @@ func (p *Place) need(s *Station, it Item) int {
 		if p.g.dockAccepts(s, it) {
 			return s.BufMax - s.Buf[it] - s.claim[it]
 		}
+	case Oven:
+		if _, ok := CookedPizza(it); ok {
+			return ovenRoom(s)
+		}
 	}
 	return 0
 }
@@ -91,7 +95,7 @@ func (p *Place) pickJob(w *Agent) *job {
 	var best *job
 	bestScore := 0.0
 	for _, dst := range p.Stations {
-		if !dst.Built || (dst.Kind != Shelf && dst.Kind != Machine && dst.Kind != Dock && dst.Kind != Store && !(dst.Kind == Field && dst.Replant)) {
+		if !dst.Built || (dst.Kind != Shelf && dst.Kind != Machine && dst.Kind != Dock && dst.Kind != Store && dst.Kind != Oven && !(dst.Kind == Field && dst.Replant)) {
 			continue
 		}
 		var items []Item
@@ -102,6 +106,8 @@ func (p *Place) pickJob(w *Agent) *job {
 			items = []Item{dst.Item}
 		case Machine:
 			items = dst.Inputs
+		case Oven:
+			items = PizzasCrues
 		default:
 			for it := Item(0); it < NItems; it++ {
 				if p.g.dockAccepts(dst, it) {
@@ -118,13 +124,17 @@ func (p *Place) pickJob(w *Agent) *job {
 				continue
 			}
 			for _, src := range p.Stations {
-				if !src.Built || src.Dredged || (src.Item != it && !(src.Two && src.Item2 == it)) || (src.Kind != Field && src.Kind != Animal && src.Kind != Machine && src.Kind != Pallet) {
+				ovenSrc := src.Kind == Oven && src.Buf[it] > 0 && dst.Kind == Shelf // (les pizzas cuites, du four au comptoir)
+				if !ovenSrc && (!src.Built || src.Dredged || (src.Item != it && !(src.Two && src.Item2 == it)) || (src.Kind != Field && src.Kind != Animal && src.Kind != Machine && src.Kind != Pallet)) {
 					continue
 				}
 				if src.Team != "" && w.Team != "" && src.Team != w.Team && !src.Shared {
 					continue // (on ne se sert pas dans l'espace des autres)
 				}
 				av := p.available(src)
+				if ovenSrc {
+					av = src.Buf[it] - src.claim[it]
+				}
 				if src.Two && it == src.Item2 {
 					av = src.Pile2 - src.claim[it]
 				}
@@ -155,7 +165,7 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Field {
 					score = 2.2 * float64(n) / float64(p.needMax(dst)) // replanter passe avant presque tout
 				}
-				if p.Crep != nil && ((dst.Kind == Machine && dst.Item != p.Crep.cfg.base && p.crepDemand(dst.Item) > 0) || dst.Kind == Shelf) {
+				if p.Crep != nil && ((dst.Kind == Machine && dst.Item != p.Crep.cfg.base && p.crepDemand(dst.Item) > 0) || dst.Kind == Shelf || dst.Kind == Oven) {
 					score *= 6 // crêperie : ce qu'une table attend passe avant les réserves
 				}
 				score *= 0.85 + 0.3*p.rand()
@@ -403,7 +413,7 @@ func (p *Place) workerAI(w *Agent, dt float64) {
 			if soon {
 				fieldWait = true
 			}
-		case Machine:
+		case Machine, Oven:
 			tgt = src.OutZone.C()
 			inZone = src.OutZone.Has(w.Pos)
 			if src.Two && j.it == src.Item2 {
@@ -423,7 +433,10 @@ func (p *Place) workerAI(w *Agent, dt float64) {
 		if src.Two && j.it == src.Item2 {
 			pile = src.Pile2
 		}
-		empty := (src.Kind == Field && inZone && !fieldWait) || ((src.Kind == Animal || src.Kind == Machine || src.Kind == Pallet) && pile == 0 && inZone)
+		if src.Kind == Oven {
+			pile = src.Buf[j.it]
+		}
+		empty := (src.Kind == Field && inZone && !fieldWait) || ((src.Kind == Animal || src.Kind == Machine || src.Kind == Pallet || src.Kind == Oven) && pile == 0 && inZone)
 		limit := 6.0
 		if fieldWait {
 			limit = SoonRipe + 4 // (il attend la fin de la rangée)

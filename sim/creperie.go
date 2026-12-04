@@ -169,8 +169,9 @@ func (cg *CrepGroup) Center() V {
 // waiter : ce que fait un serveur.
 type waiter struct {
 	A     *Agent
-	task  int // 0 rien, 1 commande, 2 service, 3 nettoyage
+	task  int // 0 rien, 1 commande, 2 service, 3 nettoyage, 4 un scooter à charger (pizzeria)
 	table *CrepTable
+	sc    *Scooter
 	stops []crepStop
 	path  []V
 	t     float64
@@ -183,11 +184,12 @@ type crepStop struct {
 
 // Creperie : l'état propre au restaurant.
 type Creperie struct {
-	Tables  []*CrepTable
-	Groups  []*CrepGroup
-	Waiters []*waiter
-	claims  map[Item]int // plats déjà promis à un serveur
-	cfg     *restoCfg    // ce qui distingue ce restaurant (la crêperie, la pizzeria)
+	Tables   []*CrepTable
+	Groups   []*CrepGroup
+	Waiters  []*waiter
+	Scooters []*Scooter   // pizzeria : les scooters de livraison
+	claims   map[Item]int // plats déjà promis à un serveur
+	cfg      *restoCfg    // ce qui distingue ce restaurant (la crêperie, la pizzeria)
 }
 
 // restoCfg : un restaurant (la crêperie, puis la pizzeria, 4/12 : même salle, mêmes serveurs).
@@ -595,10 +597,23 @@ func (p *Place) crepMade(it Item) bool {
 // crepDemand : combien de ce plat les tables attendent encore, moins ce qui est
 // déjà prêt (comptoir, poste, bras des commis, du joueur et des serveurs).
 func (p *Place) crepDemand(it Item) int {
+	if c, ok := CookedPizza(it); ok {
+		it = c // (le poste d'un chef de la pizzeria pose des pizzas crues)
+	}
+	raw, _ := RawPizza(it)
 	n := 0
 	for _, cg := range p.Crep.Groups {
 		if cg.State == cgWaitFood {
 			n += cg.Remaining(it)
+		}
+	}
+	for _, sc := range p.Crep.Scooters {
+		if sc.State == ScWaitFood {
+			for _, w := range sc.Wants {
+				if w == it {
+					n++ // (les commandes par téléphone)
+				}
+			}
 		}
 	}
 	if o := p.g.Order; o != nil && o.Place() == p.ID && it != p.Crep.cfg.base {
@@ -622,6 +637,17 @@ func (p *Place) crepDemand(it Item) int {
 	}
 	if pl := p.g.Player; pl != nil && p.g.Cur == p {
 		n -= pl.count(it)
+	}
+	if raw != 0 { // la pizzeria : les crues en route vers le four, et le four
+		for _, w := range p.Workers {
+			n -= w.count(raw)
+		}
+		if pl := p.g.Player; pl != nil && p.g.Cur == p {
+			n -= pl.count(raw)
+		}
+		if ov := p.oven(); ov != nil {
+			n -= ov.Buf[raw] + ov.Buf[it]
+		}
 	}
 	return n
 }
@@ -683,8 +709,10 @@ func (p *Place) stepCreperie(dt float64, active bool) {
 		}
 		p.stepWaiter(w, dt)
 	}
+	p.stepScooters(dt, robbed)
 	if active && g.Player != nil {
 		p.crepPlayer(g.Player, dt)
+		p.scooterPlayer(g.Player)
 	}
 }
 
@@ -827,6 +855,15 @@ func crepRouteIn(t *CrepTable, seat V) []V {
 // crepWalk : d'un point de la salle à un autre (par la porte de la terrasse si besoin).
 func crepWalk(from, to V) []V {
 	inTer := func(q V) bool { return q.X > CrepBX1 }
+	out := func(q V) bool { return q.Y > CrepBotY } // (le trottoir : les scooters de la pizzeria)
+	switch {
+	case out(from) && out(to):
+		return []V{to}
+	case out(to):
+		return append(crepWalk(from, crepDoorIn), crepDoorOut, to)
+	case out(from):
+		return append([]V{crepDoorOut, crepDoorIn}, crepWalk(crepDoorIn, to)...)
+	}
 	switch {
 	case inTer(from) && !inTer(to):
 		return []V{{from.X, CrepTerDY}, crepTerOut, crepTerIn, to}
@@ -1185,6 +1222,28 @@ func (p *Place) stepWaiter(w *waiter, dt float64) {
 			p.waiterDrop(w) // (la table est partie : on rapporte au comptoir)
 		}
 		p.waiterDone(w)
+	case 4: // un scooter : aller chercher au comptoir, puis charger son coffre
+		if len(w.stops) > 0 {
+			st := w.stops[0]
+			w.stops = w.stops[1:]
+			cp.claims[st.it]--
+			if p.takeFrom(st.from, st.it) {
+				a.Carry = append(a.Carry, st.it)
+			}
+			if len(w.stops) > 0 {
+				w.path = crepWalk(a.Pos, crepStopAt(w.stops[0].from))
+			} else {
+				w.path = crepWalk(a.Pos, w.sc.ServeAt())
+			}
+			return
+		}
+		if sc := w.sc; sc != nil && sc.State == ScWaitFood {
+			a.Carry = p.scooterLoad(sc, a.Carry)
+		}
+		if len(a.Carry) > 0 {
+			p.waiterDrop(w)
+		}
+		p.waiterDone(w)
 	case 3: // le nettoyage
 		if !t.Dirty || t.Group != nil {
 			p.waiterDone(w)
@@ -1217,7 +1276,7 @@ func (p *Place) waiterDone(w *waiter) {
 		p.Crep.claims[st.it]--
 	}
 	w.stops = nil
-	w.task, w.table = 0, nil
+	w.task, w.table, w.sc = 0, nil, nil
 }
 
 // waiterDrop : des plats sans table (elle est partie) : remis au comptoir (ou au frigo).
@@ -1321,6 +1380,28 @@ func (p *Place) waiterPick(w *waiter) {
 				}
 				break
 			}
+		}
+	}
+	if sc, need := p.scooterToServe(); sc != nil && (best == nil || sc.T > best.wait) {
+		var stops []crepStop
+		taken := map[Item]int{}
+		for _, it := range need {
+			if len(stops) >= cap {
+				break
+			}
+			n, from := p.crepAvail(it)
+			if n-taken[it] <= 0 {
+				continue
+			}
+			taken[it]++
+			cp.claims[it]++
+			stops = append(stops, crepStop{from: from, it: it})
+		}
+		if len(stops) > 0 {
+			sort.SliceStable(stops, func(i, j int) bool { return stops[i].from.Body.X < stops[j].from.Body.X })
+			w.task, w.sc, w.stops = 4, sc, stops
+			w.path = crepWalk(a.Pos, crepStopAt(stops[0].from))
+			return
 		}
 	}
 	if best != nil {

@@ -109,11 +109,16 @@ func placeHelp(id string) []string {
 			"La pizzeria est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Toi seul passes de l'une à l'autre.",
 			"Chaque client commande une pizza salée et un dessert, sans boisson. Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser.",
 			"Un serveur (ou toi, arrêté près de la table) prend la commande : elle part en cuisine. Il apporte les pizzas du comptoir et les desserts de leurs frigos, puis nettoie la table.",
-			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients et emportent les pizzas au comptoir.",
+			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients.",
+			"Un seul four, à droite de la cuisine : les commis (ou toi) y enfournent les pizzas crues des chefs ; elles cuisent 20 secondes, puis un commis les emporte au comptoir. Sa taille s'achète (« Four plus grand ») : 4 pizzas à la fois au départ, 2 de plus par niveau.",
+			"Le four est la zone chaude de la pizzeria : elle peut prendre feu (voir la caserne de pompiers).",
+			"Les scooters s'achètent sur le trottoir, devant la pizzeria, chacun avec son livreur. Un livreur libre reçoit un appel 1 à 3 minutes après son retour : 1 à 10 pizzas (sa bulle). Les serveurs (ou toi, arrêté près du scooter) lui apportent les pizzas du comptoir ; chargé, il part livrer (5 minutes aller-retour).",
+			"Le client paie toute sa commande si elle arrive au plus 8 minutes après son appel (le chrono de la bulle reste vert), de moins en moins ensuite (orange), et plus rien après 20 minutes (rouge). Les scooters ne brûlent pas : ils sont dehors.",
 			"Les desserts viennent de la pâtisserie, en camion : un gâteau donne 8 parts dans son frigo.",
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du port, de la boucherie et de l'huilerie.",
 			"La pizzeria n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",
-			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore.",
+			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
+			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
 	case "patisserie":
 		return []string{
