@@ -1689,7 +1689,7 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		switch {
 		case s.Item == p.Crep.cfg.base:
 			k = "nat"
-		case isSalee(s.Item):
+		case isSalee(s.Item) || p.ID == "pizzeria": // (à la pizzeria : tous les chefs des pizzas)
 			k = "sal"
 		}
 		return 1 + 3*p.ptsF("pts_chef_"+k+"_vit"), RentSave(g.Levels[p.key("pts_chef_"+k+"_rent")])

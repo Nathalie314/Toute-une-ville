@@ -117,7 +117,8 @@ func placeHelp(id string) []string {
 			"Les desserts viennent de la pâtisserie, en camion : un gâteau donne 8 parts dans son frigo.",
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du port, de la boucherie et de l'huilerie.",
 			"La pizzeria n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",
-			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore.",
+			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
+			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
 	case "patisserie":
 		return []string{

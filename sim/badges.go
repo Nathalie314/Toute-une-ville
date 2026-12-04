@@ -479,7 +479,9 @@ func init() {
 		Badge{ID: "pizzeria_clients", Place: "pizzeria", Name: "Bella tavola", Desc: "Servir 1 000 clients : pizzeria.", Icon: IconHeart,
 			Check: func(g *Game) bool { return pizz(g).Served >= 1000 }},
 		madeBadge("pizzeria_fromages", "pizzeria", "Tre formaggi", "Faire 100 pizzas 3 fromages.", Pizza3Fromages, 100, IconCheese),
-		madeBadge("pizzeria_magret", "pizzeria", "Dolce vita", "Faire une pizza magret-figues-noix.", PizzaMagretFigue, 1, IconStar))
+		madeBadge("pizzeria_magret", "pizzeria", "Dolce vita", "Faire une pizza magret-figues-noix.", PizzaMagretFigue, 1, IconStar),
+		Badge{ID: "pizzeria_pronto", Place: "pizzeria", Name: "Pronto !", Desc: "Livrer 100 commandes en scooter.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["pizzeria.livrees"] >= 100 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

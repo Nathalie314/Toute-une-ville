@@ -51,8 +51,8 @@ func (sc *Scooter) Zone() Rect { return Rect{sc.Bay.X - 110, sc.Bay.Y - 60, 220,
 // Built : le scooter est acheté.
 func (sc *Scooter) Built() bool { return sc.St != nil && sc.St.Built }
 
-// Trip : la durée d'un aller-retour (les points d'école viendront l'accélérer).
-func (p *Place) ScooterTrip() float64 { return scooterTripBase }
+// ScooterTrip : la durée d'un aller-retour (+3 % de vitesse par point « Scooters : vitesse »).
+func (p *Place) ScooterTrip() float64 { return scooterTripBase / (1 + 3*p.ptsF("pts_scoot_vit")) }
 
 // Elapsed : le temps écoulé depuis l'appel (pour la bulle et le paiement).
 func (sc *Scooter) Elapsed() float64 {
@@ -167,6 +167,7 @@ func (p *Place) scooterDeliver(sc *Scooter) {
 	total *= g.priceMult(p) * p.SellMult * f
 	g.Stats.Served++
 	p.Served++
+	g.Levels[p.key("livrees")]++ // (le badge des livraisons)
 	if total > 0 {
 		g.earn(total, sc.Bay, p.ID)
 	} else {

@@ -145,8 +145,9 @@ func (p *Place) stepOven(s *Station, dt float64) {
 	}
 	s.Working = len(s.cooks) > 0
 	keep := s.cooks[:0]
+	f := 1 + 3*p.ptsF("pts_four_vit")
 	for _, c := range s.cooks {
-		c.t += dt
+		c.t += dt * f
 		if c.t >= OvenTime {
 			if out, ok := CookedPizza(c.it); ok {
 				s.Buf[c.it]--
@@ -189,4 +190,34 @@ func addOven(p *Place) {
 		Desc: func(l int) string { return "Le four cuit " + itoa(OvenCap(l)) + " pizzas à la fois." }})
 	p.Spots = append(p.Spots, &Spot{ID: "four", Label: "Four plus grand", Zone: Rect{3060, -210, 140, 124},
 		Done: func(l int) string { return "Le four cuit " + itoa(OvenCap(l)) + " pizzas à la fois !" }})
+}
+
+// pizzaPointKinds : les points d'école de la pizzeria (étape 4) : comme la crêperie, plus le four
+// et les scooters.
+func (p *Place) pizzaPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
+	x3 := func(n int) string { return pctVal(3 * n) }
+	// primaire
+	add("pts_ent_vit", "ouvrier", "Commis", "Vitesse de marche", "Les commis marchent plus vite (+1 % par point).", pctVal)
+	add("pts_mains", "ouvrier", "Commis", "Mains expertes", "Les commis prennent et posent plus vite (+1 % par point).", pctVal)
+	add("pts_ent_cap", "ouvrier", "Commis", "Charge", "Les commis portent plus (+1 objet tous les 5 points).",
+		func(n int) string { return "+" + itoa(n/5) + " objet(s)" })
+	add("pts_serv_vit", "ouvrier", "Serveurs", "Vitesse", "Les serveurs marchent plus vite (+1 % par point).", pctVal)
+	add("pts_tablette", "ouvrier", "Serveurs", "Tablette", "Les commandes se prennent plus vite (+1 % par point).", pctVal)
+	add("pts_nettoyage", "ouvrier", "Serveurs", "Nettoyage", "Les tables se nettoient plus vite (+1 % par point).", pctVal)
+	add("pts_chef_nat_vit", "ouvrier", "Pizzaïolo", "Vitesse", "La pâte se fait plus vite (+3 % par point ; elle consomme autant).", x3)
+	add("pts_chef_nat_rent", "ouvrier", "Pizzaïolo", "Rentabilité", "Chaque pâte peut être gratuite : elle ne consomme alors ni farine ni huile.", rentVal)
+	add("pts_chef_sal_vit", "ouvrier", "Chefs des pizzas", "Vitesse", "Les pizzas se garnissent plus vite (+3 % par point ; elles consomment autant).", x3)
+	add("pts_chef_sal_rent", "ouvrier", "Chefs des pizzas", "Rentabilité", "Chaque pizza peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	add("pts_four_vit", "ouvrier", "Four", "Cuisson", "Les pizzas cuisent plus vite (+3 % par point).", x3)
+	add("pts_scoot_vit", "ouvrier", "Scooters", "Vitesse", "Les scooters livrent et reviennent plus vite (+3 % par point).", x3)
+	// collège
+	add("pts_reclame", "marketing", "Réclame", "Clients", "Plus de tables de clients à la fois (+1 % par point) : attention à ne pas les faire trop attendre.", pctVal)
+	add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes de la pizzeria durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
+	add("pts_bonheur", "marketing", "Clients heureux", "Bonheur", "La jauge de bonheur des clients baisse moins vite (-0,5 % par point).",
+		func(n int) string { return "-" + itoa(n/2) + " %" })
+	// lycée
+	add("pts_pourboire", "comptable", "Pourboires", "Pourboires", "Une table contente laisse plus : +1 % de l'addition tous les 5 points (1 % au départ, sans maximum).",
+		func(n int) string { return itoa(1+n/5) + " %" })
+	add("pts_comptable", "comptable", "Comptables", "Gains", "Les ventes (et les livraisons) rapportent plus (+1 % par point).", pctVal)
+	add("pts_logist", "comptable", "Logistique", "Commandes", "Plus de temps pour livrer les commandes (+1 % par point).", pctVal)
 }
