@@ -14,7 +14,7 @@ import (
 // mapNames : le nom des lieux comme sur la carte.
 var mapNames = map[string]string{"ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie"}
+	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria"}
 
 // policeHUD : au commissariat, le tutoriel la première fois ; la case et le parking ouvrent le menu.
 func (g *game) policeHUD(dst *ebiten.Image) {

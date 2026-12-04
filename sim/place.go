@@ -274,7 +274,7 @@ func (p *Place) ShowLocked(u *Unlock) bool {
 	if u.Done || u.Secret || u.Requires == nil || u.Requires() {
 		return false
 	}
-	if p.ID == "creperie" {
+	if p.Crep != nil {
 		return p.crepPrevDone(u) // (un poste n'est montré verrouillé qu'une fois le précédent acheté)
 	}
 	return p.ID != "boucherie" || p.firstInZone(u)
@@ -521,7 +521,7 @@ func (p *Place) step(dt float64, active bool) {
 			}
 		case Machine:
 			ok := s.Pile < s.PileMax
-			if ok && p.Crep != nil && s.Item != CrepeNature && p.crepDemand(s.Item) <= 0 {
+			if ok && p.Crep != nil && s.Item != p.Crep.cfg.base && p.crepDemand(s.Item) <= 0 {
 				ok = false // (crêperie : les crêpes garnies seulement sur commande)
 			}
 			if s.Two {
@@ -1060,7 +1060,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.ID == "creperie" {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1502,7 +1502,7 @@ func (p *Place) applyCaps() {
 			l := g.Levels[p.key(s.ID+"_stock")]
 			s.BufMax = s.baseBuf + 5*l
 			s.PileMax = s.basePile + 6*l
-			if p.Crep != nil && s.Kind == Machine && s.Item != CrepeNature {
+			if p.Crep != nil && s.Kind == Machine && s.Item != p.Crep.cfg.base {
 				s.PileMax = 1 // (crêperie : un plat à la fois ; « Stock + » n'agrandit que ses ingrédients)
 			}
 		}
@@ -1652,7 +1652,7 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 	case p.Crep != nil && s.Kind == Machine:
 		k := "suc"
 		switch {
-		case s.Item == CrepeNature:
+		case s.Item == p.Crep.cfg.base:
 			k = "nat"
 		case isSalee(s.Item):
 			k = "sal"

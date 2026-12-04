@@ -104,6 +104,17 @@ func placeHelp(id string) []string {
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du glacier, du port, de la boucherie et du domaine.",
 			"Commandes : seulement des crêpes nature, pour la cantine de l'école (une par élève du primaire, deux pour les autres) et pour le stand de crêpes du parc d'attractions.",
 		}
+	case "pizzeria":
+		return []string{
+			"La pizzeria est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Toi seul passes de l'une à l'autre.",
+			"Chaque client commande une pizza salée et un dessert, sans boisson. Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser.",
+			"Un serveur (ou toi, arrêté près de la table) prend la commande : elle part en cuisine. Il apporte les pizzas du comptoir et les desserts de leurs frigos, puis nettoie la table.",
+			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients et emportent les pizzas au comptoir.",
+			"Les desserts viennent de la pâtisserie, en camion : un gâteau donne 8 parts dans son frigo.",
+			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du port, de la boucherie et de l'huilerie.",
+			"La pizzeria n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",
+			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore.",
+		}
 	case "patisserie":
 		return []string{
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des éclairs au café, des tartes au citron meringuées et des fraisiers.",

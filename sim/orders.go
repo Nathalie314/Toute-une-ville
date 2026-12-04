@@ -452,7 +452,8 @@ func (g *Game) schoolOrder(at string) *Order {
 
 // parcOrder : le parc d'attractions commande de quoi faire tourner ses stands (ceux qu'il a) : du
 // maïs à la ferme (le pop-corn), du sucre en poudre à la ferme exotique (la barbe à
-// papa), des glaces au glacier (le marchand de glaces). Livrée : ses gains sont
+// papa), des glaces au glacier (le marchand de glaces), des crêpes nature à la crêperie (le
+// stand de crêpes), des pizzas à la pizzeria (le food truck). Livrée : ses gains sont
 // multipliés ; ratée : divisés par deux pendant 5 min.
 // parcOrderAt : la commande du parc à livrer dans ce lieu (nil si le parc n'y commande rien).
 func (g *Game) parcOrderAt(at string) *Order {
@@ -497,6 +498,15 @@ func (g *Game) parcOrder() *Order {
 	}
 	if p := g.Place("creperie"); p != nil && p.Owned && stand("canards") {
 		cmds = append(cmds, cmd{"creperie", []OrderLine{{It: CrepeNature, N: 100}}}) // (le stand de crêpes)
+	}
+	if p := g.Place("pizzeria"); p != nil && p.Owned && stand("foodtruck") {
+		// (le food truck vend des pizzas : 10 de chaque sorte, même celles que la pizzeria
+		// ne fait pas encore, pour amener le joueur à les ouvrir)
+		var ls []OrderLine
+		for _, it := range Pizzas {
+			ls = append(ls, OrderLine{It: it, N: 10})
+		}
+		cmds = append(cmds, cmd{"pizzeria", ls})
 	}
 	if len(cmds) == 0 {
 		return nil // (pas encore de stand : le parc ne commande rien)

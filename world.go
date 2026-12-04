@@ -1196,6 +1196,15 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		lk.shirt, lk.pants = 0x7a2a4a, 0x3b3b4a
 		lk.apron = 0x8a5a33
 		lk.hat, lk.hatC = 2, 0x6e4322
+	case "pizzeria":
+		if n >= 4000 { // serveur : chemise rouge, long tablier noir
+			lk.shirt, lk.pants = 0xc0392b, 0x2b2b2b
+			lk.apron = 0x2b2b2b
+		} else { // commis : veste blanche, tablier vert, calot rouge
+			lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
+			lk.apron, lk.stripe = 0x2e8b57, 0xffffff
+			lk.hat, lk.hatC = 7, 0xc0392b
+		}
 	case "creperie":
 		if n >= 4000 { // serveur : marinière et long tablier noir
 			lk.shirt, lk.pants, lk.mariniere = 0xffffff, 0x2b2b2b, true
@@ -1960,7 +1969,7 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	e := every - best
 	truckFrom, truckTo = fromID, p.ID
 	ty := 60.0 - p.Lift // (crèmerie : la route du haut est montée avec le bâtiment)
-	if p.ID == "creperie" {
+	if p.Crep != nil {
 		ty = sim.CrepTop + 85 // (sa route est au-dessus de la cuisine)
 	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()

@@ -78,7 +78,7 @@ func (g *Game) dockAccepts(dock *Station, it Item) bool {
 	if to.ID == "super" {
 		return to.shelfFor(it) != nil
 	}
-	if to.Crep != nil && crepFridge(it) {
+	if to.Crep != nil && to.Crep.isFridge(it) {
 		return true // (les frigos du cidre et des salades de la crêperie : les serveurs s'y servent)
 	}
 	return to.usesInput(it)
@@ -88,7 +88,7 @@ func (g *Game) dockAccepts(dock *Station, it Item) bool {
 // ce qui attend déjà sur les quais (et ce que les drones apportent) ?
 func (g *Game) palletRoom(to *Place, it Item) bool {
 	pal := to.pallet(it)
-	mult := DockMult(to)
+	mult := DockMultFor(to, it)
 	return pal.Pile+(g.coming(to.ID)[it]+1)*mult <= pal.PileMax
 }
 
@@ -159,6 +159,24 @@ func DockMult(to *Place) int {
 	return 1
 }
 
+// DockMultFor : comme DockMult, objet par objet. À la pizzeria, un gâteau de la pâtisserie
+// donne PizzaParts parts de dessert dans le frigo.
+func DockMultFor(to *Place, it Item) int {
+	if to != nil && to.ID == "pizzeria" && isPizzaDessert(it) {
+		return PizzaParts
+	}
+	return DockMult(to)
+}
+
+func isPizzaDessert(it Item) bool {
+	for _, d := range PizzaDesserts {
+		if d == it {
+			return true
+		}
+	}
+	return false
+}
+
 func (g *Game) stepTrucks(dt float64) {
 	if g.TruckT == nil {
 		g.TruckT = map[string]float64{}
@@ -193,6 +211,7 @@ func (g *Game) stepTrucks(dt float64) {
 				any := false
 				for it := Item(0); it < NItems && moved < capa; it++ {
 					pal := to.pallet(it)
+					mult := DockMultFor(to, it)
 					if dock.Buf[it] > 0 && pal != nil && pal.Pile+mult <= pal.PileMax { // rien ne se perd
 						dock.Buf[it]--
 						pal.Pile += mult
