@@ -213,6 +213,13 @@ const (
 	PizzaOeufOlive
 	PizzaJambon
 	PizzaMagretFigue
+	// les pizzas crues : garnies par les chefs, elles passent au four (étape 2 de la pizzeria)
+	CrueCremeSaumon
+	CruePouletAnanas
+	Crue3Fromages
+	CrueOeufOlive
+	CrueJambon
+	CrueMagretFigue
 	NItems
 )
 
@@ -353,6 +360,12 @@ var Items = [NItems]ItemInfo{
 	PizzaOeufOlive:    {"Pizza œuf-olives", 75000},
 	PizzaJambon:       {"Pizza jambon-fromage", 85000},
 	PizzaMagretFigue:  {"Pizza magret-figues-noix", 100000},
+	CrueCremeSaumon:   {"Pizza crème-saumon crue", 60000},
+	CruePouletAnanas:  {"Pizza poulet-ananas crue", 65000},
+	Crue3Fromages:     {"Pizza 3 fromages crue", 70000},
+	CrueOeufOlive:     {"Pizza œuf-olives crue", 75000},
+	CrueJambon:        {"Pizza jambon-fromage crue", 85000},
+	CrueMagretFigue:   {"Pizza magret-figues-noix crue", 100000},
 	Aiguillettes:      {"Aiguillettes de canard", 120},
 	Magret:            {"Magret de canard", 150},
 	FoieGras:          {"Foie gras", 280},
@@ -481,6 +494,29 @@ var CrepesSucrees = []Item{CrepeSucre, CrepeBananeChoco, CrepePommeCannelle, Cre
 
 // Pizzas : les pizzas de la pizzeria (chaque client en commande une, puis un dessert).
 var Pizzas = []Item{PizzaCremeSaumon, PizzaPouletAnanas, Pizza3Fromages, PizzaOeufOlive, PizzaJambon, PizzaMagretFigue}
+
+// PizzasCrues : les mêmes, crues (dans l'ordre de Pizzas).
+var PizzasCrues = []Item{CrueCremeSaumon, CruePouletAnanas, Crue3Fromages, CrueOeufOlive, CrueJambon, CrueMagretFigue}
+
+// RawPizza : la pizza crue d'une pizza (ok faux si ce n'est pas une pizza).
+func RawPizza(it Item) (Item, bool) {
+	for i, c := range Pizzas {
+		if c == it {
+			return PizzasCrues[i], true
+		}
+	}
+	return 0, false
+}
+
+// CookedPizza : la pizza cuite d'une pizza crue (ok faux si ce n'est pas une pizza crue).
+func CookedPizza(it Item) (Item, bool) {
+	for i, r := range PizzasCrues {
+		if r == it {
+			return Pizzas[i], true
+		}
+	}
+	return 0, false
+}
 
 // PizzaDesserts : les desserts de la pizzeria (de la pâtisserie : un gâteau = PizzaParts parts, au frigo).
 var PizzaDesserts = []Item{TartePommes, RizLait, Clafoutis, Gateau, Eclair, TarteCitron, Fraisier}

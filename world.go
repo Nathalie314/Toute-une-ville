@@ -558,6 +558,21 @@ func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 			drawItem(dst, s.Item, s.Zone.C().X, s.Zone.C().Y, 20)
 			rect(dst, s.Zone.X+8, s.Zone.Y+8, s.Zone.W-16, s.Zone.H-16, rgba(0xa47447, 0.35))
 		}
+	case sim.Oven: // le four : on enfourne à gauche, les pizzas cuites sortent à droite
+		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0xffb070)
+		zoneBox(dst, s.OutZone, in(s.OutZone), g.t, 0xffffff)
+		say(dst, "ENFOURNER", s.Zone.C().X, s.Zone.C().Y, 15, true, 0, rgba(0x6b3a10, 0.75))
+		its, prog := s.OvenCooking()
+		k := 0
+		for i, it := range its {
+			if prog[i] >= 1 && k < 6 {
+				drawItem(dst, it, s.OutZone.X+30+float64(k%3)*65, s.OutZone.Y+28+float64(k/3)*36, 16)
+				k++
+			}
+		}
+		if k == 0 {
+			say(dst, "SORTIE", s.OutZone.C().X, s.OutZone.C().Y, 15, true, 0, rgba(0x6b5a40, 0.7))
+		}
 	case sim.Machine:
 		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0x9fd3ff)
 		zoneBox(dst, s.OutZone, in(s.OutZone), g.t, 0xffffff)

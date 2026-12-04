@@ -3,7 +3,7 @@ package sim
 import "testing"
 
 // La pizzeria : avec sa réserve pleine (ingrédients et desserts), les chefs font des pizzas
-// sur commande et les tables paient pizza et dessert.
+// crues sur commande, le four les cuit (sans jamais déborder) et les tables paient pizza et dessert.
 func TestPizzeria(t *testing.T) {
 	g := NewGame()
 	g.Place("patisserie").Owned = true
@@ -29,11 +29,22 @@ func TestPizzeria(t *testing.T) {
 			}
 		}
 	}
+	ov, used := p.oven(), 0
 	for i := 0; i < 30*600; i++ {
 		if i%300 == 0 {
 			fill()
 		}
 		g.Step(1.0 / 30)
+		used = max(used, ovenLoad(ov))
+		if ovenLoad(ov) > ov.BufMax {
+			t.Fatalf("four trop plein : %d / %d", ovenLoad(ov), ov.BufMax)
+		}
+	}
+	if used == 0 {
+		t.Fatal("rien n'est passé au four")
+	}
+	if g.HotZones("pizzeria") != 1 {
+		t.Fatalf("zones chaudes de la pizzeria : %d au lieu de 1 (le four)", g.HotZones("pizzeria"))
 	}
 	made := 0
 	for _, it := range Pizzas {

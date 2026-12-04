@@ -106,7 +106,7 @@ func (g *Game) Snapshot(unix int64) *Save {
 					ps.PoussePaye[st.ID] = st.PlantPaid / k
 				}
 			}
-			if st.Kind == Machine || st.Kind == Dock {
+			if st.Kind == Machine || st.Kind == Dock || st.Kind == Oven {
 				b := make([]int, NItems)
 				copy(b, st.Buf[:])
 				ps.Buf[st.ID] = b

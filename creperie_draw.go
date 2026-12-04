@@ -106,6 +106,10 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 func (g *game) drawCrepStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) bool {
 	b := s.Body
 	t := g.t
+	if s.Kind == sim.Oven {
+		drawOven(dst, s, t)
+		return true
+	}
 	switch {
 	case strings.HasPrefix(s.ID, "table_"):
 		return true // (dessinées avec leurs clients)

@@ -2020,7 +2020,7 @@ func placeDesc(id string) string {
 	case "boucherie":
 		txt = "La boucherie-charcuterie découpe la viande de la ferme d'élevage : poulets, canards, bœuf, veau, mouton, agneau, porc. Ses clients sont rares mais achètent cher, et elle remplit l'espace boucherie du supermarché. Chaque espace a ses bouchers."
 	case "pizzeria":
-		txt = "La pizzeria est un restaurant : des pizzas (crème-saumon, poulet-ananas, 3 fromages, œuf-olives, jambon-fromage, magret-figues-noix) et les desserts de la pâtisserie. Comme à la crêperie, des serveurs s'occupent des tables et des commis aident les chefs en cuisine. Elle n'est ouverte que quand tu joues."
+		txt = "La pizzeria est un restaurant : des pizzas (crème-saumon, poulet-ananas, 3 fromages, œuf-olives, jambon-fromage, magret-figues-noix) et les desserts de la pâtisserie. Comme à la crêperie, des serveurs s'occupent des tables et des commis aident les chefs en cuisine ; les pizzas cuisent dans un grand four à bois. Elle n'est ouverte que quand tu joues."
 	case "patisserie":
 		txt = "La pâtisserie : tartes aux pommes, riz au lait, clafoutis, gâteaux au chocolat, éclairs au café, tartes au citron meringuées et fraisiers. Chaque recette demande au moins 3 ingrédients, qui viennent de ta ferme, de la crèmerie et de la ferme exotique. Rien n'est offert : même la première machine s'achète."
 	case "domaine":

@@ -595,6 +595,10 @@ func (p *Place) crepMade(it Item) bool {
 // crepDemand : combien de ce plat les tables attendent encore, moins ce qui est
 // déjà prêt (comptoir, poste, bras des commis, du joueur et des serveurs).
 func (p *Place) crepDemand(it Item) int {
+	if c, ok := CookedPizza(it); ok {
+		it = c // (le poste d'un chef de la pizzeria pose des pizzas crues)
+	}
+	raw, _ := RawPizza(it)
 	n := 0
 	for _, cg := range p.Crep.Groups {
 		if cg.State == cgWaitFood {
@@ -622,6 +626,17 @@ func (p *Place) crepDemand(it Item) int {
 	}
 	if pl := p.g.Player; pl != nil && p.g.Cur == p {
 		n -= pl.count(it)
+	}
+	if raw != 0 { // la pizzeria : les crues en route vers le four, et le four
+		for _, w := range p.Workers {
+			n -= w.count(raw)
+		}
+		if pl := p.g.Player; pl != nil && p.g.Cur == p {
+			n -= pl.count(raw)
+		}
+		if ov := p.oven(); ov != nil {
+			n -= ov.Buf[raw] + ov.Buf[it]
+		}
 	}
 	return n
 }

@@ -33,6 +33,7 @@ var hotIDs = map[string][]string{
 	"boulangerie": nil,
 	"patisserie":  nil,
 	"creperie":    nil,
+	"pizzeria":    {"four"}, // (le four seulement)
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire"},
 }
@@ -46,7 +47,7 @@ func (g *Game) HotZones(id string) int {
 	}
 	n := 0
 	for _, s := range p.Stations {
-		if s.Kind != Machine || !s.Built {
+		if (s.Kind != Machine && s.Kind != Oven) || !s.Built {
 			continue
 		}
 		if ids == nil {

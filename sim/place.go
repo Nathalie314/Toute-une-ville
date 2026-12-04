@@ -21,6 +21,7 @@ const (
 	Dock                 // quai d'expédition vers le supermarché
 	OrderBox             // caisse des commandes spéciales
 	Store                // réserve (ex. : les fleurs, en attendant le fleuriste)
+	Oven                 // le four de la pizzeria : les pizzas crues entrent à gauche (Zone), cuites sortent à droite (OutZone)
 )
 
 type Plant struct {
@@ -93,6 +94,7 @@ type Station struct {
 	yard      bool    // ferme : dans la cour à gauche (ne se décale pas)
 	UpMult    float64 // multiplicateur du prix des niveaux (0 : normal)
 
+	cooks  []cookSlot  // four : les pizzas qui cuisent (Buf compte les crues et les cuites)
 	claim  [NItems]int // quantités promises par des employés en route
 	booked int         // étal : articles réservés par des clients en route
 	Drones []*Drone    // étal : ses drones (un ; à la ferme, jusqu'à 3 si son produit part vers plusieurs lieux)
@@ -519,6 +521,8 @@ func (p *Place) step(dt float64, active bool) {
 					g.made(s.Item)
 				}
 			}
+		case Oven:
+			p.stepOven(s, dt)
 		case Machine:
 			ok := s.Pile < s.PileMax
 			if ok && p.Crep != nil && s.Item != p.Crep.cfg.base && p.crepDemand(s.Item) <= 0 {
@@ -984,6 +988,33 @@ func (p *Place) interact(a *Agent, dt float64) {
 						s.Buf[in]++
 						a.tick = period
 						g.emit(Event{Kind: EvDrop, Pos: s.Zone.C(), It: in})
+						return
+					}
+				}
+			}
+		case Oven:
+			// à droite, les pizzas cuites ; à gauche, on enfourne les crues
+			if s.OutZone.Has(a.Pos) && a.load() < capa {
+				for _, it := range Pizzas {
+					if s.Buf[it] > 0 && ((a.Kind == PlayerAgent && p.useful(it)) || (a.job != nil && a.job.phase == 0 && a.job.src == s && a.job.it == it)) {
+						s.Buf[it]--
+						a.Carry = append(a.Carry, it)
+						a.tick = period
+						g.emit(Event{Kind: EvTake, Pos: s.OutZone.C(), It: it})
+						if a.job != nil {
+							a.job.got++
+						}
+						return
+					}
+				}
+			}
+			if s.Zone.Has(a.Pos) && (a.Kind == PlayerAgent || (a.job != nil && a.job.dst == s)) && ovenLoad(s) < s.BufMax {
+				for _, it := range a.Carry {
+					if _, ok := CookedPizza(it); ok {
+						a.remove(it)
+						s.ovenPut(it)
+						a.tick = period
+						g.emit(Event{Kind: EvDrop, Pos: s.Zone.C(), It: it})
 						return
 					}
 				}
@@ -1534,6 +1565,10 @@ func (p *Place) useful(it Item) bool {
 			}
 		case Dock:
 			if p.g.dockAccepts(s, it) {
+				return true
+			}
+		case Oven:
+			if _, ok := CookedPizza(it); ok {
 				return true
 			}
 		}
