@@ -110,6 +110,14 @@ func (g *game) drawCrepStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 		drawOven(dst, s, t)
 		return true
 	}
+	if strings.HasPrefix(s.ID, "scooter_") {
+		for _, sc := range p.Crep.Scooters {
+			if sc.St == s && s.Built {
+				g.drawScooter(dst, p, sc)
+			}
+		}
+		return true
+	}
 	switch {
 	case strings.HasPrefix(s.ID, "table_"):
 		return true // (dessinées avec leurs clients)

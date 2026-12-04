@@ -41,6 +41,7 @@ func newPizzeria(g *Game) *Place {
 	p := newWorkshop(g, pizzaSpec)
 	setupResto(g, p, pizzaCfg)
 	addOven(p)
+	addScooters(p)
 	return p
 }
 

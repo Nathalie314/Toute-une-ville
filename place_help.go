@@ -112,6 +112,8 @@ func placeHelp(id string) []string {
 			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients.",
 			"Un seul four, à droite de la cuisine : les commis (ou toi) y enfournent les pizzas crues des chefs ; elles cuisent 20 secondes, puis un commis les emporte au comptoir. Sa taille s'achète (« Four plus grand ») : 4 pizzas à la fois au départ, 2 de plus par niveau.",
 			"Le four est la zone chaude de la pizzeria : elle peut prendre feu (voir la caserne de pompiers).",
+			"Les scooters s'achètent sur le trottoir, devant la pizzeria, chacun avec son livreur. Un livreur libre reçoit un appel 1 à 3 minutes après son retour : 1 à 10 pizzas (sa bulle). Les serveurs (ou toi, arrêté près du scooter) lui apportent les pizzas du comptoir ; chargé, il part livrer (5 minutes aller-retour).",
+			"Le client paie toute sa commande si elle arrive au plus 8 minutes après son appel (le chrono de la bulle reste vert), de moins en moins ensuite (orange), et plus rien après 20 minutes (rouge). Les scooters ne brûlent pas : ils sont dehors.",
 			"Les desserts viennent de la pâtisserie, en camion : un gâteau donne 8 parts dans son frigo.",
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du port, de la boucherie et de l'huilerie.",
 			"La pizzeria n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",

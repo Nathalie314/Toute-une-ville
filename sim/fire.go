@@ -251,7 +251,7 @@ func (p *Place) fireElems() []fireElem {
 		}
 	}
 	for _, u := range p.Unlocks {
-		if u.Done {
+		if u.Done && !outdoor(u) {
 			objs = append(objs, fireElem{u: u, cost: u.Cost})
 		}
 	}
@@ -312,6 +312,9 @@ func (g *Game) BuyTruckUp(k int) bool {
 
 // burn : la fin de l'incendie : ce qui n'est pas sauvé est détruit, le lieu revient à son point
 // de départ.
+// outdoor : un achat dehors, que le feu ne touche pas (les scooters de la pizzeria).
+func outdoor(u *Unlock) bool { return strings.HasPrefix(u.ID, "scooter_") }
+
 func (g *Game) burn(p *Place) {
 	elems := p.fireElems()
 	cap := min(g.SaveCapacity(), len(elems))
@@ -341,7 +344,7 @@ func (g *Game) burn(p *Place) {
 	// les objets : détruits s'ils ne sont pas sauvés
 	gone := map[string]bool{}
 	for _, u := range p.Unlocks {
-		if u.Done && !keepObj[u] {
+		if u.Done && !keepObj[u] && !outdoor(u) {
 			u.Done, u.Paid = false, 0
 			gone[u.ID] = true
 			g.Levels["assurm."+p.ID+"."+u.ID] = 1

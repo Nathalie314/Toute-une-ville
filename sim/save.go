@@ -45,6 +45,7 @@ type PlaceSave struct {
 	Stands     int                `json:",omitempty"` // parc : ventes des stands
 	Pourboires map[string]float64 `json:",omitempty"` // crêperie : pourboires laissés sur les tables
 	Attables   []CrepGroupSave    `json:",omitempty"` // crêperie : les clients attablés (en pause)
+	Scooters   []ScooterSave      `json:",omitempty"` // pizzeria : les scooters (commande en cours, livraison)
 	Visiteurs  []ParcVisitorSave  `json:",omitempty"` // parc : les visiteurs entrés (en pause)
 }
 
@@ -78,6 +79,7 @@ func (g *Game) Snapshot(unix int64) *Save {
 				}
 			}
 			ps.Attables = p.saveSeated()
+			ps.Scooters = p.saveScooters()
 		}
 		if p.ID == "ecole" {
 			ps.Eleves = p.saveStudents()
@@ -358,6 +360,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	for _, p := range g.Places {
 		if p.Crep != nil && s.Places[p.ID] != nil {
 			p.restoreSeated(s.Places[p.ID].Attables)
+			p.restoreScooters(s.Places[p.ID].Scooters)
 		}
 		if p.Parc != nil && s.Places[p.ID] != nil && p.Owned {
 			p.restoreVisitors(s.Places[p.ID].Visiteurs) // (le parc aussi : ses visiteurs reprennent leur visite)
