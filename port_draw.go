@@ -514,7 +514,22 @@ func drawItemPort(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 			ellipse(dst, x, y+r*0.1, r*(0.75-float64(k)*0.17), r*(0.5-float64(k)*0.11), rgb([]uint32{0xc9b48a, 0xd9c7a0, 0xc2ab7e, 0xe3d3b0}[k]))
 		}
 		circle(dst, x, y-r*0.5, r*0.12, rgb(0xa88e62))
-	case sim.Crabe, sim.Tourteau, sim.Araignee:
+	case sim.Nori: // une feuille de nori séchée : un carré vert presque noir, un peu brillant
+		roundRect(dst, x-r*0.75, y-r*0.6, r*1.5, r*1.2, r*0.12, rgb(0x1f3a26))
+		for k := 0; k < 4; k++ {
+			line(dst, x-r*0.6, y-r*0.4+float64(k)*r*0.27, x+r*0.6, y-r*0.45+float64(k)*r*0.27, r*0.05, rgb(0x2e5236))
+		}
+		line(dst, x-r*0.55, y-r*0.5, x-r*0.1, y-r*0.5, r*0.06, rgba(0x8fbf8a, 0.6))
+	case sim.AlgueFraiche: // des algues fraîches : des rubans verts ondulés
+		for k := -1; k <= 1; k++ {
+			bx := x + float64(k)*r*0.35
+			col := []uint32{0x2f8a4a, 0x3fa85a, 0x2a7a42}[k+1]
+			for j := 0; j < 4; j++ {
+				y0 := y + r*0.8 - float64(j)*r*0.42
+				line(dst, bx+r*0.12*float64(j%2*2-1), y0, bx-r*0.12*float64(j%2*2-1), y0-r*0.42, r*0.16, rgb(col))
+			}
+		}
+	case sim.Tourteau, sim.Araignee:
 		// un crabe : une carapace, des pattes, deux pinces
 		body, claw := uint32(0xe0602f), uint32(0xc84a20)
 		bw, bh, leg := 0.6, 0.42, 0.95

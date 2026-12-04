@@ -80,7 +80,7 @@ var PortShell = []Item{Huitre, Moule, SaintJacques, Gambas}
 var PortSold = append(append(append([]Item{}, PortFish...), PortShell...), PortShell2...)
 
 // PortShell2 : les produits du second ponton, dans l'ordre d'achat.
-var PortShell2 = []Item{Bigorneau, Palourde, Crabe, Tourteau, Araignee, Langoustine, Homard, Langouste}
+var PortShell2 = []Item{Bigorneau, Palourde, Nori, Tourteau, Araignee, Langoustine, Homard, Langouste} // (la nori : séchée au séchoir)
 
 // le second ponton, sous les parcs : des bassins au nord et au sud
 const (
@@ -109,13 +109,26 @@ var PortParcs = []*PortParc{
 	// ponton 2 (dans l'ordre d'achat, après le marais salant)
 	{ID: "bigorneaux", Name: "Bassin à bigorneaux", It: Bigorneau, Time: 15, Case: 5500, Cost: 400000, Sec: 0, Side: 1},
 	{ID: "palourdes", Name: "Bassin à palourdes", It: Palourde, Time: 16, Case: 6500, Cost: 480000, Sec: 1, Side: 1},
-	{ID: "crabes", Name: "Bassin à crabes", It: Crabe, Time: 17, Case: 7500, Cost: 570000, Sec: 0, Side: 2, Net: true},
+	// (4/12, demande : les crabes remplacés par des algues, à sécher au séchoir ; l'ID reste « crabes »
+	// pour les parties en cours : leur bassin, ses cases, son panier, son étal sont gardés)
+	{ID: "crabes", Name: "Bassin à algues", It: AlgueFraiche, Time: 17, Case: 7500, Cost: 570000, Sec: 0, Side: 2},
 	{ID: "tourteaux", Name: "Bassin à tourteaux", It: Tourteau, Time: 18, Case: 8500, Cost: 680000, Sec: 1, Side: 2, Net: true},
 	{ID: "araignees", Name: "Bassin à araignées de mer", It: Araignee, Time: 19, Case: 10000, Cost: 810000, Sec: 2, Side: 1, Net: true},
 	{ID: "langoustines", Name: "Bassin à langoustines", It: Langoustine, Time: 20, Case: 11500, Cost: 960000, Sec: 2, Side: 2, Net: true},
 	{ID: "homards", Name: "Bassin à homards", It: Homard, Time: 22, Case: 13000, Cost: 1140000, Sec: 3, Side: 1, Net: true},
 	{ID: "langoustes", Name: "Bassin à langoustes", It: Langouste, Time: 24, Case: 15000, Cost: 1350000, Sec: 3, Side: 2, Net: true},
 }
+
+// Sold : ce que vend l'étal de ce parc (les algues : séchées, en nori).
+func (c *PortParc) Sold() Item {
+	if c.It == AlgueFraiche {
+		return Nori
+	}
+	return c.It
+}
+
+// le séchoir à algues : dans la criée, sous l'étal de la nori
+var PortDryer = Rect{2770, 3000, 260, 150}
 
 // ParcTop : le haut du parc ; les cases du ponton 2, côté nord, se remplissent depuis le ponton.
 func (c *PortParc) ParcTop() float64 {
@@ -314,8 +327,18 @@ func newPort(g *Game) *Place {
 	// sous la caisse (nord du ponton 2, puis sud), chacun dans la colonne de sa section
 	for _, c := range PortParcs {
 		y := []float64{1200, 2150, 2700}[c.Side]
-		shelf(c.It, 2790+float64(c.Sec)*330, y, c.ID)
+		unl := c.ID
+		if c.It == AlgueFraiche {
+			unl = "sechoir_nori" // (sans séchoir, pas de nori à vendre)
+		}
+		shelf(c.Sold(), 2790+float64(c.Sec)*330, y, unl)
 	}
+	// le séchoir : les algues fraîches à gauche, la nori séchée à droite
+	dry := &Station{ID: "sechoir_nori", Name: "Séchoir à algues", Kind: Machine, Item: Nori, Inputs: []Item{AlgueFraiche}, Time: 4, PileMax: 12, BufMax: 10, Unlock: "sechoir_nori"}
+	dry.Body = PortDryer
+	dry.Zone = Rect{PortDryer.X - 10, PortDryer.Y + PortDryer.H + 18, 130, 90}
+	dry.OutZone = Rect{PortDryer.X + 140, PortDryer.Y + PortDryer.H + 18, 130, 90}
+	p.Stations = append(p.Stations, dry)
 	// le sel : en haut de la criée, au milieu (face au marais salant)
 	shelf(Sel, PortMidX-85, 330, "marais")
 	// la caisse : sous les deux rangées
@@ -369,8 +392,17 @@ func newPort(g *Game) *Place {
 		if top {
 			y = ey + 10
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: c.ID, Name: c.Name, Cost: c.Cost, Zone: Rect{sx + 170, y, 200, 130},
-			Hint: "Un bassin sous l'eau : une drague ramasse ce qui est mûr. Achète des cases depuis le ponton."})
+		hint := "Un bassin sous l'eau : une drague ramasse ce qui est mûr. Achète des cases depuis le ponton."
+		if c.It == AlgueFraiche {
+			hint = "Des algues sous l'eau : une drague les ramasse. Il faudra les sécher au séchoir (dans la criée) pour vendre de la nori."
+		}
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: c.ID, Name: c.Name, Cost: c.Cost, Zone: Rect{sx + 170, y, 200, 130}, Hint: hint})
+		if c.It == AlgueFraiche { // le séchoir, juste après le bassin à algues (il s'achète à part)
+			p.Unlocks = append(p.Unlocks, &Unlock{ID: "sechoir_nori", Name: "Séchoir à algues", Cost: 620000,
+				Zone:     Rect{PortDryer.C().X - 100, PortDryer.C().Y - 65, 200, 130},
+				Hint:     "Les ouvriers y apportent les algues fraîches ; séchées, elles deviennent de la nori, vendue à l'étal.",
+				Requires: func() bool { return p.Station("parc_crabes").Built }, Locked: "Il faut le bassin à algues"})
+		}
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
@@ -386,8 +418,8 @@ func newPort(g *Game) *Place {
 		{Key: k("entrepot"), Name: "Paniers plus grands", Max: 12, Base: 6000, Mult: 1.6, Desc: func(l int) string {
 			return "Chaque panier de la jetée contient " + itoa(PalletMax(p.ID, l)) + " produits."
 		}},
-		{Key: k("ouvriers"), Name: "Ouvrier du port", Max: 17, Now: true, Costs: []float64{4000, 8000, 15000, 25000, 40000, 60000, 90000, 130000, 180000, // (le 9e : le marais salant ;
-			240000, 320000, 420000, 550000, 720000, 940000, 1220000, 1600000}, // les 8 derniers : le second ponton)
+		{Key: k("ouvriers"), Name: "Ouvrier du port", Max: 18, Now: true, Costs: []float64{4000, 8000, 15000, 25000, 40000, 60000, 90000, 130000, 180000, // (le 9e : le marais salant ;
+			240000, 320000, 420000, 550000, 720000, 940000, 1220000, 1600000, 2000000}, // les 9 derniers : le second ponton et le séchoir)
 			Desc: func(l int) string {
 				return "Il porte les paniers de la jetée jusqu'aux étals de la criée. Embauchés : " + itoa(l) + "."
 			}},

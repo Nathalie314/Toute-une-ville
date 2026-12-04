@@ -198,12 +198,13 @@ const (
 	// le port, second ponton : coquillages et crustacés
 	Bigorneau
 	Palourde
-	Crabe
+	Nori // (4/12 : à la place des crabes, même rang : les algues séchées du séchoir)
 	Tourteau
 	Araignee
 	Langoustine
 	Homard
 	Langouste
+	AlgueFraiche // (port : le bassin à algues ; elles partent au séchoir, deviennent de la nori)
 	NItems
 )
 
@@ -330,12 +331,13 @@ var Items = [NItems]ItemInfo{
 	BaiesPoivre:      {"Baies de poivre", 30},
 	Bigorneau:        {"Bigorneaux", 190},
 	Palourde:         {"Palourdes", 210},
-	Crabe:            {"Crabes", 230},
+	Nori:             {"Nori", 250},
 	Tourteau:         {"Tourteaux", 260},
 	Araignee:         {"Araignées de mer", 290},
 	Langoustine:      {"Langoustines", 330},
 	Homard:           {"Homards", 380},
 	Langouste:        {"Langoustes", 430},
+	AlgueFraiche:     {"Algues fraîches", 60},
 	Aiguillettes:     {"Aiguillettes de canard", 120},
 	Magret:           {"Magret de canard", 150},
 	FoieGras:         {"Foie gras", 280},
