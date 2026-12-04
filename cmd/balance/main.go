@@ -21,6 +21,7 @@ func main() {
 	human := flag.Bool("humain", false, "séances courtes et absences")
 	session := flag.Float64("seance", 30, "durée d'une séance (minutes)")
 	pause := flag.Float64("pause", 120, "pause entre deux séances dans la journée (minutes)")
+	finish := flag.Float64("finir", 0, "mode humain : elle finit ce qui coûte moins de cette part du prix du lieu suivant avant de l'acheter (0 : réglage par défaut)")
 	depart := flag.String("depart", "", "repartir d'une vraie sauvegarde (fichier .json) au lieu d'une partie neuve")
 	flag.Parse()
 	if *human {
@@ -28,7 +29,7 @@ func main() {
 		if flag.NArg() > 0 {
 			days, _ = strconv.ParseFloat(flag.Arg(0), 64)
 		}
-		runHuman(days, *session*60, *pause*60, *depart)
+		runHuman(days, *session*60, *pause*60, *depart, *finish)
 		return
 	}
 	hours := 3.0
@@ -68,7 +69,7 @@ func clock(t float64) string {
 // runHuman : la partie commence un dimanche à 15 h ; la joueuse joue des séances
 // courtes entre 8 h et 23 h ; entre deux séances, le jeu est fermé (sauvegarde
 // écrite, relue à la séance suivante : gains hors ligne compris).
-func runHuman(days, session, pause float64, depart string) {
+func runHuman(days, session, pause float64, depart string, finish float64) {
 	g := sim.NewGame()
 	if depart != "" { // (une vraie partie : on compare où le bot en est après autant de jours qu'elle)
 		raw, err := os.ReadFile(depart)
@@ -83,7 +84,7 @@ func runHuman(days, session, pause float64, depart string) {
 		}
 		g.Restore(f.Jeu, f.Jeu.Unix)
 	}
-	b := &sim.Bot{Human: true}
+	b := &sim.Bot{Human: true, Finish: finish}
 	const dt = 1.0 / 30
 	now := 15 * 3600.0 // dimanche 15 h (horloge réelle, en secondes)
 	end := now + days*86400
@@ -130,7 +131,7 @@ func runHuman(days, session, pause float64, depart string) {
 		g2 := sim.NewGame()
 		off, secs := g2.Restore(&back, int64(next))
 		g = g2
-		b = &sim.Bot{Human: true} // (le bot repart de zéro sur la partie rechargée)
+		b = &sim.Bot{Human: true, Finish: finish} // (le bot repart de zéro sur la partie rechargée)
 		offTotal += off
 		fmt.Printf("  %s  séance %2d finie : %s de jeu, %9.0f € en poche, %7.1f €/s · absence %s → +%.0f € (%.0f min comptées)\n",
 			clock(now), nSess, hm(g.Stats.Played), sv.Money, sv.Rate, hm(next-now), off, secs/60)

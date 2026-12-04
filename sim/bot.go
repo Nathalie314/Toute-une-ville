@@ -17,6 +17,10 @@ type Bot struct {
 	// Human : joue comme une vraie joueuse (achète tout un champ « pour le plaisir »,
 	// prend un veilleur de nuit pour gagner pendant ses absences)
 	Human bool
+	// Finish : ce qu'elle tient à finir avant d'acheter le lieu suivant (tout ce qui coûte moins
+	// de Finish × son prix ; 0 : 0,03). Réglé d'après de vraies parties (3/12) : elle achète le
+	// lieu suivant bien avant d'avoir tout fini.
+	Finish float64
 }
 
 func (b *Bot) Step(g *Game, dt float64) {
@@ -362,7 +366,11 @@ func (b *Bot) ready(g *Game) bool {
 	if np == nil {
 		return true
 	}
-	lim := 0.3 * np.Price
+	f := b.Finish
+	if f == 0 {
+		f = 0.03 // (3/12 : réglé sur sa partie ; 0,3 avant, le bot finissait tout et prenait du retard)
+	}
+	lim := f * np.Price
 	for _, p := range g.Places {
 		if !p.Owned || p.ID == "ecole" {
 			continue
