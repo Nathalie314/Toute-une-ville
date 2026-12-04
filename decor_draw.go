@@ -281,7 +281,7 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.domaineGround(dst, p, tl, br)
 	case "parc":
 		g.parcGround(dst, p, tl, br)
-	case "creperie":
+	case "creperie", "pizzeria":
 		g.crepGround(dst, p, tl, br)
 	case "huilerie":
 		g.huilerieGround(dst, p, tl, br)

@@ -79,7 +79,7 @@ var cremerieSpec = workshopSpec{
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000}, upBase: 7000,
 	sign: "Vitrine", bio: "Fermier",
-	w: 3300, perRow: 5, docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie"}, shift2: true, tall: true, dockNear: true,
+	w: 3300, perRow: 5, docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria"}, shift2: true, tall: true, dockNear: true,
 	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses cinq quais)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }
@@ -102,6 +102,7 @@ var patisserieSpec = workshopSpec{
 	},
 	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000}, upBase: 12000, // (un par machine)
 	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, gap: 260,
+	docks: []string{"super", "pizzeria"}, // (les desserts de la pizzeria : 1 gâteau = 8 parts)
 }
 
 // iceSpec : le glacier. Les sorbets : seulement le fruit (et de l'eau) ; les
@@ -251,7 +252,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 		}
 		p.dock(id, to, dockX(i))
 	}
-	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" {
+	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" {
 		// caisse des commandes (boulangerie, crèmerie, glacier : la cantine de l'école ; crèmerie, pâtisserie : des particuliers)
 		cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 		cmd.Body = Rect{W - 280, 1300, 180, 60}
@@ -326,7 +327,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.

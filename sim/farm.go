@@ -242,6 +242,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_glace", "glacier", 4530)         // juste à gauche des fruits du verger (+150 : le concombre)
 	p.dock("quai_patisserie", "patisserie", 4900) // sous les fruits du verger (pommes, cerises, fraises)
 	p.dock("quai_creperie", "creperie", 5250)     // sous les fleurs (lait, œufs, pommes, poires, salade, poireaux)
+	p.dock("quai_pizzeria", "pizzeria", 5600)     // (farine, œufs, tomates, figues)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}

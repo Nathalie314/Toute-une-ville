@@ -114,28 +114,38 @@ func drawStandBody(dst *ebiten.Image, s *sim.Stand, t float64) {
 			circle(dst, x+37, top-74, 40*flash, rgba(0xffffff, 0.8*flash))
 		}
 	case "foodtruck":
-		// un camion : son côté s'ouvre en comptoir
+		// un camion à pizzas (blanc, une bande verte et une rouge) : son côté s'ouvre en comptoir
 		ellipse(dst, x+30, y+6, 130, 20, rgba(0x1d3a12, 0.25))
-		roundRect(dst, x-120, y-120, 200, 108, 16, rgb(0xff8a3d))
-		rect(dst, x-120, y-120, 200, 14, rgb(0xffb070))
-		roundRect(dst, x+70, y-92, 60, 80, 12, rgb(0xff8a3d))
+		roundRect(dst, x-120, y-120, 200, 108, 16, rgb(0xf7f3ea))
+		rect(dst, x-120, y-40, 200, 10, rgb(0x2e8b57))
+		rect(dst, x-120, y-30, 200, 10, rgb(0xc0392b))
+		roundRect(dst, x+70, y-92, 60, 80, 12, rgb(0xc0392b))
 		roundRect(dst, x+84, y-84, 38, 30, 6, rgb(0x9fd3ff))
-		roundRect(dst, x-104, y-100, 150, 46, 6, rgb(0x3b2a52))
-		polygon(dst, []V{{X: x - 112, Y: y - 104}, {X: x + 54, Y: y - 104}, {X: x + 64, Y: y - 134}, {X: x - 122, Y: y - 134}}, rgb(0xffd23f))
+		roundRect(dst, x-104, y-100, 150, 46, 6, rgb(0x3b2a2a))
+		circle(dst, x-30, y-70, 14, rgba(0xff7a2a, 0.55)) // la lueur du petit four
+		// l'auvent rayé vert, blanc, rouge
+		for k := 0; k < 6; k++ {
+			c := []uint32{0x2e8b57, 0xffffff, 0xc0392b}[k%3]
+			x0, x1 := x-112+float64(k)*166/6, x-112+float64(k+1)*166/6
+			polygon(dst, []V{{X: x0, Y: y - 104}, {X: x1, Y: y - 104}, {X: x - 122 + float64(k+1)*186/6, Y: y - 134}, {X: x - 122 + float64(k)*186/6, Y: y - 134}}, rgb(c))
+		}
 		for _, wx := range []float64{-80, 70} {
 			circle(dst, x+wx, y-10, 20, rgb(0x2b2b2b))
 			circle(dst, x+wx, y-10, 9, rgb(0xb0b0b0))
 		}
 		sayFit(dst, s.Kind.Name, x-30, y-32, 16, true, 0, 150, rgb(0xffffff))
-		// le burger géant sur le toit
-		bx, by := x-30, y-160-pop
-		ellipse(dst, bx, by-8, 50, 26, rgb(0xe0a050))
-		rect(dst, bx-50, by-2, 100, 10, rgb(0x6aa84f))
-		rect(dst, bx-46, by+6, 92, 14, rgb(0x6e3a1e))
-		ellipse(dst, bx, by+26, 48, 12, rgb(0xd99040))
-		for k := 0; k < 5; k++ {
-			circle(dst, bx-28+float64(k)*14, by-20+float64(k%2)*6, 3, rgb(0xfff2c2))
+		// la pizza géante sur le toit (une part un peu soulevée)
+		bx, by := x-30, y-170-pop
+		ellipse(dst, bx, by+4, 62, 26, rgb(0xd9a45a))
+		ellipse(dst, bx, by+2, 54, 21, rgb(0xd9402b))
+		for k := 0; k < 7; k++ {
+			a := float64(k) / 7 * 2 * math.Pi
+			ellipse(dst, bx+math.Cos(a)*34, by+2+math.Sin(a)*12, 7, 4, rgb(0xfff3c4))
+			circle(dst, bx+math.Cos(a+0.45)*22, by+2+math.Sin(a+0.45)*8, 3, rgb(0x2b2b2b))
 		}
+		polygon(dst, []V{{X: bx + 6, Y: by - 6}, {X: bx + 64, Y: by - 28}, {X: bx + 58, Y: by - 4}}, rgb(0xd9a45a))
+		polygon(dst, []V{{X: bx + 10, Y: by - 7}, {X: bx + 58, Y: by - 25}, {X: bx + 54, Y: by - 7}}, rgb(0xd9402b))
+		ellipse(dst, bx+40, by-14, 5, 3, rgb(0xfff3c4))
 	case "canards": // (l'ancienne pêche aux canards : c'est maintenant le stand de crêpes)
 		// une petite cabane bretonne, un auvent rayé bleu et blanc, la crêpière qui fume
 		ellipse(dst, x+24, y+4, 110, 22, rgba(0x1d3a12, 0.25))
@@ -215,9 +225,8 @@ func drawHeld(dst *ebiten.Image, v *sim.Visitor, t float64) {
 	case "photo":
 		rect(dst, x-10, y-14, 20, 16, rgb(0xffffff))
 		rect(dst, x-8, y-12, 16, 10, rgb(0x6fb7e6))
-	case "foodtruck":
-		ellipse(dst, x, y-6, 10, 6, rgb(0xe0a050))
-		rect(dst, x-10, y-3, 20, 4, rgb(0x6e3a1e))
+	case "foodtruck": // une pizza
+		drawItem(dst, sim.PizzaJambon, x, y-8, 9)
 	case "canards": // une crêpe pliée
 		drawItem(dst, sim.CrepeSucre, x, y-8, 9)
 	case "souvenirs":

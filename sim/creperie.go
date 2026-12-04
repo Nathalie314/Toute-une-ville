@@ -187,6 +187,28 @@ type Creperie struct {
 	Groups  []*CrepGroup
 	Waiters []*waiter
 	claims  map[Item]int // plats déjà promis à un serveur
+	cfg     *restoCfg    // ce qui distingue ce restaurant (la crêperie, la pizzeria)
+}
+
+// restoCfg : un restaurant (la crêperie, puis la pizzeria, 4/12 : même salle, mêmes serveurs).
+type restoCfg struct {
+	recipes []recipe // les postes de la cuisine, dans l'ordre d'achat
+	base    Item     // le plat de base, fait sans arrêt (crêpe nature, pâte à pizza)
+	mains   []Item   // un par client (crêpes salées, pizzas)
+	sweets  []Item   // un par client, fait en cuisine (crêpes sucrées ; aucun à la pizzeria)
+	fridge  []Item   // servis par les serveurs depuis les frigos de la salle (cidre, salade ; desserts)
+}
+
+var crepCfg = &restoCfg{recipes: crepRecipes, base: CrepeNature, mains: CrepesSalees, sweets: CrepesSucrees, fridge: []Item{Cidre, Chou}}
+
+// isFridge : ce que les serveurs prennent au frigo de la salle (pas au comptoir).
+func (cp *Creperie) isFridge(it Item) bool {
+	for _, f := range cp.cfg.fridge {
+		if f == it {
+			return true
+		}
+	}
+	return false
 }
 
 // CrepRecipe : les postes de la cuisine, dans l'ordre d'achat (salées et sucrées mêlées).
@@ -225,18 +247,23 @@ const CrepCiderMult = 5.0
 // CrepSaladMult : le prix d'une salade au restaurant (× son prix à la ferme).
 const CrepSaladMult = 3.0
 
-// crepFridge : ce que les serveurs prennent au frigo de la salle (pas au comptoir).
-func crepFridge(it Item) bool { return it == Cidre || it == Chou }
-
 func newCreperie(g *Game) *Place {
 	p := newWorkshop(g, crepSpec)
+	setupResto(g, p, crepCfg)
+	return p
+}
+
+// setupResto : un restaurant (la crêperie, la pizzeria) bâti sur un atelier : la cuisine en haut,
+// la salle en bas, la terrasse à droite.
+func setupResto(g *Game, p *Place, cfg *restoCfg) {
+	pizza := p.ID == "pizzeria"
 	p.Top = CrepTop
 	p.Rep = 0
-	p.Crep = &Creperie{claims: map[Item]int{}}
-	// pas de caisse, pas de vitrine pour la crêpe nature, pas de drones, pas de quai
+	p.Crep = &Creperie{claims: map[Item]int{}, cfg: cfg}
+	// pas de caisse, pas de vitrine pour le plat de base, pas de drones, pas de quai
 	var keep []*Station
 	for _, s := range p.Stations {
-		if s.Kind == Register || s.Kind == Dock || s.ID == "etal_"+itoa(int(CrepeNature)) {
+		if s.Kind == Register || s.Kind == Dock || s.ID == "etal_"+itoa(int(cfg.base)) {
 			continue
 		}
 		keep = append(keep, s)
@@ -261,7 +288,7 @@ func newCreperie(g *Game) *Place {
 	// la réserve : en haut de la cuisine
 	i := 0
 	for _, s := range p.Stations {
-		if s.Kind == Pallet && s.Item != Chou {
+		if s.Kind == Pallet && !p.Crep.isFridge(s.Item) {
 			x := 320 + float64(i)*172
 			s.Body = Rect{x, CrepPalY, 150, 90}
 			s.Zone = Rect{x - 5, CrepPalY + 110, 160, 90}
@@ -270,11 +297,11 @@ func newCreperie(g *Game) *Place {
 	}
 	// les postes : la crêpe nature et les sucrées en haut, les salées en dessous
 	xa, xb := 320.0, 520.0
-	for _, r := range crepRecipes {
+	for ri, r := range cfg.recipes {
 		s := p.Station(r.id)
 		mw := machineW(r)
 		y, x := CrepRowA, xa
-		if isSalee(r.out) {
+		if (!pizza && isSalee(r.out)) || (pizza && ri >= 4) { // (la pizzeria : la pâte et trois pizzas en haut, trois en dessous)
 			y, x = CrepRowB, xb
 			xb += mw + stockBoxW + 260
 		} else {
@@ -283,7 +310,7 @@ func newCreperie(g *Game) *Place {
 		s.Body = Rect{x, y, mw, 150}
 		s.Zone = Rect{x - 10, y + 168, mw - 130, 90}
 		s.OutZone = Rect{x + mw - 120, y + 168, 130, 90}
-		if r.out != CrepeNature {
+		if r.out != cfg.base {
 			s.PileMax, s.BufMax = 1, 3 // (sur commande : le chef attend qu'on emporte son plat)
 		} else {
 			s.PileMax, s.BufMax = 12, 6 // (les crêpes nature s'empilent : « Stock + »)
@@ -347,16 +374,27 @@ func newCreperie(g *Game) *Place {
 		tr.Body = Rect{3360, -230, 70, 70}
 		tr.Zone = Rect{3340, -270, 110, 150}
 	}
-	// le frigo du cidre, en salle à droite du comptoir (les serveurs s'y servent)
-	fr := &Station{ID: "palette_" + itoa(int(Cidre)), Name: "Frigo : cidre", Kind: Pallet, Item: Cidre, PileMax: 40, Built: true}
-	fr.Body = Rect{3050, CrepWallY + CrepWallH, 200, 80}
-	fr.Zone = Rect{3040, CrepWallY + CrepWallH + 90, 220, 90}
-	p.Stations = append(p.Stations, fr)
-	// le frigo des salades, à sa gauche (une salade par client, apportée par les serveurs)
-	if sa := p.pallet(Chou); sa != nil {
-		sa.Name = "Frigo : salades"
-		sa.Body = Rect{2790, CrepWallY + CrepWallH, 200, 80}
-		sa.Zone = Rect{2780, CrepWallY + CrepWallH + 90, 220, 90}
+	if pizza {
+		// les frigos des desserts (de la pâtisserie), en salle contre le mur, à droite du comptoir
+		for i, it := range PizzaDesserts {
+			x := 2120 + float64(i)*190
+			fr := &Station{ID: "palette_" + itoa(int(it)), Name: "Frigo : " + Items[it].Name, Kind: Pallet, Item: it, PileMax: 40, Built: true}
+			fr.Body = Rect{x, CrepWallY + CrepWallH, 160, 80}
+			fr.Zone = Rect{x - 5, CrepWallY + CrepWallH + 90, 170, 90}
+			p.Stations = append(p.Stations, fr)
+		}
+	} else {
+		// le frigo du cidre, en salle à droite du comptoir (les serveurs s'y servent)
+		fr := &Station{ID: "palette_" + itoa(int(Cidre)), Name: "Frigo : cidre", Kind: Pallet, Item: Cidre, PileMax: 40, Built: true}
+		fr.Body = Rect{3050, CrepWallY + CrepWallH, 200, 80}
+		fr.Zone = Rect{3040, CrepWallY + CrepWallH + 90, 220, 90}
+		p.Stations = append(p.Stations, fr)
+		// le frigo des salades, à sa gauche (une salade par client, apportée par les serveurs)
+		if sa := p.pallet(Chou); sa != nil {
+			sa.Name = "Frigo : salades"
+			sa.Body = Rect{2790, CrepWallY + CrepWallH, 200, 80}
+			sa.Zone = Rect{2780, CrepWallY + CrepWallH + 90, 220, 90}
+		}
 	}
 
 	// les tables
@@ -425,14 +463,14 @@ func newCreperie(g *Game) *Place {
 		add(itoa(13+k), seats, V{x, y}, true, crepTableCosts[12+k], req)
 	}
 	// postes : dans l'ordre, chacun après le précédent (et ses ingrédients ailleurs)
-	for i, r := range crepRecipes {
+	for i, r := range cfg.recipes {
 		u := p.unlock(r.id)
 		if u == nil {
 			continue
 		}
 		need, prevID := r.needs, ""
 		if i > 0 {
-			prevID = crepRecipes[i-1].id
+			prevID = cfg.recipes[i-1].id
 		}
 		u.Requires = func() bool {
 			if prevID != "" && !done(prevID)() {
@@ -453,6 +491,9 @@ func newCreperie(g *Game) *Place {
 	p.ups = append(p.ups,
 		&Upgrade{Key: kk("serveurs"), Name: "Serveurs", Max: len(cp.Tables), Now: true, Costs: wc,
 			Desc: func(l int) string {
+				if pizza {
+					return "Ils prennent les commandes, apportent pizzas et desserts, et nettoient les tables. Embauchés : " + itoa(l) + "."
+				}
 				return "Ils prennent les commandes, apportent crêpes et cidre, et nettoient les tables. Embauchés : " + itoa(l) + "."
 			}},
 		&Upgrade{Key: kk("parking"), Name: "Parking +5", Max: (len(cp.Tables) + 5 - crepParkN0) / crepParkUp, Base: 10000, Mult: 1.9,
@@ -492,7 +533,6 @@ func newCreperie(g *Game) *Place {
 			s.Built = true
 		}
 	}
-	return p
 }
 
 func isSalee(it Item) bool {
@@ -533,7 +573,7 @@ func (p *Place) CrepTablesBuilt() []*CrepTable {
 // crepPostes : les postes de cuisine achetés.
 func (p *Place) crepPostes() int {
 	n := 0
-	for _, r := range crepRecipes {
+	for _, r := range p.Crep.cfg.recipes {
 		if s := p.Station(r.id); s != nil && s.Built {
 			n++
 		}
@@ -543,7 +583,7 @@ func (p *Place) crepPostes() int {
 
 // crepMade : la crêpe garnie se fait-elle ici (poste acheté) ?
 func (p *Place) crepMade(it Item) bool {
-	for _, r := range crepRecipes {
+	for _, r := range p.Crep.cfg.recipes {
 		if r.out == it {
 			s := p.Station(r.id)
 			return s != nil && s.Built
@@ -561,10 +601,13 @@ func (p *Place) crepDemand(it Item) int {
 			n += cg.Remaining(it)
 		}
 	}
+	if o := p.g.Order; o != nil && o.Place() == p.ID && it != p.Crep.cfg.base {
+		n += o.Need(it) // (la commande du parc : les chefs cuisinent aussi pour elle)
+	}
 	if sh := p.shelfFor(it); sh != nil {
 		n -= sh.Stock
 	}
-	for _, r := range crepRecipes {
+	for _, r := range p.Crep.cfg.recipes {
 		if r.out == it {
 			if s := p.Station(r.id); s != nil {
 				n -= s.Pile
@@ -650,7 +693,7 @@ func (p *Place) crepMenuOK() bool {
 	if len(p.CrepTablesBuilt()) == 0 {
 		return false
 	}
-	for _, it := range append(append([]Item{}, CrepesSucrees...), CrepesSalees...) {
+	for _, it := range append(append([]Item{}, p.Crep.cfg.sweets...), p.Crep.cfg.mains...) {
 		if p.crepMade(it) {
 			return true
 		}
@@ -723,6 +766,21 @@ func (p *Place) crepSpawn() {
 			return 0, false
 		}
 		return ok[p.rng.Intn(len(ok))], true
+	}
+	if p.ID == "pizzeria" { // une pizza et un dessert chacun (pas de boisson)
+		for i := 0; i < n; i++ {
+			if it, ok := pick(Pizzas); ok {
+				cg.Order = append(cg.Order, it)
+			}
+			if it, ok := p.pickDessert(); ok {
+				cg.Order = append(cg.Order, it)
+			} else {
+				cg.Happy -= 0.1 // (pas encore de dessert à la carte)
+			}
+		}
+		cg.Happy = math.Max(0, cg.Happy)
+		cp.Groups = append(cp.Groups, cg)
+		return
 	}
 	for i := 0; i < n; i++ {
 		if it, ok := pick(CrepesSalees); ok {
@@ -964,6 +1022,9 @@ func (p *Place) crepPay(cg *CrepGroup) {
 		if it == Chou {
 			pr *= CrepSaladMult // (la salade, assaisonnée, au restaurant)
 		}
+		if p.ID == "pizzeria" && p.Crep.isFridge(it) {
+			pr = pr / PizzaParts * PizzaDessertMult // (une part de gâteau de la pâtisserie)
+		}
 		total += pr
 	}
 	total *= g.priceMult(p) * p.SellMult
@@ -1032,6 +1093,9 @@ func (p *Place) crepWaiters() {
 }
 
 func (p *Place) crepWaiterRest(i int) V {
+	if p.ID == "pizzeria" { // (devant le comptoir, ce sont les frigos des desserts : les serveurs attendent à gauche)
+		return V{200 + float64(i%3)*70, CrepWallY + 200 + float64(i/3)*60}
+	}
 	return V{2400 + float64(i%6)*90, CrepWallY + 200 + float64(i/6)*60}
 }
 
@@ -1193,7 +1257,7 @@ func (p *Place) takeFrom(s *Station, it Item) bool {
 
 // crepAvail : combien de ce produit un serveur peut encore prendre (comptoir ou frigo).
 func (p *Place) crepAvail(it Item) (int, *Station) {
-	if crepFridge(it) {
+	if p.Crep.isFridge(it) {
 		pal := p.pallet(it)
 		if pal == nil {
 			return 0, nil
@@ -1364,7 +1428,7 @@ func (p *Place) crepPlayer(pl *Agent, dt float64) {
 		switch {
 		case s.Kind == Shelf:
 			zone = Rect{s.Spot.X - 90, s.Spot.Y - 60, 180, 110}
-		case s.Kind == Pallet && crepFridge(s.Item):
+		case s.Kind == Pallet && p.Crep.isFridge(s.Item):
 			zone = s.Zone
 		default:
 			continue
@@ -1422,12 +1486,12 @@ func (t *CrepTable) CleanProgress() float64 { return math.Min(1, t.cleanT/5) }
 
 // crepPrevDone : le poste précédent de ce déblocage est-il acheté ?
 func (p *Place) crepPrevDone(u *Unlock) bool {
-	for i, r := range crepRecipes {
+	for i, r := range p.Crep.cfg.recipes {
 		if r.id == u.ID {
 			if i == 0 {
 				return true
 			}
-			v := p.unlock(crepRecipes[i-1].id)
+			v := p.unlock(p.Crep.cfg.recipes[i-1].id)
 			return v != nil && v.Done
 		}
 	}

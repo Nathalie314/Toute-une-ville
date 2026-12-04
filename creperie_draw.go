@@ -75,7 +75,11 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// l'enseigne au-dessus de la porte
 	roundRect(dst, sim.CrepDoorX-150, sim.CrepBotY-70, 300, 48, 10, rgb(0x1f4f8a))
-	say(dst, "CRÊPERIE", sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, rgb(0xffffff))
+	enseigne := "CRÊPERIE"
+	if p.ID == "pizzeria" {
+		enseigne = "PIZZERIA"
+	}
+	say(dst, enseigne, sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, rgb(0xffffff))
 	// la terrasse : un plancher de bois, une barrière basse (ouverte en bas à gauche)
 	tx0, tx1 := sim.CrepTerX0-120, sim.CrepTerX1
 	if p.TerraceOpen() {
@@ -117,6 +121,25 @@ func (g *game) drawCrepStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 		// le plan de travail
 		roundRect(dst, b.X, b.Y+58, b.W, b.H-58, 10, rgb(0x9aa4ad))
 		rect(dst, b.X, b.Y+58, b.W, 16, rgb(0xc8d0d6))
+		if p.ID == "pizzeria" {
+			// une planche de bois farinée : la boule de pâte (le pizzaïolo), ou la pizza qu'on garnit
+			roundRect(dst, b.X+18, b.Y+80, 110, 44, 8, rgb(0xc89a5e))
+			ellipse(dst, b.X+50, b.Y+96, 14, 5, rgba(0xffffff, 0.5))
+			if s.Working || s.Pile > 0 {
+				if s.Item == sim.PatePizza {
+					ellipse(dst, b.X+73, b.Y+104, 30, 14, rgb(0xf3e3c3))
+				} else {
+					ellipse(dst, b.X+73, b.Y+102, 40, 17, rgb(0xf3e3c3))
+					ellipse(dst, b.X+73, b.Y+102, 32, 13, rgb(0xd9402b))
+				}
+			}
+			drawItem(dst, s.Item, b.X+b.W-46, b.Y+102, 20)
+			if s.Pile > 0 && s.Item != sim.PatePizza {
+				say(dst, "Prêt !", b.X+b.W-46, b.Y+50, 16, true, 0, rgb(0x2fa86b))
+			}
+			sign(dst, b.C().X, b.Y+b.H-4, s.Name)
+			return true
+		}
 		// la (ou les) crêpière(s) : un disque noir, une crêpe dorée si ça cuit
 		n := 1
 		if s.Item == sim.CrepeNature {

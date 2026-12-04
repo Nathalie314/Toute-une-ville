@@ -471,6 +471,15 @@ func init() {
 			Check: func(g *Game) bool { return g.Stats.Tips >= 100000 }},
 		madeBadge("creperie_sourire", "creperie", "Crêpe qui sourit", "Faire 100 crêpes saucisse-œufs.", CrepeSaucisseOeuf, 100, IconEgg),
 		madeBadge("creperie_flambee", "creperie", "Flambée !", "Faire une crêpe au canard flambé au whisky.", CrepeCanard, 1, IconStar))
+	// la pizzeria (comme la crêperie : pas d'étoiles)
+	pizz := func(g *Game) *Place { return g.Place("pizzeria") }
+	B(placeBadges("pizzeria", "pizzeria", "Mamma mia !", "Toutes les pizzas", "Brigade italienne", "", 0, IconCake)...)
+	B(Badge{ID: "pizzeria_client", Place: "pizzeria", Name: "Première part", Desc: "Servir une première table : pizzeria.", Icon: IconCoin,
+		Check: func(g *Game) bool { return pizz(g).Served >= 1 }},
+		Badge{ID: "pizzeria_clients", Place: "pizzeria", Name: "Bella tavola", Desc: "Servir 1 000 clients : pizzeria.", Icon: IconHeart,
+			Check: func(g *Game) bool { return pizz(g).Served >= 1000 }},
+		madeBadge("pizzeria_fromages", "pizzeria", "Tre formaggi", "Faire 100 pizzas 3 fromages.", Pizza3Fromages, 100, IconCheese),
+		madeBadge("pizzeria_magret", "pizzeria", "Dolce vita", "Faire une pizza magret-figues-noix.", PizzaMagretFigue, 1, IconStar))
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

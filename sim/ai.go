@@ -155,7 +155,7 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Field {
 					score = 2.2 * float64(n) / float64(p.needMax(dst)) // replanter passe avant presque tout
 				}
-				if p.Crep != nil && ((dst.Kind == Machine && dst.Item != CrepeNature && p.crepDemand(dst.Item) > 0) || dst.Kind == Shelf) {
+				if p.Crep != nil && ((dst.Kind == Machine && dst.Item != p.Crep.cfg.base && p.crepDemand(dst.Item) > 0) || dst.Kind == Shelf) {
 					score *= 6 // crêperie : ce qu'une table attend passe avant les réserves
 				}
 				score *= 0.85 + 0.3*p.rand()
