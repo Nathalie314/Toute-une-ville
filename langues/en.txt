@@ -2543,3 +2543,4 @@ Choisis à droite le lieu qu'il surveille. = Choose on the right the place he wa
 Cette pizza est crue : enfourne-la, à gauche du four. = This pizza is raw: put it in the oven, on the left side of the oven.
 Un scooter attend cette pizza : arrête-toi à côté de lui. = A scooter is waiting for this pizza: stop next to it.
 Pose-la sur le comptoir (côté cuisine ou côté salle), ou apporte-la à une table qui l'attend. = Put it on the counter (kitchen side or dining room side), or bring it to a table that's waiting for it.
+la jardinière = the gardener

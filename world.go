@@ -190,7 +190,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 			}
 		}
 	}
-	g.drawFlowers(dst, p) // (cadeau de la fleuriste)
+	g.drawFlowers(dst, p) // (cadeau de la jardinière)
 	// --- tout ce qui a une hauteur, trié par profondeur
 	var ds []drawable
 	for _, s := range p.Stations {

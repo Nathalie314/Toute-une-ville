@@ -53,7 +53,7 @@ func giftOf(who string) string {
 		return "maire"
 	case "le garagiste":
 		return "garage"
-	case "la fleuriste":
+	case "la jardinière", "la fleuriste": // (« la fleuriste » : ancien nom, gardé pour les commandes des sauvegardes)
 		return "fleurs"
 	case "le vétérinaire":
 		return "veto"

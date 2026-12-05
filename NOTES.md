@@ -1875,3 +1875,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Chefs de la crêperie et de la pizzeria : oui, ils cuisinent pour les commandes spéciales (crepDemand compte g.Order.Need pour une commande de ce lieu), en plus des tables et des scooters.
 - Commissariat, onglet Vidéosurveillance : à gauche, un menu déroulant (vidOpen) montre le bureau choisi et son lieu ; la liste des bureaux s'ouvre par-dessus (un clic ailleurs la referme), et la fiche du bureau (chance d'arrêter, techniciens) a toute la place. À droite, l'espacement des lieux s'adapte à leur nombre : « voiture n° », « bureau n° » ne chevauchent plus le bouton suivant. Capture : CAPPOL=2 photographie aussi le menu ouvert.
 - Pizzeria (et crêperie) : le joueur peut maintenant poser un plat sur le comptoir côté salle aussi, et y prendre ce que veulent un scooter ou une commande. Bulle d'aide quand il porte une pizza : crue → au four ; voulue par un scooter → s'arrêter à côté de lui ; sinon → le comptoir ou une table (pizzaCarryHint).
+
+## La fleuriste des commandes devient la jardinière — 5 décembre
+
+- Parmi les gens qui passent commande, « la fleuriste » troublait le joueur d'essai (un futur lieu s'appellera ainsi) : elle devient « la jardinière » (the gardener), même cadeau (embellissement fleuri). Une commande de « la fleuriste » déjà en cours dans une sauvegarde garde son cadeau.

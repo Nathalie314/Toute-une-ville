@@ -83,7 +83,7 @@ var orderWho = []string{"Mme Martin", "M. Dupont", "la famille Leroy", "Mamie Je
 	"les jumeaux Morel", "Mlle Rousseau", "le facteur", "le maire", "Mme Bernard", "M. Lefèvre", "la famille Moreau", "Papi Lucien",
 	"le docteur Simon", "Mme Laurent", "M. Michel", "la famille Fontaine", "Tante Odette", "le curé", "Mme Girard", "M. Bonnet",
 	"les sœurs Dubois", "le gendarme", "Mme Mercier", "M. Blanc", "la famille Faure", "le pharmacien", "Mme Chevalier", "M. Perrin",
-	"la maîtresse d'école", "le coiffeur", "Mme Robin", "M. Gauthier", "la famille Roux", "le boulanger d'en face", "Mlle Colin", "M. Vincent", "la fleuriste",
+	"la maîtresse d'école", "le coiffeur", "Mme Robin", "M. Gauthier", "la famille Roux", "le boulanger d'en face", "Mlle Colin", "M. Vincent", "la jardinière",
 	"le garagiste", "le vétérinaire", "le marin", "Mme Lambert", "M. Fournier", "la famille Garcia", "Mlle Bertrand",
 	"M. Henry", "Mme Dumas", "le libraire"} // (50 particuliers)
 
