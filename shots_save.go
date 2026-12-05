@@ -86,7 +86,8 @@ func newSaveShots(dir, file string) *saveShots {
 					g.openPanel(panelPolice)
 					g.polTab = 1
 					return "video"
-				}, func(g *game) string { g.closePanel(); return "" })
+				}, func(g *game) string { g.vidOpen = true; return "video_menu" },
+					func(g *game) string { g.vidOpen = false; g.closePanel(); return "" })
 			}
 		}
 		if v := os.Getenv("CAPCAS"); v != "" { // CAPCAS=1 : une caserne équipée (2 : et son menu)

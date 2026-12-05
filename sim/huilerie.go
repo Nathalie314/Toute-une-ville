@@ -209,5 +209,10 @@ func newHuilerie(g *Game) *Place {
 	p.teamSpots("Ouvrier")
 	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Réserves +", Zone: Rect{p.Yard.X + 10, yardRow1 + 140, 130, 124},
 		Done: func(l int) string { return "Réserves agrandies : niveau " + itoa(l) + " !" }})
+	// le kiosque descend un peu : sinon il cache le prix de la case « Réserves + », juste au-dessus
+	if k := p.Station("kiosque"); k != nil {
+		k.Body.Y += 70
+		p.Kiosque.Y += 70
+	}
 	return p
 }

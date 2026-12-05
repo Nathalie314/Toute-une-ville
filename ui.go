@@ -256,6 +256,11 @@ func (g *game) hint() (string, V, bool) {
 	if p.ID == "salon" {
 		return g.salonHint(p)
 	}
+	if p.ID == "pizzeria" {
+		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
+			return txt, at, arrow
+		}
+	}
 	if p.ID == "super" {
 		if txt, at, arrow := g.superRefused(p); txt != "" {
 			return txt, at, arrow
@@ -2257,6 +2262,39 @@ func (g *game) parcHint(p *sim.Place) (string, V, bool) {
 	}
 	if bestTxt != "" {
 		return goTo(bestTxt, bz)
+	}
+	return "", V{}, false
+}
+
+// pizzaCarryHint : le joueur porte une pizza : crue, au four ; cuite, au scooter qui l'attend ou au comptoir.
+func (g *game) pizzaCarryHint(p *sim.Place) (string, V, bool) {
+	for _, it := range g.sim.Player.Carry {
+		if _, raw := sim.CookedPizza(it); raw {
+			for _, s := range p.Stations {
+				if s.Kind == sim.Oven && s.Built {
+					return "Cette pizza est crue : enfourne-la, à gauche du four.", s.Zone.C(), true
+				}
+			}
+		}
+	}
+	for _, it := range g.sim.Player.Carry {
+		if _, ok := sim.RawPizza(it); !ok {
+			continue
+		}
+		for _, sc := range p.Crep.Scooters {
+			if sc.Built() && sc.State == sim.ScWaitFood {
+				for _, w := range sc.Wants {
+					if w == it {
+						return "Un scooter attend cette pizza : arrête-toi à côté de lui.", sc.Zone().C(), true
+					}
+				}
+			}
+		}
+		for _, s := range p.Stations {
+			if s.Kind == sim.Shelf && s.Built && s.Item == it {
+				return "Pose-la sur le comptoir (côté cuisine ou côté salle), ou apporte-la à une table qui l'attend.", s.Body.C(), true
+			}
+		}
 	}
 	return "", V{}, false
 }
