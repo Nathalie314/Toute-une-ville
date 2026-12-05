@@ -27,6 +27,9 @@ func (g *Game) DockEvery(dock *Station) float64 { return TruckInterval(g.meca(do
 // pallet : palette d'un produit dans la réserve d'un lieu (seulement si elle est
 // construite : au domaine, chaque palette s'achète).
 func (p *Place) pallet(it Item) *Station {
+	if p.Zoo != nil && it == Boeuf { // (au zoo, la carcasse va sur la palette de viande : 50 morceaux)
+		it = ViandeZoo
+	}
 	for _, s := range p.byItem(it) {
 		if s.Kind == Pallet && s.Built {
 			return s
@@ -167,6 +170,9 @@ func DockMult(to *Place) int {
 func DockMultFor(to *Place, it Item) int {
 	if to != nil && to.ID == "pizzeria" && isPizzaDessert(it) {
 		return PizzaParts
+	}
+	if to != nil && to.Zoo != nil && it == Boeuf {
+		return ZooMeatPerC
 	}
 	return DockMult(to)
 }

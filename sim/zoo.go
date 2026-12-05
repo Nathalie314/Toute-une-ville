@@ -182,7 +182,7 @@ const (
 	ZooGrowN    = 10         // repas pour devenir adulte
 	ZooJoyN     = 50         // repas pour une jauge de bonheur pleine
 	zooEatTime  = 3.0        // le temps de manger
-	zooMeatPerC = 50         // morceaux de viande par carcasse
+	ZooMeatPerC = 50         // morceaux de viande par carcasse (livrée au zoo)
 )
 
 // ---------------------------------------------------------------- dans la partie
@@ -270,7 +270,6 @@ type Zoo struct {
 	Born   int            // bébés nés (badges, statistiques)
 	Dead   int            // morts (de vieillesse ou de faim)
 	Bought map[string]int // achats déjà transformés en animaux (clé : espèce ; « enc_ » + enclos : le couple offert)
-	cutT   float64
 }
 
 // ---------------------------------------------------------------- création
@@ -340,18 +339,16 @@ func newZoo(g *Game) *Place {
 				Done: func(l int) string { return "Nouveau soigneur : +1 !" }},
 		)
 	}
-	// l'entrepôt : le bâtiment, ses palettes devant (foin, carcasses, sardines) et la table de découpe
+	// l'entrepôt : le bâtiment et ses trois palettes devant (foin, viande, sardines) ; une carcasse
+	// livrée donne aussitôt 50 morceaux de viande (comme au supermarché, sans que le joueur le voie)
 	st := &Station{ID: "entrepot_zoo", Name: "Entrepôt", Kind: Trash, Built: true, Body: Rect{ZooStoreX, ZooStoreY, ZooStoreW, ZooStoreH}, Zone: Rect{-9000, -9000, 0, 0}}
 	p.Stations = append(p.Stations, st)
-	for i, it := range []Item{Foin, Boeuf, ViandeZoo, Sardine} {
-		id := []string{"pal_foin", "pal_boeuf", "decoupe", "pal_sardine"}[i]
-		x := ZooStoreX + 90 + float64(i)*400
+	for i, it := range []Item{Foin, ViandeZoo, Sardine} {
+		id := []string{"pal_foin", "pal_viande", "pal_sardine"}[i]
+		x := ZooStoreX + 190 + float64(i)*480
 		pal := &Station{ID: id, Name: "Palette", Kind: Pallet, Item: it, Built: true, PileMax: PalletMax("zoo", 0)}
 		pal.Body = Rect{x, ZooStoreY - 150, 230, 110}
 		pal.Zone = Rect{x - 10, ZooLoadY - 150, 250, 105}
-		if it == ViandeZoo {
-			pal.Name = "Découpe"
-		}
 		p.Stations = append(p.Stations, pal)
 	}
 	p.ups = append(p.ups, &Upgrade{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: math.Round(ZooEncs[0].Cost * 0.05), Mult: 1.6, Desc: func(l int) string {
@@ -545,7 +542,6 @@ func (p *Place) stepZoo(dt float64, active bool) {
 		p.zooPlayer(g.Player, dt)
 	}
 	p.zooBuy()
-	p.zooCut(dt)
 	for _, e := range z.Encs {
 		if !p.ZooEncOpen(e) {
 			continue
@@ -839,25 +835,6 @@ func (p *Place) zooMate(e *ZooEnc) {
 	}
 }
 
-// zooCut : à l'entrepôt, les carcasses deviennent des morceaux de viande.
-func (p *Place) zooCut(dt float64) {
-	z := p.Zoo
-	z.cutT -= dt
-	if z.cutT > 0 {
-		return
-	}
-	z.cutT = 2
-	b, d := p.Station("pal_boeuf"), p.Station("decoupe")
-	if b != nil { // (une carcasse : 50 repas ; inutile d'en entasser autant que de bottes de foin)
-		b.PileMax = PalletMax("zoo", p.g.Levels[p.key("entrepot")])/8 + 5
-		b.Pile = min(b.Pile, b.PileMax)
-	}
-	if b != nil && d != nil && b.Pile > 0 && d.Pile+zooMeatPerC <= d.PileMax+zooMeatPerC/2 && d.Pile < zooMeatPerC {
-		b.Pile--
-		d.Pile += zooMeatPerC
-	}
-}
-
 // ---------------------------------------------------------------- les soigneurs
 
 // zooSyncKeepers : autant de soigneurs que d'embauchés.
@@ -906,7 +883,7 @@ func (p *Place) zooDeficit(e *ZooEnc) int {
 func (p *Place) zooStoreOf(e *ZooEnc) *Station {
 	switch e.K.Diet {
 	case ZooCarn:
-		return p.Station("decoupe")
+		return p.Station("pal_viande")
 	case ZooFish:
 		return p.Station("pal_sardine")
 	}

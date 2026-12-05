@@ -2548,7 +2548,6 @@ la jardinière = the gardener
 # ---- le zoo / the zoo (zoo.go, zoo_draw.go)
 zoo = zoo
 Clôture = Fence
-Découpe = Butchering
 Morceau de viande = Piece of meat
 Savane des herbivores = Savanna herbivores
 Savane des carnivores = Savanna carnivores

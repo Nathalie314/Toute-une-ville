@@ -28,6 +28,10 @@ func TestZooEnclos(t *testing.T) {
 	if !p.zooNeeds(Foin) || p.zooNeeds(Sardine) || p.zooNeeds(Boeuf) {
 		t.Fatal("ce que le zoo prend en camion")
 	}
+	// une carcasse livrée : 50 morceaux sur la palette de viande (pas de palette de carcasses)
+	if pal := p.pallet(Boeuf); pal == nil || pal.ID != "pal_viande" || DockMultFor(p, Boeuf) != ZooMeatPerC || p.Station("pal_boeuf") != nil {
+		t.Fatal("au zoo, la carcasse devient 50 morceaux de viande")
+	}
 	// un animal acheté : le sexe qui manque ; son prix monte
 	before := p.zooSpecRaw(0)
 	g.Levels[p.key("animal_zebre")] = 1

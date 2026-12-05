@@ -256,8 +256,8 @@ func (g *game) drawZooStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) b
 	case s.ID == "entrepot_zoo":
 		b := s.Body
 		building(dst, b, 0xc9b79a, 0x6b7f4a)
-		for i := 0; i < 4; i++ { // les portes des quais
-			x := b.X + 90 + float64(i)*400
+		for i := 0; i < 3; i++ { // les portes des quais
+			x := b.X + 190 + float64(i)*480
 			rect(dst, x, b.Y+b.H-150, 230, 136, rgb(0x6e6656))
 			for y := b.Y + b.H - 140; y < b.Y+b.H-20; y += 18 {
 				line(dst, x+6, y, x+224, y, 2, rgb(0x857c69))
