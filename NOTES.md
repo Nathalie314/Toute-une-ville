@@ -1940,6 +1940,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   autour d'un arbre dans son massif fleuri, quatre bancs tournés vers lui, massifs de fleurs et plantes en pot aux
   coins, petits pots près des bancs. Les pièces du bas se répartissent sur toute la largeur (PrisRoomGap calculé).
   Rien n'est sauvegardé en position : les sauvegardes se chargent sans souci.
-- Sa règle : un détenu qui n'a plus rien de libre pour ses besoins va se promener dans la cour (NeedCour), dans la
-  cour de son quartier, en faisant le tour de l'arbre ; ni gain ni perte de points (fin des +10), et le besoin reste à
-  remplir pour une prochaine fois. TestPrison mis à jour. Capture : CAPPRIS=3 montre aussi travail et promenade.
+- Sa règle : un détenu qui n'a plus rien de libre pour ses besoins garde sa pénalité (+10, le besoin est perdu), mais
+  au lieu d'attendre dans sa cellule il va se promener dans la cour de son quartier (NeedCour), en faisant le tour de
+  l'arbre. « La cour n'est pas un besoin » : la promenade elle-même ne rapporte ni ne coûte rien. TestPrison mis à
+  jour. Capture : CAPPRIS=3 montre aussi travail et promenade.

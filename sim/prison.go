@@ -56,6 +56,7 @@ const (
 	PrisActTime   = 5 * 60.0  // une activité dure 5 minutes
 	PrisVanTrip   = 2 * 60.0  // aller (1 min) et retour (1 min)
 	PrisRecid     = 100       // points de récidive à l'arrivée
+	PrisFail      = 10        // un besoin qu'il ne peut pas remplir
 	PrisLvlMax    = 10
 	PrisCabineN   = 10
 	PrisAgresN    = 8
@@ -772,8 +773,10 @@ func (p *Place) askNeed(pr *Prisoner) {
 		pr.path = p.prisPath(pr.Pos, at)
 		return
 	}
-	if first >= 0 { // (5/12, sa règle : rien de libre → il va se promener dans la cour, sans gagner
-		// ni perdre de points ; le besoin reste à remplir)
+	if first >= 0 { // rien de libre : ce besoin reste sans réponse (+10), et au lieu d'attendre dans
+		// sa cellule, il va se promener dans la cour (5/12 : la cour n'est pas un besoin, elle ne change rien)
+		pr.Done[first] = true
+		pr.Recid += PrisFail
 		z := 0
 		if pr.Cell > PrisCellN/2 {
 			z = 1
