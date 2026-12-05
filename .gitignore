@@ -5,3 +5,4 @@
 /ville.exe
 # sauvegardes de partie
 *sauvegarde*.json
+*.test

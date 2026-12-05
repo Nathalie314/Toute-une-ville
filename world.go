@@ -4,6 +4,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"ville/tr"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -190,7 +191,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 			}
 		}
 	}
-	g.drawFlowers(dst, p) // (cadeau de la fleuriste)
+	g.drawFlowers(dst, p) // (cadeau de la jardinière)
 	// --- tout ce qui a une hauteur, trié par profondeur
 	var ds []drawable
 	for _, s := range p.Stations {
@@ -259,6 +260,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	}
 	if p.Salon != nil {
 		ds = g.salonDrawables(dst, p, ds)
+	}
+	if p.Zoo != nil {
+		ds = g.zooDrawables(dst, p, ds, tl, br)
 	}
 	if p.Pris != nil {
 		ds = g.prisonDrawables(dst, p, ds)
@@ -734,6 +738,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Salon != nil && g.drawSalonStation(dst, p, s) {
 		return
 	}
+	if p.Zoo != nil && g.drawZooStation(dst, p, s) {
+		return
+	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1159,6 +1166,16 @@ type look struct {
 func staffLook(place string, kind sim.AgentKind, n int) look {
 	if place == "salon" {
 		return salonLook(n)
+	}
+	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
+		lk := lookFrom(n)
+		lk.shirt, lk.apron = 0x2f8a4a, 0xf4f1e8
+		return lk
+	}
+	if place == "zoo" && kind != sim.CashierAgent { // les soigneurs : chemise kaki, bermuda, chapeau de brousse
+		lk := lookFrom(n)
+		lk.shirt, lk.pants, lk.hat, lk.hatC, lk.boots = 0x9a8a5a, 0x6e6440, 1, 0xc9b27a, 0x4a3a28
+		return lk
 	}
 	if kind == sim.CashierAgent {
 		lk := lookFrom(31337)
@@ -1843,9 +1860,13 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	if strings.HasPrefix(sp.ID, "voiture_") {
 		icon = "voiture"
 	}
-	spotIcon(dst, icon, r.C().X, r.Y+30)
+	if p.Zoo == nil || !zooSpotIcon(dst, sp, r.C().X, r.Y+30) {
+		spotIcon(dst, icon, r.C().X, r.Y+30)
+	}
 	title := sp.Label
 	switch {
+	case p.Zoo != nil && strings.HasPrefix(sp.ID, "animal_"): // (une espèce : combien il y en a, sur 10)
+		title = tr.F("{nom} {n}/{max}", "nom", tr.T(sp.Label), "n", itoa(p.ZooCount(sim.ZooSpecByID(sp.ID[7:]))), "max", itoa(sim.ZooSpecMax))
 	case sp.ID == "ouvriers":
 		title = sp.Label + " +1"
 	case sp.Team != "":
@@ -2516,4 +2537,61 @@ func truckRX(cx, a, w float64) float64 {
 		return cx - a - w
 	}
 	return cx + a
+}
+
+// drawSeatedTop : un client assis à table, vu de dessus (les épaules, la tête, les bras posés
+// sur la table) ; d : la direction de la table (vecteur unitaire).
+func drawSeatedTop(dst *ebiten.Image, s, d V, lk look) {
+	n := V{X: -d.Y, Y: d.X}
+	sh := s.Sub(d.Mul(4))
+	var hs [2]V
+	for i, k := range []float64{-1, 1} {
+		hs[i] = sh.Add(n.Mul(k * 19)).Add(d.Mul(34)).Sub(n.Mul(k * 4))
+	}
+	drawTopFigure(dst, s, d, lk, hs, nil)
+}
+
+// drawTopFigure : quelqu'un vu de dessus, tourné vers d : ses pieds (feet, dessinés d'abord), ses
+// bras jusqu'aux mains hs (à gauche puis à droite de d), ses épaules, sa tête.
+func drawTopFigure(dst *ebiten.Image, s, d V, lk look, hs [2]V, feet []V) {
+	n := V{X: -d.Y, Y: d.X}
+	sh := s.Sub(d.Mul(4))
+	for _, f := range feet {
+		ellipse(dst, f.X, f.Y, 7, 7, rgb(0x3a2a1a))
+	}
+	for i, k := range []float64{-1, 1} {
+		a := sh.Add(n.Mul(k * 19))
+		h := hs[i]
+		line(dst, a.X, a.Y, h.X, h.Y, 10, shade(lk.shirt, 0.85))
+		circle(dst, h.X, h.Y, 6, rgb(lk.skin))
+	}
+	// les épaules (une ellipse en travers de d)
+	pts := make([]V, 0, 24)
+	for i := 0; i < 24; i++ {
+		a := float64(i) / 24 * 2 * math.Pi
+		pts = append(pts, sh.Add(n.Mul(24*math.Cos(a))).Add(d.Mul(13*math.Sin(a))))
+	}
+	polygon(dst, pts, rgb(lk.shirt))
+	// la tête : le visage (un croissant de peau côté d), les cheveux par-dessus
+	hd := sh.Add(d.Mul(2))
+	circle(dst, hd.X, hd.Y, 14, rgb(lk.skin))
+	hr := 12.5
+	if lk.long || lk.woman {
+		hr = 14
+		bk := hd.Sub(d.Mul(9))
+		circle(dst, bk.X, bk.Y, 13, rgb(lk.hair)) // (les cheveux longs sur le dos)
+	}
+	hc := hd.Sub(d.Mul(4))
+	circle(dst, hc.X, hc.Y, hr, rgb(lk.hair))
+	hl := hc.Sub(n.Mul(4)).Sub(d.Mul(3))
+	circle(dst, hl.X, hl.Y, 4, rgba(0xffffff, 0.18)) // (un reflet)
+	switch lk.hat {
+	case 1:
+		circle(dst, hd.X, hd.Y, 21, rgb(0xe8c96a))
+		circle(dst, hd.X, hd.Y, 12, rgb(0xd9b552))
+	case 2:
+		circle(dst, hc.X, hc.Y, 13, rgb(lk.hatC))
+		v := hd.Add(d.Mul(12))
+		circle(dst, v.X, v.Y, 8, shade(lk.hatC, 0.8))
+	}
 }

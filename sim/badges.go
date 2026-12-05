@@ -416,6 +416,9 @@ func staffFull(p *Place) bool {
 		if p.Parc != nil && (strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("operateur_"))) && g.Levels[u.Key] < u.Max {
 			return false // (au parc : toutes les caissières et tous les employés des attractions)
 		}
+		if p.Zoo != nil && (strings.HasPrefix(u.Key, p.key("soigneurs_")) || strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("employe_"))) && g.Levels[u.Key] < u.Max {
+			return false // (au zoo : tous les soigneurs, toutes les caissières, tous les employés des stands)
+		}
 		if p.Salon != nil && strings.HasPrefix(u.Key, p.key("ouvriers_")) && g.Levels[u.Key] < u.Max {
 			return false // (au salon : tous les coiffeurs de chaque zone)
 		}
@@ -504,6 +507,21 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["salon.photos"] >= 1 }},
 		Badge{ID: "salon_mariage", Place: "salon", Name: "Vive les mariés !", Desc: "Coiffer tout un mariage : salon de coiffure.", Icon: IconHeart,
 			Check: func(g *Game) bool { return g.Levels["salon.mariages"] >= 1 }})
+	// le zoo
+	zoo := func(g *Game) *Place { return g.Place("zoo") }
+	B(placeBadges("zoo", "zoo", "Bienvenue au zoo", "Tout le zoo", "Soigneurs au complet", "Zoo étoilé", 1000, IconHeart)...)
+	B(Badge{ID: "zoo_bebe", Place: "zoo", Name: "Heureux événement", Desc: "Voir naître un bébé au zoo.", Icon: IconHeart,
+		Check: func(g *Game) bool { return zoo(g).Zoo.Born >= 1 }},
+		Badge{ID: "zoo_arche", Place: "zoo", Name: "L'arche de Noé", Desc: "Avoir 100 animaux au zoo.", Icon: IconStar,
+			Check: func(g *Game) bool { return zoo(g).Owned && zoo(g).ZooAnimals() >= 100 }},
+		Badge{ID: "zoo_mammouth", Place: "zoo", Name: "L'âge de glace", Desc: "Avoir un mammouth au zoo.", Icon: IconMoon,
+			Check: func(g *Game) bool { return zoo(g).Owned && zoo(g).ZooCount(ZooSpecByID("mammouth")) >= 1 }},
+		Badge{ID: "zoo_uniques", Place: "zoo", Name: "Les douze merveilles", Desc: "Acheter les 12 bâtiments uniques du zoo.", Icon: IconSign,
+			Check: func(g *Game) bool { return zoo(g).Owned && zoo(g).ZooBuildsN() >= len(ZooBuilds) }},
+		Badge{ID: "zoo_coins", Place: "zoo", Name: "Sur le pouce", Desc: "Vendre 1 000 articles aux stands des coins du zoo.", Icon: IconIce,
+			Check: func(g *Game) bool { return g.Levels["zoo.ventes_coins"] >= 1000 }},
+		Badge{ID: "zoo_commandes", Place: "zoo", Name: "Garde-manger", Desc: "Livrer 10 commandes du zoo.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["zoo.commandes"] >= 10 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

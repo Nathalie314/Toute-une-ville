@@ -67,7 +67,11 @@ func TestPrison(t *testing.T) {
 	if !d.Done[NeedDormir] || d.Recid != PrisRecid {
 		t.Fatalf("10e minute : il devait dormir (récidive %d)", d.Recid)
 	}
-	steps(PrisStay - PrisNeedEvery)
+	steps(PrisNeedEvery + 40) // rien de libre : +10, et il va se promener dans la cour
+	if d.Need != NeedCour || !PrisYard(d.Slot).Has(d.Pos) || d.Recid != PrisRecid+PrisFail {
+		t.Fatalf("20e minute : il devait se promener dans la cour (besoin %d, %v, récidive %d)", d.Need, d.Pos, d.Recid)
+	}
+	steps(PrisStay - 2*PrisNeedEvery - 42)
 	if len(pr.Pris.Pris) != 0 || lv["prison.recidivistes"] != 1 || d.Recid != PrisRecid+7*PrisFail {
 		t.Fatalf("sortie : %d détenus, récidivistes %d, points %d", len(pr.Pris.Pris), lv["prison.recidivistes"], d.Recid)
 	}

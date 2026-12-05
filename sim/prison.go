@@ -42,6 +42,9 @@ const (
 	NeedN
 )
 
+// NeedCour : il se promène dans la cour (rien n'est libre pour ses besoins : ni gain ni perte).
+const NeedCour = NeedN
+
 // NeedNames : le nom de chaque besoin.
 var NeedNames = []string{"Voir la psy", "Voir l'assistant social", "Voir sa famille", "Travailler", "Faire du sport", "Se laver", "Manger", "Dormir"}
 
@@ -124,7 +127,7 @@ const (
 	PrisCenterW  = 640.0
 	PrisMainH    = 220.0 // le grand couloir
 	PrisRoomH    = 380.0
-	PrisRoomGap  = 60.0
+	PrisYardW    = 760.0 // une cour (5/12 : agrandies, avec bancs et plantes)
 	PrisBldY     = 100.0
 	PrisParkY    = roadY + 240 // sous la route : la zone du joueur, puis le garage des fourgons
 	PrisYardX    = 300.0
@@ -137,18 +140,28 @@ const (
 
 // les largeurs des pièces du bas, de gauche à droite : cantine, salle de bain, salles des
 // familles, salle de sport, salle de travail
-var prisRoomW = []float64{760, 620, 5*150 + 4*20, 760, 640}
+// (5/12 : salles de sport et de travail agrandies, pour qu'on ne s'y marche pas dessus)
+var prisRoomW = []float64{760, 620, 5*150 + 4*20, 1280, 1100}
 
 func prisRowW() float64 {
 	w := 0.0
 	for _, x := range prisRoomW {
 		w += x
 	}
-	return w + float64(len(prisRoomW)-1)*PrisRoomGap
+	return w
+}
+
+// prisTopW : la largeur qu'il faut en haut : les deux quartiers, leurs passages, les deux cours et
+// la colonne du centre.
+func prisTopW() float64 {
+	return 2*(60+prisZoneW()+20+PrisPassW+30+PrisYardW+30) + PrisCenterW
 }
 
 // PrisBldW, PrisBldH : le bâtiment.
-var PrisBldW = prisRowW() + 120
+var PrisBldW = math.Max(prisRowW()+120+4*60, prisTopW())
+
+// PrisRoomGap : l'espace entre les pièces du bas (elles occupent toute la largeur).
+var PrisRoomGap = (PrisBldW - 120 - prisRowW()) / float64(len(prisRoomW)-1)
 var PrisBldH = 60 + 2*PrisCellH + PrisCorH + PrisMainH + PrisRoomH + 60
 
 // PrisW : la largeur de la prison.
@@ -212,6 +225,23 @@ func PrisPsy() Rect {
 }
 func PrisAS() Rect { p := PrisPsy(); return Rect{p.X + p.W + 20, p.Y, p.W, p.H} }
 
+// PrisYard : la cour z (0 : à gauche de la direction, 1 : à droite).
+func PrisYard(z int) Rect {
+	zr, d := PrisZone(z), PrisDirector()
+	x0, x1 := zr.X+zr.W+20+PrisPassW+30, d.X-30
+	if z == 1 {
+		x0, x1 = d.X+d.W+30, zr.X-20-PrisPassW-30
+	}
+	return Rect{x0, zr.Y, x1 - x0, PrisMainY() - zr.Y - 30}
+}
+
+// PrisYardSpot : un point de promenade dans la cour (autour de l'arbre du milieu, loin des bancs).
+func PrisYardSpot(z int, a float64) V {
+	y := PrisYard(z)
+	c := y.C()
+	return V{c.X + math.Cos(a)*(y.W/2-150), c.Y + math.Sin(a)*(y.H/2-150)}
+}
+
 // PrisRoom : la pièce du bas n° i (0 cantine, 1 salle de bain, 2 familles, 3 sport, 4 travail).
 func PrisRoom(i int) Rect {
 	x := PrisBldX + 60
@@ -238,14 +268,16 @@ func PrisCabin(k int) Rect {
 func PrisAgresAt(k int) Rect {
 	r := PrisRoom(3)
 	c, row := (k-1)%4, (k-1)/4
-	return Rect{r.X + 20 + float64(c)*185, r.Y + 30 + float64(row)*180, 165, 150}
+	cw := (r.W - 40) / 4
+	return Rect{r.X + 20 + float64(c)*cw + (cw-165)/2, r.Y + 25 + float64(row)*190, 165, 150}
 }
 
 // PrisPoste : le poste de travail n° k (1 à 10).
 func PrisPoste(k int) Rect {
 	r := PrisRoom(4)
 	c, row := (k-1)%5, (k-1)/5
-	return Rect{r.X + 15 + float64(c)*124, r.Y + 30 + float64(row)*180, 110, 150}
+	cw := (r.W - 30) / 5
+	return Rect{r.X + 15 + float64(c)*cw + (cw-150)/2, r.Y + 30 + float64(row)*180, 150, 150}
 }
 
 // PrisTable : la table n° k (1 à 3) de la cantine.
@@ -682,6 +714,12 @@ func (p *Place) stepPrisoner(pr *Prisoner, dt float64) bool {
 		}
 	case psDo:
 		pr.Moving = false
+		if pr.Need == NeedCour { // (il fait le tour de la cour)
+			if p.walkPath(pr, dt) {
+				a := math.Atan2(pr.Pos.Y-PrisYard(pr.Slot).C().Y, pr.Pos.X-PrisYard(pr.Slot).C().X)
+				pr.path = []V{PrisYardSpot(pr.Slot, a+0.35+p.rng.Float64()*0.3)}
+			}
+		}
 		if pr.Left -= dt; pr.Left <= 0 {
 			pr.State = psBack
 			pr.path = p.prisPath(pr.Pos, PrisCell(pr.Cell).C())
@@ -735,9 +773,17 @@ func (p *Place) askNeed(pr *Prisoner) {
 		pr.path = p.prisPath(pr.Pos, at)
 		return
 	}
-	if first >= 0 {
+	if first >= 0 { // rien de libre : ce besoin reste sans réponse (+10), et au lieu d'attendre dans
+		// sa cellule, il va se promener dans la cour (5/12 : la cour n'est pas un besoin, elle ne change rien)
 		pr.Done[first] = true
 		pr.Recid += PrisFail
+		z := 0
+		if pr.Cell > PrisCellN/2 {
+			z = 1
+		}
+		pr.Need, pr.Slot = NeedCour, z
+		pr.State = psGo
+		pr.path = p.prisPath(pr.Pos, PrisYardSpot(z, p.rng.Float64()*2*math.Pi))
 	}
 }
 

@@ -10,7 +10,7 @@ import (
 	"ville/sim"
 )
 
-// Le cadeau de la fleuriste : pendant 5 min, des fleurs poussent partout dans
+// Le cadeau de la jardinière : pendant 5 min, des fleurs poussent partout dans
 // le lieu (pour faire joli), et des pétales volent dans l'air.
 
 type flowerPos struct {

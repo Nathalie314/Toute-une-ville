@@ -144,6 +144,13 @@ func (g *Game) startTheftQuiet(id string, d float64, nr int) {
 			th.targets = append(th.targets, r.Zone().C())
 		}
 	}
+	if p.Zoo != nil { // (les caisses ouvertes de l'entrée)
+		for _, r := range p.Zoo.Regs {
+			if p.ParcRegOpen(r) {
+				th.targets = append(th.targets, r.Zone().C())
+			}
+		}
+	}
 	if p.Salon != nil { // (les caisses des zones, et les pourboires laissés sur les postes)
 		for z, sz := range p.Salon.Zones {
 			if !p.SalZoneOpen(z) {
@@ -208,6 +215,17 @@ func (p *Place) theftFlee() {
 		}
 		for _, v := range pc.Visitors {
 			p.parcFlee(v)
+		}
+	}
+	if z := p.Zoo; z != nil {
+		for _, r := range z.Regs {
+			r.Queue = nil
+		}
+		for _, v := range z.Visitors {
+			if v.State == vRegQ {
+				v.State = vToReg // (la file est vidée : il s'en va comme les autres)
+			}
+			p.zooFlee(v)
 		}
 	}
 }

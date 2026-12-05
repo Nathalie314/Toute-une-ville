@@ -1875,3 +1875,72 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Chefs de la crêperie et de la pizzeria : oui, ils cuisinent pour les commandes spéciales (crepDemand compte g.Order.Need pour une commande de ce lieu), en plus des tables et des scooters.
 - Commissariat, onglet Vidéosurveillance : à gauche, un menu déroulant (vidOpen) montre le bureau choisi et son lieu ; la liste des bureaux s'ouvre par-dessus (un clic ailleurs la referme), et la fiche du bureau (chance d'arrêter, techniciens) a toute la place. À droite, l'espacement des lieux s'adapte à leur nombre : « voiture n° », « bureau n° » ne chevauchent plus le bouton suivant. Capture : CAPPOL=2 photographie aussi le menu ouvert.
 - Pizzeria (et crêperie) : le joueur peut maintenant poser un plat sur le comptoir côté salle aussi, et y prendre ce que veulent un scooter ou une commande. Bulle d'aide quand il porte une pizza : crue → au four ; voulue par un scooter → s'arrêter à côté de lui ; sinon → le comptoir ou une table (pizzaCarryHint).
+
+## La fleuriste des commandes devient la jardinière — 5 décembre
+
+- Parmi les gens qui passent commande, « la fleuriste » troublait le joueur d'essai (un futur lieu s'appellera ainsi) : elle devient « la jardinière » (the gardener), même cadeau (embellissement fleuri). Une commande de « la fleuriste » déjà en cours dans une sauvegarde garde son cadeau.
+
+## Le zoo, étape 1 : terrain, enclos, animaux, auges, soigneurs, entrepôt — 5 décembre
+
+- Le zoo (après le salon sur la carte, sim/zoo.go, zoo_draw.go) : 14 enclos dans 7 milieux (savane, prairie, montagne, désert, grand froid, Amazonie, bassins dauphins et orques), autour d'un anneau d'allées ; au centre, l'esplanade de la future aire de restauration (étape 2). Chaque enclos s'achète (400 000 × 1,42 par enclos) et arrive avec un couple de sa première espèce et une auge pleine.
+- Animaux : achetés un par un (10 par espèce, bébés compris, +25 % par animal présent), du sexe qui manque (à égalité : l'inverse du dernier arrivé). Un repas par minute à une auge libre (un animal à la fois) ; bébé adulte après 10 repas ; jauge de joie pleine après 50 repas : deux adultes joyeux de sexe opposé qui se croisent font un bébé (jauges à zéro). Vie : 4 h ; repas manqué (toutes les auges vides) : −5 min de vie. Pause hors ligne.
+- Nourriture : foin (quai « → zoo » de la ferme), carcasses de bœuf (élevage), sardines (port). Trois palettes à l'entrepôt (foin, viande, sardines) : une carcasse livrée donne aussitôt 50 morceaux sur la palette de viande, comme au supermarché, sans que le joueur le voie (son idée : pas de palette de carcasses ni de découpe). Auges : 1 à 20 par enclos ; soigneurs : jusqu'à 20, jamais plus que d'auges, en voiturette électrique par les allées (zooRoute) jusqu'à l'entrepôt. Le joueur roule en voiturette de golf et peut remplir les auges lui-même.
+- Pas de commandes au zoo (il en passera ailleurs, étape 3), pas d'incendie (« un zoo, ça ne brûle pas »), et les voleurs viendront avec ses caisses (étape 2). Nouvel objet ViandeZoo ajouté en fin de liste (sauvegardes intactes) ; PlaceSave.Zoo optionnel.
+- TestPaliers : coefficient provisoire du zoo 76,73 (il changera avec les bâtiments uniques de l'étape 3). Tests TestZooEnclos, TestZooRoute. Aide, anglais. Capture : CAPZOO=1 (avec CAPN=2 CAPDT=20) ouvre tout le zoo.
+
+## Le zoo, étape 2 : visiteurs, caisses, autocars, zones de restauration — 5 décembre
+
+- Ses réponses : les visiteurs viennent en voiture, comme au parc (parking sous la route, « Parking +10 » sur la place de l'entrée), plus les autocars (3 aires, à gauche du parking). Le zoo s'élargit (ZooW 19 200 : zoom arrière jusqu'à 0,2 comme au parc) pour deux zones de restauration, à gauche et à droite, entre le grand tour et les enclos du milieu ; les enclos du milieu ont maintenant leur allée en haut (1re rangée) ou en bas (2e). Le centre reste libre (les bâtiments uniques de l'étape 3).
+- Visiteurs (zoo_visit.go, type Visitor du parc + ZooVis) : autant que d'animaux (+10 par bâtiment unique, étape 3). Caisses : une au départ, 10 au plus (caissière, ou le joueur derrière la cabine ; il aide une caissière). Entrée : 50 000 × (1 + 0,3 par enclos de plus) × (1 + 0,06 par espèce de plus) × (1 + animaux/80). Le visiteur note les animaux présents, va voir le plus proche (sur l'allée, devant la clôture, 1,6 s), puis le suivant ; mort entre-temps : rayé. Il repart quand il a tout vu.
+- Tous les 10 animaux : la zone de restauration la plus proche qui a quelque chose, un stand au hasard, un article payé tout de suite (50 000 × 0,5 × √(prix du produit/30)), puis une place libre à une table de pique-nique (10 tables de 4 par zone, achetées une à une) ; sans place, il mange debout (« … ») et saute les 5 animaux les plus proches.
+- Stands : un par produit, 7 par zone, jamais le même des deux côtés : à gauche baguette, baguette de maïs, brioche, croissant, lait, café, jus de pomme ; à droite pain de mie, pain blé-maïs, pain au chocolat, laits de chèvre et de brebis, thé, jus de raisin. Achetés un à un (l'ordre alterne gauche, droite). Chacun a sa palette devant la réserve de sa zone (les camions livrent : quais « → zoo » de la boulangerie et de la ferme exotique, nouveaux ; ferme et domaine, déjà là) et son employé, acheté à part (polo vert, tablier) : il porte 10 articles de la palette au stand. Le joueur peut aussi remplir les stands.
+- Les voleurs visent les caisses ouvertes du zoo (dès qu'il a des visiteurs) ; pas d'incendie. Le zoo ne passe plus par l'étape générique des lieux (place.go : return après stepZoo ; avant, le joueur interagissait deux fois et des clients de boutique auraient pu apparaître avec le parking).
+- Équilibrage provisoire (TestDbg, supprimé) : zoo complet (308 animaux, tout acheté, stocks pleins) ≈ 320 000 €/s ; un visiteur y reste ~70 min. Coefficient TestPaliers provisoire : 57,79. Tests TestZooVisiteurs. Aide, anglais. Capture : CAPZOO=1 ajoute caisses, stands, tables et 160 visiteurs.
+- À confirmer avec elle : les stands des coins (crêpes, pizzas, glaces, pâtisseries ?) remplis par les commandes du zoo, pour l'étape 3.
+
+- Zoo : tables de pique-nique redessinées d'après son modèle (vue de dessus, planches de bois clair, un banc de
+  2 planches de chaque côté, plateau de 5 planches, pieds visibles entre les planches) ; les visiteurs s'assoient sur
+  les bancs. Décidé pour l'étape 3 : les stands des coins ont toujours à manger (sans livraison) ; la commande
+  particulière du zoo (crêperie, pizzeria…) livrée fait venir un car, ratée → le stand correspondant fermé 5 min.
+
+## Le zoo, étape 3 : stands des coins, bâtiments uniques, commandes, école, badges — 5 décembre
+
+- Stands des coins (sim/zoo_extra.go) : crêpes et pizzas en haut, glaces et pâtisseries en bas, dans les vides entre les enclos. Ils ont toujours à manger (sa réponse : pas de livraison). Un visiteur qui a faim va au stand du coin s'il est plus près que la zone de restauration ; il achète (prix × 1,5) et repart en mangeant, sans s'asseoir. Achat : 1,5 M × 1,6 par stand.
+- Douze bâtiments uniques au centre (grotte, insectarium, fossiles, volière, tortues, requins, vivarium, papillons, pandas, nocturama, ferme, otaries), achetés dans l'ordre (1,2 M × 1,32 chacun) ; chacun amène 10 visiteurs de plus, qui y entrent (on ne les voit plus) et le rayent de leur liste.
+- Commandes du zoo : foin, bœuf, sardines (nourriture des animaux), produits des zones de restauration, et produits des stands des coins (crêperie, pizzeria, glacier, pâtisserie). Livrée : un car de visiteurs (deux en express) ou +25 de joie pour les animaux de ce régime. Ratée : un stand fermé 5 min (« Fermé » + compte à rebours) ; pour la nourriture des animaux, j'ai choisi −10 de joie (aucun stand ne correspond). La ferme d'élevage a reçu une boîte de commandes (elle n'en avait pas).
+- Points d'école du zoo : « Faim apaisée » par enclos, « Sélection génétique » (pts_soin_rent : un repas sur x ne vide pas l'auge), marché, portions, voiturettes, soute, caisses, stands, visiteurs, comptable. Les cartes passent sur 4 colonnes au-delà de 12 points ; la phrase « fabrications gratuites » ne s'affiche plus que pour les points « _rent » (ça corrige aussi la carte de l'assurance).
+- Badges : Bienvenue au zoo… Zoo étoilé, Heureux événement, L'arche de Noé (100 animaux), L'âge de glace, Les douze merveilles, Sur le pouce (1000 ventes aux coins), Garde-manger (10 commandes).
+- Équilibrage : zoo complet ≈ 1,07 M €/s (amorti en ~64 min), bâtiments ≈ 35 % de ce qu'on débloque. Coefficient TestPaliers : 34,47. Test TestZooEtape3. README, aide, anglais.
+
+## École : les enfants suivent le temps de formation — 5 décembre
+
+- Sa primaire restait à moitié vide (formation 38 s, souvent ÷2). SchoolPace = 120 × (1 + boost) / temps de formation, entre 1 et 5 : la marche des enfants, l'accueil et l'arrivée des suivants vont d'autant plus vite. Remplissage mesuré : 68 % → 92 %.
+
+## Restaurants : tables et clients vus de dessus — 5 décembre
+
+- D'après ses images : à la crêperie, tables rondes (2 places) ou ovales (4) en bois, chaises crème au dossier arrondi ; à la pizzeria, tables carrées ou rectangulaires à nappe à carreaux rouges, chaises bleu ardoise (drawDiningSet, drawDiningChair). Même place qu'avant.
+- Les clients attablés sont dessinés vus de dessus, comme sur son image : épaules, tête (cheveux, un peu de visage côté table), bras posés sur la table (drawSeatedTop, world.go). Pareil aux tables de pique-nique du zoo, avec le plat devant chacun (Visitor.ZooAtTable).
+- Prison (demande, « de la même manière ») : tables de la cantine et du parloir en acier vues de dessus, tabourets
+  ronds fixés au sol (reliés à la table par leur barre) ; les détenus attablés sont vus de dessus, leur plateau devant
+  eux ; au parloir, le détenu et ses deux visiteurs sont assis face à face (drawPrisTable, drawPrisFamilyTable).
+  Capture : CAPPRIS=3 met aussi un détenu au parloir.
+
+## La prison : salle de sport, salle de travail, cours — 5 décembre
+
+- Salle de sport vue de dessus, d'après son plan de salle : tapis de course (le tapis défile sous le coureur), vélo
+  d'appartement (il pédale, les mains au guidon), banc de développé couché (allongé, les coudes qui plient), râtelier
+  d'haltères, sac de frappe (gants rouges), bout de terrain de basket, table de ping-pong (la balle passe de l'un à
+  l'autre), tapis de corde à sauter. La corde à sauter seule reste vue de face : vue de dessus, on croyait à du yoga.
+  drawTopFigure (world.go) : quelqu'un vu de dessus, mains et pieds où l'on veut (drawSeatedTop s'en sert).
+- Plus aéré (sa demande : « les prisonniers se marchent dessus ») : salle de sport 760 → 1 280 de large, salle de
+  travail 640 → 1 100 ; établis plus larges, chacun avec son outil (marteau, scie, perceuse, pince, tournevis, clé à
+  molette, étau, scie circulaire, mètre ruban, pinceau et pot de peinture), panneau perforé au fond ; le détenu y
+  travaille vu de dessus.
+- Prison élargie à l'horizontale pour les cours (PrisYardW 760, PrisYard) : sol de gravier, une allée de promenade
+  autour d'un arbre dans son massif fleuri, quatre bancs tournés vers lui, massifs de fleurs et plantes en pot aux
+  coins, petits pots près des bancs. Les pièces du bas se répartissent sur toute la largeur (PrisRoomGap calculé).
+  Rien n'est sauvegardé en position : les sauvegardes se chargent sans souci.
+- Sa règle : un détenu qui n'a plus rien de libre pour ses besoins garde sa pénalité (+10, le besoin est perdu), mais
+  au lieu d'attendre dans sa cellule il va se promener dans la cour de son quartier (NeedCour), en faisant le tour de
+  l'arbre. « La cour n'est pas un besoin » : la promenade elle-même ne rapporte ni ne coûte rien. TestPrison mis à
+  jour. Capture : CAPPRIS=3 montre aussi travail et promenade.

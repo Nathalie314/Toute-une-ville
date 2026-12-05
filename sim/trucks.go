@@ -27,6 +27,9 @@ func (g *Game) DockEvery(dock *Station) float64 { return TruckInterval(g.meca(do
 // pallet : palette d'un produit dans la réserve d'un lieu (seulement si elle est
 // construite : au domaine, chaque palette s'achète).
 func (p *Place) pallet(it Item) *Station {
+	if p.Zoo != nil && it == Boeuf { // (au zoo, la carcasse va sur la palette de viande : 50 morceaux)
+		it = ViandeZoo
+	}
 	for _, s := range p.byItem(it) {
 		if s.Kind == Pallet && s.Built {
 			return s
@@ -77,6 +80,9 @@ func (g *Game) dockAccepts(dock *Station, it Item) bool {
 	}
 	if to.ID == "super" {
 		return to.shelfFor(it) != nil
+	}
+	if to.Zoo != nil {
+		return to.zooNeeds(it) // (le foin, les carcasses, les sardines : si un enclos ouvert les mange)
 	}
 	if to.Crep != nil && to.Crep.isFridge(it) {
 		return true // (les frigos du cidre et des salades de la crêperie : les serveurs s'y servent)
@@ -165,6 +171,9 @@ func DockMultFor(to *Place, it Item) int {
 	if to != nil && to.ID == "pizzeria" && isPizzaDessert(it) {
 		return PizzaParts
 	}
+	if to != nil && to.Zoo != nil && it == Boeuf {
+		return ZooMeatPerC
+	}
 	return DockMult(to)
 }
 
@@ -237,6 +246,9 @@ func (g *Game) stepTrucks(dt float64) {
 func PalletMax(place string, l int) int {
 	if place == "super" {
 		return 300 + 25*l
+	}
+	if place == "zoo" { // (des centaines d'animaux mangent une fois par minute)
+		return 200 + 40*l
 	}
 	return 40 + 5*l
 }

@@ -29,6 +29,7 @@ const (
 	EvPoint // un élève quitte l'école (Text : type de point)
 	EvBoost // une classe reçoit son matériel (Text : nom de la classe)
 	EvOrder // une nouvelle commande arrive (Text : le message)
+	EvZoo   // zoo : un bébé est né (Amount 1) ou un animal est mort (−1) ; Text : son espèce
 	EvSalon // salon de coiffure : une action réussie (Amount 1) ou ratée (−1), au-dessus du client
 )
 
@@ -218,7 +219,7 @@ func NewGame() *Game {
 	g := &Game{Levels: map[string]int{}, Badges: map[string]bool{}, Owned: map[string]bool{"fermier": true}, Outfit: "fermier", rng: rand.New(rand.NewSource(7))}
 	g.Fav = DefaultFav()
 	g.Levels["migr.fav2"] = 1
-	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPizzeria(g), newSalon(g), newPolice(g), newPrison(g), newCaserne(g)}
+	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newPolice(g), newPrison(g), newCaserne(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
 		p.applyCaps()
@@ -261,7 +262,7 @@ func NewGame() *Game {
 // MapOrder : les lieux dans l'ordre de la carte de la ville (ui.go, drawMap). Il
 // fixe l'ordre des listes (points d'école…) ; les prix suivent PriceRank (la rangée
 // du haut, sans l'école). Un nouveau lieu se met ici, à sa place sur la carte.
-var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "parc", "huilerie", "pizzeria", "salon", "commissariat", "prison", "caserne"}
+var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "parc", "huilerie", "pizzeria", "salon", "zoo", "commissariat", "prison", "caserne"}
 
 // PriceRank : le rang du lieu dans la rangée du haut de la carte (les lieux qui rapportent ou
 // produisent : 1 ma ferme, 2 le supermarché, 3 la crèmerie…) ; c'est lui qui fixe les prix.

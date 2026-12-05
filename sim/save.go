@@ -47,6 +47,7 @@ type PlaceSave struct {
 	Attables   []CrepGroupSave    `json:",omitempty"` // crêperie : les clients attablés (en pause)
 	Scooters   []ScooterSave      `json:",omitempty"` // pizzeria : les scooters (commande en cours, livraison)
 	Visiteurs  []ParcVisitorSave  `json:",omitempty"` // parc : les visiteurs entrés (en pause)
+	Zoo        *ZooSave           `json:",omitempty"` // zoo : les animaux, les auges (en pause)
 }
 
 func (g *Game) Snapshot(unix int64) *Save {
@@ -87,6 +88,9 @@ func (g *Game) Snapshot(unix int64) *Save {
 			if len(m) > 0 {
 				ps.Pourboires = m
 			}
+		}
+		if p.Zoo != nil && p.Owned {
+			ps.Zoo = p.zooSave()
 		}
 		if p.ID == "ecole" {
 			ps.Eleves = p.saveStudents()
@@ -375,6 +379,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if p.Parc != nil && s.Places[p.ID] != nil && p.Owned {
 			p.restoreVisitors(s.Places[p.ID].Visiteurs) // (le parc aussi : ses visiteurs reprennent leur visite)
 		}
+		if p.Zoo != nil && s.Places[p.ID] != nil && p.Owned {
+			p.zooRestore(s.Places[p.ID].Zoo)
+		}
 	}
 	g.checkBadges(false) // badges mérités avant leur invention : sans fanfare
 	g.Events = nil
@@ -398,7 +405,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
 		fid, nf := 0.0, 0
 		for _, p := range g.Places {
-			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil && p.Salon == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
+			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
 				fid += p.ptsF("pts_fidele")
 				nf++
 			}

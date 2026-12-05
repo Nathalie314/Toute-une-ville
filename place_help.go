@@ -120,6 +120,24 @@ func placeHelp(id string) []string {
 			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
 			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
+	case "zoo":
+		return []string{
+			"Le zoo a 14 enclos, dans 7 milieux : savane, prairie, montagne, désert, grand froid, Amazonie et deux bassins (dauphins, orques). Chaque enclos s'achète, et arrive avec un couple de sa première espèce et une auge pleine.",
+			"Les animaux s'achètent un par un, jusqu'à 10 par espèce (bébés compris) ; chacun coûte un quart de plus que le précédent. L'animal acheté est du sexe qui manque (à égalité, l'inverse du dernier arrivé).",
+			"Les herbivores mangent du foin (la ferme), les carnivores de la viande (l'élevage : une carcasse de bœuf donne 50 morceaux à l'entrepôt), les manchots et les cétacés des sardines (le port). Tout arrive en camion à l'entrepôt, en bas à gauche.",
+			"Chaque animal mange une fois par minute, à une auge libre (un seul animal à la fois). Un bébé devient adulte après 10 repas. Après 50 repas, la jauge de joie d'un adulte est pleine : deux adultes joyeux de même espèce et de sexe opposé qui se croisent font un bébé.",
+			"Si toutes les auges de l'enclos sont vides, l'animal manque son repas et perd 5 minutes de vie (il vit 4 heures). Le zoo se met en pause quand tu ne joues pas.",
+			"Les soigneurs (pas plus que d'auges dans leur enclos) vont à l'entrepôt en voiturette électrique, chargent la nourriture et remplissent les auges. Toi, tu roules en voiturette de golf : prends de la nourriture à l'entrepôt et approche-toi d'une auge pour la remplir.",
+			"Les visiteurs : il en vient autant qu'il y a d'animaux, en voiture (le parking s'agrandit) ou en autocar. Ils paient l'entrée aux caisses (une caissière, ou toi derrière la cabine) ; son prix monte avec le nombre d'enclos, d'espèces et d'animaux.",
+			"Un visiteur note les animaux présents à son arrivée et va voir le plus proche, puis le suivant… Il repart quand il les a tous vus (sauf ceux qui sont morts entre-temps).",
+			"Tous les 10 animaux, il a faim ou soif : il va à la zone de restauration la plus proche (une à gauche, une à droite, jamais le même produit dans les deux), achète un article (payé tout de suite) et s'assoit à une table de pique-nique. Sans place, il mange debout, mécontent, et saute les 5 animaux suivants.",
+			"Chaque stand vend un produit : pains et viennoiseries (la boulangerie), laits (la ferme), café et thé (la ferme exotique), jus (le domaine). Les camions livrent sa palette, à la réserve de la zone ; son employé (ou toi) remplit le stand.",
+			"Aux quatre coins du grand tour, des stands de crêpes, de pizzas, de glaces et de pâtisseries : plus chers, mais tout près. Ils ont toujours à manger. Un visiteur affamé y va s'il est plus près que la zone de restauration, et repart en mangeant, sans s'asseoir.",
+			"Au centre, 12 bâtiments uniques (grotte aux chauves-souris, insectarium, musée des fossiles…), chers, achetés l'un après l'autre : chacun fait venir 10 visiteurs de plus, qui y entrent un moment pendant leur visite.",
+			"Le zoo ne reçoit pas de commandes, il en passe : du foin à la ferme, des carcasses à l'élevage, des sardines au port (livrées, la joie des animaux de ce régime monte), ou de quoi nourrir ses visiteurs (livrée, un autocar de visiteurs arrive ; deux en express). Ratée : les stands correspondants ferment 5 minutes, ou les animaux perdent un peu de joie.",
+			"Points d'école : primaire pour la faim apaisée (un enclos chacun), la sélection génétique, les soigneurs, les voiturettes et les caisses ; collège pour les stands et la réclame ; lycée pour les gains.",
+			"Les voleurs peuvent vider les caisses du zoo. Les incendies, non : un zoo, ça ne brûle pas.",
+		}
 	case "salon":
 		return []string{
 			"Le salon de coiffure a quatre zones, de gauche à droite : hommes, femmes, garçons et filles. Seule la zone des hommes est ouverte à l'achat du salon, et vide : les autres s'achètent, vides elles aussi. Les enfants viennent avec un parent qui les suit, debout.",
@@ -173,7 +191,7 @@ func placeHelp(id string) []string {
 			"Un fourgon (au garage, sous la route ; 5 au plus) va chercher un voleur en garde à vue dès qu'une cellule est libre : 1 minute à l'aller, 1 minute au retour.",
 			"Un prisonnier par cellule (20 au plus). Un surveillant (points du lycée) garde deux cellules : pas de cellule sans son surveillant.",
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
-			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10. À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
+			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant. À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
 			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (1 000 points d'université chacun) comptent au niveau 10.",
 		}
 	case "huilerie":

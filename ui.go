@@ -256,6 +256,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.ID == "salon" {
 		return g.salonHint(p)
 	}
+	if p.Zoo != nil {
+		return g.zooHint(p)
+	}
 	if p.ID == "pizzeria" {
 		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
 			return txt, at, arrow
@@ -464,7 +467,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1333,10 +1336,10 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("huilerie", "L'huilerie", 0x8a8a2a),
 		g.placeTile("pizzeria", "Pizzeria", 0xc0392b),
 		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
+		g.placeTile("zoo", "Zoo", 0x7a9a2a),
 		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
-		{id: "zoo", name: "Zoo", status: "Bientôt", col: 0x7a9a2a},
 	}
 	services := []tile{
 		g.placeTile("ecole", "École", 0xf1c40f),
@@ -1730,7 +1733,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2040,6 +2043,8 @@ func placeDesc(id string) string {
 		txt = "La ferme d'élevage ne reçoit pas de clients : elle élève volailles, bovins, ovins et porcs avec le maïs, le foin (grenier à foin de ta ferme) et les pommes de terre de ta ferme, puis les abat. Ses frigos partent en camion frigorifique à la boucherie. Chaque espace a ses éleveurs."
 	case "boucherie":
 		txt = "La boucherie-charcuterie découpe la viande de la ferme d'élevage : poulets, canards, bœuf, veau, mouton, agneau, porc. Ses clients sont rares mais achètent cher, et elle remplit l'espace boucherie du supermarché. Chaque espace a ses bouchers."
+	case "zoo":
+		txt = "Le zoo : 14 enclos de la savane au grand froid, des animaux qui mangent, grandissent et font des bébés. Les soigneurs remplissent les auges avec le foin de la ferme, la viande de l'élevage et les sardines du port, livrés à l'entrepôt. Les visiteurs paient l'entrée et viennent voir tous les animaux ; ils mangent et boivent aux deux zones de restauration et aux stands des coins. Au centre, 12 bâtiments uniques attirent encore plus de monde. Au zoo, tu roules en voiturette de golf."
 	case "salon":
 		txt = "Le salon de coiffure : quatre zones (hommes, femmes, garçons, filles), chacune avec ses bacs à shampoing, ses postes de coiffure, sa caisse et ses coiffeurs. Chaque client veut une coupe précise : réussie, la zone gagne une étoile ; ratée, elle en perd une. Plus d'étoiles, plus de clients. Il n'est ouvert que quand tu joues."
 	case "pizzeria":
@@ -2512,6 +2517,8 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 		cols := 3
 		if len(kinds) <= 4 {
 			cols = 2
+		} else if len(kinds) > 12 { // (le zoo : une « faim apaisée » par enclos)
+			cols = 4
 		}
 		cw, ch := rw/float64(cols), 128.0
 		if rows := (len(kinds) + cols - 1) / cols; rows > 0 {
@@ -2536,7 +2543,7 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				sayFit(dst, k.Val(have), kx+20, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x5a3a1a))
 			}
 			desc := k.Desc
-			if k.Max > 0 { // (rentabilité : la règle, clairement)
+			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
 				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
 			}
 			sayFit(dst, desc, kx+20, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))

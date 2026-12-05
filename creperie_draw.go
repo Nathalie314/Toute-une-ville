@@ -209,7 +209,7 @@ func (g *game) crepDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 			continue
 		}
 		b := tb.Body()
-		ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H/2, fn: func() { drawCrepTable(dst, tb, t) }})
+		ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H/2, fn: func() { drawCrepTable(dst, tb, t, p.ID == "pizzeria") }})
 		if tb.Terrace && tb.Seats == 4 {
 			ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H + 1, fn: func() { drawParasol(dst, tb.Pos, t) }})
 		}
@@ -221,11 +221,18 @@ func (g *game) crepDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 		}
 		for i, m := range cg.Members {
 			m, i := m, i
+			if cg.Seated() && cg.Table != nil { // attablé : vu de dessus, les mains sur la table
+				tb := cg.Table
+				b := tb.Body()
+				d := V{X: 1}
+				if m.Pos.X > tb.Pos.X {
+					d.X = -1
+				}
+				ds = append(ds, drawable{x: m.Pos.X, y: b.Y + b.H/2 + 1, fn: func() { drawSeatedTop(dst, m.Pos, d, lookFrom(m.Look)) }})
+				continue
+			}
 			ds = append(ds, drawable{x: m.Pos.X, y: m.Pos.Y, fn: func() {
 				lk := lookFrom(m.Look)
-				if cg.Seated() {
-					lk.sit, lk.crate = true, false
-				}
 				drawPerson(dst, m.Pos, m.Face, m.WalkT, m.Moving, lk, nil)
 				if i == 0 && cg.InQueue() && cg.QueueT() > 45 {
 					face(dst, m.Pos.X+24, m.Pos.Y-110, 0xf5c518, 1) // (on s'impatiente devant la porte)
@@ -245,19 +252,9 @@ func (g *game) crepDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 }
 
 // drawCrepTable : la table, ses chaises, ce qui est servi, la vaisselle sale, les pourboires.
-func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64) {
+func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64, pizza bool) {
 	b := tb.Body()
-	for i := 0; i < tb.Seats; i++ {
-		s := tb.Seat(i)
-		roundRect(dst, s.X-22, s.Y-10, 44, 40, 8, rgb(0x6e4322)) // (la chaise)
-		rect(dst, s.X-22, s.Y-34, 44, 12, rgb(0x5a3a1e))
-	}
-	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.5, 12, rgba(0x000000, 0.18))
-	roundRect(dst, b.X, b.Y, b.W, b.H, 16, rgb(0x8a5a33))
-	roundRect(dst, b.X+6, b.Y+6, b.W-12, b.H-14, 12, rgb(0xf3ece0)) // (la nappe)
-	if tb.Seats == 4 {
-		line(dst, b.X+6, b.C().Y-2, b.X+b.W-6, b.C().Y-2, 2, rgba(0x2b5fa8, 0.4))
-	}
+	drawDiningSet(dst, tb, pizza)
 	if cg := tb.Group; cg != nil {
 		// ce qui est déjà servi (les assiettes devant chacun, le cidre au milieu)
 		k := 0
@@ -457,4 +454,65 @@ func drawTipCoins(dst *ebiten.Image, cx, cy, tips, t float64) {
 		line(dst, sx, sy-s, sx, sy+s, 2, rgba(0xffffff, a))
 	}
 	sayOutlined(dst, money(tips), cx, cy+36, 18, 0, rgb(0xffe066), rgb(0x3b2a10))
+}
+
+// drawDiningSet : la table et ses chaises, vues de dessus (ses modèles : des tables de bois
+// cerclées de sombre, des chaises au dossier arrondi). À la crêperie, des tables rondes (2) et
+// ovales (4) en bois clair, chaises crème ; à la pizzeria, des tables carrées (2) et
+// rectangulaires (4) à nappe à carreaux rouges, chaises bleu ardoise.
+func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, pizza bool) {
+	b := tb.Body()
+	c := b.C()
+	seat, edge := uint32(0xead8b0), uint32(0x8a6a3a)
+	if pizza {
+		seat, edge = 0x7484a3, 0x3f4a63
+	}
+	for i := 0; i < tb.Seats; i++ {
+		s := tb.Seat(i)
+		dir := 1.0 // (la table est à droite de la chaise)
+		if s.X > c.X {
+			dir = -1
+		}
+		drawDiningChair(dst, s, dir, seat, edge)
+	}
+	ellipse(dst, c.X+8, b.Y+b.H+4, b.W*0.48, 12, rgba(0x000000, 0.16))
+	wood, dark, light := uint32(0xb07a4c), uint32(0x5a3a1e), uint32(0xc8935f)
+	switch {
+	case !pizza && tb.Seats == 2: // ronde
+		r := b.H/2 + 4
+		circle(dst, c.X, c.Y, r+4, rgb(dark))
+		circle(dst, c.X, c.Y, r, rgb(wood))
+		circle(dst, c.X-r*0.15, c.Y-r*0.15, r*0.72, rgb(light))
+		circle(dst, c.X, c.Y, r*0.6, rgb(wood))
+	case !pizza: // ovale
+		ellipse(dst, c.X, c.Y, b.W/2+4, b.H/2+4, rgb(dark))
+		ellipse(dst, c.X, c.Y, b.W/2, b.H/2, rgb(wood))
+		ellipse(dst, c.X-10, c.Y-8, b.W/2-24, b.H/2-20, rgb(light))
+		ellipse(dst, c.X, c.Y, b.W/2-40, b.H/2-30, rgb(wood))
+	default: // carrée ou rectangulaire, nappe à carreaux
+		x, y, w, h := b.X, b.Y, b.W, b.H
+		if tb.Seats == 2 {
+			x, w = c.X-b.H/2, b.H
+		}
+		roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(dark))
+		roundRect(dst, x, y, w, h, 6, rgb(0xfdf8f0))
+		const sq = 21.0
+		for yy := y + 3; yy < y+h-3; yy += sq {
+			for xx := x + 3; xx < x+w-3; xx += sq {
+				if (int((xx-x)/sq)+int((yy-y)/sq))%2 == 0 {
+					rect(dst, xx, yy, math.Min(sq, x+w-3-xx), math.Min(sq, y+h-3-yy), rgba(0xd23a2e, 0.85))
+				}
+			}
+		}
+	}
+}
+
+// drawDiningChair : une chaise vue de dessus, l'assise vers la table (dir : +1, la table est à
+// droite), le dossier arrondi de l'autre côté.
+func drawDiningChair(dst *ebiten.Image, s V, dir float64, seat, edge uint32) {
+	roundRect(dst, s.X-23, s.Y-23, 46, 46, 11, rgb(edge))
+	roundRect(dst, s.X-20, s.Y-20, 40, 40, 9, rgb(seat))
+	bx := s.X - dir*27
+	roundRect(dst, bx-8, s.Y-27, 16, 54, 8, rgb(edge)) // le dossier
+	roundRect(dst, bx-5, s.Y-24, 10, 48, 5, shade(seat, 0.9))
 }

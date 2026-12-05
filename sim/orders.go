@@ -83,7 +83,7 @@ var orderWho = []string{"Mme Martin", "M. Dupont", "la famille Leroy", "Mamie Je
 	"les jumeaux Morel", "Mlle Rousseau", "le facteur", "le maire", "Mme Bernard", "M. Lefèvre", "la famille Moreau", "Papi Lucien",
 	"le docteur Simon", "Mme Laurent", "M. Michel", "la famille Fontaine", "Tante Odette", "le curé", "Mme Girard", "M. Bonnet",
 	"les sœurs Dubois", "le gendarme", "Mme Mercier", "M. Blanc", "la famille Faure", "le pharmacien", "Mme Chevalier", "M. Perrin",
-	"la maîtresse d'école", "le coiffeur", "Mme Robin", "M. Gauthier", "la famille Roux", "le boulanger d'en face", "Mlle Colin", "M. Vincent", "la fleuriste",
+	"la maîtresse d'école", "le coiffeur", "Mme Robin", "M. Gauthier", "la famille Roux", "le boulanger d'en face", "Mlle Colin", "M. Vincent", "la jardinière",
 	"le garagiste", "le vétérinaire", "le marin", "Mme Lambert", "M. Fournier", "la famille Garcia", "Mlle Bertrand",
 	"M. Henry", "Mme Dumas", "le libraire"} // (50 particuliers)
 
@@ -135,6 +135,12 @@ type eventGroup struct {
 // eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
 func (g *Game) eventGroups(id string) []eventGroup {
 	var gs []eventGroup
+	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
+			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
+		}
+		return nil
+	}
 	owned := func(id string) bool { q := g.Place(id); return q != nil && q.Owned }
 	switch id { // les particuliers : dans les lieux qui vendent et prennent des commandes
 	case "ferme":
@@ -150,6 +156,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	}
 	if owned("parc") && g.parcOrderAt(id) != nil { // le parc d'attractions
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.parcOrderAt(id) }})
+	}
+	if owned("zoo") && g.zooOrderAt(id) != nil { // le zoo (il commande ailleurs la nourriture de ses animaux et de ses visiteurs)
+		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.zooOrderAt(id) }})
 	}
 	if n := g.HotZones(id); n > 0 && g.firesActive() { // les incendies (10 par zone chaude)
 		gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
@@ -240,6 +249,9 @@ func (g *Game) stepOrders(dt float64) {
 			// commande ratée : le lieu perd une étoile de réputation ; celles du parc et de la
 			// cantine ont leur propre pénalité (5 min, jamais allongées), sans double peine
 			switch o.Gift {
+			case "zoo": // (le zoo : ses stands ferment 5 min, ou ses animaux perdent un peu de bonheur)
+				g.zooFail(o)
+				txt += " " + tr.F("(pénalité : {quoi})", "quoi", o.zooFailText())
 			case "parc", "ecole", "police", "prison", "caserne":
 				g.Boost = &Boost{Kind: o.Gift + "_malus", Left: BoostTime, Total: BoostTime}
 				txt += " " + tr.F("(pénalité : {quoi} pendant {duree})", "quoi", lowerFirst(g.Boost.Text()), "duree", durText(BoostTime))
@@ -345,6 +357,8 @@ func placeTo(id string) string {
 		return "au parc d'attractions"
 	case "salon":
 		return "au salon de coiffure"
+	case "zoo":
+		return "au zoo"
 	}
 	return "la ferme"
 }

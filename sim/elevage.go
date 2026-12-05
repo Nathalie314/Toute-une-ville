@@ -167,6 +167,7 @@ func newElevage(g *Game) *Place {
 	trash.Zone = Rect{4740, rowA + 10, 110, 150}
 	p.Stations = append(p.Stations, trash)
 	p.dock("quai", "boucherie", 2305) // le camion frigorifique (entre les frigos des bovins et ceux des ovins)
+	p.dock("quai_zoo", "zoo", 2565)   // les carcasses de bœuf pour les carnivores du zoo
 
 	// déblocages, espace par espace
 	unlock := func(id, name string, cost float64, hint, needs, locked string) {
@@ -222,6 +223,8 @@ func newElevage(g *Game) *Place {
 	p.Spots = append(p.Spots,
 		&Spot{ID: "etals", Label: "Frigos +", Done: func(l int) string { return "Frigos agrandis : niveau " + itoa(l) + " !" }},
 		&Spot{ID: "entrepot", Label: "Entrepôt", Zone: Rect{150, 170, 130, 124}, Done: func(l int) string { return "Entrepôt agrandi : " + itoa(PalletMax(p.ID, l)) + " par palette !" }})
+	// la caisse des commandes (le zoo y commande des carcasses de bœuf ; setupYard la place)
+	p.Stations = append(p.Stations, &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true})
 	p.setupYard(-620)
 	p.teamSpots("Éleveur")
 	// les frigos s'agrandissent dans la zone du joueur, après les éleveurs
