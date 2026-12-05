@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"math"
 	"strings"
 
@@ -171,6 +172,24 @@ func (g *game) salZoneFloor(dst *ebiten.Image, p *sim.Place, z int, t float64) {
 	} else {
 		say(dst, name, zx+750, sy, 34, true, 0, rgba(0xffffff, 0.75))
 	}
+	// les formations : une case par coupe (apprise : une plaque) ; au-dessus, les objets qu'elle demande
+	if open {
+		for c, cut := range sim.SalZones[z].Cuts {
+			r := sim.SalCutSlot(z, c)
+			n := len(cut.Obj)
+			for k, it := range cut.Obj {
+				drawItem(dst, it, r.C().X+(float64(k)-float64(n-1)/2)*34, r.Y-24, 14)
+			}
+			if !p.SalKnows(z, c) {
+				continue
+			}
+			roundRect(dst, r.X, r.Y, r.W, r.H, 14, rgb(th.accent))
+			roundRect(dst, r.X+4, r.Y+4, r.W-8, r.H-8, 11, rgba(0xffffff, 0.14))
+			drawScissors(dst, r.C().X+6, r.Y+32, 13, rgb(0xffffff))
+			sayWrap(dst, cut.Name, r.C().X, r.Y+76, r.W-14, 15, rgb(0xffffff))
+			say(dst, "✓ Apprise", r.C().X, r.Y+r.H-20, 14, true, 0, rgba(0xffffff, 0.85))
+		}
+	}
 	// le nom au-dessus de la porte, côté rue
 	dx := sim.SalDoorX(z)
 	roundRect(dst, dx-110, bot-74, 220, 44, 10, rgb(th.accent))
@@ -199,6 +218,20 @@ func (g *game) salonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		// la caisse
 		rb := sim.SalRegBody(z)
 		ds = append(ds, drawable{x: rb.C().X, y: rb.Y + rb.H, fn: func() { drawSalCounter(dst, rb, th.accent) }})
+	}
+	// les étagères des objets
+	for z := range sim.SalZones {
+		if !p.SalZoneOpen(z) {
+			continue
+		}
+		for _, sh := range p.Salon.Zones[z].Shelves {
+			sh := sh
+			if !sh.Built {
+				continue
+			}
+			b := sh.Body
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawSalShelf(dst, sh) }})
+		}
 	}
 	for _, s := range p.SalSeatsAll() {
 		s := s
@@ -477,5 +510,37 @@ func (g *game) drawSalBubble(dst *ebiten.Image, p *sim.Place, c *sim.SalClient, 
 		}
 		roundRect(dst, x-w/2+12, y-14, w-24, 7, 3, rgba(0x000000, 0.2))
 		roundRect(dst, x-w/2+12, y-14, (w-24)*pt, 7, 3, rgb(pc))
+	}
+}
+
+// drawSalShelf : une étagère en bois, ses objets sur deux rayons, son nom dessous.
+func drawSalShelf(dst *ebiten.Image, sh *sim.Station) {
+	b := sh.Body
+	rect(dst, b.X+4, b.Y+b.H-4, b.W, 8, rgba(0x000000, 0.15))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0x8a5a33))
+	rect(dst, b.X+5, b.Y+5, b.W-10, b.H/2-8, rgb(0xf3ead8))
+	rect(dst, b.X+5, b.Y+b.H/2+3, b.W-10, b.H/2-8, rgb(0xf3ead8))
+	per := (sim.SalShelfMax + 1) / 2
+	step := (b.W - 16) / float64(per)
+	r := math.Min(11, step*0.45)
+	for k := 0; k < sh.Stock; k++ {
+		row, col := k/per, k%per
+		x := b.X + 8 + step*(float64(col)+0.5)
+		y := b.Y + b.H/4 + 1 + float64(row)*(b.H/2)
+		drawItem(dst, sh.Item, x, y, r)
+	}
+	sayWrap(dst, sim.Items[sh.Item].Name, b.C().X, b.Y+b.H+18, b.W+20, 13, rgb(0x4a4a4a))
+}
+
+// sayWrap : un texte centré sur plusieurs lignes (au plus 3), centré verticalement en y.
+func sayWrap(dst *ebiten.Image, s string, x, y, maxW, size float64, c color.Color) {
+	ls := wrap(s, size, maxW, true)
+	if len(ls) > 3 {
+		ls = ls[:3]
+	}
+	y0 := y - float64(len(ls)-1)*size*0.55
+	for i, l := range ls {
+		tr.Seen(l)
+		say(dst, l, x, y0+float64(i)*size*1.1, size, true, 0, c)
 	}
 }

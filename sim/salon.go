@@ -95,9 +95,10 @@ const (
 	SalTop      = 0.0    // le mur du haut (les miroirs y sont accrochés)
 	SalBot      = 1500.0 // le mur du bas (la porte des clients)
 	SalSinkY    = 600.0  // les bacs à shampoing
-	SalShelfY   = 380.0  // la rangée des étagères (étape 2)
 	SalRegY     = 1100.0 // le comptoir de la caisse
-	SalStripY   = -340.0 // les cases des formations, au-dessus de chaque zone (étape 2)
+	SalStripY   = -560.0 // les cases des formations, au-dessus de chaque zone (deux lignes de 5)
+	SalShelfMax = 6      // objets par étagère
+	salRefill   = 20.0   // secondes pour qu'un objet apparaisse sur son étagère (fournisseurs)
 	SalSeats    = 5      // bacs, postes : au plus
 	SalWaitN    = 8      // chaises de la salle d'attente
 	SalStep     = 30.0   // durée d'une étape (shampoing, coupe) au départ
@@ -106,6 +107,99 @@ const (
 	salCorrB    = 540.0  // couloir au-dessus des bacs
 	salCorrC    = 900.0  // couloir sous les bacs
 )
+
+// les étagères : deux rangées entre les postes et les bacs, avec un passage au milieu (en face
+// de la 3e colonne). La rangée du haut se sert depuis le couloir des postes, celle du bas
+// depuis le couloir des bacs.
+const (
+	salShelfYA = 322.0 // haut du meuble, rangée du haut
+	salShelfYB = 425.0 // haut du meuble, rangée du bas
+	salShelfH  = 56.0
+)
+
+// salShelfRC : la rangée (0 en haut, 1 en bas), la place dans la rangée et le nombre d'étagères
+// de cette rangée.
+func salShelfRC(z, j int) (row, k, m int) {
+	n := len(SalShelfItems(z))
+	nA := (n + 1) / 2
+	if j < nA {
+		return 0, j, nA
+	}
+	return 1, j - nA, n - nA
+}
+
+// salRowXs : les centres des étagères d'une rangée de m (m+1 places régulières, moins celle du passage).
+func salRowXs(z, m int) []float64 {
+	zx := SalZoneX(z)
+	var xs []float64
+	drop, bd := 0, 1e9
+	for i := 0; i <= m; i++ {
+		x := zx + 95 + float64(i)*1265/float64(m)
+		if d := math.Abs(x - SalColX(z, 2)); d < bd {
+			drop, bd = i, d
+		}
+		xs = append(xs, x)
+	}
+	return append(xs[:drop], xs[drop+1:]...)
+}
+
+// SalShelfX : le centre de l'étagère n° j de la zone.
+func SalShelfX(z, j int) float64 {
+	_, k, m := salShelfRC(z, j)
+	return salRowXs(z, m)[k]
+}
+
+// SalShelfW : la largeur d'une étagère.
+func SalShelfW(z int) float64 {
+	_, _, m := salShelfRC(z, 0)
+	return math.Min(150, 1265/float64(m)-30)
+}
+
+// salShelfBody : le meuble de l'étagère n° j.
+func salShelfBody(z, j int) Rect {
+	row, _, _ := salShelfRC(z, j)
+	x, w := SalShelfX(z, j), SalShelfW(z)
+	y := salShelfYA
+	if row == 1 {
+		y = salShelfYB
+	}
+	return Rect{x - w/2 + 6, y, w - 12, salShelfH}
+}
+
+// salShelfBox : la case d'achat de l'étagère n° j.
+func salShelfBox(z, j int) Rect {
+	row, _, _ := salShelfRC(z, j)
+	x, w := SalShelfX(z, j), SalShelfW(z)
+	if row == 0 {
+		return Rect{x - w/2, 250, w, 145}
+	}
+	return Rect{x - w/2, 403, w, 150}
+}
+
+// salShelfAt : là où un coiffeur prend un objet sur l'étagère.
+func salShelfAt(z, j int) V {
+	row, _, _ := salShelfRC(z, j)
+	if row == 0 {
+		return V{SalShelfX(z, j), salCorrA}
+	}
+	return V{SalShelfX(z, j), salShelfYB + salShelfH + 38}
+}
+
+// SalCutSlot : la case de la formation n° c, au-dessus de la zone.
+func SalCutSlot(z, c int) Rect {
+	return Rect{SalZoneX(z) + 75 + float64(c%5)*280, SalStripY + float64(c/5)*190, 130, 130}
+}
+
+// SalCutPts : le prix d'une formation, en points d'école (type, nombre) ; la première est offerte.
+func SalCutPts(c int) (string, float64) {
+	switch {
+	case c < 3:
+		return "marketing", float64(20 + 10*c)
+	case c < 6:
+		return "comptable", float64(20 + 10*(c-3))
+	}
+	return "formation", float64(20 + 10*(c-6))
+}
 
 // SalW : la largeur du lieu.
 var SalW = 2*SalX0 + 4*SalZW + 3*SalGap
@@ -150,7 +244,7 @@ func SalRestAt(z, i int) V {
 }
 
 // SalSignY : l'enseigne de la zone (son nom, ses étoiles), au-dessus des cases des formations.
-const SalSignY = -430.0
+const SalSignY = -680.0
 
 // ---------------------------------------------------------------- l'état du salon
 
@@ -168,6 +262,9 @@ type SalZone struct {
 	Clients []*SalClient
 	Staff   []*SalWorker
 	Reg     *Station
+	Shelves []*Station // les étagères (Item : leur objet ; Stock : combien)
+	shelfT  []float64
+	res     map[*Station]int // objets réservés par un coiffeur en route
 	spawnT  float64
 	seq     int
 }
@@ -300,12 +397,13 @@ func (a *SalAct) Prog(stepT float64) float64 {
 
 // SalWorker : un employé (il fait tout : caisse, shampoing, coupe, nettoyage).
 type SalWorker struct {
-	A    *Agent
-	Z    int
-	Task int // 0 rien, 1 caisse, 2 shampoing, 3 coupe, 4 nettoyage
-	seat *SalSeat
-	path []V
-	t    float64
+	A     *Agent
+	Z     int
+	Task  int // 0 rien, 1 caisse, 2 shampoing, 3 coupe, 4 nettoyage
+	seat  *SalSeat
+	path  []V
+	t     float64
+	fetch []*Station // les étagères où il passe prendre ses objets avant l'action
 }
 
 // ---------------------------------------------------------------- construction
@@ -322,7 +420,7 @@ const (
 
 func newSalon(g *Game) *Place {
 	W := SalW
-	p := &Place{ID: "salon", Name: "Le salon de coiffure", W: W, H: ParkH, Top: -1000, g: g, rng: rand.New(rand.NewSource(131)),
+	p := &Place{ID: "salon", Name: "Le salon de coiffure", W: W, H: ParkH, Top: -1250, g: g, rng: rand.New(rand.NewSource(131)),
 		Rep: 3, SellMult: 1}
 	p.Salon = &Salon{}
 	p.Gate = V{W / 2, roadY + 40}
@@ -401,13 +499,20 @@ func newSalon(g *Game) *Place {
 				&Unlock{ID: st.St.ID, Name: "Poste de coiffure", Cost: salStandCost * mult, Zone: Rect{cx - 90, SalTop + 110, 180, 130},
 					Hint: "Une chaise, un miroir, un sèche-cheveux : les employés y font les coupes.", Requires: chain(prevS), Secret: true})
 		}
-		// les étagères des objets et le robot de nettoyage (étapes 2 et 3 : cachés pour l'instant)
-		never := func() bool { return false }
-		for j := range SalShelfItems(z) {
+		// les étagères des objets (dans n'importe quel ordre ; les objets y apparaissent tout seuls)
+		sz.res = map[*Station]int{}
+		for j, it := range SalShelfItems(z) {
 			id := "etagere_" + zd.ID + "_" + itoa(j+1)
-			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: "Étagère", Cost: salShelfCost * math.Pow(1.3, float64(j)) * zd.Cost,
-				Zone: Rect{-5000, -5000, 1, 1}, Requires: never, Secret: true})
+			sh := &Station{ID: id, Name: Items[it].Name, Kind: Trash, Unlock: id, Item: it, StockMax: SalShelfMax,
+				Body: salShelfBody(z, j), Zone: Rect{-1000, -1000, 0, 0}}
+			p.Stations = append(p.Stations, sh)
+			sz.Shelves = append(sz.Shelves, sh)
+			sz.shelfT = append(sz.shelfT, 0)
+			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: Items[it].Name, Cost: salShelfCost * math.Pow(1.3, float64(j)) * zd.Cost,
+				Zone: salShelfBox(z, j), Requires: zoneOpen, Secret: true,
+				Hint: "Une étagère : son objet y apparaît tout seul, les coiffeurs viennent l'y prendre (chaque shampoing, chaque coupe en use un)."})
 		}
+		never := func() bool { return false }
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: "robot_" + zd.ID, Name: "Robot de nettoyage", Cost: salRobotCost * zd.Cost,
 			Zone: Rect{-5000, -5000, 1, 1}, Requires: never, Secret: true})
 		// les employés : autant que de bacs et de postes, plus un pour la caisse
@@ -421,6 +526,15 @@ func newSalon(g *Game) *Place {
 			}})
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(zd.ID), Label: "Coiffeur", Team: zd.ID, Zone: SalHireZone(z),
 			Done: func(int) string { return "Nouveau coiffeur : +1 !" }})
+		// les formations : une coupe chacune (la première est offerte avec la zone)
+		for c := 1; c < len(zd.Cuts); c++ {
+			pt, n := SalCutPts(c)
+			id := "coupe_" + zd.ID + "_" + itoa(c+1)
+			p.ups = append(p.ups, &Upgrade{Key: k(id), Name: zd.Cuts[c].Name, Max: 1, Costs: []float64{n}, Pts: pt,
+				Desc: func(int) string { return "Une formation : les coiffeurs de la zone apprennent cette coupe." }})
+			p.Spots = append(p.Spots, &Spot{ID: id, Label: zd.Cuts[c].Name, Zone: SalCutSlot(z, c),
+				Done: func(int) string { return "Nouvelle coupe apprise !" }})
+		}
 		_ = zx
 	}
 	// le parking : sous la route, une partie devant chaque zone (on traverse en face de sa porte)
@@ -434,7 +548,7 @@ func newSalon(g *Game) *Place {
 			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
 		}
 	}
-	p.setupYardH(W/2-1075+650, -900)
+	p.setupYardH(W/2-1075+650, -1150)
 	return p
 }
 
@@ -573,6 +687,7 @@ func (p *Place) stepSalon(dt float64, active bool) {
 		open++
 		stars += float64(p.SalStars(z))
 		p.salSyncStaff(z)
+		p.salRefill(z, dt)
 		// un nouveau client (s'il y a de quoi l'accueillir)
 		sz.spawnT -= dt
 		if robbed {
@@ -616,6 +731,87 @@ func (p *Place) stepSalon(dt float64, active bool) {
 		p.salPlayer(g.Player, dt)
 		p.interact(g.Player, dt)
 	}
+}
+
+// salRefill : les objets apparaissent sur les étagères achetées (plus vite avec les fournisseurs).
+func (p *Place) salRefill(z int, dt float64) {
+	sz := p.Salon.Zones[z]
+	t := p.SalRefillT()
+	for j, sh := range sz.Shelves {
+		if !sh.Built || sh.Stock >= sh.StockMax {
+			sz.shelfT[j] = 0
+			continue
+		}
+		sz.shelfT[j] += dt
+		if sz.shelfT[j] >= t {
+			sz.shelfT[j] = 0
+			sh.Stock++
+		}
+	}
+}
+
+// SalRefillT : le temps d'apparition d'un objet sur son étagère.
+func (p *Place) SalRefillT() float64 { return salRefill / (1 + p.ptsF("pts_fournisseur")) }
+
+// salShelf : l'étagère achetée d'un objet dans la zone (nil : aucune).
+func (p *Place) salShelf(z int, it Item) *Station {
+	for _, sh := range p.Salon.Zones[z].Shelves {
+		if sh.Item == it && sh.Built {
+			return sh
+		}
+	}
+	return nil
+}
+
+// salNeeds : les objets d'une action (shampoing ou coupe) pour ce client.
+func (p *Place) salNeeds(c *SalClient, cut bool) []Item {
+	if !cut {
+		out := []Item{Shampoing}
+		if c.Long {
+			out = append(out, ApresShampoing)
+		}
+		return append(out, SerumBrillance)
+	}
+	k := p.salNearest(c.Z, c.Want)
+	if k < 0 {
+		return nil
+	}
+	return SalZones[c.Z].Cuts[k].Obj
+}
+
+// salPlanFetch : l'employé réserve les objets disponibles et passe les prendre en allant au client.
+func (p *Place) salPlanFetch(w *SalWorker, c *SalClient, cut bool) {
+	sz := p.Salon.Zones[w.Z]
+	w.fetch = w.fetch[:0]
+	for _, it := range p.salNeeds(c, cut) {
+		sh := p.salShelf(w.Z, it)
+		if sh == nil || sh.Stock-sz.res[sh] <= 0 {
+			continue
+		}
+		sz.res[sh]++
+		w.fetch = append(w.fetch, sh)
+	}
+	// dans l'ordre de la rangée (de gauche à droite, ou l'inverse selon d'où il part)
+	for i := 1; i < len(w.fetch); i++ {
+		for j := i; j > 0 && w.fetch[j].Body.X < w.fetch[j-1].Body.X; j-- {
+			w.fetch[j], w.fetch[j-1] = w.fetch[j-1], w.fetch[j]
+		}
+	}
+	if len(w.fetch) > 1 && math.Abs(w.A.Pos.X-w.fetch[len(w.fetch)-1].Body.C().X) < math.Abs(w.A.Pos.X-w.fetch[0].Body.C().X) {
+		for i, j := 0, len(w.fetch)-1; i < j; i, j = i+1, j-1 {
+			w.fetch[i], w.fetch[j] = w.fetch[j], w.fetch[i]
+		}
+	}
+}
+
+// salShelfIdx : le numéro d'une étagère dans sa zone.
+func (p *Place) salShelfIdx(z int, sh *Station) int {
+	for j, o := range p.Salon.Zones[z].Shelves {
+		if o == sh {
+			return j
+		}
+	}
+	return 0
 }
 
 // salSyncStaff : les employés embauchés arrivent.
@@ -689,6 +885,9 @@ func salRoute(z int, from, to V) []V {
 		return []V{{from.X, a}, {to.X, a}, to}
 	}
 	x := SalAisleX(z)
+	if a != salCorrC && b != salCorrC {
+		x = SalColX(z, 2) // (entre les postes et les bacs : le passage au milieu des étagères)
+	}
 	return []V{{from.X, a}, {x, a}, {x, b}, {to.X, b}, to}
 }
 
@@ -1077,6 +1276,34 @@ func (p *Place) salWorkerStep(w *SalWorker, dt float64) {
 	if !p.salMove(w, dt) {
 		return
 	}
+	if (w.Task == 2 || w.Task == 3) && len(w.fetch) > 0 {
+		// à l'étagère : il prend l'objet, puis va à la suivante (ou au client)
+		sz := p.Salon.Zones[w.Z]
+		sh := w.fetch[0]
+		at := salShelfAt(w.Z, p.salShelfIdx(w.Z, sh))
+		if a.Pos.Dist(at) > 4 {
+			w.path = salRoute(w.Z, a.Pos, at)
+			return
+		}
+		a.Face = sh.Body.C().Sub(a.Pos).Norm()
+		w.t += dt
+		if w.t < 0.6/(1+p.ptsF("pts_geste")) {
+			return
+		}
+		w.t = 0
+		sz.res[sh] = max(0, sz.res[sh]-1)
+		if sh.Stock > 0 {
+			sh.Stock--
+			a.Carry = append(a.Carry, sh.Item)
+		}
+		w.fetch = w.fetch[1:]
+		to := w.seat.WorkAt()
+		if len(w.fetch) > 0 {
+			to = salShelfAt(w.Z, p.salShelfIdx(w.Z, w.fetch[0]))
+		}
+		w.path = salRoute(w.Z, a.Pos, to)
+		return
+	}
 	switch w.Task {
 	case 1: // la caisse
 		a.Face = V{0, 1}
@@ -1153,6 +1380,18 @@ func (p *Place) salDrop(w *SalWorker) {
 	if w.seat != nil && w.seat.by == w {
 		w.seat.by = nil
 	}
+	// les objets réservés ou portés retournent sur leur étagère
+	sz := p.Salon.Zones[w.Z]
+	for _, sh := range w.fetch {
+		sz.res[sh] = max(0, sz.res[sh]-1)
+	}
+	w.fetch = nil
+	for _, it := range w.A.Carry {
+		if sh := p.salShelf(w.Z, it); sh != nil {
+			sh.Stock = min(sh.StockMax, sh.Stock+1)
+		}
+	}
+	w.A.Carry = nil
 	w.Task, w.seat, w.t, w.path = 0, nil, 0, nil
 }
 
@@ -1209,6 +1448,7 @@ func (p *Place) salPick(w *SalWorker) {
 		c := s.Cl
 		if c != nil && (c.State == slStand || c.State == slToStand) && c.Act == nil && s.by == nil && !c.Done {
 			go_(3, s, s.WorkAt())
+			p.salFetchFirst(w, c, true)
 			return
 		}
 	}
@@ -1216,6 +1456,7 @@ func (p *Place) salPick(w *SalWorker) {
 		c := s.Cl
 		if c != nil && (c.State == slBac || c.State == slToBac) && c.Act == nil && s.by == nil && c.Shampoo == 0 {
 			go_(2, s, s.WorkAt())
+			p.salFetchFirst(w, c, false)
 			return
 		}
 	}
@@ -1224,6 +1465,14 @@ func (p *Place) salPick(w *SalWorker) {
 			go_(4, s, s.WorkAt())
 			return
 		}
+	}
+}
+
+// salFetchFirst : il passe d'abord par les étagères.
+func (p *Place) salFetchFirst(w *SalWorker, c *SalClient, cut bool) {
+	p.salPlanFetch(w, c, cut)
+	if len(w.fetch) > 0 {
+		w.path = salRoute(w.Z, w.A.Pos, salShelfAt(w.Z, p.salShelfIdx(w.Z, w.fetch[0])))
 	}
 }
 
@@ -1276,7 +1525,7 @@ func (p *Place) salNewAct(c *SalClient, w *SalWorker, cut bool) *SalAct {
 	return a
 }
 
-// salTake : l'employé a-t-il cet objet ? (les étagères : étape 2 ; pour l'instant, aucun)
+// salTake : l'employé a-t-il cet objet (pris sur l'étagère) ? Il est usé.
 func (p *Place) salTake(w *SalWorker, it Item) bool { return w.A.remove(it) }
 
 // salActStep : l'action avance ; à la fin, réussie ou ratée.
@@ -1420,6 +1669,9 @@ func (p *Place) salSpotVisible(sp *Spot) bool {
 		if sp.ID == teamKey(zd.ID) {
 			return p.SalZoneOpen(z) && p.g.Levels[p.key(sp.ID)] < p.SalStaffMax(z)
 		}
+		if strings.HasPrefix(sp.ID, "coupe_"+zd.ID+"_") {
+			return p.SalZoneOpen(z) && p.g.Levels[p.key(sp.ID)] == 0
+		}
 	}
 	return false
 }
@@ -1439,8 +1691,7 @@ func (p *Place) salPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_geste", "ouvrier", "Entraînement", "Gestes", "Les coiffeurs font chaque étape plus vite : shampoing, coupe, nettoyage, caisse (+1 % par point).", pctVal)
 	add("pts_bac_vit", "ouvrier", "Matériel", "Bacs à shampoing", "De meilleurs bacs : les shampoings vont plus vite (+1 % par point).", pctVal)
 	add("pts_poste_vit", "ouvrier", "Matériel", "Postes de coiffure", "De meilleurs ciseaux, tondeuses et sèche-cheveux : les coupes vont plus vite (+1 % par point).", pctVal)
+	add("pts_fournisseur", "comptable", "Fournisseurs", "Meilleurs fournisseurs", "Les objets apparaissent plus vite sur les étagères (+1 % par point).", pctVal)
 	add("pts_pourboire", "comptable", "Clients", "Pourboires", "Les clients contents laissent plus (+1 % par point).", pctVal)
 	add("pts_comptable", "comptable", "Comptables", "Ventes", "Les coupes et les shampoings rapportent plus (+1 % par point).", pctVal)
 }
-
-var _ = strings.HasPrefix

@@ -52,3 +52,56 @@ func TestSalon(t *testing.T) {
 	}
 	t.Logf("%d clients servis, %d étoiles, %.0f gagnés", paid, p.SalStars(0), g.Money-money)
 }
+
+// TestSalonObjets : avec les étagères et les formations, les coiffeurs prennent leurs objets,
+// les actions réussissent souvent et la zone gagne des étoiles ; un objet manquant reste raté.
+func TestSalonObjets(t *testing.T) {
+	g := NewGame()
+	p := g.Place("salon")
+	p.Owned = true
+	buy := func(id string) {
+		u := p.unlock(id)
+		if u == nil || !p.Visible(u) {
+			t.Fatalf("%s : pas achetable", id)
+		}
+		p.complete(u)
+	}
+	if u := p.unlock("etagere_femmes_1"); u == nil || p.Visible(u) {
+		t.Fatal("les étagères d'une zone pas achetée ne se voient pas")
+	}
+	for _, id := range []string{"bac_hommes_1", "bac_hommes_2", "poste_hommes_1", "poste_hommes_2",
+		"etagere_hommes_1", "etagere_hommes_2", "etagere_hommes_3", "etagere_hommes_4", "etagere_hommes_5"} {
+		buy(id)
+	}
+	g.Levels[p.key(teamKey("hommes"))] = 5
+	g.Levels[p.key("coupe_hommes_2")] = 1 // la coupe classique (ciseaux)
+	if !p.SalKnows(0, 1) || p.SalKnows(0, 2) {
+		t.Fatal("formations")
+	}
+	if _, n := SalCutPts(9); n != 50 {
+		t.Fatal("prix de la dernière formation")
+	}
+	used := 0
+	for i := 0; i < 30*60*20; i++ {
+		g.Step(1.0 / 30)
+		for _, sh := range p.Salon.Zones[0].Shelves {
+			if sh.Stock < 0 || sh.Stock > sh.StockMax {
+				t.Fatalf("étagère %s : %d", sh.ID, sh.Stock)
+			}
+		}
+		for _, w := range p.Salon.Zones[0].Staff {
+			used = max(used, len(w.A.Carry))
+		}
+	}
+	if used == 0 {
+		t.Fatal("aucun coiffeur n'a pris d'objet")
+	}
+	paid := g.Levels[p.key("clients_hommes")]
+	if paid < 10 {
+		t.Fatalf("seulement %d clients", paid)
+	}
+	if s := p.SalStars(0); s < 2 {
+		t.Fatalf("%d étoiles avec les objets", s)
+	}
+	t.Logf("%d clients, %d étoiles", paid, p.SalStars(0))
+}
