@@ -321,16 +321,45 @@ func (g *game) zooVisitDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable,
 	return ds
 }
 
-// drawPicnicTable : une table de pique-nique et ses deux bancs.
+// drawPicnicTable : une table de pique-nique vue de dessus (son modèle : planches de bois clair,
+// un banc de deux planches de chaque côté, les pieds visibles entre le banc et la table).
 func drawPicnicTable(dst *ebiten.Image, at V) {
 	x, y := at.X, at.Y
-	ellipse(dst, x, y+40, 110, 22, rgba(0x000000, 0.15))
-	roundRect(dst, x-100, y-58, 200, 22, 6, rgb(0x8a5a33)) // banc du haut
-	roundRect(dst, x-100, y+40, 200, 22, 6, rgb(0x8a5a33)) // banc du bas
-	roundRect(dst, x-110, y-30, 220, 64, 8, rgb(0xb07a45))
-	for k := -2; k <= 2; k++ {
-		line(dst, x+float64(k)*44, y-28, x+float64(k)*44, y+32, 2, rgba(0x7a4a25, 0.6))
+	seed := int(x)*7 + int(y)*13
+	const W, BW = 230.0, 216.0 // la table, les bancs
+	ellipse(dst, x+6, y+10, W*0.55, 92, rgba(0x000000, 0.13))
+	// les pieds (entre les bancs et la table)
+	for _, lx := range []float64{-W/2 + 40, W/2 - 52} {
+		for _, ly := range []float64{y - 46, y + 38} {
+			rect(dst, x+lx, ly, 12, 18, rgb(0xc88a5c))
+			rect(dst, x+lx+8, ly, 4, 18, rgb(0xa86e44))
+		}
 	}
+	plank := func(px, py, w, h float64, k int) {
+		rect(dst, px, py, w, h, rgb(0xdca06f))
+		rect(dst, px, py, w, 2, rgb(0xeab88c))     // le bord éclairé
+		rect(dst, px, py+h-2, w, 2, rgb(0xb07448)) // l'ombre du joint
+		rect(dst, px, py, 3, h, rgb(0xc4875a))     // les bouts
+		rect(dst, px+w-3, py, 3, h, rgb(0xc4875a))
+		// le fil du bois et un nœud
+		for g := 0; g < 3; g++ {
+			gx := px + 10 + hash2(seed, k*5+g, 3)*(w-60)
+			gy := py + 3 + hash2(seed, k*5+g, 4)*(h-7)
+			line(dst, gx, gy, gx+20+hash2(seed, k*5+g, 5)*40, gy+0.6, 1.2, rgba(0xb8784a, 0.55))
+		}
+		if hash2(seed, k, 6) > 0.4 {
+			kx := px + 20 + hash2(seed, k, 7)*(w-40)
+			ellipse(dst, kx, py+h/2, 3, 1.6, rgba(0x8a5232, 0.7))
+		}
+	}
+	// banc du haut, la table (5 planches), banc du bas
+	plank(x-BW/2, y-80, BW, 16, 0)
+	plank(x-BW/2, y-63, BW, 16, 1)
+	for k := 0; k < 5; k++ {
+		plank(x-W/2, y-30+float64(k)*14, W, 13, 2+k)
+	}
+	plank(x-BW/2, y+56, BW, 16, 7)
+	plank(x-BW/2, y+73, BW, 16, 8)
 }
 
 // drawZooStand : un stand de la zone de restauration (son produit, son stock).

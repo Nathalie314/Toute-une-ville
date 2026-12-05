@@ -89,7 +89,7 @@ func ZooTableAt(side, i int) V {
 
 // zooSeatAt : la place k (0 à 3) autour d'une table.
 func zooSeatAt(t V, k int) V {
-	return V{t.X + []float64{-62, 62}[k%2], t.Y + []float64{-46, 52}[k/2]}
+	return V{t.X + []float64{-55, 55}[k%2], t.Y + []float64{-60, 80}[k/2]} // (sur les bancs)
 }
 
 // ZooStand : un stand (un produit) et sa palette à la réserve.

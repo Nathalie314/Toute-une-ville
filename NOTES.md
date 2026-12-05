@@ -1897,3 +1897,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Les voleurs visent les caisses ouvertes du zoo (dès qu'il a des visiteurs) ; pas d'incendie. Le zoo ne passe plus par l'étape générique des lieux (place.go : return après stepZoo ; avant, le joueur interagissait deux fois et des clients de boutique auraient pu apparaître avec le parking).
 - Équilibrage provisoire (TestDbg, supprimé) : zoo complet (308 animaux, tout acheté, stocks pleins) ≈ 320 000 €/s ; un visiteur y reste ~70 min. Coefficient TestPaliers provisoire : 57,79. Tests TestZooVisiteurs. Aide, anglais. Capture : CAPZOO=1 ajoute caisses, stands, tables et 160 visiteurs.
 - À confirmer avec elle : les stands des coins (crêpes, pizzas, glaces, pâtisseries ?) remplis par les commandes du zoo, pour l'étape 3.
+
+- Zoo : tables de pique-nique redessinées d'après son modèle (vue de dessus, planches de bois clair, un banc de
+  2 planches de chaque côté, plateau de 5 planches, pieds visibles entre les planches) ; les visiteurs s'assoient sur
+  les bancs. Décidé pour l'étape 3 : les stands des coins ont toujours à manger (sans livraison) ; la commande
+  particulière du zoo (crêperie, pizzeria…) livrée fait venir un car, ratée → le stand correspondant fermé 5 min.
