@@ -142,6 +142,18 @@ func (g *game) handleEvents() {
 				g.snd.play(sUnlock)
 				g.parts = append(g.parts, particle{pos: e.Pos.Add(V{Y: -60}), vel: V{Y: -60}, life: 2, max: 2, text: tr.F("+1 point {type}", "type", tr.T(e.Text)), col: 0xffd23f, size: 26})
 			}
+		case sim.EvSalon:
+			if g.scene == scenePlace {
+				col := uint32(0x7ed957)
+				txt := tr.T("Réussi ! +1 ★")
+				if e.Amount < 0 {
+					col, txt = 0xff6b5a, tr.T("Raté… −1 ★")
+					g.snd.play(sAngry)
+				} else {
+					g.snd.play(sTick)
+				}
+				g.parts = append(g.parts, particle{pos: e.Pos, vel: V{Y: -55}, life: 2.2, max: 2.2, text: txt, col: col, size: 26})
+			}
 		}
 	}
 	g.sim.Events = g.sim.Events[:0]
@@ -240,6 +252,9 @@ func (g *game) hint() (string, V, bool) {
 	}
 	if p.ID == "parc" {
 		return g.parcHint(p) // (les conseils des autres lieux n'ont pas de sens ici)
+	}
+	if p.ID == "salon" {
+		return g.salonHint(p)
 	}
 	if p.ID == "super" {
 		if txt, at, arrow := g.superRefused(p); txt != "" {
@@ -444,7 +459,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1312,6 +1327,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("parc", "Parc d'attractions", 0xff8a3d),
 		g.placeTile("huilerie", "L'huilerie", 0x8a8a2a),
 		g.placeTile("pizzeria", "Pizzeria", 0xc0392b),
+		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
 		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
@@ -1709,7 +1725,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2019,6 +2035,8 @@ func placeDesc(id string) string {
 		txt = "La ferme d'élevage ne reçoit pas de clients : elle élève volailles, bovins, ovins et porcs avec le maïs, le foin (grenier à foin de ta ferme) et les pommes de terre de ta ferme, puis les abat. Ses frigos partent en camion frigorifique à la boucherie. Chaque espace a ses éleveurs."
 	case "boucherie":
 		txt = "La boucherie-charcuterie découpe la viande de la ferme d'élevage : poulets, canards, bœuf, veau, mouton, agneau, porc. Ses clients sont rares mais achètent cher, et elle remplit l'espace boucherie du supermarché. Chaque espace a ses bouchers."
+	case "salon":
+		txt = "Le salon de coiffure : quatre zones (hommes, femmes, garçons, filles), chacune avec ses bacs à shampoing, ses postes de coiffure, sa caisse et ses coiffeurs. Chaque client veut une coupe précise : réussie, la zone gagne une étoile ; ratée, elle en perd une. Plus d'étoiles, plus de clients. Il n'est ouvert que quand tu joues."
 	case "pizzeria":
 		txt = "La pizzeria est un restaurant : des pizzas (crème-saumon, poulet-ananas, 3 fromages, œuf-olives, jambon-fromage, magret-figues-noix) et les desserts de la pâtisserie. Comme à la crêperie, des serveurs s'occupent des tables et des commis aident les chefs en cuisine ; les pizzas cuisent dans un grand four à bois, et des scooters livrent les commandes passées par téléphone. Elle n'est ouverte que quand tu joues."
 	case "patisserie":
@@ -2239,6 +2257,22 @@ func (g *game) parcHint(p *sim.Place) (string, V, bool) {
 	}
 	if bestTxt != "" {
 		return goTo(bestTxt, bz)
+	}
+	return "", V{}, false
+}
+
+// salonHint : un poste ou un bac à acheter, puis un coiffeur.
+func (g *game) salonHint(p *sim.Place) (string, V, bool) {
+	gs := g.sim
+	if p.SalBacs(0)+p.SalStands(0) == 0 {
+		for _, u := range p.Unlocks {
+			if (u.ID == "poste_hommes_1" || u.ID == "bac_hommes_1") && !u.Done {
+				return tr.F("Tu peux acheter « {nom} » : arrête-toi sur sa zone.", "nom", tr.T(u.Name)), u.Zone.C(), true
+			}
+		}
+	}
+	if gs.Levels["salon.ouvriers_hommes"] == 0 {
+		return "Embauche un coiffeur : il tient la caisse, fait les shampoings, les coupes et le ménage.", sim.SalHireZone(0).C(), true
 	}
 	return "", V{}, false
 }

@@ -120,6 +120,17 @@ func placeHelp(id string) []string {
 			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
 			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
+	case "salon":
+		return []string{
+			"Le salon de coiffure a quatre zones, de gauche à droite : hommes, femmes, garçons et filles. Seule la zone des hommes est ouverte à l'achat du salon, et vide : les autres s'achètent, vides elles aussi. Les enfants viennent avec un parent qui les suit, debout.",
+			"Chaque zone a jusqu'à 5 bacs à shampoing et 5 postes de coiffure (achetés un par un), une caisse et une salle d'attente. Ses coiffeurs font tout : caisse, shampoing, coupe et ménage ; on peut en embaucher un de plus que de bacs et de postes réunis.",
+			"Au bac, le shampoing se fait en étapes de 30 secondes : mouiller, shampoing, rincer, démêler (cheveux longs, avec l'après-shampoing), rincer, masser (sérum). Une étape dont l'objet manque est sautée.",
+			"Au poste, la coupe : une discussion, les gestes de la coupe (un à trois objets), une discussion, puis le poste doit être nettoyé avant le client suivant.",
+			"Chaque client veut une coupe (sa bulle ; en rouge si elle n'est pas apprise) : on fait la plus proche parmi celles apprises. Réussie, la zone gagne une étoile ; ratée, elle en perd une. Les étoiles (0 à 5) décident du nombre de clients à la fois : 1, 2, 3, 5, 7 ou 10.",
+			"Le client paie à la caisse selon le niveau de sa coupe, réussie ou non (un shampoing seul rapporte un peu). S'il a eu la coupe voulue et qu'elle est réussie, il laisse un pourboire au poste, que toi seul peux ramasser. Les enfants paient moins mais donnent plus.",
+			"Qui attend trop longtemps (sa barre de patience) repart sans rien payer, sans toucher aux étoiles.",
+			"Le salon n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
+		}
 	case "patisserie":
 		return []string{
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des éclairs au café, des tartes au citron meringuées et des fraisiers.",

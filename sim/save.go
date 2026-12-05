@@ -81,6 +81,13 @@ func (g *Game) Snapshot(unix int64) *Save {
 			ps.Attables = p.saveSeated()
 			ps.Scooters = p.saveScooters()
 		}
+		if p.Salon != nil {
+			m := map[string]float64{}
+			p.salTipsSave(m)
+			if len(m) > 0 {
+				ps.Pourboires = m
+			}
+		}
 		if p.ID == "ecole" {
 			ps.Eleves = p.saveStudents()
 		}
@@ -300,6 +307,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 				t.Tips = ps.Pourboires[t.ID]
 			}
 		}
+		if p.Salon != nil {
+			p.salTipsRestore(ps.Pourboires)
+		}
 		if p.ID == "ferme" && p.Served == 0 {
 			p.Served = s.Stats.Served // ancienne sauvegarde
 		}
@@ -388,7 +398,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
 		fid, nf := 0.0, 0
 		for _, p := range g.Places {
-			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
+			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil && p.Salon == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
 				fid += p.ptsF("pts_fidele")
 				nf++
 			}

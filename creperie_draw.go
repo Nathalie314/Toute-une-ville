@@ -288,30 +288,8 @@ func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64) {
 		}
 	}
 	if tb.Tips > 0 {
-		// les pourboires, à côté de la table : trois pièces qui tournent et scintillent
-		// (seul le joueur les ramasse, en passant près de la table)
-		cx, cy := b.X+b.W+22, b.Y+b.H+18
-		ellipse(dst, cx, cy+16, 30, 7, rgba(0x000000, 0.18))
-		for k := 0; k < 3; k++ {
-			x := cx - 16 + float64(k)*16
-			y := cy - float64(k%2)*10 + math.Sin(t*2.5+float64(k))*2
-			sx := math.Abs(math.Cos(t*3 + float64(k)*1.3)) // la pièce tourne : elle s'affine puis s'élargit
-			r := 13.0
-			ellipse(dst, x, y+1.5, math.Max(1.5, r*sx), r, rgb(0xb8860b))
-			ellipse(dst, x, y, math.Max(1.5, r*sx), r, rgb(0xffcc33))
-			if sx > 0.35 {
-				ellipse(dst, x, y, r*0.7*sx, r*0.7, rgb(0xffdd66))
-			}
-		}
-		for k := 0; k < 3; k++ { // les étincelles
-			ph := math.Mod(t*1.3+float64(k)*0.37, 1)
-			a := math.Sin(ph * math.Pi)
-			sx, sy := cx-22+float64(k)*22, cy-22+float64((k*7)%3)*8
-			s := 3 + 6*a
-			line(dst, sx-s, sy, sx+s, sy, 2, rgba(0xffffff, a))
-			line(dst, sx, sy-s, sx, sy+s, 2, rgba(0xffffff, a))
-		}
-		sayOutlined(dst, money(tb.Tips), cx, cy+36, 18, 0, rgb(0xffe066), rgb(0x3b2a10))
+		// les pourboires, à côté de la table (seul le joueur les ramasse, en passant près de la table)
+		drawTipCoins(dst, b.X+b.W+22, b.Y+b.H+18, tb.Tips, t)
 	}
 }
 
@@ -454,4 +432,29 @@ func drawItemCrepe(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		return false
 	}
 	return true
+}
+
+// drawTipCoins : des pourboires posés là : trois pièces qui tournent et scintillent, et leur montant.
+func drawTipCoins(dst *ebiten.Image, cx, cy, tips, t float64) {
+	ellipse(dst, cx, cy+16, 30, 7, rgba(0x000000, 0.18))
+	for k := 0; k < 3; k++ {
+		x := cx - 16 + float64(k)*16
+		y := cy - float64(k%2)*10 + math.Sin(t*2.5+float64(k))*2
+		sx := math.Abs(math.Cos(t*3 + float64(k)*1.3)) // la pièce tourne : elle s'affine puis s'élargit
+		r := 13.0
+		ellipse(dst, x, y+1.5, math.Max(1.5, r*sx), r, rgb(0xb8860b))
+		ellipse(dst, x, y, math.Max(1.5, r*sx), r, rgb(0xffcc33))
+		if sx > 0.35 {
+			ellipse(dst, x, y, r*0.7*sx, r*0.7, rgb(0xffdd66))
+		}
+	}
+	for k := 0; k < 3; k++ { // les étincelles
+		ph := math.Mod(t*1.3+float64(k)*0.37, 1)
+		a := math.Sin(ph * math.Pi)
+		sx, sy := cx-22+float64(k)*22, cy-22+float64((k*7)%3)*8
+		s := 3 + 6*a
+		line(dst, sx-s, sy, sx+s, sy, 2, rgba(0xffffff, a))
+		line(dst, sx, sy-s, sx, sy+s, 2, rgba(0xffffff, a))
+	}
+	sayOutlined(dst, money(tips), cx, cy+36, 18, 0, rgb(0xffe066), rgb(0x3b2a10))
 }

@@ -257,6 +257,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Pol != nil {
 		ds = g.policeDrawables(dst, p, ds)
 	}
+	if p.Salon != nil {
+		ds = g.salonDrawables(dst, p, ds)
+	}
 	if p.Pris != nil {
 		ds = g.prisonDrawables(dst, p, ds)
 	}
@@ -728,6 +731,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Crep != nil && g.drawCrepStation(dst, p, s) {
 		return
 	}
+	if p.Salon != nil && g.drawSalonStation(dst, p, s) {
+		return
+	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1137,6 +1143,7 @@ type look struct {
 	mouth  int  // 0 rien, 1 grande bouche (bâillement), 2 petit « o » (siffle)
 	armsUp bool // s'étire
 	crate  bool // assis sur une caisse (ailleurs qu'à la ferme)
+	stool  bool // assis sur un siège dessiné à part (salon de coiffure : ni caisse ni botte de foin)
 	// tenue de travail
 	apron     uint32 // tablier (0 : aucun)
 	stripe    uint32 // rayures du tablier
@@ -1150,6 +1157,9 @@ type look struct {
 
 // staffLook : la tenue du personnel selon le lieu.
 func staffLook(place string, kind sim.AgentKind, n int) look {
+	if place == "salon" {
+		return salonLook(n)
+	}
 	if kind == sim.CashierAgent {
 		lk := lookFrom(31337)
 		lk.shirt, lk.long, lk.hair = 0xd9534f, true, 0xd9a441
@@ -1287,7 +1297,9 @@ func drawPerson(dst *ebiten.Image, pos, face V, walkT float64, moving bool, lk l
 	bob := math.Abs(sw) * 2
 	if lk.sit {
 		ellipse(dst, x, y, 34, 9, rgba(0x000000, 0.22))
-		if lk.crate {
+		if lk.stool {
+			// (le siège est déjà dessiné)
+		} else if lk.crate {
 			// une caisse en bois
 			roundRect(dst, x-30, y-34, 60, 32, 4, rgb(0xb5835a))
 			rect(dst, x-30, y-24, 60, 3, rgb(0x8a5f3c))
@@ -1845,6 +1857,9 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		}
 		if p.ID == "super" {
 			title = "Magasinier +1"
+		}
+		if p.ID == "salon" {
+			title = "Coiffeur +1"
 		}
 		if sim.TeamZones(p.ID) != nil {
 			title = sp.Label + " +1" // (« Bovins +1 »)

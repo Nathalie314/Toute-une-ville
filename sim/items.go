@@ -220,6 +220,30 @@ const (
 	CrueOeufOlive
 	CrueJambon
 	CrueMagretFigue
+	// le salon de coiffure : les objets des étagères (shampoing, puis les outils des coupes)
+	Shampoing
+	ApresShampoing
+	SerumBrillance
+	Tondeuse
+	Ciseaux
+	Rasoir
+	MousseRaser
+	Cire
+	Peigne
+	Coloration
+	BrosseRonde
+	FerLisser
+	FerBoucler
+	Laque
+	Epingles
+	PapierAlu
+	Bigoudis
+	Gel
+	Craie
+	Elastiques
+	Barrettes
+	Perles
+	Paillettes
 	NItems
 )
 
@@ -366,6 +390,29 @@ var Items = [NItems]ItemInfo{
 	CrueOeufOlive:     {"Pizza œuf-olives crue", 75000},
 	CrueJambon:        {"Pizza jambon-fromage crue", 85000},
 	CrueMagretFigue:   {"Pizza magret-figues-noix crue", 100000},
+	Shampoing:         {"Shampoing", 50},
+	ApresShampoing:    {"Après-shampoing", 60},
+	SerumBrillance:    {"Sérum de brillance", 80},
+	Tondeuse:          {"Tondeuse", 100},
+	Ciseaux:           {"Ciseaux", 100},
+	Rasoir:            {"Rasoir", 100},
+	MousseRaser:       {"Mousse à raser", 60},
+	Cire:              {"Cire coiffante", 60},
+	Peigne:            {"Peigne", 40},
+	Coloration:        {"Coloration", 120},
+	BrosseRonde:       {"Brosse ronde", 60},
+	FerLisser:         {"Fer à lisser", 150},
+	FerBoucler:        {"Fer à boucler", 150},
+	Laque:             {"Laque", 60},
+	Epingles:          {"Épingles", 30},
+	PapierAlu:         {"Papier alu", 30},
+	Bigoudis:          {"Bigoudis", 50},
+	Gel:               {"Gel", 50},
+	Craie:             {"Craie de couleur", 50},
+	Elastiques:        {"Élastiques", 30},
+	Barrettes:         {"Barrettes", 40},
+	Perles:            {"Perles", 60},
+	Paillettes:        {"Paillettes", 60},
 	Aiguillettes:      {"Aiguillettes de canard", 120},
 	Magret:            {"Magret de canard", 150},
 	FoieGras:          {"Foie gras", 280},
