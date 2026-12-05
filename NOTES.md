@@ -1924,3 +1924,22 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   ronds fixés au sol (reliés à la table par leur barre) ; les détenus attablés sont vus de dessus, leur plateau devant
   eux ; au parloir, le détenu et ses deux visiteurs sont assis face à face (drawPrisTable, drawPrisFamilyTable).
   Capture : CAPPRIS=3 met aussi un détenu au parloir.
+
+## La prison : salle de sport, salle de travail, cours — 5 décembre
+
+- Salle de sport vue de dessus, d'après son plan de salle : tapis de course (le tapis défile sous le coureur), vélo
+  d'appartement (il pédale, les mains au guidon), banc de développé couché (allongé, les coudes qui plient), râtelier
+  d'haltères, sac de frappe (gants rouges), bout de terrain de basket, table de ping-pong (la balle passe de l'un à
+  l'autre), tapis de corde à sauter. La corde à sauter seule reste vue de face : vue de dessus, on croyait à du yoga.
+  drawTopFigure (world.go) : quelqu'un vu de dessus, mains et pieds où l'on veut (drawSeatedTop s'en sert).
+- Plus aéré (sa demande : « les prisonniers se marchent dessus ») : salle de sport 760 → 1 280 de large, salle de
+  travail 640 → 1 100 ; établis plus larges, chacun avec son outil (marteau, scie, perceuse, pince, tournevis, clé à
+  molette, étau, scie circulaire, mètre ruban, pinceau et pot de peinture), panneau perforé au fond ; le détenu y
+  travaille vu de dessus.
+- Prison élargie à l'horizontale pour les cours (PrisYardW 760, PrisYard) : sol de gravier, une allée de promenade
+  autour d'un arbre dans son massif fleuri, quatre bancs tournés vers lui, massifs de fleurs et plantes en pot aux
+  coins, petits pots près des bancs. Les pièces du bas se répartissent sur toute la largeur (PrisRoomGap calculé).
+  Rien n'est sauvegardé en position : les sauvegardes se chargent sans souci.
+- Sa règle : un détenu qui n'a plus rien de libre pour ses besoins va se promener dans la cour (NeedCour), dans la
+  cour de son quartier, en faisant le tour de l'arbre ; ni gain ni perte de points (fin des +10), et le besoin reste à
+  remplir pour une prochaine fois. TestPrison mis à jour. Capture : CAPPRIS=3 montre aussi travail et promenade.

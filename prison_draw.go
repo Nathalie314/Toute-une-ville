@@ -56,18 +56,9 @@ func (g *game) prisonGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	bx, by, bw, bh := sim.PrisBldX, sim.PrisBldY, sim.PrisBldW, sim.PrisBldH
 	slab(dst, bx-30, by-30, bw+60, bh+60, 10, 18, 0x8a8478) // (le mur d'enceinte)
 	slab(dst, bx, by, bw, bh, 8, 12, 0x9a9a92)
-	// la cour, entre les quartiers et la direction
+	// les cours, entre les quartiers et la direction : un arbre au milieu, des bancs, des plantes
 	for z := 0; z < 2; z++ {
-		zr := sim.PrisZone(z)
-		d := sim.PrisDirector()
-		x0, x1 := zr.X+zr.W+20+sim.PrisPassW+30, d.X-30
-		if z == 1 {
-			x0, x1 = d.X+d.W+30, zr.X-20-sim.PrisPassW-30
-		}
-		if x1 > x0 {
-			roundRect(dst, x0, zr.Y, x1-x0, sim.PrisMainY()-zr.Y-30, 20, rgb(0xd8c99a))
-			say(dst, "COUR", (x0+x1)/2, zr.Y+zr.H/2, 22, true, 0, rgba(0x6e5a2a, 0.6))
-		}
+		drawPrisYard(dst, sim.PrisYard(z), z)
 	}
 	// le grand couloir, les couloirs des quartiers, leurs passages
 	floor := rgb(0xd9d6ce)
@@ -250,10 +241,8 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	for k := 1; k <= sim.PrisPosteN; k++ {
 		if lv("poste_"+itoa(k)) > 0 {
 			r := sim.PrisPoste(k)
-			add(r.C().X, r.Y+60, func() {
-				roundRect(dst, r.X+5, r.Y+10, r.W-10, 50, 6, rgb(0x8a6a44))
-				rect(dst, r.X+20, r.Y+20, 30, 14, rgb(0x7a7a7a))
-			})
+			k := k
+			add(r.C().X, r.Y+70, func() { drawPrisBench(dst, k, r) })
 		}
 	}
 	// les détenus (et la famille qui leur rend visite)
@@ -285,6 +274,17 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 						for j := 0; j < 2; j++ {
 							drawSeatedTop(dst, V{X: cx + float64(j*2-1)*34, Y: fr.Y + 226}, V{Y: -1}, lookFrom(7000+i*11+j))
 						}
+					})
+					continue
+				}
+			}
+			// à la salle de travail : à son établi, vu de dessus, les mains sur l'ouvrage
+			if busy && pr.Need == sim.NeedTravail {
+				if r, ok := prisPosteAt(pr.Pos); ok {
+					add(r.C().X, r.Y+71, func() {
+						c, w := r.C().X, math.Sin(t*5+float64(pr.Look))
+						s := V{X: c, Y: r.Y + 104}
+						drawTopFigure(dst, s, V{Y: -1}, prisonerLook(pr.Look), [2]V{{X: c - 26, Y: r.Y + 66}, {X: c + 22, Y: r.Y + 64 - 6*math.Max(0, w)}}, nil)
 					})
 					continue
 				}
@@ -463,68 +463,226 @@ func drawPlate(dst *ebiten.Image, x, y float64, look int) {
 // drawSportsman : un détenu à son agrès (2/12, demande : des animations).
 func drawSportsman(dst *ebiten.Image, pr *sim.Prisoner, k int, t float64) {
 	lk := prisonerLook(pr.Look)
-	ph := t*1.0 + float64(pr.Look%7)
-	pos := pr.Pos
+	ph := t + float64(pr.Look%7)
 	r := sim.PrisAgresAt(max(1, k))
+	cx, y0 := r.C().X, r.Y
+	up := V{Y: -1}
+	left := pr.Pos.X < cx                        // (basket, ping-pong : sa place, à gauche ou à droite)
+	sides := func(s, d V, fl, fr float64) [2]V { // les mains de chaque côté, avancées de fl et fr
+		n := V{X: -d.Y, Y: d.X}
+		sh := s.Sub(d.Mul(4))
+		return [2]V{sh.Sub(n.Mul(22)).Add(d.Mul(fl)), sh.Add(n.Mul(22)).Add(d.Mul(fr))}
+	}
+	stride := func(s, d V, st float64) []V { // les pieds, l'un devant l'autre
+		n := V{X: -d.Y, Y: d.X}
+		return []V{s.Sub(n.Mul(9)).Add(d.Mul(st * 14)), s.Add(n.Mul(9)).Sub(d.Mul(st * 14))}
+	}
 	switch k {
-	case 1: // tapis de course : il court dessus
-		drawPerson(dst, V{X: r.C().X, Y: r.Y + 52}, V{X: 1}, ph*1.6, true, lk, nil)
-		return
-	case 2: // vélo : il pédale, en selle
-		drawPerson(dst, V{X: r.C().X, Y: r.Y + 46 - 3*math.Abs(math.Sin(ph*5))}, V{X: 1}, ph*1.4, true, lk, nil)
-		return
-	case 3, 4: // développé couché, haltères : il soulève (bras en haut, en bas)
-		lk.armsUp = math.Sin(ph*4) > 0
-		drawPerson(dst, pos, V{Y: 1}, 0, false, lk, nil)
-	case 5: // sac de frappe : face au sac (de dos), il frappe et recule
-		dy := -10 * math.Max(0, math.Sin(ph*7))
-		lk.armsUp = math.Sin(ph*7) > 0.6
-		drawPerson(dst, V{X: r.C().X, Y: pos.Y + dy}, V{Y: -1}, 0, false, lk, nil)
-	case 6: // basket : il saute, bras levés
-		dy := -18 * math.Abs(math.Sin(ph*3))
-		lk.armsUp = dy < -8
-		drawPerson(dst, pos.Add(V{Y: dy}), V{Y: -1}, 0, false, lk, nil)
-	case 8: // corde à sauter : petits sauts
-		dy := -12 * math.Abs(math.Sin(ph*6))
-		drawPerson(dst, pos.Add(V{Y: dy}), V{Y: 1}, 0, false, lk, nil)
-		ring(dst, pos.X, pos.Y-50+dy, 34, 2, rgb(0xe67e22))
-	default: // ping-pong et le reste : il sautille
-		dy := -6 * math.Abs(math.Sin(ph*5))
-		drawPerson(dst, pos.Add(V{Y: dy}), V{X: 1}, ph, true, lk, nil)
+	case 1: // tapis de course : le tapis défile, il court
+		for i := 0; i < 6; i++ {
+			yy := y0 + 42 + math.Mod(float64(i)*17+ph*90, 96)
+			rect(dst, cx-28, yy, 56, 2, rgba(0xffffff, 0.12))
+		}
+		s, st := V{X: cx, Y: y0 + 96}, math.Sin(ph*9)
+		drawTopFigure(dst, s, up, lk, sides(s, up, 4-st*12, 4+st*12), stride(s, up, st))
+	case 2: // vélo : il pédale, les mains sur le guidon
+		a := ph * 6
+		for i, kx := range []float64{-1, 1} {
+			p := V{X: cx + kx*22, Y: y0 + 78 + kx*11*math.Sin(a)}
+			line(dst, cx+kx*10, y0+100, p.X, p.Y, 11, rgb(lk.pants))
+			ellipse(dst, p.X, p.Y, 7, 8, rgb(0x3a2a1a))
+			_ = i
+		}
+		drawTopFigure(dst, V{X: cx, Y: y0 + 102}, up, lk, [2]V{{X: cx - 30, Y: y0 + 56}, {X: cx + 30, Y: y0 + 56}}, nil)
+	case 3: // développé couché : allongé sur le banc, les coudes qui plient
+		bend := 0.5 + 0.5*math.Sin(ph*3)
+		for _, kx := range []float64{-1, 1} { // les jambes, les pieds par terre de chaque côté du banc
+			line(dst, cx+kx*8, y0+96, cx+kx*10, y0+120, 12, rgb(lk.pants))
+			line(dst, cx+kx*10, y0+120, cx+kx*30, y0+134, 11, rgb(lk.pants))
+			ellipse(dst, cx+kx*32, y0+138, 7, 8, rgb(0x3a2a1a))
+		}
+		roundRect(dst, cx-17, y0+58, 34, 42, 12, rgb(lk.shirt))
+		for _, kx := range []float64{-1, 1} { // les bras : épaule, coude (vers l'extérieur), la barre
+			sh, el, h := V{X: cx + kx*15, Y: y0 + 64}, V{X: cx + kx*(26+14*bend), Y: y0 + 52}, V{X: cx + kx*28, Y: y0 + 34}
+			line(dst, sh.X, sh.Y, el.X, el.Y, 9, shade(lk.shirt, 0.85))
+			line(dst, el.X, el.Y, h.X, h.Y, 8, rgb(lk.skin))
+			circle(dst, h.X, h.Y, 6, rgb(lk.skin))
+		}
+		circle(dst, cx, y0+50, 13, rgb(lk.hair)) // la tête, le visage vers le plafond
+		circle(dst, cx, y0+53, 11, rgb(lk.skin))
+		circle(dst, cx-4, y0+52, 1.8, rgb(0x2a2a2a))
+		circle(dst, cx+4, y0+52, 1.8, rgb(0x2a2a2a))
+		line(dst, cx-3, y0+58, cx+3, y0+58, 1.6, rgb(0x6b1f1f)) // (il serre les dents)
+	case 4: // haltères : il les monte et les descend, un bras puis l'autre
+		s, c := V{X: cx, Y: y0 + 98}, math.Sin(ph*3.5)
+		hs := sides(s, up, 4+14*math.Max(0, c), 4+14*math.Max(0, -c))
+		drawTopFigure(dst, s, up, lk, hs, stride(s, up, 0))
+		for _, h := range hs {
+			rect(dst, h.X-11, h.Y-1.5, 22, 3, rgb(0x9aa3ad))
+			roundRect(dst, h.X-14, h.Y-6, 6, 12, 2, rgb(0x23262b))
+			roundRect(dst, h.X+8, h.Y-6, 6, 12, 2, rgb(0x23262b))
+		}
+	case 5: // sac de frappe : un poing puis l'autre
+		s, p := V{X: cx, Y: y0 + 116}, math.Sin(ph*7)
+		hs := sides(s, up, 12+24*math.Max(0, p), 12+24*math.Max(0, -p))
+		hs[0].X, hs[1].X = hs[0].X+6, hs[1].X-6
+		drawTopFigure(dst, s, up, lk, hs, stride(s, up, 0.4))
+		for _, h := range hs {
+			circle(dst, h.X, h.Y, 8, rgb(0xc0392b)) // les gants
+		}
+		if math.Abs(p) > 0.85 { // (l'impact)
+			for i := -1.0; i <= 1; i++ {
+				line(dst, cx+i*14, y0+80, cx+i*20, y0+72, 2, rgba(0xffffff, 0.8))
+			}
+		}
+	case 6: // basket : il dribble et saute pour tirer
+		s := V{X: cx - 34, Y: y0 + 118}
+		if !left {
+			s = V{X: cx + 34, Y: y0 + 106}
+		}
+		j := math.Max(0, math.Sin(ph*2.2))
+		ellipse(dst, s.X, s.Y+6, 22*(1-0.3*j), 10*(1-0.3*j), rgba(0x000000, 0.18))
+		s = s.Add(V{Y: -14 * j})
+		b := 0.5 + 0.5*math.Abs(math.Sin(ph*8))
+		hs := sides(s, up, 8, 8+10*b)
+		if j > 0.6 { // (il tire : les bras tendus vers le panier)
+			hs = sides(s, up, 26, 26)
+		}
+		drawTopFigure(dst, s, up, lk, hs, stride(s, up, 0))
+		bp := hs[1].Add(V{X: 8, Y: -4})
+		if j > 0.6 {
+			bp = s.Add(V{Y: -40})
+		}
+		circle(dst, bp.X, bp.Y, 9+3*b, rgb(0xe67e22))
+		line(dst, bp.X-8, bp.Y, bp.X+8, bp.Y, 1.2, rgb(0x6b3a10))
+	case 7: // ping-pong : chacun à un bout de la table, la balle de l'un à l'autre
+		s, d := V{X: cx - 78, Y: y0 + 76}, V{X: 1}
+		if !left {
+			s, d = V{X: cx + 78, Y: y0 + 76}, V{X: -1}
+		}
+		s.Y += 12 * math.Sin(t*2.3+map[bool]float64{true: 0, false: 1}[left])
+		hs := sides(s, d, 6, 20)
+		drawTopFigure(dst, s, d, lk, hs, stride(s, d, 0))
+		pd := hs[1].Add(d.Mul(8))
+		circle(dst, pd.X, pd.Y, 9, rgb(0xc0392b)) // la raquette
+		bx := cx + 58*math.Sin(t*4)
+		if (bx < cx) == left { // (chacun dessine la balle de son côté)
+			circle(dst, bx, y0+75+14*math.Sin(t*2.3), 4, rgb(0xffffff))
+		}
+	case 8: // corde à sauter : vu de face (vue de dessus, la corde ne se comprenait pas), il saute,
+		// la corde passe au-dessus de sa tête puis sous ses pieds
+		a := ph * 6
+		h := math.Abs(math.Sin(a))
+		s := V{X: cx, Y: y0 + 112}
+		ellipse(dst, s.X, s.Y, 22*(1-0.3*h), 7*(1-0.3*h), rgba(0x000000, 0.22))
+		cr := math.Cos(a) // (la corde : devant lui quand cr > 0, derrière sinon)
+		rope := func(front bool) {
+			if (cr > 0) != front {
+				return
+			}
+			top := s.Y - 14*h - 124
+			bot := s.Y + 4
+			ry := (bot - top) / 2
+			cy := (top + bot) / 2
+			var pts []V
+			for k := 0; k <= 28; k++ {
+				t := float64(k) / 28 * 2 * math.Pi
+				pts = append(pts, V{X: s.X + (30+8*math.Abs(cr))*math.Sin(t), Y: cy - ry*math.Cos(t)})
+			}
+			for k := 1; k < len(pts); k++ {
+				line(dst, pts[k-1].X, pts[k-1].Y, pts[k].X, pts[k].Y, 2.6, rgb(0xe67e22))
+			}
+		}
+		rope(false)
+		drawPerson(dst, s.Add(V{Y: -14 * h}), V{Y: 1}, 0, false, lk, nil)
+		for _, kx := range []float64{-1, 1} { // les poignées dans les mains
+			roundRect(dst, s.X+kx*27-3, s.Y-14*h-58, 6, 14, 2, rgb(0x2b2b2b))
+		}
+		rope(true)
+	default:
+		drawPerson(dst, pr.Pos, pr.Face, ph, true, lk, nil)
 	}
 }
 
+// drawAgres : un équipement de la salle de sport, vu de dessus (d'après son plan de salle).
 func drawAgres(dst *ebiten.Image, k int, r sim.Rect) {
-	cx, y := r.C().X, r.Y+20
+	cx, y0 := r.C().X, r.Y
+	dark, steel, black := rgb(0x3d434b), rgb(0x5a626c), rgb(0x23262b)
+	shadow := func(x, y, w, h float64) { roundRect(dst, x+5, y+7, w, h, 10, rgba(0x000000, 0.15)) }
+	dumbbell := func(x, y float64) {
+		rect(dst, x-9, y-1.5, 18, 3, rgb(0x9aa3ad))
+		roundRect(dst, x-12, y-5, 5, 10, 2, black)
+		roundRect(dst, x+7, y-5, 5, 10, 2, black)
+	}
 	switch k {
-	case 1: // tapis de course
-		roundRect(dst, cx-60, y, 120, 40, 8, rgb(0x2b2b2b))
-		rect(dst, cx-50, y+8, 100, 24, rgb(0x4a4a4a))
-	case 2: // vélo
-		circle(dst, cx-30, y+28, 16, rgb(0x2b2b2b))
-		circle(dst, cx+30, y+28, 16, rgb(0x2b2b2b))
-		line(dst, cx-30, y+28, cx+30, y+28, 5, rgb(0xc0392b))
-	case 3: // banc de musculation
-		roundRect(dst, cx-60, y+14, 120, 22, 6, rgb(0x2b4f8a))
-		rect(dst, cx-70, y, 6, 50, rgb(0x7a7a7a))
-		rect(dst, cx+64, y, 6, 50, rgb(0x7a7a7a))
-	case 4: // haltères
-		for i := 0; i < 3; i++ {
-			x := cx - 50 + float64(i)*50
-			rect(dst, x-14, y+20, 28, 6, rgb(0x7a7a7a))
-			circle(dst, x-14, y+23, 8, rgb(0x2b2b2b))
-			circle(dst, x+14, y+23, 8, rgb(0x2b2b2b))
+	case 1: // tapis de course : la console en haut, le tapis, les rampes
+		shadow(cx-40, y0+30, 80, 116)
+		roundRect(dst, cx-40, y0+30, 80, 116, 10, dark)
+		roundRect(dst, cx-28, y0+40, 56, 100, 6, black)
+		rect(dst, cx-40, y0+34, 8, 108, steel)
+		rect(dst, cx+32, y0+34, 8, 108, steel)
+		roundRect(dst, cx-48, y0+10, 96, 30, 10, rgb(0x4a525c))
+		roundRect(dst, cx-22, y0+16, 44, 16, 4, rgb(0x6fd3e6))
+	case 2: // vélo d'appartement : guidon, volant d'inertie, pédalier, selle
+		shadow(cx-40, y0+18, 80, 120)
+		roundRect(dst, cx-40, y0+18, 80, 10, 4, dark)
+		roundRect(dst, cx-40, y0+128, 80, 10, 4, dark)
+		roundRect(dst, cx-9, y0+22, 18, 112, 8, steel)
+		roundRect(dst, cx-7, y0+26, 14, 30, 6, rgb(0xc0392b))
+		line(dst, cx-32, y0+56, cx+32, y0+56, 7, dark)
+		circle(dst, cx-32, y0+56, 6, black)
+		circle(dst, cx+32, y0+56, 6, black)
+		roundRect(dst, cx-11, y0+42, 22, 11, 3, rgb(0x6fd3e6))
+		circle(dst, cx, y0+78, 9, dark)
+		rect(dst, cx-26, y0+75, 52, 6, steel)
+		ellipse(dst, cx, y0+102, 13, 17, black)
+	case 3: // banc de développé couché : le banc, les montants, la barre et ses disques
+		shadow(cx-20, y0+38, 40, 106)
+		roundRect(dst, cx-20, y0+38, 40, 106, 10, dark)
+		roundRect(dst, cx-17, y0+42, 34, 98, 10, rgb(0x2b4f8a))
+		roundRect(dst, cx-48, y0+24, 12, 20, 3, steel)
+		roundRect(dst, cx+36, y0+24, 12, 20, 3, steel)
+		line(dst, cx-74, y0+34, cx+74, y0+34, 5, rgb(0x9aa3ad))
+		for _, kx := range []float64{-1, 1} {
+			roundRect(dst, cx+kx*66-5, y0+17, 10, 34, 3, black)
+			roundRect(dst, cx+kx*56-4, y0+20, 8, 28, 3, black)
 		}
-	case 5: // sac de frappe
-		roundRect(dst, cx-18, y, 36, 70, 14, rgb(0xb03a3a))
-	case 6: // panier de basket
-		rect(dst, cx-4, y, 8, 50, rgb(0x7a7a7a))
-		ring(dst, cx, y+6, 16, 4, rgb(0xe67e22))
-	case 7: // table de ping-pong
-		roundRect(dst, cx-70, y, 140, 70, 6, rgb(0x2a7a4a))
-		rect(dst, cx-2, y, 4, 70, rgb(0xffffff))
-	default: // corde à sauter
-		ring(dst, cx, y+30, 26, 3, rgb(0xe67e22))
+	case 4: // haltères : le râtelier, et quelques-unes par terre
+		shadow(cx-72, y0+8, 144, 40)
+		roundRect(dst, cx-72, y0+8, 144, 40, 8, steel)
+		roundRect(dst, cx-66, y0+13, 132, 30, 6, dark)
+		for i := 0; i < 5; i++ {
+			dumbbell(cx-52+float64(i)*26, y0+21)
+			dumbbell(cx-52+float64(i)*26, y0+35)
+		}
+		dumbbell(cx+52, y0+118)
+		dumbbell(cx+58, y0+136)
+		dumbbell(cx-56, y0+130)
+	case 5: // sac de frappe, suspendu
+		ellipse(dst, cx+6, y0+66, 28, 22, rgba(0x000000, 0.15))
+		circle(dst, cx, y0+58, 26, rgb(0x7a2020))
+		circle(dst, cx, y0+58, 23, rgb(0xb03a3a))
+		circle(dst, cx-7, y0+51, 8, rgba(0xffffff, 0.18))
+		circle(dst, cx, y0+58, 7, dark)
+		line(dst, cx, y0+58, cx, y0+28, 2, steel) // (la chaîne vers le plafond)
+	case 6: // panier de basket : un bout de terrain
+		roundRect(dst, r.X+8, y0+4, r.W-16, r.H-8, 8, rgb(0xc98a52))
+		rect(dst, cx-32, y0+12, 64, 62, rgba(0xb03a3a, 0.55))
+		ring(dst, cx, y0+74, 22, 2, rgba(0xffffff, 0.9))
+		rect(dst, cx-34, y0+8, 68, 6, rgb(0xffffff))
+		ring(dst, cx, y0+24, 11, 3, rgb(0xe67e22))
+	case 7: // table de ping-pong, le filet au milieu
+		shadow(cx-58, y0+40, 116, 72)
+		roundRect(dst, cx-58, y0+40, 116, 72, 4, rgb(0x2a7a4a))
+		for _, b := range [][4]float64{{cx - 58, y0 + 40, 116, 3}, {cx - 58, y0 + 109, 116, 3}, {cx - 58, y0 + 40, 3, 72}, {cx + 55, y0 + 40, 3, 72}} {
+			rect(dst, b[0], b[1], b[2], b[3], rgb(0xffffff))
+		}
+		rect(dst, cx-58, y0+75, 116, 2, rgba(0xffffff, 0.6))
+		rect(dst, cx-2, y0+34, 4, 84, rgb(0xeeeeee))
+	default: // corde à sauter : un tapis de sol
+		shadow(cx-42, y0+38, 84, 100)
+		roundRect(dst, cx-42, y0+38, 84, 100, 10, rgb(0x3a6ea5))
+		roundRect(dst, cx-36, y0+44, 72, 88, 8, rgb(0x4a80b8))
 	}
 }
 
@@ -699,4 +857,147 @@ func prisFamilyAt(at V) (sim.Rect, bool) {
 		}
 	}
 	return sim.Rect{}, false
+}
+
+// prisPosteAt : le poste de travail où l'on est.
+func prisPosteAt(at V) (sim.Rect, bool) {
+	for k := 1; k <= sim.PrisPosteN; k++ {
+		r := sim.PrisPoste(k)
+		if at.X >= r.X-10 && at.X <= r.X+r.W+10 && at.Y >= r.Y && at.Y <= r.Y+r.H+20 {
+			return r, true
+		}
+	}
+	return sim.Rect{}, false
+}
+
+// drawPrisYard : une cour, vue de dessus : le sol de gravier, au milieu un arbre dans son
+// massif, quatre bancs tournés vers lui, des plantes en pot et des massifs de fleurs aux coins.
+func drawPrisYard(dst *ebiten.Image, y sim.Rect, z int) {
+	roundRect(dst, y.X, y.Y, y.W, y.H, 20, rgb(0xd8c99a))
+	for i := 0; i < 90; i++ { // (le gravier)
+		gx := y.X + 20 + hash2(z, i, 1)*(y.W-40)
+		gy := y.Y + 20 + hash2(z, i, 2)*(y.H-40)
+		circle(dst, gx, gy, 2+2*hash2(z, i, 3), rgba(0xb8a878, 0.5))
+	}
+	c := y.C()
+	// l'allée de promenade, autour de l'arbre
+	var ring []V
+	for k := 0; k <= 48; k++ {
+		a := float64(k) / 48 * 2 * math.Pi
+		ring = append(ring, V{X: c.X + math.Cos(a)*(y.W/2-150), Y: c.Y + math.Sin(a)*(y.H/2-150)})
+	}
+	for k := 1; k < len(ring); k++ {
+		line(dst, ring[k-1].X, ring[k-1].Y, ring[k].X, ring[k].Y, 54, rgba(0xc4b383, 0.7))
+	}
+	// le massif du milieu et son arbre
+	circle(dst, c.X+6, c.Y+8, 96, rgba(0x000000, 0.12))
+	circle(dst, c.X, c.Y, 96, rgb(0xa09a8c))
+	circle(dst, c.X, c.Y, 86, rgb(0x5aa548))
+	for k := 0; k < 14; k++ {
+		a := float64(k) * 0.45
+		circle(dst, c.X+math.Cos(a)*66, c.Y+math.Sin(a)*66, 7, rgb([]uint32{0xff7aa8, 0xffd84a, 0xffffff}[k%3]))
+	}
+	drawTree(dst, c.X, c.Y+40, 1.15)
+	// quatre bancs, tournés vers l'arbre
+	bench := func(at V, vert bool) {
+		w, h := 150.0, 44.0
+		if vert {
+			w, h = h, w
+		}
+		roundRect(dst, at.X-w/2+5, at.Y-h/2+7, w, h, 6, rgba(0x000000, 0.15))
+		for i := 0; i < 3; i++ {
+			if vert {
+				rect(dst, at.X-w/2+float64(i)*15, at.Y-h/2, 12, h, rgb(0xb07a4c))
+				rect(dst, at.X-w/2+float64(i)*15, at.Y-h/2, 3, h, rgb(0xc8935f))
+			} else {
+				rect(dst, at.X-w/2, at.Y-h/2+float64(i)*15, w, 12, rgb(0xb07a4c))
+				rect(dst, at.X-w/2, at.Y-h/2+float64(i)*15, w, 3, rgb(0xc8935f))
+			}
+		}
+		for _, k := range []float64{-1, 1} { // les pieds en fonte
+			if vert {
+				rect(dst, at.X-w/2-3, at.Y+k*(h/2-14)-4, w+6, 8, rgb(0x3d434b))
+			} else {
+				rect(dst, at.X+k*(w/2-14)-4, at.Y-h/2-3, 8, h+6, rgb(0x3d434b))
+			}
+		}
+	}
+	bench(V{X: c.X, Y: y.Y + 60}, false)
+	bench(V{X: c.X, Y: y.Y + y.H - 60}, false)
+	bench(V{X: y.X + 56, Y: c.Y}, true)
+	bench(V{X: y.X + y.W - 56, Y: c.Y}, true)
+	// aux quatre coins : un massif de fleurs, une plante en pot
+	for i, q := range []V{{X: y.X + 90, Y: y.Y + 80}, {X: y.X + y.W - 90, Y: y.Y + 80}, {X: y.X + 90, Y: y.Y + y.H - 80}, {X: y.X + y.W - 90, Y: y.Y + y.H - 80}} {
+		if (i+z)%2 == 0 {
+			drawFlowerBed(dst, q, i+z)
+		} else {
+			circle(dst, q.X+5, q.Y+7, 34, rgba(0x000000, 0.15))
+			circle(dst, q.X, q.Y, 34, rgb(0x9a5a3a))
+			circle(dst, q.X, q.Y, 28, rgb(0x6e4a2a))
+			drawBush(dst, q.X, q.Y+18, 1, i*3)
+		}
+	}
+	for _, q := range []V{{X: c.X - 200, Y: y.Y + 60}, {X: c.X + 200, Y: y.Y + 60}, {X: c.X - 200, Y: y.Y + y.H - 60}, {X: c.X + 200, Y: y.Y + y.H - 60}} {
+		circle(dst, q.X, q.Y, 20, rgb(0x9a5a3a)) // (des petits pots à côté des bancs)
+		circle(dst, q.X, q.Y, 15, rgb(0x6e4a2a))
+		circle(dst, q.X, q.Y-4, 14, rgb(0x4aa645))
+		circle(dst, q.X-4, q.Y-8, 6, rgb(0x6cc75a))
+	}
+	say(dst, "COUR", c.X, y.Y+16, 20, true, 0, rgba(0x6e5a2a, 0.6))
+}
+
+// drawPrisBench : un établi vu de dessus, son panneau à outils au fond, et son outil (un par poste).
+func drawPrisBench(dst *ebiten.Image, k int, r sim.Rect) {
+	x, y, w := r.X+5, r.Y+8, r.W-10
+	roundRect(dst, x+5, y+8, w, 62, 6, rgba(0x000000, 0.15))
+	rect(dst, x, y, w, 14, rgb(0xc9a06a)) // le panneau perforé
+	for i := 0.0; i < w-8; i += 10 {
+		circle(dst, x+6+i, y+7, 1.4, rgb(0x8a6a44))
+	}
+	roundRect(dst, x, y+12, w, 54, 5, rgb(0x8a6a44))
+	roundRect(dst, x+3, y+15, w-6, 48, 4, rgb(0xb88a58))
+	for i := 0; i < 3; i++ { // (le fil du bois)
+		line(dst, x+10, y+26+float64(i)*14, x+w-10, y+27+float64(i)*14, 1, rgba(0x8a6a44, 0.35))
+	}
+	cx, cy := r.C().X+20, y+38
+	steel, black := rgb(0x9aa3ad), rgb(0x23262b)
+	switch (k - 1) % 10 {
+	case 0: // marteau
+		line(dst, cx-30, cy+8, cx+10, cy-6, 5, rgb(0x7a4e2c))
+		roundRect(dst, cx+4, cy-16, 14, 26, 3, black)
+	case 1: // scie
+		polygon(dst, []V{{X: cx - 36, Y: cy - 10}, {X: cx + 20, Y: cy - 14}, {X: cx + 20, Y: cy + 2}, {X: cx - 36, Y: cy + 4}}, steel)
+		roundRect(dst, cx+18, cy-16, 18, 22, 6, rgb(0x2f8fd0))
+	case 2: // perceuse
+		roundRect(dst, cx-22, cy-10, 36, 18, 6, rgb(0x2f8fd0))
+		rect(dst, cx+14, cy-3, 18, 4, steel)
+		roundRect(dst, cx-16, cy+6, 14, 18, 3, black)
+	case 3: // pince
+		line(dst, cx-30, cy-6, cx+6, cy, 5, rgb(0xc0392b))
+		line(dst, cx-30, cy+8, cx+6, cy, 5, rgb(0xc0392b))
+		line(dst, cx+6, cy, cx+24, cy+1, 5, steel)
+	case 4: // tournevis
+		roundRect(dst, cx-30, cy-5, 26, 10, 4, rgb(0xf0c419))
+		rect(dst, cx-4, cy-2, 34, 4, steel)
+	case 5: // clé à molette
+		line(dst, cx-30, cy+6, cx+12, cy-4, 6, steel)
+		circle(dst, cx+16, cy-5, 9, steel)
+		circle(dst, cx+20, cy-7, 4, rgb(0xb88a58))
+	case 6: // étau
+		roundRect(dst, cx-20, cy-12, 36, 24, 3, rgb(0x2b4f8a))
+		line(dst, cx-34, cy, cx-20, cy, 4, steel)
+		circle(dst, cx-34, cy, 4, steel)
+	case 7: // scie circulaire
+		circle(dst, cx, cy, 16, steel)
+		circle(dst, cx, cy, 4, black)
+		roundRect(dst, cx-4, cy-18, 30, 14, 5, rgb(0x2f8fd0))
+	case 8: // mètre ruban
+		roundRect(dst, cx-30, cy-10, 22, 20, 5, rgb(0xf0c419))
+		rect(dst, cx-8, cy-2, 40, 5, rgb(0xf7dc6f))
+	default: // pinceau et pot de peinture
+		circle(dst, cx+10, cy, 13, steel)
+		circle(dst, cx+10, cy, 10, rgb(0x5dade2))
+		line(dst, cx-32, cy+4, cx-8, cy-2, 4, rgb(0x7a4e2c))
+		roundRect(dst, cx-10, cy-6, 10, 8, 2, black)
+	}
 }

@@ -2544,21 +2544,35 @@ func truckRX(cx, a, w float64) float64 {
 func drawSeatedTop(dst *ebiten.Image, s, d V, lk look) {
 	n := V{X: -d.Y, Y: d.X}
 	sh := s.Sub(d.Mul(4))
-	// les bras, des épaules vers la table, les mains sur le bord
-	for _, k := range []float64{-1, 1} {
+	var hs [2]V
+	for i, k := range []float64{-1, 1} {
+		hs[i] = sh.Add(n.Mul(k * 19)).Add(d.Mul(34)).Sub(n.Mul(k * 4))
+	}
+	drawTopFigure(dst, s, d, lk, hs, nil)
+}
+
+// drawTopFigure : quelqu'un vu de dessus, tourné vers d : ses pieds (feet, dessinés d'abord), ses
+// bras jusqu'aux mains hs (à gauche puis à droite de d), ses épaules, sa tête.
+func drawTopFigure(dst *ebiten.Image, s, d V, lk look, hs [2]V, feet []V) {
+	n := V{X: -d.Y, Y: d.X}
+	sh := s.Sub(d.Mul(4))
+	for _, f := range feet {
+		ellipse(dst, f.X, f.Y, 7, 7, rgb(0x3a2a1a))
+	}
+	for i, k := range []float64{-1, 1} {
 		a := sh.Add(n.Mul(k * 19))
-		h := a.Add(d.Mul(34)).Sub(n.Mul(k * 4))
+		h := hs[i]
 		line(dst, a.X, a.Y, h.X, h.Y, 10, shade(lk.shirt, 0.85))
 		circle(dst, h.X, h.Y, 6, rgb(lk.skin))
 	}
-	// les épaules (une ellipse dans le sens de la table)
+	// les épaules (une ellipse en travers de d)
 	pts := make([]V, 0, 24)
 	for i := 0; i < 24; i++ {
 		a := float64(i) / 24 * 2 * math.Pi
 		pts = append(pts, sh.Add(n.Mul(24*math.Cos(a))).Add(d.Mul(13*math.Sin(a))))
 	}
 	polygon(dst, pts, rgb(lk.shirt))
-	// la tête : le visage (un croissant de peau côté table), les cheveux par-dessus
+	// la tête : le visage (un croissant de peau côté d), les cheveux par-dessus
 	hd := sh.Add(d.Mul(2))
 	circle(dst, hd.X, hd.Y, 14, rgb(lk.skin))
 	hr := 12.5
