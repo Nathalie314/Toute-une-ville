@@ -265,6 +265,8 @@ type SalZone struct {
 	Shelves []*Station // les étagères (Item : leur objet ; Stock : combien)
 	shelfT  []float64
 	res     map[*Station]int // objets réservés par un coiffeur en route
+	Robot   *SalRobot
+	cmdT    float64 // la prochaine arrivée d'un client de la commande
 	spawnT  float64
 	seq     int
 }
@@ -353,6 +355,7 @@ type SalClient struct {
 	Bill      float64
 	Angry     bool
 	Done      bool // fini (il ne reviendra pas au bac ou au poste)
+	Cmd       int  // client d'une commande (photo de classe, mariage) : 1 + zone×10 + coupe ; 0 sinon
 	State     int
 	T         float64
 	wait      float64
@@ -394,6 +397,19 @@ func (a *SalAct) Prog(stepT float64) float64 {
 	}
 	return math.Min(1, (float64(a.K)+math.Min(1, a.T/stepT))/float64(len(a.Steps)))
 }
+
+// SalRobot : le robot de nettoyage d'une zone (il nettoie les postes à la place des coiffeurs).
+type SalRobot struct {
+	Pos, Face V
+	Moving    bool
+	Cleaning  bool
+	seat      *SalSeat
+	path      []V
+	t         float64
+}
+
+// SalRobotDock : la base du robot (à droite des postes de coiffure).
+func SalRobotDock(z int) V { return V{SalZoneX(z) + 1385, 210} }
 
 // SalWorker : un employé (il fait tout : caisse, shampoing, coupe, nettoyage).
 type SalWorker struct {
@@ -512,9 +528,12 @@ func newSalon(g *Game) *Place {
 				Zone: salShelfBox(z, j), Requires: zoneOpen, Secret: true,
 				Hint: "Une étagère : son objet y apparaît tout seul, les coiffeurs viennent l'y prendre (chaque shampoing, chaque coupe en use un)."})
 		}
-		never := func() bool { return false }
+		firstStand := "poste_" + zd.ID + "_1"
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: "robot_" + zd.ID, Name: "Robot de nettoyage", Cost: salRobotCost * zd.Cost,
-			Zone: Rect{-5000, -5000, 1, 1}, Requires: never, Secret: true})
+			Zone: Rect{SalRobotDock(z).X - 55, SalRobotDock(z).Y - 95, 110, 130}, Secret: true,
+			Requires: func() bool { u := p.unlock(firstStand); return zoneOpen() && u != nil && u.Done },
+			Hint:     "Un robot rond qui nettoie les postes de coiffure après chaque coupe, à la place des coiffeurs."})
+		sz.Robot = &SalRobot{Pos: SalRobotDock(z), Face: V{0, 1}}
 		// les employés : autant que de bacs et de postes, plus un pour la caisse
 		var hc []float64
 		for l := 0; l < 2*SalSeats+1; l++ {
@@ -549,6 +568,11 @@ func newSalon(g *Game) *Place {
 		}
 	}
 	p.setupYardH(W/2-1075+650, -1150)
+	// la caisse des commandes (photo de classe, mariage), dans la zone du joueur
+	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true, yard: true}
+	cmd.Body = Rect{W/2 - 1075 + 650 + 700, -1150 + 236, 180, 60}
+	cmd.Zone = Rect{-1000, -1000, 0, 0} // (rien à y déposer : les clients viennent se faire coiffer)
+	p.Stations = append(p.Stations, cmd)
 	return p
 }
 
@@ -639,8 +663,8 @@ func (p *Place) salNearest(z, want int) int {
 
 // prix payés (avant le coefficient de la zone, × la comptabilité)
 const (
-	SalShampooPrice = 10000.0
-	SalCutPrice     = 40000.0 // niveau 1 ; ×2 par niveau
+	SalShampooPrice = 150000.0
+	SalCutPrice     = 600000.0 // niveau 1 ; ×2 par niveau (5/12 : ×15, équilibrage de l'étape 3)
 )
 
 // SalCutPay : le prix de la coupe n° c dans la zone z.
@@ -669,7 +693,11 @@ func (p *Place) SalStepT(cut bool) float64 {
 	}
 	return SalStep / f
 }
-func (p *Place) salCleanT() float64 { return 20 / (1 + p.ptsF("pts_geste")) }
+
+// SalCleanT : le nettoyage d'un poste (coiffeur ou robot) au départ.
+const SalCleanT = 20.0
+
+func (p *Place) salCleanT() float64 { return SalCleanT / (1 + p.ptsF("pts_geste")) }
 func (p *Place) salPayT() float64   { return 5 / (1 + p.ptsF("pts_geste")) }
 
 // ---------------------------------------------------------------- mise à jour
@@ -721,6 +749,12 @@ func (p *Place) stepSalon(dt float64, active bool) {
 				continue
 			}
 			p.salWorkerStep(w, dt)
+		}
+		if p.SalRobot(z) && !robbed {
+			p.salRobotStep(z, dt)
+		}
+		if !robbed {
+			p.salOrderSpawn(z, dt)
 		}
 	}
 	if open > 0 {
@@ -814,6 +848,181 @@ func (p *Place) salShelfIdx(z int, sh *Station) int {
 	return 0
 }
 
+// salRobotStep : le robot va nettoyer le poste sale le plus proche, puis retourne à sa base.
+func (p *Place) salRobotStep(z int, dt float64) {
+	r := p.Salon.Zones[z].Robot
+	speed := 160 * (1 + p.ptsF("pts_robot_vit"))
+	r.Moving = false
+	for len(r.path) > 0 {
+		v := r.path[0].Sub(r.Pos)
+		step := speed * dt
+		if v.Len() <= step {
+			r.Pos = r.path[0]
+			r.path = r.path[1:]
+			continue
+		}
+		r.Pos = r.Pos.Add(v.Norm().Mul(step))
+		r.Face = v.Norm()
+		r.Moving = true
+		return
+	}
+	if r.seat != nil {
+		s := r.seat
+		if !s.Dirty || s.Cl != nil {
+			r.seat, r.Cleaning = nil, false
+			return
+		}
+		r.Cleaning = true
+		r.t += dt
+		if r.t >= SalCleanT/(1+p.ptsF("pts_robot_vit")) {
+			s.Dirty, r.t, r.seat, r.Cleaning = false, 0, nil, false
+		}
+		return
+	}
+	// le poste sale le plus proche
+	var best *SalSeat
+	bd := 1e9
+	for _, s := range p.Salon.Zones[z].Stands {
+		if s.Built() && s.Dirty && s.Cl == nil {
+			if d := math.Abs(s.SeatAt().X - r.Pos.X); d < bd {
+				best, bd = s, d
+			}
+		}
+	}
+	y := SalRobotDock(z).Y + 40 // (il roule sous les chaises, au ras du sol)
+	if best != nil {
+		r.seat = best
+		to := V{best.SeatAt().X, best.SeatAt().Y + 30}
+		r.path = []V{{r.Pos.X, y}, {to.X, y}, to}
+		return
+	}
+	if d := SalRobotDock(z); r.Pos.Dist(d) > 2 {
+		r.path = []V{{r.Pos.X, y}, {d.X, y}, d}
+	}
+}
+
+// salOrderSpawn : les clients de la commande en cours (photo de classe, mariage) arrivent un par
+// un, en plus des autres (sans compter dans la limite des étoiles), tant qu'il reste une chaise.
+func (p *Place) salOrderSpawn(z int, dt float64) {
+	o := p.g.Order
+	if o == nil || o.At != p.ID {
+		return
+	}
+	sz := p.Salon.Zones[z]
+	sz.cmdT -= dt
+	if sz.cmdT > 0 || p.SalWaitingN(z) >= SalWaitN-1 || p.SalBacs(z)+p.SalStands(z) == 0 {
+		return
+	}
+	alive := map[int]int{}
+	n := 0
+	for _, c := range sz.Clients {
+		if c.Cmd > 0 && c.State != slGone && c.CutRes == 0 && c.Shampoo != 2 && c.State != slLeave {
+			alive[c.Cmd]++
+			n++
+		}
+	}
+	if n >= 4 {
+		return
+	}
+	for _, l := range o.Lines {
+		if l.Coupe == 0 || (l.Coupe-1)/10 != z {
+			continue
+		}
+		if l.N-l.Got-alive[l.Coupe] > 0 {
+			if c := p.salSpawn(z); c != nil {
+				c.Want, c.Cmd = (l.Coupe-1)%10, l.Coupe
+			}
+			sz.cmdT = 5
+			return
+		}
+	}
+}
+
+// salOrderDone : un client de la commande a eu sa coupe, réussie : elle avance.
+func (p *Place) salOrderDone(c *SalClient, at V) {
+	g := p.g
+	o := g.Order
+	if o == nil || o.At != p.ID {
+		return
+	}
+	for i := range o.Lines {
+		if o.Lines[i].Coupe == c.Cmd && o.Lines[i].Got < o.Lines[i].N {
+			o.Lines[i].Got++
+			if o.Done() {
+				switch o.Who {
+				case WhoPhoto:
+					g.Levels[p.key("photos")]++
+				case WhoMariage:
+					g.Levels[p.key("mariages")]++
+				}
+				g.finishOrder(at)
+			}
+			return
+		}
+	}
+}
+
+// les deux commandes du salon, en alternance
+const (
+	WhoPhoto   = "la photo de classe"
+	WhoMariage = "un mariage"
+)
+
+// salonOrder : la photo de classe (les élèves de l'école, zones des garçons et des filles) et le
+// mariage (le marié et ses témoins chez les hommes ; la mariée et ses demoiselles d'honneur chez
+// les femmes), chacune son tour. Une coupe pas encore apprise peut être demandée : c'est voulu.
+func (g *Game) salonOrder() *Order {
+	p := g.Place("salon")
+	if p == nil || !p.Owned {
+		return nil
+	}
+	ecole := g.Place("ecole")
+	photo := ecole != nil && ecole.Owned && (p.SalZoneOpen(2) || p.SalZoneOpen(3))
+	alt := p.key("commande_alt")
+	if !photo {
+		g.Levels[alt] = 1
+	}
+	n := map[int]int{}
+	add := func(z, c int) { n[1+z*10+c]++ }
+	o := &Order{At: "salon"}
+	if g.Levels[alt]%2 == 0 {
+		o.Who = WhoPhoto
+		for z := 2; z <= 3; z++ {
+			if p.SalZoneOpen(z) {
+				for k := 3 + g.rng.Intn(3); k > 0; k-- {
+					add(z, g.rng.Intn(10))
+				}
+			}
+		}
+	} else {
+		o.Who = WhoMariage
+		add(0, 4) // le marié : un rasage à l'ancienne
+		for k := 2 + g.rng.Intn(2); k > 0; k-- {
+			add(0, []int{1, 2, 3, 7}[g.rng.Intn(4)]) // les témoins
+		}
+		if p.SalZoneOpen(1) {
+			add(1, 9) // la mariée : son chignon
+			for k := 2 + g.rng.Intn(2); k > 0; k-- {
+				add(1, []int{1, 5, 9}[g.rng.Intn(3)]) // les demoiselles d'honneur
+			}
+		}
+	}
+	g.Levels[alt]++
+	tot := 0
+	for k := 1; k <= 40; k++ {
+		if n[k] > 0 {
+			o.Lines = append(o.Lines, OrderLine{Coupe: k, N: n[k]})
+			tot += n[k]
+		}
+	}
+	o.Total = 600 + 150*float64(tot)
+	o.Left, o.Fast = o.Total, o.Total/3
+	return o
+}
+
+// SalCmdCut : la zone et la coupe d'une ligne de commande du salon.
+func SalCmdCut(coupe int) (z, c int) { return (coupe - 1) / 10, (coupe - 1) % 10 }
+
 // salSyncStaff : les employés embauchés arrivent.
 func (p *Place) salSyncStaff(z int) {
 	g := p.g
@@ -828,7 +1037,7 @@ func (p *Place) salSyncStaff(z int) {
 }
 
 // salSpawn : une voiture arrive (un adulte seul ; un enfant et son parent).
-func (p *Place) salSpawn(z int) {
+func (p *Place) salSpawn(z int) *SalClient {
 	sz := p.Salon.Zones[z]
 	zd := SalZones[z]
 	var free []*PSpot
@@ -838,7 +1047,7 @@ func (p *Place) salSpawn(z int) {
 		}
 	}
 	if len(free) == 0 {
-		return
+		return nil
 	}
 	s := free[p.rng.Intn(len(free))]
 	s.used = true
@@ -864,6 +1073,7 @@ func (p *Place) salSpawn(z int) {
 		c.Parent = &Diner{Pos: s.Pos, Face: V{0, -1}, Look: look + 7919}
 	}
 	sz.Clients = append(sz.Clients, c)
+	return c
 }
 
 // salRoute : d'un point à un autre dans la zone, par les couloirs et l'allée de service.
@@ -1568,6 +1778,9 @@ func (p *Place) salActStep(c *SalClient, dt float64) {
 			c.CutRes = 1
 			if c.Cut == c.Want { // la coupe voulue, réussie : un pourboire sur le poste
 				c.seat.Tips += math.Round(c.Bill * p.SalTipRate(c.Z))
+				if c.Cmd > 0 {
+					p.salOrderDone(c, at)
+				}
 			}
 		} else {
 			c.CutRes = 2
@@ -1689,9 +1902,11 @@ func salCrossXs() []float64 {
 func (p *Place) salPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
 	add("pts_ent_vit", "ouvrier", "Entraînement", "Vitesse de marche", "Les coiffeurs marchent plus vite (+1 % par point).", pctVal)
 	add("pts_geste", "ouvrier", "Entraînement", "Gestes", "Les coiffeurs font chaque étape plus vite : shampoing, coupe, nettoyage, caisse (+1 % par point).", pctVal)
+	add("pts_robot_vit", "ouvrier", "Matériel", "Robots de nettoyage", "Les robots roulent et nettoient plus vite (+1 % par point).", pctVal)
 	add("pts_bac_vit", "ouvrier", "Matériel", "Bacs à shampoing", "De meilleurs bacs : les shampoings vont plus vite (+1 % par point).", pctVal)
 	add("pts_poste_vit", "ouvrier", "Matériel", "Postes de coiffure", "De meilleurs ciseaux, tondeuses et sèche-cheveux : les coupes vont plus vite (+1 % par point).", pctVal)
 	add("pts_fournisseur", "comptable", "Fournisseurs", "Meilleurs fournisseurs", "Les objets apparaissent plus vite sur les étagères (+1 % par point).", pctVal)
+	add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du salon durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
 	add("pts_pourboire", "comptable", "Clients", "Pourboires", "Les clients contents laissent plus (+1 % par point).", pctVal)
 	add("pts_comptable", "comptable", "Comptables", "Ventes", "Les coupes et les shampoings rapportent plus (+1 % par point).", pctVal)
 }

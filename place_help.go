@@ -133,6 +133,9 @@ func placeHelp(id string) []string {
 			"Le client paie à la caisse selon le niveau de sa coupe, réussie ou non (un shampoing seul rapporte un peu). S'il a eu la coupe voulue et qu'elle est réussie, il laisse un pourboire au poste, que toi seul peux ramasser. Les enfants paient moins mais donnent plus.",
 			"Qui attend trop longtemps (sa barre de patience) repart sans rien payer, sans toucher aux étoiles.",
 			"Le salon n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
+			"Le robot de nettoyage (un par zone, sa base à droite des postes) nettoie les postes après chaque coupe : les coiffeurs n'ont plus à le faire.",
+			"Commandes, chacune son tour : la photo de classe (des élèves de l'école, chez les garçons et les filles) et le mariage (le marié et ses témoins chez les hommes, la mariée et ses demoiselles d'honneur chez les femmes). Leurs clients ont une bulle dorée ; chacun compte s'il a la coupe voulue, réussie. Ratée : une étoile de moins dans chaque zone (la photo de classe : la pénalité de l'école).",
+			"Points d'école : primaire pour la marche et les gestes des coiffeurs, les bacs, les postes et les robots ; collège pour les cadeaux des commandes ; lycée pour les fournisseurs, les pourboires et les ventes.",
 		}
 	case "patisserie":
 		return []string{

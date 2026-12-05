@@ -105,3 +105,69 @@ func TestSalonObjets(t *testing.T) {
 	}
 	t.Logf("%d clients, %d étoiles", paid, p.SalStars(0))
 }
+
+// TestSalonRobotCommande : le robot nettoie les postes (les coiffeurs ne nettoient plus) ; un
+// mariage (zone des hommes seule) arrive, ses clients sont coiffés et la commande est livrée.
+func TestSalonRobotCommande(t *testing.T) {
+	g := NewGame()
+	p := g.Place("salon")
+	p.Owned = true
+	buy := func(id string) {
+		u := p.unlock(id)
+		if u == nil || !p.Visible(u) {
+			t.Fatalf("%s : pas achetable", id)
+		}
+		p.complete(u)
+	}
+	for _, id := range []string{"bac_hommes_1", "bac_hommes_2", "poste_hommes_1", "poste_hommes_2", "poste_hommes_3", "robot_hommes"} {
+		buy(id)
+	}
+	for j := 1; j <= len(SalShelfItems(0)); j++ {
+		buy("etagere_hommes_" + itoa(j))
+	}
+	for c := 2; c <= 10; c++ {
+		g.Levels[p.key("coupe_hommes_"+itoa(c))] = 1
+	}
+	g.Levels[p.key(teamKey("hommes"))] = 6
+	// des objets tout de suite
+	for _, sh := range p.Salon.Zones[0].Shelves {
+		sh.Stock = sh.StockMax
+	}
+	o := g.salonOrder()
+	if o == nil || o.Who != WhoMariage {
+		t.Fatal("sans école ni zone d'enfants, la commande du salon est un mariage")
+	}
+	for _, l := range o.Lines {
+		if z, _ := SalCmdCut(l.Coupe); z != 0 {
+			t.Fatal("mariage sans la zone des femmes : seulement des hommes")
+		}
+	}
+	o.Gift = giftOf(o.Who)
+	g.Order = o
+	g.orderT = 1e9
+	cleaned := false
+	for i := 0; i < 30*60*40 && g.Order == o; i++ {
+		g.Step(1.0 / 30)
+		for _, w := range p.Salon.Zones[0].Staff {
+			if w.Task == 4 {
+				t.Fatal("un coiffeur nettoie alors que la zone a son robot")
+			}
+		}
+		if p.Salon.Zones[0].Robot.Cleaning {
+			cleaned = true
+		}
+	}
+	if !cleaned {
+		t.Fatal("le robot n'a jamais nettoyé")
+	}
+	if g.Order == o {
+		got, n := 0, 0
+		for _, l := range o.Lines {
+			got, n = got+l.Got, n+l.N
+		}
+		t.Fatalf("mariage pas livré en 40 minutes (%d/%d)", got, n)
+	}
+	if g.Levels[p.key("mariages")] != 1 {
+		t.Fatal("mariage pas compté")
+	}
+}

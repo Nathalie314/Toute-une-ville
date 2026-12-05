@@ -198,7 +198,12 @@ func (g *game) salZoneFloor(dst *ebiten.Image, p *sim.Place, z int, t float64) {
 
 // drawSalonStation : les postes, les bacs et les caisses sont dessinés avec leurs clients.
 func (g *game) drawSalonStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) bool {
-	return true
+	for _, pre := range []string{"mur_", "caisse_", "bac_", "poste_", "etagere_"} {
+		if strings.HasPrefix(s.ID, pre) {
+			return true
+		}
+	}
+	return false // (la zone du joueur : vestiaire, kiosque, commandes)
 }
 
 // salonDrawables : les meubles, les clients (et leurs parents), les coiffeurs, les bulles.
@@ -250,6 +255,16 @@ func (g *game) salonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 			seat := s.SeatAt()
 			ds = append(ds, drawable{x: seat.X, y: seat.Y - 4, fn: func() { drawSalStandChair(dst, s, th.accent, t) }})
 		}
+	}
+	// les robots de nettoyage et leur base
+	for z := range sim.SalZones {
+		if !p.SalZoneOpen(z) || !p.SalRobot(z) {
+			continue
+		}
+		d := sim.SalRobotDock(z)
+		ds = append(ds, drawable{x: d.X, y: d.Y - 30, fn: func() { drawSalDock(dst, d) }})
+		r := p.Salon.Zones[z].Robot
+		ds = append(ds, drawable{x: r.Pos.X, y: r.Pos.Y + 1, fn: func() { drawSalRobot(dst, r, t) }})
 	}
 	for z := range sim.SalZones {
 		z := z
@@ -491,6 +506,10 @@ func (g *game) drawSalBubble(dst *ebiten.Image, p *sim.Place, c *sim.SalClient, 
 	cut := sim.SalZones[c.Z].Cuts[c.Want].Name
 	known := p.SalKnows(c.Z, c.Want)
 	w := math.Max(150, textWidth(cut, 17, true)+44)
+	if c.Cmd > 0 { // un client de la commande (photo de classe, mariage) : un cadre doré et le cadeau
+		roundRect(dst, x-w/2-5, y-55, w+10, 58, 17, rgb(0xf1c40f))
+		drawGift(dst, x+w/2+2, y-50, 9)
+	}
 	roundRect(dst, x-w/2, y-50, w, 48, 14, rgba(0xffffff, 0.93))
 	polygon(dst, []V{{X: x - 10, Y: y - 3}, {X: x + 10, Y: y - 3}, {X: x, Y: y + 10}}, rgba(0xffffff, 0.93))
 	col := rgb(0x2b2b33)
@@ -543,4 +562,33 @@ func sayWrap(dst *ebiten.Image, s string, x, y, maxW, size float64, c color.Colo
 		tr.Seen(l)
 		say(dst, l, x, y0+float64(i)*size*1.1, size, true, 0, c)
 	}
+}
+
+// drawSalDock : la base de recharge du robot.
+func drawSalDock(dst *ebiten.Image, d V) {
+	roundRect(dst, d.X-34, d.Y-44, 68, 26, 8, rgb(0x4a4d55))
+	rect(dst, d.X-22, d.Y-38, 44, 6, rgb(0x2b2b33))
+	circle(dst, d.X+20, d.Y-31, 3, rgb(0x7ed957))
+	roundRect(dst, d.X-40, d.Y-20, 80, 14, 6, rgba(0x4a4d55, 0.5))
+}
+
+// drawSalRobot : le robot rond (ses brosses tournent quand il nettoie).
+func drawSalRobot(dst *ebiten.Image, r *sim.SalRobot, t float64) {
+	x, y := r.Pos.X, r.Pos.Y
+	ellipse(dst, x+3, y+6, 30, 12, rgba(0x000000, 0.2))
+	if r.Cleaning {
+		for k := 0; k < 3; k++ {
+			a := t*14 + float64(k)*2.1
+			line(dst, x-20, y+4, x-20+math.Cos(a)*12, y+4+math.Sin(a)*5, 2, rgb(0x8a8d93))
+			line(dst, x+20, y+4, x+20+math.Cos(-a)*12, y+4+math.Sin(-a)*5, 2, rgb(0x8a8d93))
+		}
+	}
+	ellipse(dst, x, y, 28, 14, rgb(0x2b2b33))
+	ellipse(dst, x, y-4, 26, 12, rgb(0x5a5e66))
+	ellipse(dst, x, y-5, 12, 6, rgb(0x3a3d44))
+	led := uint32(0x7ed957)
+	if r.Cleaning && int(t*4)%2 == 0 {
+		led = 0x4fc3f7
+	}
+	circle(dst, x+r.Face.X*16, y-4+r.Face.Y*6, 3, rgb(led))
 }
