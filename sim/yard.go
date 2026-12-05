@@ -113,3 +113,6 @@ func (p *Place) spot(id string) *Spot {
 	}
 	return nil
 }
+
+// Spot : la case au sol de cet identifiant (nil s'il n'y en a pas).
+func (p *Place) Spot(id string) *Spot { return p.spot(id) }

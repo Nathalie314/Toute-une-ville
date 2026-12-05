@@ -38,7 +38,7 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		{X: sim.ZooRingR, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
 		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooCourtL - sim.ZooRingL + 40, H: pw},
 		{X: sim.ZooCourtR - 40, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooCourtR + 40 + pw, H: pw},
-		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathB, W: pw, H: 1760 - 60 - sim.ZooPathB},
+		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathB, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathB},
 		{X: sim.ZooStoreX + 100, Y: sim.ZooPathB, W: sim.ZooStoreW - 200, H: sim.ZooLoadY + 40 - sim.ZooPathB},
 	}
 	for i, b := range bands {
@@ -57,9 +57,33 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			}
 		}
 	}
-	// la place de l'entrée et la cour de l'entrepôt
-	roundRect(dst, sim.ZooAvX-1100, 760, 2200, 1760-60-760, 40, rgb(0xcfbf9c))
-	roundRect(dst, sim.ZooAvX-1090, 770, 2180, 1760-80-760, 36, rgb(0xe8dcc0))
+	// les zones de restauration : de grandes places pavées (le passage les traverse)
+	for side := 0; side < 2; side++ {
+		c := sim.ZooCourtRect(side).Grow(60)
+		if vis(c) {
+			roundRect(dst, c.X, c.Y, c.W, c.H, 50, rgb(0xc9b48e))
+			roundRect(dst, c.X+12, c.Y+12, c.W-24, c.H-24, 44, rgb(0xeadfc4))
+			for y := c.Y + 70; y < c.Y+c.H-50; y += 140 {
+				for x := c.X + 70; x < c.X+c.W-50; x += 140 {
+					rect(dst, x-3, y-3, 6, 6, rgba(0xb8a682, 0.5))
+				}
+			}
+		}
+	}
+	// la place de l'entrée (les caisses), la grille, la route et le parking
+	pv := sim.ZooPlazaY
+	roundRect(dst, sim.ZooAvX-1500, pv, 3000, sim.RoadY-14-pv, 40, rgb(0xcfbf9c))
+	roundRect(dst, sim.ZooAvX-1490, pv+10, 2980, sim.RoadY-34-pv, 36, rgb(0xe8dcc0))
+	fy := sim.RoadY - 26.0
+	for x := math.Floor(math.Max(0, tl.X)/40) * 40; x < math.Min(sim.ZooW, br.X+40); x += 40 {
+		if math.Abs(x-sim.ZooAvX) < 1000 {
+			continue
+		}
+		line(dst, x, fy-40, x, fy, 3, rgb(0x4a5a3a))
+	}
+	line(dst, 0, fy-40, sim.ZooAvX-1000, fy-40, 4, rgb(0x4a5a3a))
+	line(dst, sim.ZooAvX+1000, fy-40, sim.ZooW, fy-40, 4, rgb(0x4a5a3a))
+	drawBigParking(dst, p, tl, br, sim.ZooBusBay)
 	roundRect(dst, sim.ZooStoreX-60, sim.ZooLoadY-180, sim.ZooStoreW+120, sim.ZooStoreY+sim.ZooStoreH+40-(sim.ZooLoadY-180), 30, rgb(0xb9b2a2))
 	// les enclos
 	for _, e := range p.Zoo.Encs {
@@ -231,7 +255,108 @@ func (g *game) zooDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl, 
 			}})
 		}
 	}
+	return g.zooVisitDrawables(dst, p, ds, in)
+}
+
+// zooVisitDrawables : les caisses, les zones de restauration (réserves, stands, tables) et les
+// visiteurs.
+func (g *game) zooVisitDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, in func(V, float64) bool) []drawable {
+	t := g.t
+	z := p.Zoo
+	for _, r := range z.Regs {
+		r := r
+		if !p.ParcRegOpen(r) || !in(r.Pos, 300) {
+			continue
+		}
+		ds = append(ds, drawable{x: r.Pos.X, y: r.Pos.Y + 30, fn: func() { drawParcBooth(dst, p, r) }})
+		if c := r.Cashier; c != nil {
+			ds = append(ds, drawable{x: c.Pos.X, y: c.Pos.Y, fn: func() { drawAgent(dst, p.ID, c, t) }})
+		}
+	}
+	for _, c := range z.Courts {
+		c := c
+		open := false
+		for _, s := range c.Stands {
+			open = open || s.Built()
+		}
+		rv := sim.ZooReserve(c.Side)
+		if in(rv.C(), 1200) {
+			ds = append(ds, drawable{x: rv.C().X, y: rv.Y + rv.H, fn: func() {
+				building(dst, rv, 0xd8c7a2, 0x9a5a3a)
+				for i := 0; i < 7; i++ {
+					x := rv.X + 40 + float64(i)*265
+					rect(dst, x+20, rv.Y+rv.H-110, 150, 100, rgb(0x6e6656))
+				}
+				sign(dst, rv.C().X, rv.Y+60, "Réserve")
+			}})
+		}
+		for k := 0; k < p.ZooTables(c.Side); k++ {
+			at := sim.ZooTableAt(c.Side, k)
+			if in(at, 200) {
+				ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { drawPicnicTable(dst, at) }})
+			}
+		}
+		for _, s := range c.Stands {
+			if a := s.Staff; a != nil && in(a.Pos, 200) {
+				ds = append(ds, drawable{x: a.Pos.X, y: a.Pos.Y, fn: func() { drawAgent(dst, "zoostand", a, t) }})
+			}
+		}
+		_ = open
+	}
+	for _, v := range z.Visitors {
+		v := v
+		if v.State == sim.VCarState() || v.State == sim.VGoneState() || !in(v.Pos, 150) {
+			continue
+		}
+		ds = append(ds, drawable{x: v.Pos.X, y: v.Pos.Y, fn: func() {
+			drawVisitor(dst, v)
+			if zv := v.Zoo; zv != nil && zv.Eating {
+				drawItem(dst, zv.It, v.Pos.X+18, v.Pos.Y-62, 12)
+				if zv.Standing { // debout, faute de place : il n'est pas content
+					say(dst, "…", v.Pos.X, v.Pos.Y-150, 22, true, 0, rgb(0xc0504d))
+				}
+			}
+		}})
+	}
 	return ds
+}
+
+// drawPicnicTable : une table de pique-nique et ses deux bancs.
+func drawPicnicTable(dst *ebiten.Image, at V) {
+	x, y := at.X, at.Y
+	ellipse(dst, x, y+40, 110, 22, rgba(0x000000, 0.15))
+	roundRect(dst, x-100, y-58, 200, 22, 6, rgb(0x8a5a33)) // banc du haut
+	roundRect(dst, x-100, y+40, 200, 22, 6, rgb(0x8a5a33)) // banc du bas
+	roundRect(dst, x-110, y-30, 220, 64, 8, rgb(0xb07a45))
+	for k := -2; k <= 2; k++ {
+		line(dst, x+float64(k)*44, y-28, x+float64(k)*44, y+32, 2, rgba(0x7a4a25, 0.6))
+	}
+}
+
+// drawZooStand : un stand de la zone de restauration (son produit, son stock).
+func drawZooStand(dst *ebiten.Image, s *sim.Station, sold bool) {
+	b := s.Body
+	ellipse(dst, b.C().X, b.Y+b.H, b.W*0.6, 16, rgba(0x000000, 0.2))
+	roundRect(dst, b.X, b.Y+30, b.W, b.H-30, 8, rgb(0xf3ead8)) // le comptoir
+	rect(dst, b.X, b.Y+b.H-24, b.W, 24, rgb(0x2f8a4a))         // le bas
+	for k := 0.0; k < b.W; k += 40 {                           // l'auvent rayé
+		c := rgb(0x2f8a4a)
+		if int(k/40)%2 == 1 {
+			c = rgb(0xffffff)
+		}
+		rect(dst, b.X+k, b.Y-10, math.Min(40, b.W-k), 40, c)
+	}
+	drawItem(dst, s.Item, b.C().X, b.Y+68, 24)
+	c := rgb(0x3a3a3a)
+	if s.Stock == 0 {
+		c = rgb(0xd9534f)
+	}
+	say(dst, itoa(s.Stock), b.C().X, b.Y+b.H-8, 15, true, 0, rgb(0xffffff))
+	_ = c
+	if s.Stock == 0 {
+		say(dst, "!", b.C().X, b.Y-40, 30, true, 0, rgb(0xd9534f))
+	}
+	_ = sold
 }
 
 // zooSignAt : le panneau d'un enclos (dans le coin, contre la clôture de l'allée).
@@ -252,6 +377,11 @@ func zooSignAt(ek *sim.ZooEncKind) V {
 func (g *game) drawZooStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) bool {
 	switch {
 	case strings.HasPrefix(s.ID, "cl_"):
+		return true
+	case strings.HasPrefix(s.ID, "zstand_"):
+		if s.Built {
+			drawZooStand(dst, s, false)
+		}
 		return true
 	case s.ID == "entrepot_zoo":
 		b := s.Body
@@ -888,6 +1018,39 @@ func (g *game) zooHint(p *sim.Place) (string, V, bool) {
 				return "Reste là : tu remplis l'auge.", V{}, false
 			}
 			return tr.F("Remplis les auges : arrête-toi devant une auge ({enclos}).", "enclos", tr.T(e.K.Name)), best.Out, true
+		}
+	}
+	// l'entrée : une file sans personne pour encaisser
+	for _, r := range z.Regs {
+		if p.ParcRegOpen(r) && !p.ParcRegManned(r) && len(r.Queue) > 0 {
+			if r.Zone().Has(pl.Pos) {
+				return "Reste là : tu encaisses les entrées.", V{}, false
+			}
+			return tr.F("Des visiteurs attendent à la caisse {n} : embauche une caissière, ou mets-toi derrière la cabine.", "n", itoa(r.N)), r.Zone().C(), true
+		}
+	}
+	// il porte un produit d'un stand : vers son stand
+	for _, c := range z.Courts {
+		for _, st := range c.Stands {
+			if st.Built() && pl.Count(st.It) > 0 && st.St.Stock < st.St.StockMax {
+				if st.St.Zone.Has(pl.Pos) {
+					return "Reste là : tu remplis le stand.", V{}, false
+				}
+				return tr.F("Remplis le stand « {nom} » : arrête-toi devant lui.", "nom", tr.T(sim.Items[st.It].Name)), st.St.Zone.C(), true
+			}
+		}
+	}
+	if z.Refused > 0 && p.ParcParkTotal() < sim.ParcParkMax && p.ParcParkTotal()-p.ParkUsedParc() <= 2 {
+		if sp := p.Spot("parking"); sp != nil {
+			return "Le parking est plein : des visiteurs repartent ! Agrandis-le (case sur la place de l'entrée, à droite).", sp.Zone.C(), true
+		}
+	}
+	// un stand vide, sans employé
+	for _, c := range z.Courts {
+		for _, st := range c.Stands {
+			if st.Built() && st.St.Stock == 0 && st.Staff == nil && st.Pal.Pile > 0 {
+				return tr.F("Le stand « {nom} » est vide : prends-en à la réserve, ou embauche son employé.", "nom", tr.T(sim.Items[st.It].Name)), st.Pal.Zone.C(), true
+			}
 		}
 	}
 	// des auges vides

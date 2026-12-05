@@ -29,18 +29,22 @@ import (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	ZooW      = 14000.0
+	ZooW      = 19200.0
 	ZooTop    = -6500.0
 	ZooPathW  = 400.0
 	ZooRingL  = 2400.0  // allée de gauche (bord gauche)
-	ZooRingR  = 11200.0 // allée de droite (bord gauche)
+	ZooRingR  = 16400.0 // allée de droite (bord gauche)
 	ZooPathT  = -4300.0 // allée du haut (bord haut)
 	ZooPathB  = -100.0  // allée du bas (bord haut)
 	ZooPassY  = -2200.0 // les passages vers le centre (bord haut)
-	ZooCourtL = 5900.0  // le centre (restauration)
-	ZooCourtR = 8100.0
-	ZooAvX    = 7000.0 // l'avenue de l'entrée (milieu)
-	ZooMargin = 200.0  // entre la clôture et l'allée (le chemin des soigneurs)
+	ZooCourtL = 8500.0  // le centre (les futurs bâtiments uniques)
+	ZooCourtR = 10700.0
+	ZooAvX    = 9600.0 // l'avenue de l'entrée (milieu)
+	// les deux zones de restauration (entre le grand tour et les enclos du milieu)
+	ZooFoodLX = 3000.0
+	ZooFoodRX = 13800.0
+	ZooFoodW  = 2400.0
+	ZooMargin = 200.0 // entre la clôture et l'allée (le chemin des soigneurs)
 	// l'entrepôt (en bas à gauche, sous l'allée)
 	ZooStoreX = 400.0
 	ZooStoreY = 680.0
@@ -104,11 +108,14 @@ var ZooSpecs []ZooSpecies
 
 // ZooEncs : les enclos, du moins cher au plus cher.
 var ZooEncs = func() []*ZooEncKind {
-	top := func(i int) Rect { return Rect{200 + float64(i)*2296, -6300, 2120, 1800} }
+	top := func(i int) Rect { return Rect{200 + float64(i)*3200, -6300, 2600, 1800} }
 	left := func(i int) Rect { return Rect{200, -3700 + float64(i)*1800, 2000, 1600} }
-	right := func(i int) Rect { return Rect{11800, -3700 + float64(i)*1800, 2000, 1600} }
-	inL := func(i int) Rect { return Rect{3000, -3700 + float64(i)*2000, 2700, 1500} }
-	inR := func(i int) Rect { return Rect{8300, -3700 + float64(i)*2000, 2700, 1500} }
+	right := func(i int) Rect { return Rect{17000, -3700 + float64(i)*1800, 2000, 1600} }
+	inL := func(i int) Rect { return Rect{5600, -3700 + float64(i)*2000, 2700, 1500} }
+	inR := func(i int) Rect { return Rect{10900, -3700 + float64(i)*2000, 2700, 1500} }
+	// (enclos du milieu : leur allée est en haut pour la première rangée, en bas pour la seconde ;
+	// sur les côtés, ce sont les zones de restauration)
+	inF := func(i int) int { return []int{0, 2}[i] }
 	type sp struct {
 		id, name  string
 		size, spd float64
@@ -122,11 +129,11 @@ var ZooEncs = func() []*ZooEncKind {
 		sps             []sp
 	}
 	defs := []ek{
-		{"savane", "Savane des herbivores", "savane", ZooHerb, inL(1), 3, []sp{
+		{"savane", "Savane des herbivores", "savane", ZooHerb, inL(1), inF(1), []sp{
 			{"zebre", "Zèbre", 1, 70, false, false}, {"antilope", "Antilope", 0.85, 85, true, false},
 			{"girafe", "Girafe", 1.5, 55, false, false}, {"elephant", "Éléphant", 1.8, 40, true, false},
 			{"rhinoceros", "Rhinocéros", 1.4, 45, false, false}}},
-		{"savane_c", "Savane des carnivores", "savane", ZooCarn, inL(0), 3, []sp{{"lion", "Lion", 1.1, 60, true, false}}},
+		{"savane_c", "Savane des carnivores", "savane", ZooCarn, inL(0), inF(0), []sp{{"lion", "Lion", 1.1, 60, true, false}}},
 		{"prairie", "Prairie des herbivores", "prairie", ZooHerb, left(0), 1, []sp{
 			{"bison", "Bison", 1.3, 50, false, false}, {"cerf", "Cerf", 1, 75, true, false},
 			{"przewalski", "Cheval de Przewalski", 1.05, 80, false, false}}},
@@ -147,8 +154,8 @@ var ZooEncs = func() []*ZooEncKind {
 			{"tapir", "Tapir", 0.95, 50, false, false}, {"capybara", "Capybara", 0.65, 50, false, false},
 			{"paresseux", "Paresseux", 0.6, 12, false, false}}},
 		{"amazonie_c", "Forêt amazonienne des carnivores", "amazonie", ZooCarn, right(1), 3, []sp{{"panthere_noire", "Panthère noire", 0.95, 70, false, false}}},
-		{"dauphins", "Bassin des dauphins", "eau", ZooFish, inR(1), 1, []sp{{"dauphin", "Dauphin", 1.1, 110, false, true}}},
-		{"orques", "Bassin des orques", "eau", ZooFish, inR(0), 1, []sp{{"orque", "Orque", 1.7, 90, true, true}}},
+		{"dauphins", "Bassin des dauphins", "eau", ZooFish, inR(1), inF(1), []sp{{"dauphin", "Dauphin", 1.1, 110, false, true}}},
+		{"orques", "Bassin des orques", "eau", ZooFish, inR(0), inF(0), []sp{{"orque", "Orque", 1.7, 90, true, true}}},
 	}
 	var es []*ZooEncKind
 	cost := 400000.0
@@ -270,6 +277,17 @@ type Zoo struct {
 	Born   int            // bébés nés (badges, statistiques)
 	Dead   int            // morts (de vieillesse ou de faim)
 	Bought map[string]int // achats déjà transformés en animaux (clé : espèce ; « enc_ » + enclos : le couple offert)
+	// les visiteurs (étape 2)
+	Regs     []*ParcReg
+	Visitors []*Visitor
+	Courts   [2]*ZooCourt
+	Bays     []*PSpot // les aires des autocars
+	Buses    int      // autocars arrivés
+	Refused  int      // voitures reparties faute de place
+	Sales    int      // articles vendus aux stands
+	cars     map[*Vehicle]int
+	byID     map[int]*ZooAnimal
+	encOf    map[int]*ZooEnc
 }
 
 // ---------------------------------------------------------------- création
@@ -358,6 +376,7 @@ func newZoo(g *Game) *Place {
 		Done: func(l int) string {
 			return tr.F("Entrepôt agrandi : {n} par palette !", "n", itoa(PalletMax("zoo", l)))
 		}})
+	p.newZooVisits()
 	p.setupYard(-620)
 	p.Start = V{p.Yard.X + p.Yard.W/2, 450}
 	return p
@@ -510,6 +529,9 @@ func (p *Place) zooSpotMax(sp *Spot, u *Upgrade) *Upgrade {
 
 // zooNeeds : le zoo prend-il ce produit en camion (un enclos ouvert le mange) ?
 func (p *Place) zooNeeds(it Item) bool {
+	if p.zooCourtNeeds(it) {
+		return true // (une zone de restauration : son stand est ouvert)
+	}
 	for _, e := range p.Zoo.Encs {
 		if !p.ZooEncOpen(e) {
 			continue
@@ -568,6 +590,7 @@ func (p *Place) stepZoo(dt float64, active bool) {
 			p.zooKeeperStep(e, kp, dt)
 		}
 	}
+	p.stepZooVisits(dt)
 }
 
 // zooBuy : les achats (cases des espèces, enclos) deviennent des animaux.
@@ -1059,7 +1082,7 @@ var zooNodes = []V{
 	{300, zooBotC}, {ZooStoreX + ZooStoreW/2, zooBotC}, {zooLeftC, zooBotC}, {ZooAvX, zooBotC}, {zooRgtC, zooBotC}, {ZooW - 300, zooBotC}, // 5-10 : l'allée du bas
 	{zooLeftC, zooPassC}, {ZooAvX, zooPassC}, {zooRgtC, zooPassC}, // 11-13 : les passages et le centre
 	{ZooStoreX + ZooStoreW/2, ZooLoadY - 60}, // 14 : devant l'entrepôt
-	{ZooAvX, roadY - 120},                    // 15 : en bas de l'avenue (l'entrée)
+	{ZooAvX, ZooRegY - 150},                  // 15 : en bas de l'avenue (au-dessus des caisses)
 }
 
 var zooEdges = [][2]int{
@@ -1172,6 +1195,8 @@ type ZooSave struct {
 	Achats  map[string]int   `json:",omitempty"`
 	Nes     int              `json:",omitempty"`
 	Morts   int              `json:",omitempty"`
+	// Visiteurs : ceux qui étaient en visite (le zoo est en pause jeu fermé)
+	Visiteurs []ZooVisitorSave `json:",omitempty"`
 }
 
 type ZooAnimalSave struct {
@@ -1183,7 +1208,7 @@ type ZooAnimalSave struct {
 
 func (p *Place) zooSave() *ZooSave {
 	z := p.Zoo
-	s := &ZooSave{Auges: map[string][]int{}, Achats: map[string]int{}, Nes: z.Born, Morts: z.Dead}
+	s := &ZooSave{Auges: map[string][]int{}, Achats: map[string]int{}, Nes: z.Born, Morts: z.Dead, Visiteurs: p.zooSaveVisitors()}
 	for k, v := range z.Bought {
 		s.Achats[k] = v
 	}
@@ -1240,6 +1265,7 @@ func (p *Place) zooRestore(s *ZooSave) {
 			}
 		}
 	}
+	p.zooRestoreVisitors(s.Visiteurs)
 }
 
 // ZooShowcase : un zoo tout équipé (captures d'écran, développement) : tous les enclos, des
@@ -1268,9 +1294,43 @@ func (g *Game) ZooShowcase() {
 			t.Food = 3 + int(p.rand()*7)
 		}
 	}
+	// l'entrée et les zones de restauration
+	for n := 2; n <= 5; n++ {
+		if u := p.unlock("caisse" + itoa(n)); u != nil && !u.Done {
+			p.complete(u)
+		}
+	}
+	for n := 1; n <= 3; n++ {
+		g.Levels[p.key("caissiere"+itoa(n))] = 1
+	}
+	g.Levels[p.key("parking")] = 12
+	for _, c := range p.Zoo.Courts {
+		g.Levels[p.key("tables_"+itoa(c.Side))] = 7
+		for i, st := range c.Stands {
+			if u := p.unlock(st.St.ID); u != nil && !u.Done {
+				p.complete(u)
+			}
+			st.St.Stock = 4 + (i*7)%15
+			if i%3 != 2 {
+				g.Levels[p.key("employe_"+itoa(int(st.It)))] = 1
+			}
+		}
+	}
+	p.applyCaps()
 	for _, s := range p.Stations {
 		if s.Kind == Pallet {
 			s.Pile = s.PileMax / 2
 		}
 	}
+	// des visiteurs déjà dans les allées
+	var vs []ZooVisitorSave
+	for i := 0; i < 160; i++ {
+		q, _ := zooProject(V{300 + p.rand()*(ZooW-600), ZooPathT + p.rand()*(ZooPathB-ZooPathT+400)})
+		seen := int(p.rand() * 6)
+		if i%3 == 0 {
+			seen = zooHungryN
+		}
+		vs = append(vs, ZooVisitorSave{Car: i / 3, Look: 5000 + i*7919, Left: 20 + i%40, Seen: seen, Pos: q.Add(V{p.rand()*120 - 60, p.rand()*120 - 60})})
+	}
+	p.zooRestoreVisitors(vs)
 }

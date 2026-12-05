@@ -128,6 +128,11 @@ func placeHelp(id string) []string {
 			"Chaque animal mange une fois par minute, à une auge libre (un seul animal à la fois). Un bébé devient adulte après 10 repas. Après 50 repas, la jauge de joie d'un adulte est pleine : deux adultes joyeux de même espèce et de sexe opposé qui se croisent font un bébé.",
 			"Si toutes les auges de l'enclos sont vides, l'animal manque son repas et perd 5 minutes de vie (il vit 4 heures). Le zoo se met en pause quand tu ne joues pas.",
 			"Les soigneurs (pas plus que d'auges dans leur enclos) vont à l'entrepôt en voiturette électrique, chargent la nourriture et remplissent les auges. Toi, tu roules en voiturette de golf : prends de la nourriture à l'entrepôt et approche-toi d'une auge pour la remplir.",
+			"Les visiteurs : il en vient autant qu'il y a d'animaux, en voiture (le parking s'agrandit) ou en autocar. Ils paient l'entrée aux caisses (une caissière, ou toi derrière la cabine) ; son prix monte avec le nombre d'enclos, d'espèces et d'animaux.",
+			"Un visiteur note les animaux présents à son arrivée et va voir le plus proche, puis le suivant… Il repart quand il les a tous vus (sauf ceux qui sont morts entre-temps).",
+			"Tous les 10 animaux, il a faim ou soif : il va à la zone de restauration la plus proche (une à gauche, une à droite, jamais le même produit dans les deux), achète un article (payé tout de suite) et s'assoit à une table de pique-nique. Sans place, il mange debout, mécontent, et saute les 5 animaux suivants.",
+			"Chaque stand vend un produit : pains et viennoiseries (la boulangerie), laits (la ferme), café et thé (la ferme exotique), jus (le domaine). Les camions livrent sa palette, à la réserve de la zone ; son employé (ou toi) remplit le stand.",
+			"Les voleurs peuvent vider les caisses du zoo. Les incendies, non : un zoo, ça ne brûle pas.",
 		}
 	case "salon":
 		return []string{

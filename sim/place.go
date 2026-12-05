@@ -472,6 +472,7 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Zoo != nil {
 		p.stepZoo(dt, active)
+		return
 	}
 	if p.Salon != nil {
 		p.stepSalon(dt, active)

@@ -276,6 +276,7 @@ type Visitor struct {
 	shopped   uint32  // stands déjà passés
 	Holding   int     // ce qu'il a acheté (1 + rang du stand ; 0 : rien)
 	HoldT     float64 // combien de temps il le garde encore
+	Zoo       *ZooVis // au zoo : sa visite
 }
 
 // OnTrott : il roule en trottinette en ce moment (pas dans une file).
@@ -477,7 +478,7 @@ func (p *Place) ParcTrottTotal() int { return min(ParcTrottMax, 10*p.g.Levels[p.
 // ParcAccessX, ParcExitX : les routes d'accès (à gauche) et de sortie (à droite)
 // du parking ; elles s'écartent quand le parking grandit.
 func (p *Place) ParcAccessX() float64 {
-	x := ParcAvX
+	x := p.Gate.X // (le parc, et le zoo : leur avenue)
 	for _, s := range p.Parks[:p.ParcParkTotal()] {
 		x = math.Min(x, s.Pos.X)
 	}
@@ -485,7 +486,7 @@ func (p *Place) ParcAccessX() float64 {
 }
 
 func (p *Place) ParcExitX() float64 {
-	x := ParcAvX
+	x := p.Gate.X
 	for _, s := range p.Parks[:p.ParcParkTotal()] {
 		x = math.Max(x, s.Pos.X)
 	}

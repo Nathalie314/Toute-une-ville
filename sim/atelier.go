@@ -58,7 +58,8 @@ var bakerySpec = workshopSpec{
 	},
 	staff: "Boulangers", cashCost: 3000, staffCosts: []float64{4000, 10000, 25000, 60000, 150000, 350000, 800000}, upBase: 5000, // (un boulanger par machine)
 	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, // (quai juste à droite des pains au chocolat)
-	shelfStep: 280, // (vitrines écartées : un lieu aéré)
+	docks:     []string{"super", "zoo"}, // (les pains et viennoiseries des stands du zoo)
+	shelfStep: 280,                      // (vitrines écartées : un lieu aéré)
 }
 
 // cremerieSpec : la crèmerie, avec les trois laits de la ferme. Le beurre se

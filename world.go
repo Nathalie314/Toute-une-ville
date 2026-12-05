@@ -1167,7 +1167,12 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	if place == "salon" {
 		return salonLook(n)
 	}
-	if place == "zoo" { // les soigneurs : chemise kaki, bermuda, chapeau de brousse
+	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
+		lk := lookFrom(n)
+		lk.shirt, lk.apron = 0x2f8a4a, 0xf4f1e8
+		return lk
+	}
+	if place == "zoo" && kind != sim.CashierAgent { // les soigneurs : chemise kaki, bermuda, chapeau de brousse
 		lk := lookFrom(n)
 		lk.shirt, lk.pants, lk.hat, lk.hatC, lk.boots = 0x9a8a5a, 0x6e6440, 1, 0xc9b27a, 0x4a3a28
 		return lk

@@ -148,3 +148,73 @@ func TestZooRoute(t *testing.T) {
 		}
 	}
 }
+
+// TestZooVisiteurs : des visiteurs arrivent en voiture, paient l'entrée, vont voir les animaux,
+// mangent à un stand (assis s'il y a une table), puis repartent quand ils ont tout vu.
+func TestZooVisiteurs(t *testing.T) {
+	g := NewGame()
+	p := g.Place("zoo")
+	p.Owned = true
+	g.Money = 0
+	p.complete(p.unlock("enclos_savane"))
+	g.Levels[p.key("animal_zebre")] = 6
+	g.Levels[p.key("animal_antilope")] = 8
+	g.Levels[p.key("caissiere1")] = 1
+	g.Levels[p.key("parking")] = 5
+	pain := p.unlock("zstand_" + itoa(int(Pain)))
+	p.complete(pain)
+	g.Levels[p.key("employe_"+itoa(int(Pain)))] = 1
+	g.Levels[p.key("tables_0")] = 1
+	p.Station("zpal_" + itoa(int(Pain))).Pile = 100
+	if !p.zooNeeds(Pain) || p.zooNeeds(PainMie) {
+		t.Fatal("le camion de la boulangerie : le pain du stand ouvert seulement")
+	}
+	z := p.Zoo
+	maxIn, ate, sat := 0, 0, 0
+	for i := 0; i < 30*60*10; i++ {
+		g.Step(1.0 / 30)
+		in := 0
+		for _, v := range z.Visitors {
+			if v.State >= vzWalk {
+				in++
+			}
+			if v.State == vzEat {
+				if v.Zoo.Standing {
+					ate++
+				} else {
+					sat++
+				}
+			}
+		}
+		maxIn = max(maxIn, in)
+	}
+	if maxIn == 0 || g.Money <= 0 {
+		t.Fatalf("personne n'est entré (argent %.0f)", g.Money)
+	}
+	if z.Sales == 0 || sat == 0 {
+		t.Fatalf("personne n'a mangé assis (ventes %d, debout %d, assis %d)", z.Sales, ate, sat)
+	}
+	if p.Served == 0 {
+		t.Fatal("personne n'est reparti")
+	}
+	if len(z.Visitors) > p.ZooTarget()+4 {
+		t.Fatalf("%d visiteurs pour %d animaux", len(z.Visitors), p.ZooTarget())
+	}
+	// sauvegarde : les visiteurs en visite reviennent
+	b, _ := json.Marshal(g.Snapshot(0))
+	var s Save
+	if err := json.Unmarshal(b, &s); err != nil {
+		t.Fatal(err)
+	}
+	g2 := NewGame()
+	g2.Restore(&s, 0)
+	n := 0
+	for _, v := range z.Visitors {
+		if v.State >= vzWalk {
+			n++
+		}
+	}
+	if got := len(g2.Place("zoo").Zoo.Visitors); got != n {
+		t.Fatalf("après la sauvegarde : %d visiteurs au lieu de %d", got, n)
+	}
+}

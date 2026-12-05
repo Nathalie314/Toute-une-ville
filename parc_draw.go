@@ -39,58 +39,7 @@ func (g *game) parcGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	line(dst, 0, fy-40, sim.ParcAvX-1000, fy-40, 4, rgb(0x4a5a3a))
 	line(dst, sim.ParcAvX+1000, fy-40, sim.ParcW, fy-40, 4, rgb(0x4a5a3a))
-	// la route et le passage piéton
-	road(dst, tl, br, parcRoadY)
-	gx := sim.ParcAvX
-	rect(dst, gx-76, parcRoadY+4, 152, 142, rgb(0x6b6f74))
-	for y := parcRoadY + 12.0; y < parcRoadY+140; y += 26 {
-		rect(dst, gx-70, y, 140, 14, rgb(0xf2f2e6))
-	}
-	// le parking : de l'herbe au départ ; chaque agrandissement goudronne ses places
-	// (et l'allée qui y mène). Les routes d'accès et de sortie descendent jusqu'à
-	// la dernière allée utilisée.
-	asph, edge := rgb(0x5f6368), rgb(0x9a9a92)
-	rect(dst, tl.X-10, parcRoadY+162, br.X-tl.X+20, 13, rgb(0xc9c3b8))
-	total := p.ParcParkTotal()
-	deep := 0.0
-	aisleOn := map[float64]bool{}
-	for _, s := range p.Parks[:total] {
-		aisleOn[s.Aisle] = true
-		deep = math.Max(deep, s.Aisle)
-	}
-	ax0, ax1 := p.ParcAccessX()-50, p.ParcExitX()-50 // routes d'accès (gauche) et de sortie (droite)
-	for _, x := range []float64{ax0, ax1} {
-		rect(dst, x-6, parcRoadY+150, 112, deep+60-parcRoadY-150, edge)
-		rect(dst, x, parcRoadY+150, 100, deep+55-parcRoadY-150, asph)
-	}
-	for a := range aisleOn {
-		rect(dst, ax0, a-62, ax1+100-ax0, 124, edge)
-		rect(dst, ax0, a-55, ax1+100-ax0, 110, asph)
-		for x := math.Floor(math.Max(ax0, tl.X)/120) * 120; x < math.Min(ax1, br.X); x += 120 {
-			rect(dst, x, a-3, 50, 6, rgba(0xffffff, 0.5))
-		}
-	}
-	for _, s := range p.Parks[:total] {
-		if s.Pos.X < tl.X-60 || s.Pos.X > br.X+60 {
-			continue
-		}
-		t := s.Pos.Y - 58
-		rect(dst, s.Pos.X-44, t, 88, 116, asph)
-		line(dst, s.Pos.X-42, t+4, s.Pos.X-42, t+112, 3, rgba(0xffffff, 0.85))
-		line(dst, s.Pos.X+42, t+4, s.Pos.X+42, t+112, 3, rgba(0xffffff, 0.85))
-	}
-	// le parking des autocars : une contre-allée le long de la route, ses aires peintes
-	b0, bn := sim.ParcBusBay(0), sim.ParcBusBay(sim.ParcBusN-1)
-	bx0, bx1 := b0.X-sim.ParcBusLen/2-460, bn.X+sim.ParcBusLen/2+480
-	rect(dst, bx0-6, parcRoadY+150, bx1-bx0+12, sim.ParcBusY+70-parcRoadY-150, edge)
-	rect(dst, bx0, parcRoadY+150, bx1-bx0, sim.ParcBusY+64-parcRoadY-150, asph)
-	for i := 0; i < sim.ParcBusN; i++ {
-		c := sim.ParcBusBay(i)
-		strokeRect(dst, c.X-sim.ParcBusLen/2-20, c.Y-140, sim.ParcBusLen+40, 190, 4, rgba(0xffffff, 0.85))
-		say(dst, "BUS", c.X, c.Y-40, 40, true, 0, rgba(0xffffff, 0.35))
-	}
-	roundRect(dst, bx0+20, sim.ParcBusY+80, 260, 40, 10, rgb(0x2b6cd6))
-	say(dst, "Parking des autocars", bx0+150, sim.ParcBusY+100, 16, true, 0, rgb(0xffffff))
+	drawBigParking(dst, p, tl, br, sim.ParcBusBay)
 	// les terrains des attractions
 	for _, r := range p.Parc.Rides {
 		g.drawRidePlot(dst, p, r)
@@ -385,4 +334,61 @@ func pathLen(pts []V) float64 {
 		t += pts[i].Dist(pts[(i+1)%len(pts)])
 	}
 	return t
+}
+
+// drawBigParking : la route, le passage piéton, le grand parking (il se goudronne en grandissant)
+// et l'aire des autocars (le parc d'attractions et le zoo).
+func drawBigParking(dst *ebiten.Image, p *sim.Place, tl, br V, bay func(int) V) {
+	// la route et le passage piéton
+	road(dst, tl, br, parcRoadY)
+	gx := p.Gate.X
+	rect(dst, gx-76, parcRoadY+4, 152, 142, rgb(0x6b6f74))
+	for y := parcRoadY + 12.0; y < parcRoadY+140; y += 26 {
+		rect(dst, gx-70, y, 140, 14, rgb(0xf2f2e6))
+	}
+	// le parking : de l'herbe au départ ; chaque agrandissement goudronne ses places
+	// (et l'allée qui y mène). Les routes d'accès et de sortie descendent jusqu'à
+	// la dernière allée utilisée.
+	asph, edge := rgb(0x5f6368), rgb(0x9a9a92)
+	rect(dst, tl.X-10, parcRoadY+162, br.X-tl.X+20, 13, rgb(0xc9c3b8))
+	total := p.ParcParkTotal()
+	deep := 0.0
+	aisleOn := map[float64]bool{}
+	for _, s := range p.Parks[:total] {
+		aisleOn[s.Aisle] = true
+		deep = math.Max(deep, s.Aisle)
+	}
+	ax0, ax1 := p.ParcAccessX()-50, p.ParcExitX()-50 // routes d'accès (gauche) et de sortie (droite)
+	for _, x := range []float64{ax0, ax1} {
+		rect(dst, x-6, parcRoadY+150, 112, deep+60-parcRoadY-150, edge)
+		rect(dst, x, parcRoadY+150, 100, deep+55-parcRoadY-150, asph)
+	}
+	for a := range aisleOn {
+		rect(dst, ax0, a-62, ax1+100-ax0, 124, edge)
+		rect(dst, ax0, a-55, ax1+100-ax0, 110, asph)
+		for x := math.Floor(math.Max(ax0, tl.X)/120) * 120; x < math.Min(ax1, br.X); x += 120 {
+			rect(dst, x, a-3, 50, 6, rgba(0xffffff, 0.5))
+		}
+	}
+	for _, s := range p.Parks[:total] {
+		if s.Pos.X < tl.X-60 || s.Pos.X > br.X+60 {
+			continue
+		}
+		t := s.Pos.Y - 58
+		rect(dst, s.Pos.X-44, t, 88, 116, asph)
+		line(dst, s.Pos.X-42, t+4, s.Pos.X-42, t+112, 3, rgba(0xffffff, 0.85))
+		line(dst, s.Pos.X+42, t+4, s.Pos.X+42, t+112, 3, rgba(0xffffff, 0.85))
+	}
+	// le parking des autocars : une contre-allée le long de la route, ses aires peintes
+	b0, bn := bay(0), bay(sim.ParcBusN-1)
+	bx0, bx1 := b0.X-sim.ParcBusLen/2-460, bn.X+sim.ParcBusLen/2+480
+	rect(dst, bx0-6, parcRoadY+150, bx1-bx0+12, sim.ParcBusY+70-parcRoadY-150, edge)
+	rect(dst, bx0, parcRoadY+150, bx1-bx0, sim.ParcBusY+64-parcRoadY-150, asph)
+	for i := 0; i < sim.ParcBusN; i++ {
+		c := bay(i)
+		strokeRect(dst, c.X-sim.ParcBusLen/2-20, c.Y-140, sim.ParcBusLen+40, 190, 4, rgba(0xffffff, 0.85))
+		say(dst, "BUS", c.X, c.Y-40, 40, true, 0, rgba(0xffffff, 0.35))
+	}
+	roundRect(dst, bx0+20, sim.ParcBusY+80, 260, 40, 10, rgb(0x2b6cd6))
+	say(dst, "Parking des autocars", bx0+150, sim.ParcBusY+100, 16, true, 0, rgb(0xffffff))
 }
