@@ -2538,3 +2538,46 @@ func truckRX(cx, a, w float64) float64 {
 	}
 	return cx + a
 }
+
+// drawSeatedTop : un client assis à table, vu de dessus (les épaules, la tête, les bras posés
+// sur la table) ; d : la direction de la table (vecteur unitaire).
+func drawSeatedTop(dst *ebiten.Image, s, d V, lk look) {
+	n := V{X: -d.Y, Y: d.X}
+	sh := s.Sub(d.Mul(4))
+	// les bras, des épaules vers la table, les mains sur le bord
+	for _, k := range []float64{-1, 1} {
+		a := sh.Add(n.Mul(k * 19))
+		h := a.Add(d.Mul(34)).Sub(n.Mul(k * 4))
+		line(dst, a.X, a.Y, h.X, h.Y, 10, shade(lk.shirt, 0.85))
+		circle(dst, h.X, h.Y, 6, rgb(lk.skin))
+	}
+	// les épaules (une ellipse dans le sens de la table)
+	pts := make([]V, 0, 24)
+	for i := 0; i < 24; i++ {
+		a := float64(i) / 24 * 2 * math.Pi
+		pts = append(pts, sh.Add(n.Mul(24*math.Cos(a))).Add(d.Mul(13*math.Sin(a))))
+	}
+	polygon(dst, pts, rgb(lk.shirt))
+	// la tête : le visage (un croissant de peau côté table), les cheveux par-dessus
+	hd := sh.Add(d.Mul(2))
+	circle(dst, hd.X, hd.Y, 14, rgb(lk.skin))
+	hr := 12.5
+	if lk.long || lk.woman {
+		hr = 14
+		bk := hd.Sub(d.Mul(9))
+		circle(dst, bk.X, bk.Y, 13, rgb(lk.hair)) // (les cheveux longs sur le dos)
+	}
+	hc := hd.Sub(d.Mul(4))
+	circle(dst, hc.X, hc.Y, hr, rgb(lk.hair))
+	hl := hc.Sub(n.Mul(4)).Sub(d.Mul(3))
+	circle(dst, hl.X, hl.Y, 4, rgba(0xffffff, 0.18)) // (un reflet)
+	switch lk.hat {
+	case 1:
+		circle(dst, hd.X, hd.Y, 21, rgb(0xe8c96a))
+		circle(dst, hd.X, hd.Y, 12, rgb(0xd9b552))
+	case 2:
+		circle(dst, hc.X, hc.Y, 13, rgb(lk.hatC))
+		v := hd.Add(d.Mul(12))
+		circle(dst, v.X, v.Y, 8, shade(lk.hatC, 0.8))
+	}
+}

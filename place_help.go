@@ -132,6 +132,10 @@ func placeHelp(id string) []string {
 			"Un visiteur note les animaux présents à son arrivée et va voir le plus proche, puis le suivant… Il repart quand il les a tous vus (sauf ceux qui sont morts entre-temps).",
 			"Tous les 10 animaux, il a faim ou soif : il va à la zone de restauration la plus proche (une à gauche, une à droite, jamais le même produit dans les deux), achète un article (payé tout de suite) et s'assoit à une table de pique-nique. Sans place, il mange debout, mécontent, et saute les 5 animaux suivants.",
 			"Chaque stand vend un produit : pains et viennoiseries (la boulangerie), laits (la ferme), café et thé (la ferme exotique), jus (le domaine). Les camions livrent sa palette, à la réserve de la zone ; son employé (ou toi) remplit le stand.",
+			"Aux quatre coins du grand tour, des stands de crêpes, de pizzas, de glaces et de pâtisseries : plus chers, mais tout près. Ils ont toujours à manger. Un visiteur affamé y va s'il est plus près que la zone de restauration, et repart en mangeant, sans s'asseoir.",
+			"Au centre, 12 bâtiments uniques (grotte aux chauves-souris, insectarium, musée des fossiles…), chers, achetés l'un après l'autre : chacun fait venir 10 visiteurs de plus, qui y entrent un moment pendant leur visite.",
+			"Le zoo ne reçoit pas de commandes, il en passe : du foin à la ferme, des carcasses à l'élevage, des sardines au port (livrées, la joie des animaux de ce régime monte), ou de quoi nourrir ses visiteurs (livrée, un autocar de visiteurs arrive ; deux en express). Ratée : les stands correspondants ferment 5 minutes, ou les animaux perdent un peu de joie.",
+			"Points d'école : primaire pour la faim apaisée (un enclos chacun), la sélection génétique, les soigneurs, les voiturettes et les caisses ; collège pour les stands et la réclame ; lycée pour les gains.",
 			"Les voleurs peuvent vider les caisses du zoo. Les incendies, non : un zoo, ça ne brûle pas.",
 		}
 	case "salon":

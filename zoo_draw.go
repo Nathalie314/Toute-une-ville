@@ -305,11 +305,25 @@ func (g *game) zooVisitDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable,
 	}
 	for _, v := range z.Visitors {
 		v := v
-		if v.State == sim.VCarState() || v.State == sim.VGoneState() || !in(v.Pos, 150) {
+		if v.State == sim.VCarState() || v.State == sim.VGoneState() || !in(v.Pos, 150) || (v.Zoo != nil && v.Zoo.Inside) {
+			continue // (dans un bâtiment unique : on ne le voit pas)
+		}
+		if t, ok := v.ZooAtTable(); ok { // assis à une table : vu de dessus, son plat devant lui
+			d := V{Y: math.Copysign(1, t.Y-v.Pos.Y)}
+			zv := v.Zoo
+			ds = append(ds, drawable{x: v.Pos.X, y: math.Max(v.Pos.Y, t.Y+1), fn: func() {
+				pl := v.Pos.Add(d.Mul(46))
+				ellipse(dst, pl.X, pl.Y, 17, 9, rgb(0xffffff))
+				drawItem(dst, zv.It, pl.X, pl.Y-3, 10)
+				drawSeatedTop(dst, v.Pos, d, lookFrom(v.Look))
+			}})
 			continue
 		}
 		ds = append(ds, drawable{x: v.Pos.X, y: v.Pos.Y, fn: func() {
 			drawVisitor(dst, v)
+			if zv := v.Zoo; zv != nil && zv.Snack > 0 { // (il mange en marchant : un stand d'un coin)
+				drawItem(dst, zv.It, v.Pos.X+18, v.Pos.Y-62, 12)
+			}
 			if zv := v.Zoo; zv != nil && zv.Eating {
 				drawItem(dst, zv.It, v.Pos.X+18, v.Pos.Y-62, 12)
 				if zv.Standing { // debout, faute de place : il n'est pas content
@@ -410,6 +424,31 @@ func (g *game) drawZooStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) b
 	case strings.HasPrefix(s.ID, "zstand_"):
 		if s.Built {
 			drawZooStand(dst, s, false)
+			for _, c := range p.Zoo.Courts { // (fermé : commande du zoo ratée)
+				for _, st := range c.Stands {
+					if st.St == s && st.Closed > 0 {
+						drawClosedSign(dst, s.Body.C().X, s.Body.C().Y+10, st.Closed)
+					}
+				}
+			}
+		}
+		return true
+	case strings.HasPrefix(s.ID, "zcoin_"):
+		if s.Built {
+			for _, c := range p.Zoo.Corners {
+				if c.St == s {
+					drawZooCorner(dst, c, g.t)
+				}
+			}
+		}
+		return true
+	case strings.HasPrefix(s.ID, "zb_"):
+		if s.Built {
+			for i, b := range sim.ZooBuilds {
+				if "zb_"+b.ID == s.ID {
+					drawZooBuild(dst, i, g.t)
+				}
+			}
 		}
 		return true
 	case s.ID == "entrepot_zoo":

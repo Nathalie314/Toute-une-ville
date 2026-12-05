@@ -2,6 +2,7 @@ package sim
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -216,5 +217,94 @@ func TestZooVisiteurs(t *testing.T) {
 	}
 	if got := len(g2.Place("zoo").Zoo.Visitors); got != n {
 		t.Fatalf("après la sauvegarde : %d visiteurs au lieu de %d", got, n)
+	}
+}
+
+// Étape 3 : stand d'un coin (on mange en marchant), bâtiment unique (+10 visiteurs, on y entre),
+// commandes du zoo (livrée : un autocar ; ratée : le stand fermé 5 min).
+func TestZooEtape3(t *testing.T) {
+	g := NewGame()
+	p := g.Place("zoo")
+	p.Owned = true
+	g.Money = 0
+	p.complete(p.unlock("enclos_savane"))
+	g.Levels[p.key("animal_zebre")] = 6
+	g.Levels[p.key("animal_antilope")] = 8
+	g.Levels[p.key("caissiere1")] = 1
+	g.Levels[p.key("parking")] = 5
+	if p.unlock("zb_insectarium").Requires() {
+		t.Fatal("le 2e bâtiment unique ne s'achète qu'après le 1er")
+	}
+	before := p.ZooTarget()
+	p.complete(p.unlock("zb_grotte"))
+	if p.ZooTarget() != before+ZooBuildVisitors {
+		t.Fatalf("bâtiment unique : %d visiteurs voulus au lieu de %d", p.ZooTarget(), before+ZooBuildVisitors)
+	}
+	p.complete(p.unlock("zcoin_crepes"))
+	p.complete(p.unlock("zcoin_glaces"))
+	z := p.Zoo
+	snack, inside := 0, 0
+	for i := 0; i < 30*60*8; i++ {
+		g.Step(1.0 / 30)
+		for _, v := range z.Visitors {
+			if v.Zoo.Snack > 0 {
+				snack++
+			}
+			if v.Zoo.Inside {
+				inside++
+			}
+		}
+	}
+	if snack == 0 || g.Levels[p.key("ventes_coins")] == 0 {
+		t.Fatal("personne n'a mangé au stand d'un coin")
+	}
+	if inside == 0 || g.Levels[p.key("visites_uniques")] == 0 {
+		t.Fatal("personne n'est entré dans le bâtiment unique")
+	}
+	// une commande du zoo : à la crêperie (le stand de crêpes), livrée en express : deux autocars
+	g.Place("creperie").Owned = true
+	o := g.zooOrderAt("creperie")
+	if o == nil || o.Lines[0].It != CrepeNature || o.Lines[0].N != 50 {
+		t.Fatalf("commande du zoo à la crêperie : %+v", o)
+	}
+	o.Gift = giftOf(o.Who)
+	buses := z.Buses
+	g.giveGift(o, true)
+	if z.Buses != buses+2 {
+		t.Fatalf("livraison express : %d autocars au lieu de 2", z.Buses-buses)
+	}
+	// ratée : le stand de crêpes ferme 5 minutes
+	g.zooFail(o)
+	if z.Corners[0].Open() || !z.Corners[2].Open() {
+		t.Fatal("commande ratée : seul le stand de crêpes ferme")
+	}
+	for i := 0; i < 30*int(ZooCornerClose+2); i++ {
+		g.Step(1.0 / 30)
+	}
+	if !z.Corners[0].Open() {
+		t.Fatal("le stand de crêpes rouvre après 5 minutes")
+	}
+	// la nourriture des animaux : le foin à la ferme
+	found := false
+	for k := 0; k < 50 && !found; k++ {
+		if o := g.zooOrderAt("ferme"); o != nil && o.Lines[0].It == Foin {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("le zoo commande du foin à la ferme")
+	}
+	// les points d'école
+	n := 0
+	for _, k := range p.PointKinds() {
+		if strings.HasPrefix(k.Key, "pts_faim_") {
+			n++
+			if k.Max != 90 {
+				t.Fatal("faim apaisée : 90 points au plus")
+			}
+		}
+	}
+	if n != len(ZooEncs) {
+		t.Fatalf("%d « faim apaisée » pour %d enclos", n, len(ZooEncs))
 	}
 }

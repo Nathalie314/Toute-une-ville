@@ -285,9 +285,11 @@ type Zoo struct {
 	Buses    int      // autocars arrivés
 	Refused  int      // voitures reparties faute de place
 	Sales    int      // articles vendus aux stands
-	cars     map[*Vehicle]int
-	byID     map[int]*ZooAnimal
-	encOf    map[int]*ZooEnc
+	// étape 3
+	Corners []*ZooCorner // les stands des coins
+	cars    map[*Vehicle]int
+	byID    map[int]*ZooAnimal
+	encOf   map[int]*ZooEnc
 }
 
 // ---------------------------------------------------------------- création
@@ -377,6 +379,8 @@ func newZoo(g *Game) *Place {
 			return tr.F("Entrepôt agrandi : {n} par palette !", "n", itoa(PalletMax("zoo", l)))
 		}})
 	p.newZooVisits()
+	p.newZooCorners()
+	p.newZooBuilds()
 	p.setupYard(-620)
 	p.Start = V{p.Yard.X + p.Yard.W/2, 450}
 	return p
@@ -732,7 +736,9 @@ func (p *Place) zooAnimalStep(e *ZooEnc, a *ZooAnimal, dt float64) {
 		a.eatT -= dt
 		if a.eatT <= 0 {
 			if a.tr != nil {
-				a.tr.Food--
+				if p.rand() >= RentSave(p.g.Levels[p.key("pts_soin_rent")]) { // (sélection génétique : parfois, le repas ne vide pas l'auge)
+					a.tr.Food--
+				}
 				a.tr.user = nil
 			}
 			a.tr = nil
@@ -1314,6 +1320,18 @@ func (g *Game) ZooShowcase() {
 			if i%3 != 2 {
 				g.Levels[p.key("employe_"+itoa(int(st.It)))] = 1
 			}
+		}
+	}
+	// étape 3 : les stands des coins (l'un fermé : commande ratée) et les bâtiments uniques
+	for _, c := range p.Zoo.Corners {
+		if u := p.unlock(c.ID); u != nil && !u.Done {
+			p.complete(u)
+		}
+	}
+	p.Zoo.Corners[3].Closed = 200
+	for _, b := range ZooBuilds {
+		if u := p.unlock("zb_" + b.ID); u != nil && !u.Done {
+			p.complete(u)
 		}
 	}
 	p.applyCaps()

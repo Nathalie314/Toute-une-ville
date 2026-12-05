@@ -94,15 +94,16 @@ func zooSeatAt(t V, k int) V {
 
 // ZooStand : un stand (un produit) et sa palette à la réserve.
 type ZooStand struct {
-	It    Item
-	Side  int
-	N     int      // place dans la zone (0 à 6)
-	St    *Station // le stand (Shelf : on y dépose)
-	Pal   *Station // sa palette, devant la réserve
-	Staff *Agent
-	Sold  float64 // depuis la dernière vente (dessin)
-	state int
-	take  int
+	It     Item
+	Side   int
+	N      int      // place dans la zone (0 à 6)
+	St     *Station // le stand (Shelf : on y dépose)
+	Pal    *Station // sa palette, devant la réserve
+	Staff  *Agent
+	Sold   float64 // depuis la dernière vente (dessin)
+	Closed float64 // fermé encore… (secondes : commande du zoo ratée)
+	state  int
+	take   int
 }
 
 // Buy : où se tient le visiteur qui achète.
@@ -138,6 +139,9 @@ type ZooVis struct {
 	Standing bool // il mange debout (pas de place)
 	eatT     float64
 	Left     int // animaux qu'il lui reste à voir (dessin, aide)
+	corner   *ZooCorner
+	Snack    float64 // il mange en marchant (stand d'un coin) : encore…
+	Inside   bool    // dans un bâtiment unique (pas dessiné)
 }
 
 // états du visiteur du zoo (après ceux du parc)
@@ -147,6 +151,7 @@ const (
 	vzToStand
 	vzToSeat
 	vzEat
+	vzToCorner
 )
 
 // ZooEatState : il mange ou boit.
@@ -290,7 +295,7 @@ func (p *Place) zooStaffHired(s *ZooStand) bool {
 }
 
 // ZooTarget : visiteurs voulus en même temps (autant que d'animaux ; +10 par bâtiment unique).
-func (p *Place) ZooTarget() int { return p.ZooAnimals() }
+func (p *Place) ZooTarget() int { return p.ZooAnimals() + ZooBuildVisitors*p.ZooBuildsN() }
 
 // ZooVisitors : visiteurs au zoo (ou sur son parking).
 func (p *Place) ZooVisitors() int { return len(p.Zoo.Visitors) }
@@ -318,11 +323,11 @@ func (p *Place) ZooFee() float64 {
 }
 
 // zooFeeBase : le prix d'entrée d'un petit zoo (un enclos, un couple).
-var zooFeeBase = 50000.0
+var zooFeeBase = 35000.0
 
 // ZooFoodPrice : ce que paie un visiteur pour cet article.
 func (p *Place) ZooFoodPrice(it Item) float64 {
-	return math.Round(zooFeeBase * 0.5 * math.Sqrt(Items[it].Price/30) * p.SellMult * p.g.priceMult(p))
+	return math.Round(zooFeeBase * 0.5 * math.Sqrt(Items[it].Price/30) * (1 + p.ptsF("pts_panier")) * p.SellMult * p.g.priceMult(p))
 }
 
 // zooPull : l'attrait du zoo (réputation) : les voitures arrivent d'autant plus vite.
@@ -373,9 +378,14 @@ func (p *Place) stepZooVisits(dt float64) {
 			p.zooStepReg(r, dt)
 		}
 	}
+	for _, c := range z.Corners {
+		c.Sold += dt
+		c.Closed = math.Max(0, c.Closed-dt)
+	}
 	for _, c := range z.Courts {
 		for _, s := range c.Stands {
 			s.Sold += dt
+			s.Closed = math.Max(0, s.Closed-dt)
 			if s.Staff != nil {
 				p.zooStaffStep(s, dt)
 			}
@@ -574,6 +584,11 @@ func (p *Place) zooStepReg(r *ParcReg, dt float64) {
 			zv.todo = append(zv.todo, a.ID)
 		}
 	}
+	for i := range ZooBuilds { // (et les bâtiments uniques)
+		if p.ZooBuildBuilt(i) {
+			zv.todo = append(zv.todo, zooBuildID(i))
+		}
+	}
 	v.Pos = V{r.Pos.X, r.Pos.Y - 70}
 	p.zooNext(v)
 }
@@ -621,28 +636,42 @@ func (p *Place) zooNext(v *Visitor) {
 	if zv.seen >= zooHungryN && p.zooGoEat(v) {
 		return
 	}
-	var best *ZooAnimal
+	best, found := 0, false
+	var bestAt V
 	bd := math.Inf(1)
 	keep := zv.todo[:0]
 	for _, id := range zv.todo {
-		a := z.byID[id]
-		if a == nil {
-			continue // (mort entre-temps)
+		var at V
+		if id < 0 { // un bâtiment unique
+			at = ZooBuildDoor(-1 - id)
+		} else {
+			a := z.byID[id]
+			if a == nil {
+				continue // (mort entre-temps)
+			}
+			at = a.Pos
 		}
 		keep = append(keep, id)
-		if d := v.Pos.Dist(a.Pos); d < bd {
-			best, bd = a, d
+		if d := v.Pos.Dist(at); d < bd {
+			best, bd, found = id, d, true
+			bestAt = at
 		}
 	}
 	zv.todo = keep
 	zv.Left = len(keep)
-	if best == nil {
+	if !found {
 		p.zooLeave(v)
 		return
 	}
-	zv.animal = best.ID
+	zv.animal = best
 	v.State = vzWalk
-	v.path = zooRoute(v.Pos, zooViewAt(z.encOf[best.ID], best, v.Look))
+	if best < 0 {
+		door := bestAt.Add(V{0, float64(v.Look%5-2) * 14})
+		v.path = zooRoute(v.Pos, door)
+		return
+	}
+	a := z.byID[best]
+	v.path = zooRoute(v.Pos, zooViewAt(z.encOf[best], a, v.Look))
 }
 
 // zooGoEat : vers un stand qui a de quoi, dans la zone la plus proche (faux : rien nulle part).
@@ -651,14 +680,33 @@ func (p *Place) zooGoEat(v *Visitor) bool {
 	sort.SliceStable(cs, func(i, j int) bool {
 		return v.Pos.Dist(ZooCourtRect(cs[i].Side).C()) < v.Pos.Dist(ZooCourtRect(cs[j].Side).C())
 	})
+	// le stand d'un coin, s'il est plus près que la zone de restauration qui a de quoi
+	var corner *ZooCorner
+	cd := math.Inf(1)
+	for _, c := range p.Zoo.Corners {
+		if c.Open() {
+			if d := v.Pos.Dist(c.Buy); d < cd {
+				corner, cd = c, d
+			}
+		}
+	}
 	for _, c := range cs {
 		s := p.zooStandWith(c, nil)
 		if s == nil {
 			continue
 		}
+		if corner != nil && cd < v.Pos.Dist(ZooCourtRect(c.Side).C()) {
+			break
+		}
 		v.Zoo.stand = s
 		v.State = vzToStand
 		v.path = zooRoute(v.Pos, s.Buy())
+		return true
+	}
+	if corner != nil {
+		v.Zoo.corner = corner
+		v.State = vzToCorner
+		v.path = zooRoute(v.Pos, corner.Buy.Add(V{float64(v.Look%7-3) * 16, float64(v.Look%3-1) * 14}))
 		return true
 	}
 	v.Zoo.seen = 0 // (rien à manger : il continue sa visite)
@@ -669,7 +717,7 @@ func (p *Place) zooGoEat(v *Visitor) bool {
 func (p *Place) zooStandWith(c *ZooCourt, not *ZooStand) *ZooStand {
 	var ok []*ZooStand
 	for _, s := range c.Stands {
-		if s != not && s.Built() && s.St.Stock > 0 {
+		if s != not && s.Built() && s.St.Stock > 0 && s.Closed <= 0 {
 			ok = append(ok, s)
 		}
 	}
@@ -706,6 +754,7 @@ func (p *Place) zooFlee(v *Visitor) {
 			}
 		}
 	}
+	v.Zoo.Inside, v.Zoo.corner = false, nil
 	p.zooFreeSeat(v)
 	p.zooLeave(v)
 }
@@ -721,6 +770,9 @@ func (p *Place) zooFreeSeat(v *Visitor) {
 func (p *Place) zooVisitorStep(v *Visitor, dt float64) {
 	z := p.Zoo
 	zv := v.Zoo
+	if zv.Snack > 0 {
+		zv.Snack = math.Max(0, zv.Snack-dt)
+	}
 	switch v.State {
 	case vCar:
 		if v.veh == nil || v.veh.State != 1 {
@@ -756,14 +808,18 @@ func (p *Place) zooVisitorStep(v *Visitor, dt float64) {
 		}
 		v.follow(parcWalk*0.8, dt)
 	case vzWalk:
-		if z.byID[zv.animal] == nil { // (il est mort en chemin)
+		if zv.animal >= 0 && z.byID[zv.animal] == nil { // (il est mort en chemin)
 			p.zooNext(v)
 			return
 		}
 		if v.follow(parcWalk, dt) {
 			v.State = vzLook
 			zv.look = zooLookTime
-			if a := z.byID[zv.animal]; a != nil {
+			if zv.animal < 0 { // il entre dans le bâtiment unique
+				zv.look = zooBuildInside
+				zv.Inside = true
+				p.g.Levels[p.key("visites_uniques")]++
+			} else if a := z.byID[zv.animal]; a != nil {
 				v.Face = a.Pos.Sub(v.Pos).Norm()
 			}
 		}
@@ -772,6 +828,7 @@ func (p *Place) zooVisitorStep(v *Visitor, dt float64) {
 		if zv.look -= dt; zv.look > 0 {
 			return
 		}
+		zv.Inside = false
 		for i, id := range zv.todo {
 			if id == zv.animal {
 				zv.todo = append(zv.todo[:i], zv.todo[i+1:]...)
@@ -785,7 +842,7 @@ func (p *Place) zooVisitorStep(v *Visitor, dt float64) {
 			return
 		}
 		s := zv.stand
-		if s.St.Stock <= 0 { // (vidé entre-temps : un autre stand de la zone, ou tant pis)
+		if s.St.Stock <= 0 || s.Closed > 0 { // (vidé entre-temps : un autre stand de la zone, ou tant pis)
 			c := z.Courts[s.Side]
 			if o := p.zooStandWith(c, s); o != nil {
 				zv.stand = o
@@ -823,6 +880,23 @@ func (p *Place) zooVisitorStep(v *Visitor, dt float64) {
 		zv.eatT = zooEatStand
 		v.State = vzEat
 		v.Face = V{0, 1}
+	case vzToCorner:
+		if !v.follow(parcWalk, dt) {
+			return
+		}
+		c := zv.corner
+		zv.corner = nil
+		zv.seen = 0
+		if c != nil && c.Open() { // il achète et repart en mangeant
+			its := zooCornerItems(c.K)
+			it := its[p.rng.Intn(len(its))]
+			c.Sold = 0
+			z.Sales++
+			p.g.Levels[p.key("ventes_coins")]++
+			p.g.earn(p.ZooCornerPrice(it), c.St.Body.C(), p.ID)
+			zv.It, zv.Snack = it, zooEatSeat
+		}
+		p.zooNext(v)
 	case vzToSeat:
 		if v.follow(parcWalk, dt) {
 			zv.eatT = zooEatSeat
@@ -925,6 +999,11 @@ func (p *Place) zooRestoreVisitors(vs []ZooVisitorSave) {
 			z.byID[a.ID], z.encOf[a.ID] = a, e
 		}
 	}
+	for i := range ZooBuilds {
+		if p.ZooBuildBuilt(i) {
+			ids = append(ids, zooBuildID(i))
+		}
+	}
 	cars := map[int]*Vehicle{}
 	for _, s := range vs {
 		veh, ok := cars[s.Car]
@@ -963,4 +1042,12 @@ func (p *Place) zooRestoreVisitors(vs []ZooVisitorSave) {
 		z.Visitors = append(z.Visitors, v)
 		p.zooNext(v)
 	}
+}
+
+// ZooAtTable : le visiteur mange assis à une table de pique-nique (le centre de la table).
+func (v *Visitor) ZooAtTable() (V, bool) {
+	if zv := v.Zoo; zv != nil && zv.Eating && zv.seat != nil && v.State == vzEat {
+		return zv.seat.T, true
+	}
+	return V{}, false
 }

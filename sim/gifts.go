@@ -43,6 +43,8 @@ func giftOf(who string) string {
 		return "ecole"
 	case "le parc d'attractions":
 		return "parc"
+	case WhoZoo:
+		return "zoo"
 	case whoPolice:
 		return "police"
 	case whoPrison:
@@ -141,6 +143,8 @@ func (o *Order) GiftText() string {
 		return tr.T("1 point université")
 	case "fleurs":
 		return giftDesc(o.Gift, o.Place(), 2) + "…"
+	case "zoo":
+		return o.zooGiftText(2)
 	}
 	return tr.F("{cadeau} pendant {duree}", "cadeau", giftDesc(o.Gift, o.Place(), 2), "duree", durText(o.dur()))
 }
@@ -149,6 +153,9 @@ func (o *Order) GiftText() string {
 func (o *Order) GiftExpress() string {
 	if o.Gift == "universite" {
 		return tr.T("2 points université")
+	}
+	if o.Gift == "zoo" {
+		return o.zooGiftText(4)
 	}
 	return giftDesc(o.Gift, o.Place(), 4)
 }
@@ -271,6 +278,10 @@ func (g *Game) giveGift(o *Order, express bool) string {
 		g.Levels["pts.formation"]++
 		return tr.T("1 point université !")
 	}
+	if o.Gift == "zoo" { // (tout de suite : un autocar, ou le bonheur des animaux ; pas de durée)
+		g.Levels["zoo.commandes"]++
+		return g.zooGift(o, express)
+	}
 	m := 2
 	if express {
 		m = 4
@@ -349,6 +360,8 @@ func (o *Order) dur() float64 {
 // (parc, cantine : « l'école forme 2 fois moins vite pendant 5 min ») ; "" sinon.
 func (o *Order) FailText() string {
 	switch o.Gift {
+	case "zoo":
+		return o.zooFailText()
 	case "parc", "ecole", "police", "prison", "caserne":
 		b := &Boost{Kind: o.Gift + "_malus"}
 		return tr.F("{cadeau} pendant {duree}", "cadeau", lowerFirst(b.Text()), "duree", durText(BoostTime))

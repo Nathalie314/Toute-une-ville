@@ -157,6 +157,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	if owned("parc") && g.parcOrderAt(id) != nil { // le parc d'attractions
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.parcOrderAt(id) }})
 	}
+	if owned("zoo") && g.zooOrderAt(id) != nil { // le zoo (il commande ailleurs la nourriture de ses animaux et de ses visiteurs)
+		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.zooOrderAt(id) }})
+	}
 	if n := g.HotZones(id); n > 0 && g.firesActive() { // les incendies (10 par zone chaude)
 		gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
 	}
@@ -246,6 +249,9 @@ func (g *Game) stepOrders(dt float64) {
 			// commande ratée : le lieu perd une étoile de réputation ; celles du parc et de la
 			// cantine ont leur propre pénalité (5 min, jamais allongées), sans double peine
 			switch o.Gift {
+			case "zoo": // (le zoo : ses stands ferment 5 min, ou ses animaux perdent un peu de bonheur)
+				g.zooFail(o)
+				txt += " " + tr.F("(pénalité : {quoi})", "quoi", o.zooFailText())
 			case "parc", "ecole", "police", "prison", "caserne":
 				g.Boost = &Boost{Kind: o.Gift + "_malus", Left: BoostTime, Total: BoostTime}
 				txt += " " + tr.F("(pénalité : {quoi} pendant {duree})", "quoi", lowerFirst(g.Boost.Text()), "duree", durText(BoostTime))
@@ -351,6 +357,8 @@ func placeTo(id string) string {
 		return "au parc d'attractions"
 	case "salon":
 		return "au salon de coiffure"
+	case "zoo":
+		return "au zoo"
 	}
 	return "la ferme"
 }

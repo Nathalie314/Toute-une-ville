@@ -223,6 +223,8 @@ func newElevage(g *Game) *Place {
 	p.Spots = append(p.Spots,
 		&Spot{ID: "etals", Label: "Frigos +", Done: func(l int) string { return "Frigos agrandis : niveau " + itoa(l) + " !" }},
 		&Spot{ID: "entrepot", Label: "Entrepôt", Zone: Rect{150, 170, 130, 124}, Done: func(l int) string { return "Entrepôt agrandi : " + itoa(PalletMax(p.ID, l)) + " par palette !" }})
+	// la caisse des commandes (le zoo y commande des carcasses de bœuf ; setupYard la place)
+	p.Stations = append(p.Stations, &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true})
 	p.setupYard(-620)
 	p.teamSpots("Éleveur")
 	// les frigos s'agrandissent dans la zone du joueur, après les éleveurs

@@ -1902,3 +1902,21 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   2 planches de chaque côté, plateau de 5 planches, pieds visibles entre les planches) ; les visiteurs s'assoient sur
   les bancs. Décidé pour l'étape 3 : les stands des coins ont toujours à manger (sans livraison) ; la commande
   particulière du zoo (crêperie, pizzeria…) livrée fait venir un car, ratée → le stand correspondant fermé 5 min.
+
+## Le zoo, étape 3 : stands des coins, bâtiments uniques, commandes, école, badges — 5 décembre
+
+- Stands des coins (sim/zoo_extra.go) : crêpes et pizzas en haut, glaces et pâtisseries en bas, dans les vides entre les enclos. Ils ont toujours à manger (sa réponse : pas de livraison). Un visiteur qui a faim va au stand du coin s'il est plus près que la zone de restauration ; il achète (prix × 1,5) et repart en mangeant, sans s'asseoir. Achat : 1,5 M × 1,6 par stand.
+- Douze bâtiments uniques au centre (grotte, insectarium, fossiles, volière, tortues, requins, vivarium, papillons, pandas, nocturama, ferme, otaries), achetés dans l'ordre (1,2 M × 1,32 chacun) ; chacun amène 10 visiteurs de plus, qui y entrent (on ne les voit plus) et le rayent de leur liste.
+- Commandes du zoo : foin, bœuf, sardines (nourriture des animaux), produits des zones de restauration, et produits des stands des coins (crêperie, pizzeria, glacier, pâtisserie). Livrée : un car de visiteurs (deux en express) ou +25 de joie pour les animaux de ce régime. Ratée : un stand fermé 5 min (« Fermé » + compte à rebours) ; pour la nourriture des animaux, j'ai choisi −10 de joie (aucun stand ne correspond). La ferme d'élevage a reçu une boîte de commandes (elle n'en avait pas).
+- Points d'école du zoo : « Faim apaisée » par enclos, « Sélection génétique » (pts_soin_rent : un repas sur x ne vide pas l'auge), marché, portions, voiturettes, soute, caisses, stands, visiteurs, comptable. Les cartes passent sur 4 colonnes au-delà de 12 points ; la phrase « fabrications gratuites » ne s'affiche plus que pour les points « _rent » (ça corrige aussi la carte de l'assurance).
+- Badges : Bienvenue au zoo… Zoo étoilé, Heureux événement, L'arche de Noé (100 animaux), L'âge de glace, Les douze merveilles, Sur le pouce (1000 ventes aux coins), Garde-manger (10 commandes).
+- Équilibrage : zoo complet ≈ 1,07 M €/s (amorti en ~64 min), bâtiments ≈ 35 % de ce qu'on débloque. Coefficient TestPaliers : 34,47. Test TestZooEtape3. README, aide, anglais.
+
+## École : les enfants suivent le temps de formation — 5 décembre
+
+- Sa primaire restait à moitié vide (formation 38 s, souvent ÷2). SchoolPace = 120 × (1 + boost) / temps de formation, entre 1 et 5 : la marche des enfants, l'accueil et l'arrivée des suivants vont d'autant plus vite. Remplissage mesuré : 68 % → 92 %.
+
+## Restaurants : tables et clients vus de dessus — 5 décembre
+
+- D'après ses images : à la crêperie, tables rondes (2 places) ou ovales (4) en bois, chaises crème au dossier arrondi ; à la pizzeria, tables carrées ou rectangulaires à nappe à carreaux rouges, chaises bleu ardoise (drawDiningSet, drawDiningChair). Même place qu'avant.
+- Les clients attablés sont dessinés vus de dessus, comme sur son image : épaules, tête (cheveux, un peu de visage côté table), bras posés sur la table (drawSeatedTop, world.go). Pareil aux tables de pique-nique du zoo, avec le plat devant chacun (Visitor.ZooAtTable).
