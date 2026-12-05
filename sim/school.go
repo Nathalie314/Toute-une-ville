@@ -805,7 +805,7 @@ func (p *Place) EarnsMoney() bool { return p.sells() }
 
 // hasStaff : lieux qui ont des employés (marche, charge).
 func (p *Place) hasStaff() bool {
-	return p.ID != "ecole" && p.ID != "parc" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
 } // (au parc, personne ne marche)
 
 // hasOrders : lieux où l'on livre des commandes.

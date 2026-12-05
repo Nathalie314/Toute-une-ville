@@ -354,7 +354,7 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, sous le passage piéton ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria"} { // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo"} { // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

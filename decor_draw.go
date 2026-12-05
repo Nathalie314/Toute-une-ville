@@ -123,6 +123,11 @@ func (g *game) placeDecor(p *sim.Place) *decorCache {
 		block(sp.Zone, 40)
 	}
 	block(p.Yard, 60)
+	if p.Zoo != nil { // (les enclos ont leur propre décor, même pas encore achetés)
+		for _, e := range p.Zoo.Encs {
+			block(e.K.R, 60)
+		}
+	}
 	if p.Parc != nil {
 		for _, r := range p.Parc.Rides {
 			block(r.Plot, 30)
@@ -285,6 +290,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.crepGround(dst, p, tl, br)
 	case "salon":
 		g.salonGround(dst, p, tl, br)
+	case "zoo":
+		g.zooGround(dst, p, tl, br)
 	case "huilerie":
 		g.huilerieGround(dst, p, tl, br)
 	case "commissariat":

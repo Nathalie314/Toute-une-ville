@@ -350,6 +350,7 @@ type Place struct {
 	Pris           *Prison   // prison : détenus, fourgons
 	Cas            *Caserne  // caserne de pompiers : la prévention
 	Salon          *Salon    // salon de coiffure : zones, clients, coiffeurs
+	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
 
 	spawnT   float64
 	queueSeq int
@@ -468,6 +469,9 @@ func (p *Place) step(dt float64, active bool) {
 	if p.Cas != nil {
 		p.stepCaserne(dt, active)
 		return
+	}
+	if p.Zoo != nil {
+		p.stepZoo(dt, active)
 	}
 	if p.Salon != nil {
 		p.stepSalon(dt, active)
@@ -698,7 +702,7 @@ func isColumnTeam(id string) bool { return id == "serre" || id == "verger" }
 func (p *Place) agentSpeed(a *Agent) float64 {
 	g := p.g
 	if a.Kind == PlayerAgent {
-		if p.ID == "parc" {
+		if p.ID == "parc" || p.ID == "zoo" { // (au zoo : la voiturette, comme celles des golfs)
 			if p.onBuyZone(a.Pos) {
 				return 250 * g.playerSpeedF() // (2/12, demande : il freine sur une case d'achat, qu'on visait mal à pleine vitesse)
 			}
@@ -1433,6 +1437,9 @@ func (p *Place) SpotUpgrade(sp *Spot) *Upgrade {
 			}
 			if p.Parc != nil {
 				return p.parcSpotMax(sp, u)
+			}
+			if p.Zoo != nil {
+				return p.zooSpotMax(sp, u)
 			}
 			return u
 		}

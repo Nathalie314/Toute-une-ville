@@ -135,6 +135,9 @@ type eventGroup struct {
 // eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
 func (g *Game) eventGroups(id string) []eventGroup {
 	var gs []eventGroup
+	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; ses voleurs viendront avec ses caisses (étape 2 : les visiteurs)
+		return nil
+	}
 	owned := func(id string) bool { q := g.Place(id); return q != nil && q.Owned }
 	switch id { // les particuliers : dans les lieux qui vendent et prennent des commandes
 	case "ferme":

@@ -4,6 +4,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"ville/tr"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -259,6 +260,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	}
 	if p.Salon != nil {
 		ds = g.salonDrawables(dst, p, ds)
+	}
+	if p.Zoo != nil {
+		ds = g.zooDrawables(dst, p, ds, tl, br)
 	}
 	if p.Pris != nil {
 		ds = g.prisonDrawables(dst, p, ds)
@@ -734,6 +738,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Salon != nil && g.drawSalonStation(dst, p, s) {
 		return
 	}
+	if p.Zoo != nil && g.drawZooStation(dst, p, s) {
+		return
+	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1159,6 +1166,11 @@ type look struct {
 func staffLook(place string, kind sim.AgentKind, n int) look {
 	if place == "salon" {
 		return salonLook(n)
+	}
+	if place == "zoo" { // les soigneurs : chemise kaki, bermuda, chapeau de brousse
+		lk := lookFrom(n)
+		lk.shirt, lk.pants, lk.hat, lk.hatC, lk.boots = 0x9a8a5a, 0x6e6440, 1, 0xc9b27a, 0x4a3a28
+		return lk
 	}
 	if kind == sim.CashierAgent {
 		lk := lookFrom(31337)
@@ -1843,9 +1855,13 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	if strings.HasPrefix(sp.ID, "voiture_") {
 		icon = "voiture"
 	}
-	spotIcon(dst, icon, r.C().X, r.Y+30)
+	if p.Zoo == nil || !zooSpotIcon(dst, sp, r.C().X, r.Y+30) {
+		spotIcon(dst, icon, r.C().X, r.Y+30)
+	}
 	title := sp.Label
 	switch {
+	case p.Zoo != nil && strings.HasPrefix(sp.ID, "animal_"): // (une espèce : combien il y en a, sur 10)
+		title = tr.F("{nom} {n}/{max}", "nom", tr.T(sp.Label), "n", itoa(p.ZooCount(sim.ZooSpecByID(sp.ID[7:]))), "max", itoa(sim.ZooSpecMax))
 	case sp.ID == "ouvriers":
 		title = sp.Label + " +1"
 	case sp.Team != "":

@@ -155,6 +155,11 @@ func (g *game) drawPlayer(dst *ebiten.Image, a *sim.Agent) {
 		drawScooter(dst, a.Pos, a.Face, 1.15, 0)
 		return
 	}
+	if c := g.sim.Cur; c != nil && c.ID == "zoo" { // au zoo, on roule en voiturette (comme celles des golfs)
+		pos, face, carry := a.Pos, a.Face, a.Carry
+		drawGolfCart(dst, pos.Add(V{Y: 20}), face, 0xffffff, 0, func() { g.drawHero(dst, pos.Add(V{Y: 20}), face, 0, false, carry) })
+		return
+	}
 	g.drawHero(dst, a.Pos, a.Face, a.WalkT, a.Moving, a.Carry)
 	if th := g.sim.Theft; th != nil && th.Scared { // terrorisé par les voleurs : un « ! » qui tremble
 		dx := 3 * math.Sin(g.t*40)

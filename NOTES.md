@@ -1879,3 +1879,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 ## La fleuriste des commandes devient la jardinière — 5 décembre
 
 - Parmi les gens qui passent commande, « la fleuriste » troublait le joueur d'essai (un futur lieu s'appellera ainsi) : elle devient « la jardinière » (the gardener), même cadeau (embellissement fleuri). Une commande de « la fleuriste » déjà en cours dans une sauvegarde garde son cadeau.
+
+## Le zoo, étape 1 : terrain, enclos, animaux, auges, soigneurs, entrepôt — 5 décembre
+
+- Le zoo (après le salon sur la carte, sim/zoo.go, zoo_draw.go) : 14 enclos dans 7 milieux (savane, prairie, montagne, désert, grand froid, Amazonie, bassins dauphins et orques), autour d'un anneau d'allées ; au centre, l'esplanade de la future aire de restauration (étape 2). Chaque enclos s'achète (400 000 × 1,42 par enclos) et arrive avec un couple de sa première espèce et une auge pleine.
+- Animaux : achetés un par un (10 par espèce, bébés compris, +25 % par animal présent), du sexe qui manque (à égalité : l'inverse du dernier arrivé). Un repas par minute à une auge libre (un animal à la fois) ; bébé adulte après 10 repas ; jauge de joie pleine après 50 repas : deux adultes joyeux de sexe opposé qui se croisent font un bébé (jauges à zéro). Vie : 4 h ; repas manqué (toutes les auges vides) : −5 min de vie. Pause hors ligne.
+- Nourriture : foin (quai « → zoo » de la ferme), carcasses de bœuf (élevage ; une carcasse = 50 morceaux de viande à la découpe de l'entrepôt), sardines (port). Auges : 1 à 20 par enclos ; soigneurs : jusqu'à 20, jamais plus que d'auges, en voiturette électrique par les allées (zooRoute) jusqu'à l'entrepôt. Le joueur roule en voiturette de golf et peut remplir les auges lui-même.
+- Pas de commandes au zoo (il en passera ailleurs, étape 3), pas d'incendie (« un zoo, ça ne brûle pas »), et les voleurs viendront avec ses caisses (étape 2). Nouvel objet ViandeZoo ajouté en fin de liste (sauvegardes intactes) ; PlaceSave.Zoo optionnel.
+- TestPaliers : coefficient provisoire du zoo 76,73 (il changera avec les bâtiments uniques de l'étape 3). Tests TestZooEnclos, TestZooRoute. Aide, anglais. Capture : CAPZOO=1 (avec CAPN=2 CAPDT=20) ouvre tout le zoo.

@@ -167,6 +167,7 @@ func newElevage(g *Game) *Place {
 	trash.Zone = Rect{4740, rowA + 10, 110, 150}
 	p.Stations = append(p.Stations, trash)
 	p.dock("quai", "boucherie", 2305) // le camion frigorifique (entre les frigos des bovins et ceux des ovins)
+	p.dock("quai_zoo", "zoo", 2565)   // les carcasses de bœuf pour les carnivores du zoo
 
 	// déblocages, espace par espace
 	unlock := func(id, name string, cost float64, hint, needs, locked string) {

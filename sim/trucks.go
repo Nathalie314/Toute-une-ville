@@ -78,6 +78,9 @@ func (g *Game) dockAccepts(dock *Station, it Item) bool {
 	if to.ID == "super" {
 		return to.shelfFor(it) != nil
 	}
+	if to.Zoo != nil {
+		return to.zooNeeds(it) // (le foin, les carcasses, les sardines : si un enclos ouvert les mange)
+	}
 	if to.Crep != nil && to.Crep.isFridge(it) {
 		return true // (les frigos du cidre et des salades de la crêperie : les serveurs s'y servent)
 	}
@@ -237,6 +240,9 @@ func (g *Game) stepTrucks(dt float64) {
 func PalletMax(place string, l int) int {
 	if place == "super" {
 		return 300 + 25*l
+	}
+	if place == "zoo" { // (des centaines d'animaux mangent une fois par minute)
+		return 200 + 40*l
 	}
 	return 40 + 5*l
 }

@@ -244,6 +244,7 @@ const (
 	Barrettes
 	Perles
 	Paillettes
+	ViandeZoo // morceau de viande (zoo : une carcasse de bœuf en donne 50)
 	NItems
 )
 
@@ -413,6 +414,7 @@ var Items = [NItems]ItemInfo{
 	Barrettes:         {"Barrettes", 40},
 	Perles:            {"Perles", 60},
 	Paillettes:        {"Paillettes", 60},
+	ViandeZoo:         {"Morceau de viande", 0},
 	Aiguillettes:      {"Aiguillettes de canard", 120},
 	Magret:            {"Magret de canard", 150},
 	FoieGras:          {"Foie gras", 280},
