@@ -216,7 +216,8 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	for k := 1; k <= sim.PrisTableN; k++ {
 		if lv("table_"+itoa(k)) > 0 {
 			r := sim.PrisTable(k)
-			add(r.C().X, r.Y+r.H, func() { roundRect(dst, r.X, r.Y+30, r.W, r.H-60, 10, rgb(0xa47447)) })
+			k := k
+			add(r.C().X, r.Y+r.H, func() { drawPrisTable(dst, k, r) })
 		}
 	}
 	// la salle de bain : les cabines
@@ -242,7 +243,7 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	for k := 1; k <= sim.PrisFamilleN; k++ {
 		if lv("famille_"+itoa(k)) > 0 {
 			r := sim.PrisFamily(k)
-			add(r.C().X, r.Y+200, func() { roundRect(dst, r.C().X-45, r.Y+150, 90, 50, 8, rgb(0xa47447)) })
+			add(r.C().X, r.Y+200, func() { drawPrisFamilyTable(dst, r) })
 		}
 	}
 	// la salle de travail : des établis
@@ -262,13 +263,29 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			busy := pr.State == 2 && !pr.Moving
 			// à la cantine : ceux du bas de la table sont vus de dos ; une assiette devant chacun
 			if busy && pr.Need == sim.NeedRepas {
-				if tb, ok := prisTableAt(pr.Pos); ok {
-					face, py := V{Y: 1}, tb.Y+48.0
+				if tb, ok := prisTableAt(pr.Pos); ok { // assis, vu de dessus, son assiette devant lui
+					st, d := V{X: pr.Pos.X, Y: tb.Y + prisSeatTop}, V{Y: 1}
 					if pr.Pos.Y > tb.C().Y {
-						face, py = V{Y: -1}, tb.Y+tb.H-48
+						st, d = V{X: pr.Pos.X, Y: tb.Y + prisSeatBot}, V{Y: -1}
 					}
-					add(pr.Pos.X, tb.Y+tb.H+1, func() { drawPlate(dst, pr.Pos.X, py, pr.Look) })
-					add(pr.Pos.X, pr.Pos.Y, func() { drawPerson(dst, pr.Pos, face, 0, false, prisonerLook(pr.Look), nil) })
+					add(pr.Pos.X, tb.Y+tb.H+1, func() {
+						pl := st.Add(d.Mul(48))
+						drawPlate(dst, pl.X, pl.Y, pr.Look)
+						drawSeatedTop(dst, st, d, prisonerLook(pr.Look))
+					})
+					continue
+				}
+			}
+			// au parloir : assis à la table, sa famille en face
+			if busy && pr.Need == sim.NeedFamille {
+				if fr, ok := prisFamilyAt(pr.Pos); ok {
+					cx := fr.C().X
+					add(cx, fr.Y+201, func() {
+						drawSeatedTop(dst, V{X: cx, Y: fr.Y + 124}, V{Y: 1}, prisonerLook(pr.Look))
+						for j := 0; j < 2; j++ {
+							drawSeatedTop(dst, V{X: cx + float64(j*2-1)*34, Y: fr.Y + 226}, V{Y: -1}, lookFrom(7000+i*11+j))
+						}
+					})
 					continue
 				}
 			}
@@ -604,4 +621,82 @@ func (g *game) drawPrisonPanel(dst *ebiten.Image) {
 			}
 		})
 	}
+}
+
+// Les places à la cantine, vues de dessus : le haut des épaules au-dessus et au-dessous de la table.
+const (
+	prisSeatTop = 4.0
+	prisSeatBot = 136.0
+)
+
+// prisSeats : les places de la table n° k (mêmes x que la simulation).
+func prisSeats(k int, r sim.Rect) []V {
+	n := sim.PrisTables[k-1]
+	var ss []V
+	for s := 0; s < n; s++ {
+		x := r.X + 40 + float64(s%(n/2))*(r.W-80)/math.Max(1, float64(n/2-1))
+		if n/2 == 1 {
+			x = r.C().X
+		}
+		y := r.Y + prisSeatTop
+		if s >= n/2 {
+			y = r.Y + prisSeatBot
+		}
+		ss = append(ss, V{X: x, Y: y})
+	}
+	return ss
+}
+
+// drawPrisStool : un tabouret rond fixé au sol (relié à la table par sa barre d'acier).
+func drawPrisStool(dst *ebiten.Image, s V, toY float64) {
+	rect(dst, s.X-3, math.Min(s.Y, toY), 6, math.Abs(toY-s.Y), rgb(0x59626c))
+	circle(dst, s.X+3, s.Y+4, 21, rgba(0x000000, 0.15))
+	circle(dst, s.X, s.Y, 21, rgb(0x4b535c))
+	circle(dst, s.X, s.Y, 17, rgb(0x8b96a1))
+	circle(dst, s.X-4, s.Y-4, 7, rgba(0xffffff, 0.22))
+}
+
+// drawPrisSteel : un plateau en acier inoxydable vu de dessus.
+func drawPrisSteel(dst *ebiten.Image, x, y, w, h float64) {
+	roundRect(dst, x+6, y+8, w, h, 10, rgba(0x000000, 0.16))
+	roundRect(dst, x-3, y-3, w+6, h+6, 11, rgb(0x4b535c))
+	roundRect(dst, x, y, w, h, 9, rgb(0xb9c2cb))
+	roundRect(dst, x+8, y+6, w-16, h*0.35, 7, rgba(0xffffff, 0.25)) // le reflet
+	for _, bx := range []float64{x + 12, x + w - 12} {              // les rivets
+		circle(dst, bx, y+12, 2.5, rgb(0x7d8791))
+		circle(dst, bx, y+h-12, 2.5, rgb(0x7d8791))
+	}
+}
+
+// drawPrisTable : une table de la cantine, en acier, avec ses tabourets fixés.
+func drawPrisTable(dst *ebiten.Image, k int, r sim.Rect) {
+	ty, th := r.Y+30, r.H-60
+	for _, s := range prisSeats(k, r) {
+		to := ty
+		if s.Y > ty {
+			to = ty + th
+		}
+		drawPrisStool(dst, s, to)
+	}
+	drawPrisSteel(dst, r.X, ty, r.W, th)
+}
+
+// drawPrisFamilyTable : la table du parloir, un tabouret pour le détenu, deux pour sa famille.
+func drawPrisFamilyTable(dst *ebiten.Image, r sim.Rect) {
+	cx := r.C().X
+	drawPrisStool(dst, V{X: cx, Y: r.Y + 124}, r.Y+150)
+	drawPrisStool(dst, V{X: cx - 34, Y: r.Y + 226}, r.Y+200)
+	drawPrisStool(dst, V{X: cx + 34, Y: r.Y + 226}, r.Y+200)
+	drawPrisSteel(dst, cx-50, r.Y+150, 100, 50)
+}
+
+// prisFamilyAt : la salle des familles où l'on est.
+func prisFamilyAt(at V) (sim.Rect, bool) {
+	for k := 1; k <= sim.PrisFamilleN; k++ {
+		r := sim.PrisFamily(k)
+		if at.X >= r.X && at.X <= r.X+r.W && at.Y >= r.Y && at.Y <= r.Y+r.H {
+			return r, true
+		}
+	}
+	return sim.Rect{}, false
 }

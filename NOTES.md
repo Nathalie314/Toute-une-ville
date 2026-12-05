@@ -1920,3 +1920,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 
 - D'après ses images : à la crêperie, tables rondes (2 places) ou ovales (4) en bois, chaises crème au dossier arrondi ; à la pizzeria, tables carrées ou rectangulaires à nappe à carreaux rouges, chaises bleu ardoise (drawDiningSet, drawDiningChair). Même place qu'avant.
 - Les clients attablés sont dessinés vus de dessus, comme sur son image : épaules, tête (cheveux, un peu de visage côté table), bras posés sur la table (drawSeatedTop, world.go). Pareil aux tables de pique-nique du zoo, avec le plat devant chacun (Visitor.ZooAtTable).
+- Prison (demande, « de la même manière ») : tables de la cantine et du parloir en acier vues de dessus, tabourets
+  ronds fixés au sol (reliés à la table par leur barre) ; les détenus attablés sont vus de dessus, leur plateau devant
+  eux ; au parloir, le détenu et ses deux visiteurs sont assis face à face (drawPrisTable, drawPrisFamilyTable).
+  Capture : CAPPRIS=3 met aussi un détenu au parloir.
