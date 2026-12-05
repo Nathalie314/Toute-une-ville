@@ -416,6 +416,9 @@ func staffFull(p *Place) bool {
 		if p.Parc != nil && (strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("operateur_"))) && g.Levels[u.Key] < u.Max {
 			return false // (au parc : toutes les caissières et tous les employés des attractions)
 		}
+		if p.Salon != nil && strings.HasPrefix(u.Key, p.key("ouvriers_")) && g.Levels[u.Key] < u.Max {
+			return false // (au salon : tous les coiffeurs de chaque zone)
+		}
 		if u.Key == p.key("ouvriers") || (teamZonesOf(p.ID) != nil && strings.HasPrefix(u.Key, p.key("ouvriers_"))) {
 			if g.Levels[u.Key] < u.Max {
 				return false
@@ -482,6 +485,25 @@ func init() {
 		madeBadge("pizzeria_magret", "pizzeria", "Dolce vita", "Faire une pizza magret-figues-noix.", PizzaMagretFigue, 1, IconStar),
 		Badge{ID: "pizzeria_pronto", Place: "pizzeria", Name: "Pronto !", Desc: "Livrer 100 commandes en scooter.", Icon: IconTruck,
 			Check: func(g *Game) bool { return g.Levels["pizzeria.livrees"] >= 100 }})
+	// le salon de coiffure (des étoiles dans chaque zone : « 5 étoiles » quand toutes les zones ouvertes les ont)
+	sal := func(g *Game) *Place { return g.Place("salon") }
+	B(placeBadges("salon", "salon de coiffure", "Coup de peigne", "Tout le salon", "Coiffeurs au complet", "Salon étoilé", 1000, IconHeart)...)
+	B(Badge{ID: "salon_coupes", Place: "salon", Name: "Toutes les coupes", Desc: "Apprendre les 40 coupes du salon de coiffure.", Icon: IconStar,
+		Check: func(g *Game) bool {
+			p := sal(g)
+			for z := range SalZones {
+				for c := range SalZones[z].Cuts {
+					if !p.SalKnows(z, c) {
+						return false
+					}
+				}
+			}
+			return true
+		}},
+		Badge{ID: "salon_photo", Place: "salon", Name: "Souriez !", Desc: "Coiffer toute une photo de classe : salon de coiffure.", Icon: IconSign,
+			Check: func(g *Game) bool { return g.Levels["salon.photos"] >= 1 }},
+		Badge{ID: "salon_mariage", Place: "salon", Name: "Vive les mariés !", Desc: "Coiffer tout un mariage : salon de coiffure.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.Levels["salon.mariages"] >= 1 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

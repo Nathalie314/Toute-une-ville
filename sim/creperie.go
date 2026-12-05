@@ -1502,7 +1502,7 @@ func (p *Place) crepPlayer(pl *Agent, dt float64) {
 	}
 	cap := p.carryCap(pl)
 	for _, s := range p.Stations {
-		if !s.Built || len(pl.Carry) >= cap {
+		if !s.Built {
 			continue
 		}
 		var zone Rect
@@ -1517,20 +1517,39 @@ func (p *Place) crepPlayer(pl *Agent, dt float64) {
 		if !zone.Has(pl.Pos) {
 			continue
 		}
+		// ce qu'attendent les tables, les scooters et la commande en cours, moins ce qui est déjà porté
 		need := 0
 		for _, cg := range cp.Groups {
 			if cg.State == cgWaitFood {
 				need += cg.Remaining(s.Item)
 			}
 		}
+		for _, sc := range cp.Scooters {
+			if sc.Built() && sc.State == ScWaitFood {
+				for _, w := range sc.Wants {
+					if w == s.Item {
+						need++
+					}
+				}
+			}
+		}
+		if o := g.Order; o != nil && o.Place() == p.ID {
+			need += o.Need(s.Item)
+		}
 		need -= pl.count(s.Item)
 		for _, w := range cp.Waiters {
 			need -= w.A.count(s.Item)
 		}
-		if need > 0 {
+		switch {
+		case need > 0 && len(pl.Carry) < cap:
 			if n, _ := p.crepAvail(s.Item); n > 0 && p.takeFrom(s, s.Item) {
 				pl.Carry = append(pl.Carry, s.Item)
 			}
+		case need < 0 && s.Kind == Shelf && pl.count(s.Item) > 0 && s.Stock < s.StockMax:
+			// (une pizza, une crêpe que personne n'attend : le joueur la repose, côté salle aussi)
+			pl.remove(s.Item)
+			s.Stock++
+			g.emit(Event{Kind: EvDrop, Pos: s.Body.C(), It: s.Item})
 		}
 	}
 }

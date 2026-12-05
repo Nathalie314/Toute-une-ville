@@ -120,6 +120,23 @@ func placeHelp(id string) []string {
 			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
 			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
+	case "salon":
+		return []string{
+			"Le salon de coiffure a quatre zones, de gauche à droite : hommes, femmes, garçons et filles. Seule la zone des hommes est ouverte à l'achat du salon, et vide : les autres s'achètent, vides elles aussi. Les enfants viennent avec un parent qui les suit, debout.",
+			"Chaque zone a jusqu'à 5 bacs à shampoing et 5 postes de coiffure (achetés un par un), une caisse et une salle d'attente. Ses coiffeurs font tout : caisse, shampoing, coupe et ménage ; on peut en embaucher un de plus que de bacs et de postes réunis.",
+			"Au bac, le shampoing se fait en étapes de 30 secondes : mouiller, shampoing, rincer, démêler (cheveux longs, avec l'après-shampoing), rincer, masser (sérum). Une étape dont l'objet manque est sautée.",
+			"Au poste, la coupe : une discussion, les gestes de la coupe (un à trois objets), une discussion, puis le poste doit être nettoyé avant le client suivant.",
+			"Chaque client veut une coupe (sa bulle ; en rouge si elle n'est pas apprise) : on fait la plus proche parmi celles apprises. Réussie, la zone gagne une étoile ; ratée, elle en perd une. Les étoiles (0 à 5) décident du nombre de clients à la fois : 1, 2, 3, 5, 7 ou 10.",
+			"Les étagères (deux rangées, entre les postes et les bacs) s'achètent une par une, dans l'ordre que tu veux : leur objet y apparaît tout seul, 6 au plus (plus vite avec les meilleurs fournisseurs, points du lycée). Avant un shampoing ou une coupe, le coiffeur passe prendre ce qu'il lui faut ; chaque action use ses objets.",
+			"Réussite : 10 %, plus les objets utilisés (90 points en tout : 90 pour un seul objet, 45 chacun pour deux, 30 chacun pour trois). Un objet manque : son étape est sautée, et la chance baisse d'autant.",
+			"Les formations, au-dessus de chaque zone : 10 coupes, apprises dans l'ordre que tu veux avec des points d'école (collège 30 et 40, lycée 20, 30 et 40, université 20, 30, 40 et 50). La première est offerte avec la zone, mais son objet demande son étagère. Au-dessus de chaque case : les objets de la coupe.",
+			"Le client paie à la caisse selon le niveau de sa coupe, réussie ou non (un shampoing seul rapporte un peu). S'il a eu la coupe voulue et qu'elle est réussie, il laisse un pourboire au poste, que toi seul peux ramasser. Les enfants paient moins mais donnent plus.",
+			"Qui attend trop longtemps (sa barre de patience) repart sans rien payer, sans toucher aux étoiles.",
+			"Le salon n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
+			"Le robot de nettoyage (un par zone, sa base à droite des postes) nettoie les postes après chaque coupe : les coiffeurs n'ont plus à le faire.",
+			"Commandes, chacune son tour : la photo de classe (des élèves de l'école, chez les garçons et les filles) et le mariage (le marié et ses témoins chez les hommes, la mariée et ses demoiselles d'honneur chez les femmes). Leurs clients ont une bulle dorée ; chacun compte s'il a la coupe voulue, réussie. Ratée : une étoile de moins dans chaque zone (la photo de classe : la pénalité de l'école).",
+			"Points d'école : primaire pour la marche et les gestes des coiffeurs, les bacs, les postes et les robots ; collège pour les cadeaux des commandes ; lycée pour les fournisseurs, les pourboires et les ventes.",
+		}
 	case "patisserie":
 		return []string{
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des éclairs au café, des tartes au citron meringuées et des fraisiers.",

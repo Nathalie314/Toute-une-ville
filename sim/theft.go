@@ -41,6 +41,7 @@ type Theft struct {
 	Spotted bool         // repérés par la vidéosurveillance : ils seront arrêtés en partant
 	targets []V          // les caisses (ou, sans caisse, quelques points du lieu)
 	tables  []*CrepTable // à la crêperie : les tables, dont ils raflent les pourboires
+	seats   []*SalSeat   // au salon de coiffure : les postes (pourboires) ; nil : une caisse
 	hasRegs bool
 	Scared  bool // le joueur, terrorisé, court se réfugier dans sa zone (on ne le dirige plus)
 }
@@ -143,6 +144,21 @@ func (g *Game) startTheftQuiet(id string, d float64, nr int) {
 			th.targets = append(th.targets, r.Zone().C())
 		}
 	}
+	if p.Salon != nil { // (les caisses des zones, et les pourboires laissés sur les postes)
+		for z, sz := range p.Salon.Zones {
+			if !p.SalZoneOpen(z) {
+				continue
+			}
+			th.seats = append(th.seats, nil)
+			th.targets = append(th.targets, SalPayAt(z, 0))
+			for _, s := range sz.Stands {
+				if s.Built() {
+					th.seats = append(th.seats, s)
+					th.targets = append(th.targets, s.SeatAt().Add(V{0, 110}))
+				}
+			}
+		}
+	}
 	th.hasRegs = len(th.targets) > 0
 	if !th.hasRegs { // pas de caisse : ils rôdent au milieu du lieu
 		c := p.Inside
@@ -167,6 +183,19 @@ func (p *Place) theftFlee() {
 		for _, cg := range cp.Groups {
 			if cg.State != cgLeave && cg.State != cgGone {
 				p.crepLeave(cg)
+			}
+		}
+	}
+	if sa := p.Salon; sa != nil {
+		for _, sz := range sa.Zones {
+			for _, c := range sz.Clients {
+				if c.State != slLeave && c.State != slGone {
+					c.Act = nil
+					p.salLeave(c)
+				}
+			}
+			for _, w := range sz.Staff {
+				p.salDrop(w)
 			}
 		}
 	}
@@ -255,7 +284,13 @@ func (g *Game) stepTheft(dt float64) {
 			r.Moving = false
 			if th.hasRegs && !th.robbed[r.target] {
 				th.robbed[r.target] = true
-				if th.tables != nil {
+				if th.seats != nil {
+					if s := th.seats[r.target]; s != nil {
+						g.robSalTips(p, th, s)
+					} else {
+						g.robRegister(p, th, th.targets[r.target])
+					}
+				} else if th.tables != nil {
 					g.robTips(p, th, th.tables[r.target])
 				} else {
 					g.robRegister(p, th, th.targets[r.target])
@@ -315,6 +350,17 @@ func (g *Game) robTips(p *Place, th *Theft, t *CrepTable) {
 	t.Tips = 0
 	th.Stolen += a
 	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: t.Pos, Text: tr.F("Les voleurs ont raflé les pourboires d'une table : −{prix}", "prix", moneyText(a))})
+}
+
+// robSalTips : les voleurs raflent les pourboires d'un poste du salon de coiffure.
+func (g *Game) robSalTips(p *Place, th *Theft, s *SalSeat) {
+	if s.Tips <= 0 {
+		return
+	}
+	a := s.Tips
+	s.Tips = 0
+	th.Stolen += a
+	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: s.SeatAt(), Text: tr.F("Les voleurs ont raflé les pourboires d'un poste : −{prix}", "prix", moneyText(a))})
 }
 
 // playerFlee : le joueur terrorisé court jusqu'à sa zone ; là seulement, on le dirige de nouveau.

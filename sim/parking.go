@@ -250,7 +250,20 @@ func (p *Place) stepVehicles(dt float64) {
 	_, _, gx := p.ParkX()
 	// quelqu'un sur le passage piéton ?
 	crossing := false
-	onCross := func(q V) bool { return math.Abs(q.X-gx) < 85 && q.Y > roadY-20 && q.Y < roadY+175 }
+	xs := []float64{gx} // les passages piétons (au salon de coiffure : un en face de chaque porte)
+	if p.Salon != nil {
+		xs = salCrossXs()
+	}
+	busy := map[float64]bool{}
+	onCross := func(q V) bool {
+		for _, x := range xs {
+			if math.Abs(q.X-x) < 85 && q.Y > roadY-20 && q.Y < roadY+175 {
+				busy[x] = true
+				return true
+			}
+		}
+		return false
+	}
 	if p.portRoad() { // (le passage piéton traverse la route verticale)
 		onCross = func(q V) bool {
 			return math.Abs(q.Y-PortGateY) < 85 && q.X > PortRoadX-20 && q.X < PortRoadX+PortRoadW+20
@@ -269,6 +282,18 @@ func (p *Place) stepVehicles(dt float64) {
 		for _, cg := range p.Crep.Groups {
 			for _, m := range cg.Members {
 				if cg.Visible() && onCross(m.Pos) {
+					crossing = true
+				}
+			}
+		}
+	}
+	if p.Salon != nil {
+		for _, sz := range p.Salon.Zones {
+			for _, c := range sz.Clients {
+				if c.Visible() && onCross(c.Pos) {
+					crossing = true
+				}
+				if c.Parent != nil && c.Visible() && onCross(c.Parent.Pos) {
 					crossing = true
 				}
 			}
@@ -307,9 +332,11 @@ func (p *Place) stepVehicles(dt float64) {
 		stop := false
 		onRoad := math.Abs(v.Pos.Y-laneW) < 4 || math.Abs(v.Pos.Y-laneE) < 4
 		if crossing && onRoad && math.Abs(dir.Y) < 0.1 && !p.portRoad() {
-			ahead := (gx - v.Pos.X) * dir.X
-			if ahead > 60 && ahead < 220 {
-				stop = true
+			for _, x := range xs {
+				ahead := (x - v.Pos.X) * dir.X
+				if busy[x] && ahead > 60 && ahead < 220 {
+					stop = true
+				}
 			}
 		}
 		if crossing && p.portRoad() && math.Abs(dir.X) < 0.1 && (math.Abs(v.Pos.X-PortLaneS) < 4 || math.Abs(v.Pos.X-PortLaneN) < 4) {

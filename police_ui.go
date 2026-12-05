@@ -14,7 +14,7 @@ import (
 // mapNames : le nom des lieux comme sur la carte.
 var mapNames = map[string]string{"ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria"}
+	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure"}
 
 // policeHUD : au commissariat, le tutoriel la première fois ; la case et le parking ouvrent le menu.
 func (g *game) policeHUD(dst *ebiten.Image) {
@@ -227,47 +227,86 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	}
 	lw := 640.0
 	lx, ly := x+30, y+70
-	ch := math.Min(130, (h-230)/float64(n)-8)
-	for k := 1; k <= n; k++ {
-		k := k
-		cy := ly + float64(k-1)*(ch+8)
-		bg := uint32(0xf1e6d2)
-		if g.vidSel == k {
-			bg = 0xd9e6f7
-		}
-		roundRect(dst, lx, cy, lw, ch, 16, rgb(bg))
-		say(dst, tr.F("Bureau n° {n}", "n", itoa(k)), lx+20, cy+24, 21, true, -1, rgb(0x2b3a5a))
+	// à gauche : un menu déroulant (le bureau choisi), puis la fiche de ce bureau, en grand
+	officeLabel := func(k int) (string, string) {
+		state := ""
 		switch {
 		case !gs.PolOfficeOwned(k):
-			sayFit(dst, "Pas encore construit (bureaux des capitaines)", lx+20, cy+ch/2+16, 17, false, -1, lw-40, rgb(0x5a4a3a))
-			continue
+			state = tr.T("Pas encore construit (bureaux des capitaines)")
 		case !gs.PolCaptain(k):
-			sayFit(dst, "Il lui faut son capitaine (case dans son bureau)", lx+20, cy+ch/2+16, 17, false, -1, lw-40, rgb(0x5a4a3a))
-			continue
+			state = tr.T("Il lui faut son capitaine (case dans son bureau)")
+		case gs.PolCamera(k) != "":
+			state = mapNames[gs.PolCamera(k)]
+		default:
+			state = tr.T("Aucun lieu")
 		}
-		lbl := "Aucun lieu"
-		if id := gs.PolCamera(k); id != "" {
-			lbl = mapNames[id]
-		}
-		col := uint32(0x8a9ab8)
-		if g.vidSel == k {
-			col = 0x2b6cd6
-		}
-		g.btn(dst, lbl, lx+200, cy+6, 220, 50, col, true, func() { g.vidSel = k })
+		return tr.F("Bureau n° {n}", "n", itoa(k)), state
+	}
+	head, state := officeLabel(g.vidSel)
+	hy := ly + 10
+	roundRect(dst, lx, hy+5, lw, 80, 18, rgb(0x9fb2d6))
+	roundRect(dst, lx, hy, lw, 80, 18, rgb(0xd9e6f7))
+	if g.hover(lx, hy, lw, 80) && !g.vidOpen {
+		roundRect(dst, lx, hy, lw, 80, 18, rgba(0xffffff, 0.3))
+	}
+	say(dst, head, lx+24, hy+26, 24, true, -1, rgb(0x2b3a5a))
+	sayFit(dst, state, lx+24, hy+58, 19, false, -1, lw-110, rgb(0x5a4a3a))
+	ax, ay := lx+lw-48, hy+40 // la flèche du menu
+	if g.vidOpen {
+		polygon(dst, []V{{ax - 16, ay + 9}, {ax + 16, ay + 9}, {ax, ay - 10}}, rgb(0x2b6cd6))
+	} else {
+		polygon(dst, []V{{ax - 16, ay - 9}, {ax + 16, ay - 9}, {ax, ay + 10}}, rgb(0x2b6cd6))
+	}
+	g.addButton(lx, hy, lw, 80, func() { g.vidOpen = !g.vidOpen })
+	// la fiche du bureau choisi
+	k := g.vidSel
+	fy := hy + 110
+	roundRect(dst, lx, fy, lw, 330, 18, rgb(0xf1e6d2))
+	if gs.PolWatching(k) {
 		p := int(math.Round(100 * gs.CatchChance(k)))
-		say(dst, tr.F("Chance d'arrêter les voleurs : {p} %", "p", itoa(p)), lx+20, cy+ch-26, 17, false, -1, rgb(0x5a4a3a))
+		say(dst, tr.F("Chance d'arrêter les voleurs : {p} %", "p", itoa(p)), lx+lw/2, fy+40, 22, true, 0, rgb(0x2b3a5a))
 		if p < 100 { // des techniciens : 10 points du primaire pour +1 %, dans CE bureau
 			for i, pts := range []int{10, 100} {
 				pts := pts
 				ok := gs.Points("ouvrier") >= pts
-				g.btn(dst, tr.F("+{p} % : {prix}", "p", itoa(pts/10), "prix", ptsPrice("ouvrier", pts)), lx+lw-210, cy+6+float64(i)*(ch/2-2), 200, ch/2-12, 0x2fa86b, ok, func() {
+				g.btn(dst, tr.F("+{p} % : {prix}", "p", itoa(pts/10), "prix", ptsPrice("ouvrier", pts)), lx+60, fy+90+float64(i)*90, lw-120, 70, 0x2fa86b, ok, func() {
 					if gs.BuyVideo(k, pts) {
 						g.snd.play(sBuy)
 					}
 				})
 			}
+		} else {
+			say(dst, "C'est le maximum.", lx+lw/2, fy+130, 20, false, 0, rgb(0x5a4a3a))
 		}
+		sayWrap(dst, "Choisis à droite le lieu qu'il surveille.", lx+lw/2, fy+290, lw-60, 18, rgb(0x5a4a3a))
+	} else {
+		sayWrap(dst, state, lx+lw/2, fy+150, lw-80, 20, rgb(0x5a4a3a))
 	}
+	defer func() { // la liste du menu, par-dessus tout le reste (dessinée en dernier)
+		if !g.vidOpen {
+			return
+		}
+		g.addButton(0, 0, scr.VW, scr.VH, func() { g.vidOpen = false }) // (un clic ailleurs le referme)
+		rowH := math.Min(70, (y+h-140-(hy+90))/float64(n))
+		ty := hy + 90
+		roundRect(dst, lx-6, ty-6, lw+12, rowH*float64(n)+12, 18, rgb(0x8a9ab8))
+		for k := 1; k <= n; k++ {
+			k := k
+			ry := ty + float64(k-1)*rowH
+			bg := uint32(0xfaf3e6)
+			if k == g.vidSel {
+				bg = 0xd9e6f7
+			}
+			if g.hover(lx, ry, lw, rowH) {
+				bg = 0xffffff
+			}
+			roundRect(dst, lx, ry+1, lw, rowH-2, 10, rgb(bg))
+			hd, st := officeLabel(k)
+			say(dst, hd, lx+20, ry+rowH/2, math.Min(21, rowH*0.4), true, -1, rgb(0x2b3a5a))
+			sayFit(dst, st, lx+200, ry+rowH/2, math.Min(18, rowH*0.36), false, -1, lw-220, rgb(0x5a4a3a))
+			g.addButton(lx, ry, lw, rowH, func() { g.vidSel, g.vidOpen = k, false })
+		}
+	}()
 	// à droite : les lieux
 	rx := lx + lw + 40
 	rw := x + w - 30 - rx
@@ -281,10 +320,13 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	cols := 2
 	bw := (rw - float64(cols-1)*14) / float64(cols)
 	can := gs.PolWatching(g.vidSel)
+	rows := (len(ids) + cols - 1) / cols
+	rowSp := math.Min(100, (y+h-170-(ly+50))/float64(max(1, rows))) // (une ligne : le bouton, puis qui le surveille)
+	bh := rowSp - 30
 	for i, id := range ids {
 		id := id
 		bx := rx + float64(i%cols)*(bw+14)
-		by := ly + 50 + float64(i/cols)*74
+		by := ly + 50 + float64(i/cols)*rowSp
 		col := uint32(0x5b7fd6)
 		mine := gs.PolCamera(g.vidSel) == id
 		other := 0
@@ -304,7 +346,7 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		if attack {
 			col = 0xc0504d
 		}
-		g.btn(dst, mapNames[id], bx, by, bw, 58, col, can && !car && !attack, func() {
+		g.btn(dst, mapNames[id], bx, by, bw, bh, col, can && !car && !attack, func() {
 			if mine {
 				gs.SetCamera(g.vidSel, "")
 			} else {
@@ -313,11 +355,11 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		})
 		switch {
 		case attack:
-			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+68, 13, true, 0, bw, rgb(0xc0504d))
+			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+bh+17, 15, true, 0, bw, rgb(0xc0504d))
 		case other > 0 && !mine:
-			sayFit(dst, tr.F("bureau n° {n}", "n", itoa(other)), bx+bw/2, by+68, 13, false, 0, bw, rgb(0x6a5a8a))
+			sayFit(dst, tr.F("bureau n° {n}", "n", itoa(other)), bx+bw/2, by+bh+17, 15, false, 0, bw, rgb(0x6a5a8a))
 		case g.patrolledBy(id) > 0:
-			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(g.patrolledBy(id))), bx+bw/2, by+68, 13, false, 0, bw, rgb(0x6a5a8a))
+			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(g.patrolledBy(id))), bx+bw/2, by+bh+17, 15, false, 0, bw, rgb(0x6a5a8a))
 		}
 	}
 	// la garde à vue

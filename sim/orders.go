@@ -11,9 +11,10 @@ import (
 
 // OrderLine : une ligne de commande.
 type OrderLine struct {
-	It  Item
-	N   int
-	Got int
+	It    Item
+	N     int
+	Got   int
+	Coupe int `json:",omitempty"` // salon de coiffure : une coupe (1 + zone×10 + n° de la coupe) au lieu d'un produit
 }
 
 // Order : une commande en cours.
@@ -44,7 +45,7 @@ func (o *Order) Place() string {
 func (o *Order) sig() string {
 	s := o.Who
 	for _, l := range o.Lines {
-		s += "|" + itoa(int(l.It))
+		s += "|" + itoa(int(l.It)) + "." + itoa(l.Coupe)
 	}
 	return s
 }
@@ -52,7 +53,7 @@ func (o *Order) sig() string {
 // Need : combien il manque de ce produit.
 func (o *Order) Need(it Item) int {
 	for _, l := range o.Lines {
-		if l.It == it {
+		if l.It == it && l.Coupe == 0 {
 			return l.N - l.Got
 		}
 	}
@@ -61,7 +62,7 @@ func (o *Order) Need(it Item) int {
 
 func (o *Order) add(it Item) {
 	for i := range o.Lines {
-		if o.Lines[i].It == it && o.Lines[i].Got < o.Lines[i].N {
+		if o.Lines[i].It == it && o.Lines[i].Coupe == 0 && o.Lines[i].Got < o.Lines[i].N {
 			o.Lines[i].Got++
 			return
 		}
@@ -162,6 +163,11 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	if o := g.prisonOrder(id); o != nil { // la prison
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.prisonOrder(id) }})
 	}
+	if id == "salon" { // le salon : photo de classe et mariage, chacun son tour
+		if q := g.Place("salon"); q != nil && q.Owned && q.SalBacs(0)+q.SalStands(0) > 0 {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.salonOrder})
+		}
+	}
 	if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 { // les voleurs : partout, dès que le supermarché est ouvert (sauf sous la protection d'une patrouille)
 		gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
 	}
@@ -221,7 +227,9 @@ func (g *Game) stepOrders(dt float64) {
 			o := g.Order
 			paid := 0.0
 			for _, l := range o.Lines {
-				paid += Items[l.It].Price * float64(l.Got)
+				if l.Coupe == 0 { // (au salon, chaque client a déjà payé sa coupe à la caisse)
+					paid += Items[l.It].Price * float64(l.Got)
+				}
 			}
 			at := box.Body.C()
 			txt := tr.F("Commande : {qui} — temps écoulé…", "qui", tr.T(o.Who))
@@ -236,7 +244,14 @@ func (g *Game) stepOrders(dt float64) {
 				g.Boost = &Boost{Kind: o.Gift + "_malus", Left: BoostTime, Total: BoostTime}
 				txt += " " + tr.F("(pénalité : {quoi} pendant {duree})", "quoi", lowerFirst(g.Boost.Text()), "duree", durText(BoostTime))
 			default:
-				if p := g.Place(o.Place()); p != nil {
+				if p := g.Place(o.Place()); p != nil && p.Salon != nil {
+					for z := range SalZones { // (au salon : une étoile de moins dans chaque zone)
+						if p.SalZoneOpen(z) {
+							p.salStar(z, -1, at)
+						}
+					}
+					txt += " " + tr.T("(−1 étoile dans chaque zone)")
+				} else if p != nil {
 					p.reputation(-1)
 					txt += " " + tr.T("(−1 étoile de réputation)")
 				}
@@ -320,6 +335,16 @@ func placeTo(id string) string {
 		return "au domaine"
 	case "patisserie":
 		return "la pâtisserie"
+	case "creperie":
+		return "la crêperie"
+	case "pizzeria":
+		return "la pizzeria"
+	case "huilerie":
+		return "l'huilerie"
+	case "parc":
+		return "au parc d'attractions"
+	case "salon":
+		return "au salon de coiffure"
 	}
 	return "la ferme"
 }

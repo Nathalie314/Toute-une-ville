@@ -86,6 +86,7 @@ type game struct {
 	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
 	polTab     int       // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
 	vidSel     int       // … le bureau de capitaine choisi (1, 2…)
+	vidOpen    bool      // … son menu déroulant est ouvert
 	polZoneIn  bool      // le joueur est sur la case des patrouilles (le menu s'est ouvert)
 	prisZoneIn bool      // … sur la case des améliorations de la prison
 	casZoneIn  bool      // … sur une case du hall de la caserne

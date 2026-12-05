@@ -834,6 +834,10 @@ func (p *Place) PointKinds() []PointKind {
 		insure()
 		return ks
 	}
+	if p.Salon != nil {
+		p.salPointKinds(add)
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()

@@ -37,7 +37,7 @@ func (g *game) drawOrderBox(dst *ebiten.Image, s *sim.Station) {
 			if rows > 1 {
 				y = b.Y - 138 + float64(i/per)*24
 			}
-			drawItem(dst, l.It, x-14, y, 10)
+			drawOrderLine(dst, l, x-14, y, 10)
 			c := rgb(0x3b2a10)
 			if l.Got >= l.N {
 				c = rgb(0x2a8a3a)
@@ -86,7 +86,7 @@ func (g *game) drawOrderHUD(dst *ebiten.Image, x, y float64) {
 		sayFit(dst, "Commande à livrer : "+busNames[at], x+w/2, y+18, 15, true, 0, w-36, rgb(0xffffff))
 		for i, l := range o.Lines {
 			lx := x + 26 + float64(i)*lineW
-			drawItem(dst, l.It, lx, y+51, 11)
+			drawOrderLine(dst, l, lx, y+51, 11)
 			say(dst, itoa(l.Got)+"/"+itoa(l.N), lx+16, y+51, 15, true, -1, rgb(0xffffff))
 		}
 		col := rgb(0xd8d0f0)
@@ -155,13 +155,13 @@ func (g *game) drawOrderHUD(dst *ebiten.Image, x, y float64) {
 	}
 	for i, l := range o.Lines {
 		lx := x + 40 + float64(i)*lineW
-		drawItem(dst, l.It, lx, y+60, 14)
+		drawOrderLine(dst, l, lx, y+60, 14)
 		c := rgb(0xffffff)
 		if l.Got >= l.N {
 			c = rgb(0x7ed957)
 		}
 		say(dst, itoa(l.Got)+"/"+itoa(l.N), lx+22, y+60, 18, true, -1, c)
-		sayFit(dst, sim.Items[l.It].Name, lx+20, y+86, 14, false, 0, lineW-6, rgb(0xd8d0f0))
+		sayFit(dst, orderLineName(l), lx+20, y+86, 14, false, 0, lineW-6, rgb(0xd8d0f0))
 	}
 	// temps restant
 	roundRect(dst, x+16, y+h-10, (w-32)*math.Max(0, o.Left/o.Total), 4, 2, rgba(0xffe066, 0.8))
@@ -255,4 +255,25 @@ func (g *game) drawBoostHUD(dst *ebiten.Image, x, y float64) {
 	sayFit(dst, txt, x+54, y+26, 18, true, -1, w-140, rgb(col))
 	say(dst, clock(b.Left), x+w-16, y+26, 20, true, 1, rgb(0xffffff))
 	roundRect(dst, x+16, y+h-12, (w-32)*math.Max(0, b.Left/b.Total), 5, 2, rgba(col, 0.85))
+}
+
+// drawOrderLine : l'icône d'une ligne de commande (un produit ; au salon, une coupe : des ciseaux
+// aux couleurs de sa zone).
+func drawOrderLine(dst *ebiten.Image, l sim.OrderLine, x, y, r float64) {
+	if l.Coupe == 0 {
+		drawItem(dst, l.It, x, y, r)
+		return
+	}
+	z, _ := sim.SalCmdCut(l.Coupe)
+	circle(dst, x, y, r*1.15, rgb(salThemes[z].accent))
+	drawScissors(dst, x+r*0.25, y, r*0.6, rgb(0xffffff))
+}
+
+// orderLineName : le nom d'une ligne de commande.
+func orderLineName(l sim.OrderLine) string {
+	if l.Coupe == 0 {
+		return sim.Items[l.It].Name
+	}
+	z, c := sim.SalCmdCut(l.Coupe)
+	return sim.SalZones[z].Cuts[c].Name
 }

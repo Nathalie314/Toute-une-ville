@@ -28,7 +28,7 @@ type Boost struct {
 // giftPtsKey : les points du collège qui allongent les cadeaux des commandes de ce lieu. À la
 // crêperie, « Réclame » fait venir plus de clients : ses cadeaux ont leurs propres points (2/12).
 func giftPtsKey(p *Place) string {
-	if p.Crep != nil {
+	if p.Crep != nil || p.Salon != nil {
 		return "pts_cadeaux"
 	}
 	return "pts_reclame"
@@ -39,7 +39,7 @@ func giftOf(who string) string {
 	switch who {
 	case "la maîtresse d'école":
 		return "universite"
-	case "la cantine de l'école":
+	case "la cantine de l'école", WhoPhoto:
 		return "ecole"
 	case "le parc d'attractions":
 		return "parc"
