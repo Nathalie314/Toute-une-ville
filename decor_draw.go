@@ -292,6 +292,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.salonGround(dst, p, tl, br)
 	case "zoo":
 		g.zooGround(dst, p, tl, br)
+	case "aqua":
+		g.aquaGround(dst, p, tl, br)
 	case "huilerie":
 		g.huilerieGround(dst, p, tl, br)
 	case "commissariat":

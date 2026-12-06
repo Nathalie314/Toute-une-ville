@@ -419,6 +419,13 @@ func staffFull(p *Place) bool {
 		if p.Zoo != nil && (strings.HasPrefix(u.Key, p.key("soigneurs_")) || strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("employe_"))) && g.Levels[u.Key] < u.Max {
 			return false // (au zoo : tous les soigneurs, toutes les caissières, tous les employés des stands)
 		}
+		if p.Aq != nil && g.Levels[u.Key] < u.Max {
+			for _, k := range []string{"hotesse", "mn_", "masseurs", "moniteurs", "reparateurs"} {
+				if strings.HasPrefix(u.Key, p.key(k)) {
+					return false // (au centre aquatique : l'hôtesse, les maîtres nageurs, masseurs, moniteurs, réparateurs)
+				}
+			}
+		}
 		if p.Salon != nil && strings.HasPrefix(u.Key, p.key("ouvriers_")) && g.Levels[u.Key] < u.Max {
 			return false // (au salon : tous les coiffeurs de chaque zone)
 		}
@@ -522,6 +529,18 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["zoo.ventes_coins"] >= 1000 }},
 		Badge{ID: "zoo_commandes", Place: "zoo", Name: "Garde-manger", Desc: "Livrer 10 commandes du zoo.", Icon: IconTruck,
 			Check: func(g *Game) bool { return g.Levels["zoo.commandes"] >= 10 }})
+	// le centre aquatique (pas de réputation : pas de badge d'étoiles)
+	B(placeBadges("aqua", "centre aquatique", "Plouf !", "Tout le centre aquatique", "Personnel au complet", "", 0, IconHeart)...)
+	B(Badge{ID: "aqua_baigneurs", Place: "aqua", Name: "Bonne adresse", Desc: "Accueillir 1 000 baigneurs au centre aquatique.", Icon: IconHeart,
+		Check: func(g *Game) bool { return g.Place("aqua").Served >= 1000 }},
+		Badge{ID: "aqua_plongee", Place: "aqua", Name: "Le grand bleu", Desc: "Faire 100 plongées dans la fosse du centre aquatique.", Icon: IconMoon,
+			Check: func(g *Game) bool { return g.Levels["aqua.plongees"] >= 100 }},
+		Badge{ID: "aqua_ecole", Place: "aqua", Name: "Sortie scolaire", Desc: "Accueillir un car de l'école au centre aquatique.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["aqua.car_1"] >= 1 }},
+		Badge{ID: "aqua_cars", Place: "aqua", Name: "Tous à l'eau", Desc: "Accueillir au centre aquatique un car de l'école, des pompiers, des policiers et des surveillants.", Icon: IconStar,
+			Check: func(g *Game) bool {
+				return g.Levels["aqua.car_1"] >= 1 && g.Levels["aqua.car_2"] >= 1 && g.Levels["aqua.car_3"] >= 1 && g.Levels["aqua.car_4"] >= 1
+			}})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

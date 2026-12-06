@@ -138,6 +138,17 @@ func placeHelp(id string) []string {
 			"Points d'école : primaire pour la faim apaisée (un enclos chacun), la sélection génétique, les soigneurs, les voiturettes et les caisses ; collège pour les stands et la réclame ; lycée pour les gains.",
 			"Les voleurs peuvent vider les caisses du zoo. Les incendies, non : un zoo, ça ne brûle pas.",
 		}
+	case "aqua":
+		return []string{
+			"Le centre aquatique a 13 zones, toutes achetables dès le départ : fosse de plongée, plongeoir, grand bassin, toboggan intérieur, parcours gonflable, petit bassin, sauna, hammam, jacuzzi, salon de massage, et dehors le toboggan extérieur, le bassin extérieur et les transats. Il faut d'abord une cabine de vestiaire (dans le hall) pour que quelqu'un entre.",
+			"Chaque zone s'agrandit : voies du grand bassin (deux nageurs chacune, un dans chaque sens), cabines du sauna et du hammam, bassins du jacuzzi, cabines et masseurs, éléments gonflables, jeux d'eau, glissades, plongeoir plus haut (de 1 à 10 m), moniteurs de plongée, bassin extérieur, transats. Les bassins avec un maître nageur restent fermés sans lui.",
+			"Les visiteurs (un tiers d'enfants) paient l'entrée à l'accueil (l'hôtesse, ou toi derrière le comptoir ; à côté d'elle, tu l'aides : deux fois plus vite). Son prix monte avec le nombre de zones ouvertes ; les enfants paient moitié.",
+			"Chacun se change dans une cabine du vestiaire, pose ses affaires au casier, puis tire 10 activités parmi les zones ouvertes de son âge (le petit bassin pour les enfants ; sauna, hammam, jacuzzi, massage, grand bassin, plongeoir, plongée et transats pour les adultes ; le reste pour tous). Il va à la zone la plus proche qui a de la place, sinon attend là où il y a le moins de monde.",
+			"Jamais plus de visiteurs que de places : la sécurité d'abord. Pas de marchandise, ni vol, ni incendie, ni réputation ; le centre aquatique ne rapporte rien en ton absence.",
+			"Une zone où il y a du monde peut tomber en panne : elle ferme jusqu'à sa réparation. Un réparateur (embauché dans le local du personnel, 5 au plus) part la réparer : 10 minutes, deux fois moins si tu te tiens à côté de lui. Sans réparateur, elle reste fermée.",
+			"Des cars viennent parfois (un événement, comme une commande) : les élèves de l'école avec leurs professeurs, les pompiers, les policiers ou les surveillants de la prison, si tu as ce lieu. Vingt nageurs pour le grand bassin seul, qui passent devant les autres, ne comptent pas dans le maximum et paient l'entrée. Grand bassin fermé : pas de car.",
+			"Points d'école : primaire pour les réparations et l'accueil ; lycée pour les gains.",
+		}
 	case "salon":
 		return []string{
 			"Le salon de coiffure a quatre zones, de gauche à droite : hommes, femmes, garçons et filles. Seule la zone des hommes est ouverte à l'achat du salon, et vide : les autres s'achètent, vides elles aussi. Les enfants viennent avec un parent qui les suit, debout.",
@@ -192,7 +203,7 @@ func placeHelp(id string) []string {
 			"Un prisonnier par cellule (20 au plus). Un surveillant (points du lycée) garde deux cellules : pas de cellule sans son surveillant.",
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
 			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant. À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
-			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (1 000 points d'université chacun) comptent au niveau 10.",
+			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (200 points d'université chacun) comptent au niveau 10.",
 		}
 	case "huilerie":
 		return []string{

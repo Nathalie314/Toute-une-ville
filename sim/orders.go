@@ -128,13 +128,17 @@ func TopRow() []string {
 type eventGroup struct {
 	poids float64
 	gen   func() *Order
-	vol   bool // les voleurs (gen est nil : on lance un vol)
-	feu   bool // un incendie (gen est nil : le feu prend… ou non)
+	vol   bool   // les voleurs (gen est nil : on lance un vol)
+	feu   bool   // un incendie (gen est nil : le feu prend… ou non)
+	act   func() // un événement sans commande (les cars du centre aquatique)
 }
 
 // eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
 func (g *Game) eventGroups(id string) []eventGroup {
 	var gs []eventGroup
+	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), seulement des cars de nageurs
+		return g.aqBusEvent()
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -215,6 +219,11 @@ func (g *Game) nextEvent() (o *Order, vol bool) {
 	}
 	if pick.feu {
 		g.tryFire(id)
+		return nil, true
+	}
+	if pick.act != nil {
+		pick.act()
+		g.orderT = g.eventGap()
 		return nil, true
 	}
 	return pick.gen(), false

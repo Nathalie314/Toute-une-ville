@@ -19,7 +19,7 @@ func TestCommissariat(t *testing.T) {
 	if !pol.Owned {
 		t.Fatal("le commissariat ne s'ouvre pas avec le supermarché")
 	}
-	if PriceRank("commissariat") != 0 || len(TopRow()) != 17 || PolCars() != 5 {
+	if PriceRank("commissariat") != 0 || len(TopRow()) != 18 || PolCars() != 5 {
 		t.Fatalf("rangées de la carte : rang %d, %d lieux en haut, %d voitures", PriceRank("commissariat"), len(TopRow()), PolCars())
 	}
 	// le commissaire : 10 points d'université, sur sa case

@@ -79,7 +79,7 @@ func (g *Game) Thieves() int {
 func (g *Game) afterSuper() int {
 	n := 0
 	for _, id := range TopRow() {
-		if q := g.Place(id); q != nil && q.Owned && id != "ferme" && id != "super" {
+		if q := g.Place(id); q != nil && q.Owned && id != "ferme" && id != "super" && id != "aqua" { // (le centre aquatique, lieu tranquille : pas de voleurs en plus)
 			n++
 		}
 	}

@@ -68,7 +68,7 @@ func survRank(n int) int {
 // PolOffices : le nombre de bureaux de capitaines (un par lieu « à surveiller » qui existe).
 func PolOffices() int {
 	n := 0
-	for survRank(n+1) <= len(TopRow()) {
+	for survRank(n+1) <= watchedN() {
 		n++
 	}
 	return n
@@ -155,7 +155,19 @@ type Cop struct {
 // PolCars : le nombre de voitures au plus. La voiture n° k coûte le prix du lieu n° 4(k−1) (la
 // 1re : celui du « lieu 0 », gratuite ; la 2e : le 4e lieu ; la 3e : le 8e…) : elle n'existe que
 // si ce lieu existe. 14 lieux : 4 voitures ; la 5e viendra avec le 16e lieu, la 6e avec le 20e…
-func PolCars() int { return len(TopRow())/4 + 1 }
+func PolCars() int { return watchedN()/4 + 1 }
+
+// watchedN : les lieux de la rangée du haut où des voleurs peuvent venir (le centre aquatique,
+// lieu « tranquille », n'en a jamais : ni bureau ni voiture pour lui).
+func watchedN() int {
+	n := 0
+	for _, id := range TopRow() {
+		if id != "aqua" {
+			n++
+		}
+	}
+	return n
+}
 
 // PolBay : la place de parking de la voiture n° k (1, 2…), centrées sur le lieu.
 func PolBay(k int) Rect {

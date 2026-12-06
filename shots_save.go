@@ -73,6 +73,9 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPZOO") != "" { // CAPZOO=1 : un zoo tout équipé
 			g.sim.ZooShowcase()
 		}
+		if os.Getenv("CAPAQUA") != "" { // CAPAQUA=1 : un centre aquatique tout équipé
+			g.sim.AquaShowcase()
+		}
 		if v := os.Getenv("CAPPOL"); v != "" { // CAPPOL=1 : un commissariat équipé (2 : et son menu, 3 : le tutoriel)
 			lv := g.sim.Levels
 			lv["commissariat.commissaire"], lv["commissariat.lieutenant_1"], lv["commissariat.lieutenant_2"], lv["commissariat.voiture_2"] = 1, 1, 1, 1

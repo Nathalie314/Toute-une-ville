@@ -351,6 +351,7 @@ type Place struct {
 	Cas            *Caserne  // caserne de pompiers : la prévention
 	Salon          *Salon    // salon de coiffure : zones, clients, coiffeurs
 	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
+	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
 
 	spawnT   float64
 	queueSeq int
@@ -472,6 +473,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Zoo != nil {
 		p.stepZoo(dt, active)
+		return
+	}
+	if p.Aq != nil {
+		p.stepAqua(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -1101,7 +1106,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1442,6 +1447,9 @@ func (p *Place) SpotUpgrade(sp *Spot) *Upgrade {
 			if p.Zoo != nil {
 				return p.zooSpotMax(sp, u)
 			}
+			if p.Aq != nil {
+				return p.aqSpotMax(sp, u)
+			}
 			return u
 		}
 	}
@@ -1466,6 +1474,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	}
 	if p.Salon != nil {
 		return p.salSpotVisible(sp)
+	}
+	if p.Aq != nil {
+		return p.aqSpotVisible(sp)
 	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]

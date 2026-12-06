@@ -1971,3 +1971,120 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   en bas, face à la porte, l'écran au fond, le clavier devant elle.
 - Touches R et G : elles ouvrent les améliorations de la prison de partout (sa demande ; avant, elles y emmenaient).
   J reste l'historique. Sans directeur : « Il faut d'abord un directeur à la prison. »
+
+## Prison : la psy et l'assistant social moins chers — 6 décembre
+
+- Sa remarque : à 4 min le point d'université, 1 000 points demandaient 67 h chacun. Son choix : 200 points
+  d'université chacun (environ 13 h 30). Aide, textes et anglais mis à jour.
+
+## Le centre aquatique, étape 1 — 6 décembre
+
+- 18e lieu, après le zoo (coefficient des paliers 42,83). Un grand bâtiment carrelé, le hall au milieu en bas (accueil,
+  vestiaires, casiers), le parking de 200 places et l'aire des cars en dessous, le « dehors » au soleil à droite.
+- 13 zones, toutes achetables dès le départ (il faut l'accueil et une cabine de vestiaire pour que quelqu'un entre) :
+  fosse de plongée (5 moniteurs), plongeoir (1 à 10 m, une place de plus par niveau), grand bassin (5 voies de 2 nageurs,
+  un dans chaque sens), toboggan intérieur (1/3/5/7/10 places), parcours gonflable (5 éléments de 2), petit bassin
+  (10 jeux, enfants seuls), sauna et hammam (2 cabines de 5), jacuzzi (2 bassins de 5), salon de massage (10 cabines,
+  un masseur chacune), toboggan extérieur (5 glissades de 2), bassin extérieur (1 à 10 places), transats (10).
+  Les bassins avec maître nageur restent fermés sans lui (« Fermé » en rouge).
+- Visiteurs : 1/3 d'enfants (petits avec brassards, ados sans), qui marchent seuls. Chacun tire 10 activités au hasard
+  parmi les zones ouvertes permises à son âge, les groupe par zone, va à la plus proche qui a de la place (sinon la
+  moins attendue), et repart après. Une cabine de vestiaire par personne ; des casiers pour tous. Jamais plus de
+  visiteurs que de places (somme des capacités) : la sécurité d'abord, pas de point d'école qui en ajoute.
+- Entrée payée à l'accueil (hôtesse, ou le joueur derrière le comptoir ; le joueur à côté d'elle l'aide, ×2) : elle
+  monte avec le nombre de zones ouvertes (+30 % par zone), les enfants paient moitié. Tout acheté : ~2 M€/s.
+- Lieu calme : pas de marchandise, ni vol, ni incendie, ni réputation, pas de gains hors ligne (comme le parc, le zoo).
+  Points d'école : « Accueil » (primaire) et comptables. La police n'y ouvre pas de bureau (watchedN).
+- Dessins sobres : maillots une pièce pour les femmes et les filles, shorts de bain pour les hommes.
+- À suivre : étape 2 (pannes et réparateurs), étape 3 (cars de l'école, des pompiers, de la police, des surveillants ;
+  badges, aide, README).
+
+## Le centre aquatique, étape 2 : pannes et réparateurs — 6 décembre
+
+- Une zone ouverte où il y a du monde tombe en panne au hasard (en moyenne après 45 minutes d'utilisation). Elle
+  ferme aussitôt : ceux qui y sont vont à leur activité suivante, la file se disperse, plus personne ne la choisit,
+  et le prix d'entrée baisse (il dépend du nombre de zones ouvertes). Panneau orange « En panne » avec la barre
+  d'avancement de la réparation ; un message dans le journal (avec « Embauche un réparateur » s'il n'y en a aucun).
+- Réparateurs (5 au plus, achetés un par un dans le local du personnel, à gauche du sauna : établi, panneau
+  d'outils, casiers) : chacun part vers la panne libre la plus proche par le couloir, la répare (10 minutes), enchaîne
+  sur une autre panne s'il y en a, sinon rentre au local. Sans réparateur, la zone reste fermée.
+- Le joueur ne répare pas, mais s'il se tient à côté d'un réparateur au travail, ça va deux fois plus vite
+  (comme la caissière). Point d'école primaire « Réparations » : +1 % de vitesse par point.
+- Sauvegarde : PlaceSave.Aqua (omitempty) garde les pannes en cours et leur avancement ; une partie sans ce champ
+  se charge sans panne.
+- Tout acheté, sur 3 h : une cinquantaine de pannes (avec l'ancien rythme de 30 min), presque toutes réparées ;
+  ~1,8 M€/s au lieu de 2,1.
+
+## Le centre aquatique, étape 3 : cars, badges, aide — 6 décembre
+
+- Les cars : le centre aquatique entre dans la loterie des événements (jamais de vol ni d'incendie) avec un seul
+  événement, un car de 20 nageurs (eventGroup.act : un événement sans commande). Il vient de l'école (20 élèves,
+  dont un tiers d'ados, et deux professeurs dans l'eau pour le dessin, qui ne prennent pas de place), de la caserne
+  (pompiers), du commissariat (policiers) ou de la prison (surveillants), seulement si ce lieu est acheté. Pas de
+  car si le grand bassin est fermé ou en panne, sans vestiaire, ou si les trois aires de cars sont prises.
+- Les nageurs des cars : grand bassin seul (4 longueurs chacun), devant les autres dans la file, hors du maximum,
+  et ils paient l'entrée (les élèves moitié prix). Avant de se changer, chacun porte sa tenue (bleu marine pour les
+  pompiers, chemise bleu clair pour les policiers, gris pour les surveillants). À pied, ils longent l'aire des cars
+  sans traverser le parking.
+- Badges : Plouf !, Tout le centre aquatique, Personnel au complet (hôtesse, maîtres nageurs, masseurs, moniteurs,
+  réparateurs), Bonne adresse (1 000 baigneurs), Le grand bleu (100 plongées), Sortie scolaire (un car de l'école),
+  Tous à l'eau (les quatre cars). Pas de badge d'étoiles : pas de réputation. Compteurs gardés dans Levels
+  (aqua.plongees, aqua.car_1…4, aqua.reparations) pour survivre à la sauvegarde.
+- Aide du lieu (place_help.go), README (FR et EN), anglais.
+- Équilibrage : le bot ne joue pas les lieux après le parc ; d'après les tests, tout acheté ≈ 1,8 à 2 M€/s
+  (pannes comprises), environ le double du zoo ; un car rapporte 20 entrées en plus.
+- Sa question : « Chaque zone indique-t-elle son nom ? » — non, seulement avant l'achat. Une plaque blanche bordée de
+  bleu porte maintenant le nom de chaque zone achetée (aqNamePlate) : sur le mur du couloir, à droite de sa porte ;
+  dehors, à côté de l'entrée (bassin extérieur, transats) ou en bas à droite (toboggan extérieur).
+- D'après ses deux images (un parc aquatique vu de dessus, un catalogue de formes de piscines), elle a choisi les
+  quatre idées proposées (aqua_pool_draw.go) :
+  - reflets : au fond de chaque bassin, un réseau de lignes blanches ondulées qui bouge lentement (aqCaustics) ;
+  - margelles de dalles claires avec leurs joints, échelles chromées ;
+  - formes : plongeoir en arche, petit bassin en « 8 » couché (ses 10 jeux en deux cercles de 5 : AqPetitPool,
+    AqPetitCircles, AqPetitToy), jacuzzis octogonaux, bassin extérieur en lagon aux bords qui ondulent (il garde
+    ses agrandissements) ; le grand bassin reste rectangulaire (ses couloirs) ;
+  - dehors : dallage gris aux bords courbes autour du lagon, palmiers, bouées et ballons qui dérivent, toboggans
+    extérieurs plus larges aux couleurs pastel (rose, jaune, menthe, lilas, pêche) avec leurs bandes claires.
+- Sauna d'après sa photo (aqSaunaRoom) : plancher de lames claires, murs en rondins, banc court en haut (seau et
+  louche, serviette pliée), deux gradins à lattes à droite, poêle à pierres en bas à gauche, porte vitrée. Les
+  places (AqSaunaSeat, sauna seulement) : deux sur le banc du haut, trois sur les gradins.
+- Jacuzzi d'après sa deuxième photo (aqSpa ; la première, une baignoire pour deux, convenait moins à 5 places) :
+  spa carré aux coins arrondis, rebord gris clair, appuie-tête gris dans les quatre coins et au milieu à gauche,
+  sièges moulés autour d'un puits octogonal plus foncé, écume blanche qui tourbillonne, panneau de commande à droite.
+  Places : AqJacuzziSeat (les quatre coins, puis le milieu du côté gauche).
+
+### Centre aquatique : matelas flottant et toboggan intérieur (d'après ses photos)
+- Bassin extérieur : la bouée jaune est remplacée par un matelas gonflable orange (boudins, oreiller, reflets) qui
+  tourne lentement ; la bouée rose et le ballon restent.
+- Toboggan intérieur : tube rouge à anneaux de jonction (reflet sur un côté), posé sur une charpente bleue (six pieds
+  autour d'un pilier au centre de la spirale, AqToboInHub) ; la tour devient une plateforme d'acier bleu avec sa croix
+  de renfort, marches en métal, hauteur sur une plaque.
+
+### Centre aquatique : des bassins qui ne se ressemblent pas tous (ses images)
+- aqPool + aqLook (aqua_pool_draw.go) : chaque bassin a sa margelle (dalles grises, carrelage blanc, pierres de
+  couleurs mêlées aqStones, galets aqPebbles) et son fond (rien, carrelé aqFloorTiles, mosaïque de bleus aqMosaic).
+- Grand bassin olympique : carrelage blanc, fond carrelé, lignes sombres en T au fond, lignes d'eau rouges aux
+  bouts et bleu-blanc au milieu, plots de départ rouges numérotés.
+- Plongeoir : dalles + fond carrelé ; toboggan intérieur et petit bassin : pierres + mosaïque ; parcours gonflable :
+  carrelage + mosaïque ; toboggan extérieur : carrelage + mosaïque sur un dallage beige ; lagon : galets.
+- Dehors : plantes tropicales fleuries et rochers aux coins du lagon (aqLagoonDecor), terrasse en bois sous les
+  transats (aqDeck), parasols ronds rouge et blanc à huit pans.
+
+### Centre aquatique : le parcours gonflable d'après ses photos
+- Elle a envoyé des photos de parcours gonflables « pour qu'ils soient plus réalistes et différents les uns des
+  autres ». aqInflatables (aqua_pool_draw.go) : cinq éléments, chacun le style d'une photo, reliés en haut et en bas
+  par des passerelles bleues et vertes :
+  1. l'échelle (deux tubes verts, rouleaux rayés bleu/jaune et blanc, mur d'escalade jaune, tapis jaune en U) ;
+  2. les arches jaunes sur tapis vert, coussins bleus à bande jaune aux bouts ;
+  3. deux trampolines carrés (cadre jaune, toile) reliés par une poutre verte ;
+  4. l'arc-en-ciel (boudin rose, anneaux colorés, piliers, gros rouleau) ;
+  5. rouge, blanc et bleu (passerelle blanche à joints rouges, boules, tunnel, trampoline rond).
+- Une guirlande de fanions bleus, blancs et jaunes au-dessus du bassin.
+
+### Centre aquatique : toboggan arc-en-ciel, parcours gonflables indépendants
+- Toboggan extérieur (sa photo) : jusqu'à cinq glissades droites, côte à côte (rouge, orange, jaune, vert, bleu),
+  séparées par des murets blancs, avec leurs bosses ; une voie s'ouvre à chaque achat « Glissade » (inchangé). Tour
+  de départ avec toit et drapeaux, un escalier de chaque côté (AqToboOutStairX) ; bassin de réception raccourci.
+- Parcours gonflables : plus de passerelles entre eux, « ils sont indépendants les uns des autres ».
+- aqEnter : on prend au hasard une des voies les moins pleines (avant : toujours la première en cas d'égalité) ;
+  vaut pour toutes les zones.
