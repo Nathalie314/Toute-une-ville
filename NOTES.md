@@ -1969,3 +1969,5 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Sa règle : « personne ne tourne le dos à une porte ». Les bureaux de la rangée du bas (capitaines, chargés de
   prévention), dont la porte donne sur le couloir au-dessus, sont retournés (officeDesk.up) : la personne s'assoit
   en bas, face à la porte, l'écran au fond, le clavier devant elle.
+- Touches R et G : elles ouvrent les améliorations de la prison de partout (sa demande ; avant, elles y emmenaient).
+  J reste l'historique. Sans directeur : « Il faut d'abord un directeur à la prison. »

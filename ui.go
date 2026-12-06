@@ -1025,7 +1025,7 @@ var keyRows = [][2]string{
 	{"Tab", "Carte de la ville"},
 	{"1 à 9, 0", "Lieux du haut de la carte (modifiables sur la carte)"},
 	{"E ou K", "Aller à l'école"},
-	{"R ou G", "Aller à la prison"},
+	{"R ou G", "Prison : les améliorations"},
 	{"C", "Commissariat : vidéosurveillance"},
 	{"O", "Commissariat : patrouilles"},
 	{"I ou F", "Caserne de pompiers"},
