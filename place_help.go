@@ -202,7 +202,7 @@ func placeHelp(id string) []string {
 			"Un fourgon (au garage, sous la route ; 5 au plus) va chercher un voleur en garde à vue dès qu'une cellule est libre, seulement s'il a été interrogé par le commissaire : 1 minute à l'aller, 1 minute au retour.",
 			"Un prisonnier par cellule (20 au plus). Un surveillant (points du lycée) garde deux cellules : pas de cellule sans son surveillant.",
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
-			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant. À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
+			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant, sans perdre ce besoin : il le retentera 10 minutes plus tard (la psy occupée, il y retournera). À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
 			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (200 points d'université chacun) comptent au niveau 10.",
 		}
 	case "huilerie":
