@@ -2113,3 +2113,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Le besoin « Dormir » se remplit dans sa cellule, mais il y restait debout. drawSleeper (prison_draw.go) : couché
   dans son lit (même place que dans drawCellFurniture), la tête sur l'oreiller, la couverture qui se soulève (il
   respire), les bras dessus, des « Z » qui s'envolent vers le milieu de la cellule. Capture : CAPPRIS=3 (cellules 1 et 2).
+
+### Pizzeria : les scooters roulent à droite (signalé)
+- Au départ (vers la droite), le scooter prenait la voie du haut (RoadY+40, celle qui va vers la gauche) : il prend
+  maintenant la voie du bas (RoadY+110, laneE des voitures). Au retour (vers la gauche), la voie du haut, inchangé.
