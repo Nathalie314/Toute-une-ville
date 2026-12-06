@@ -107,3 +107,31 @@ func TestPrison(t *testing.T) {
 		t.Fatal("prison mal restaurée")
 	}
 }
+
+// TestPrisonPsyOccupee : la psy occupée, le détenu va dans la cour (+10) sans perdre son passage
+// chez elle : il y retourne au tour suivant.
+func TestPrisonPsyOccupee(t *testing.T) {
+	g := NewGame()
+	pr := g.Place("prison")
+	pr.Owned = true
+	lv := g.Levels
+	lv["prison.directeur"], lv["prison.surveillant_1"], lv["prison.cellule_1"], lv["prison.cellule_2"], lv["prison.psy"] = 1, 1, 1, 1, 1
+	pr.Pris.Pris = nil
+	a := &Prisoner{Pos: PrisCell(1).C(), Cell: 1, Recid: PrisRecid, Need: -1}
+	b := &Prisoner{Pos: PrisCell(2).C(), Cell: 2, Recid: PrisRecid, Need: -1}
+	b.Done[NeedDormir] = true
+	pr.Pris.Pris = append(pr.Pris.Pris, a, b)
+	steps := func(s float64) {
+		for i := 0; i < int(s*4); i++ {
+			pr.stepPrison(0.25, false)
+		}
+	}
+	steps(PrisNeedEvery + 2)
+	if a.Need != NeedPsy || b.Need != NeedCour || b.Done[NeedPsy] || b.Recid != PrisRecid+PrisFail {
+		t.Fatalf("1er tour : a %d, b %d (psy faite %v, récidive %d)", a.Need, b.Need, b.Done[NeedPsy], b.Recid)
+	}
+	steps(PrisNeedEvery)
+	if b.Need != NeedPsy || !b.Done[NeedPsy] {
+		t.Fatalf("2e tour : b devait aller chez la psy (besoin %d)", b.Need)
+	}
+}

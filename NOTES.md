@@ -2135,3 +2135,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   cellule : « encore 12:30 » et « interrogé ». Vieilles sauvegardes (groupes de 5 par cellule) : les groupes sont
   séparés au chargement (custodyRestore) ; ceux qui n'ont pas de cellule y entrent quand une se libère. Champs de
   GardeSave ajoutés (Cellule, Interroge, Interro), rien à migrer. Test TestGardeAVueUnParCellule ; capture CAPPOL=1.
+- Prison (6/12, sa remarque : la psy débloquée, un seul détenu y est allé, les autres sont partis en promenade et ne
+  l'ont jamais vue). La psy occupée et rien d'autre de libre, le détenu perdait son besoin le plus rare. Son choix :
+  toujours +10 et la promenade dans la cour, mais le besoin n'est plus perdu : il le retente au tour suivant (askNeed).
+  Aide et anglais mis à jour ; test TestPrisonPsyOccupee.

@@ -773,9 +773,9 @@ func (p *Place) askNeed(pr *Prisoner) {
 		pr.path = p.prisPath(pr.Pos, at)
 		return
 	}
-	if first >= 0 { // rien de libre : ce besoin reste sans réponse (+10), et au lieu d'attendre dans
-		// sa cellule, il va se promener dans la cour (5/12 : la cour n'est pas un besoin, elle ne change rien)
-		pr.Done[first] = true
+	if first >= 0 { // rien de libre : +10, et au lieu d'attendre dans sa cellule, il va se promener dans
+		// la cour (5/12 : la cour n'est pas un besoin, elle ne change rien). Il ne perd pas son besoin
+		// (6/12, demande : la psy occupée) : il le retentera au tour suivant.
 		pr.Recid += PrisFail
 		z := 0
 		if pr.Cell > PrisCellN/2 {
