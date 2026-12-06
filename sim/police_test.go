@@ -143,25 +143,25 @@ func TestVideosurveillance(t *testing.T) {
 	if g.InCustody() != 0 {
 		t.Fatal("arrêtés sans cellule")
 	}
-	// une cellule : 5 voleurs en garde à vue
+	// une cellule : un seul voleur en garde à vue
 	lv["commissariat.cellule_1"] = 1
 	g.StartTheft("ferme")
 	for g.Theft != nil {
 		g.Step(1.0 / 30)
 	}
-	if g.InCustody() != 5 || g.Thieves() != avant-5 {
+	if g.InCustody() != 1 || g.Thieves() != avant-1 {
 		t.Fatalf("garde à vue : %d, voleurs %d (avant %d)", g.InCustody(), g.Thieves(), avant)
 	}
 	// jeu fermé, la garde à vue ne s'écoule pas ; en jouant, ils sont relâchés au bout de 30 minutes
 	s := g.Snapshot(1000)
 	h := NewGame()
 	h.Restore(s, 1000+600)
-	if h.InCustody() != 5 {
+	if h.InCustody() != 1 {
 		t.Fatalf("après dix minutes : %d en garde à vue", h.InCustody())
 	}
 	h2 := NewGame()
 	h2.Restore(s, 1000+3*3600) // (le commissariat ne tourne pas jeu fermé : ils y sont toujours)
-	if h2.InCustody() != 5 || h2.Custody[0].Left != s.Garde[0].Reste {
+	if h2.InCustody() != 1 || h2.Custody[0].Left != s.Garde[0].Reste {
 		t.Fatalf("après trois heures jeu fermé : %d en garde à vue", h2.InCustody())
 	}
 	for i := 0; i < 30*int(CustodyTime+5); i++ {
@@ -169,5 +169,46 @@ func TestVideosurveillance(t *testing.T) {
 	}
 	if h2.InCustody() != 0 {
 		t.Fatalf("après la garde à vue : %d", h2.InCustody())
+	}
+}
+
+// TestGardeAVueUnParCellule : un voleur par cellule ; les groupes des vieilles sauvegardes sont
+// séparés (ceux qui n'ont pas de cellule attendent qu'une se libère) ; un seul interrogatoire à la fois.
+func TestGardeAVueUnParCellule(t *testing.T) {
+	g := NewGame()
+	g.Levels["commissariat.cellule_1"], g.Levels["commissariat.cellule_2"] = 1, 1
+	s := g.Snapshot(1000)
+	s.Garde = []GardeSave{{N: 5, Reste: 600}, {N: 1, Reste: 100}}
+	h := NewGame()
+	h.Restore(s, 1000)
+	if h.InCustody() != 6 || h.CustodyIn(1) == nil || h.CustodyIn(2) == nil || h.Custody[2].Cell != 0 {
+		t.Fatalf("vieille sauvegarde : %d en garde à vue", h.InCustody())
+	}
+	h.Levels["commissariat.commissaire"] = 1
+	for i := 0; i < 30*120; i++ {
+		h.Step(1.0 / 30)
+		n := 0
+		for _, c := range h.Custody {
+			if c.Ask > 0 {
+				n++
+			}
+		}
+		if n > 1 {
+			t.Fatal("deux interrogatoires à la fois")
+		}
+	}
+	if h.Interrogated() != 1 || h.CustodyIn(1) == nil || h.CustodyIn(2) == nil {
+		t.Fatalf("après 2 minutes : %d interrogé(s)", h.Interrogated())
+	}
+	for i := 0; i < 30*int(100+5); i++ { // le voleur sans cellule (100 s) est relâché
+		h.Step(1.0 / 30)
+	}
+	if h.InCustody() != 5 || h.CustodyIn(2) == nil || h.Custody[len(h.Custody)-1].Cell != 0 {
+		t.Fatalf("une cellule libérée : %d en garde à vue", h.InCustody())
+	}
+	r := NewGame()
+	r.Restore(h.Snapshot(2000), 2000)
+	if r.Interrogated() != h.Interrogated() || r.CustodyIn(1).Asked != h.CustodyIn(1).Asked {
+		t.Fatal("la sauvegarde oublie les interrogatoires")
 	}
 }

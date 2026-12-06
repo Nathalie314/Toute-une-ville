@@ -81,7 +81,9 @@ func newSaveShots(dir, file string) *saveShots {
 			lv["commissariat.commissaire"], lv["commissariat.lieutenant_1"], lv["commissariat.lieutenant_2"], lv["commissariat.voiture_2"] = 1, 1, 1, 1
 			lv["commissariat.bureau_1"], lv["commissariat.capitaine_1"], lv["commissariat.bureau_2"], lv["commissariat.cellule_1"], lv["commissariat.cellule_2"], lv["commissariat.video_1"] = 1, 1, 1, 1, 1, 90
 			g.sim.SetCamera(1, "ferme")
-			g.sim.Custody = append(g.sim.Custody, &sim.Custody{N: 7, Left: 3000})
+			lv["commissariat.cellule_3"], lv["commissariat.cellule_6"] = 1, 1
+			g.sim.Custody = append(g.sim.Custody, &sim.Custody{N: 1, Left: 3000, Cell: 1, Asked: true}, &sim.Custody{N: 1, Left: 2900, Cell: 2, Ask: sim.InterroTime(2) / 2},
+				&sim.Custody{N: 1, Left: 2800, Cell: 3}, &sim.Custody{N: 1, Left: 2700, Cell: 6})
 			if v != "3" {
 				lv["commissariat.tuto"] = 1
 			}
@@ -139,7 +141,9 @@ func newSaveShots(dir, file string) *saveShots {
 				lv["prison."+k] = 1
 			}
 			lv["prison.niv_cellule_1"], lv["prison.niv_cellule_2"], lv["prison.niv_cellule_3"], lv["prison.niv_cantine"] = 10, 4, 7, 3
-			g.sim.Custody = append(g.sim.Custody, &sim.Custody{N: 5, Left: 1500})
+			for k := 0; k < 5; k++ {
+				g.sim.Custody = append(g.sim.Custody, &sim.Custody{N: 1, Left: 1500, Asked: true})
+			}
 			for i := 0; i < 30*60*12; i++ { // (12 minutes : les détenus vivent leur vie)
 				g.sim.Step(1.0 / 30)
 			}

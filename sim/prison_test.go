@@ -14,8 +14,8 @@ func TestPrison(t *testing.T) {
 		t.Fatal("la prison s'ouvre trop tôt")
 	}
 	lv := g.Levels
-	lv["commissariat.commissaire"], lv["commissariat.cellule_1"] = 1, 1
-	g.arrest("ferme", 5, CustodyTime)
+	lv["commissariat.commissaire"], lv["commissariat.cellule_1"], lv["commissariat.cellule_2"] = 1, 1, 1
+	g.arrest("ferme", 5, CustodyTime) // (deux cellules : deux voleurs arrêtés)
 	g.Step(1.0 / 30)
 	if !pr.Owned {
 		t.Fatal("la prison ne s'ouvre pas avec la première garde à vue")
@@ -55,7 +55,17 @@ func TestPrison(t *testing.T) {
 		}
 	}
 	steps(1)
-	if g.InCustody() != 4 || g.Thieves() != avant {
+	if g.InCustody() != 2 {
+		t.Fatalf("le fourgon emmène un voleur pas encore interrogé : garde à vue %d", g.InCustody())
+	}
+	for g.Custody[0].Ask > 0 || !g.Custody[0].Asked { // le premier est interrogé (le second attend son tour)
+		g.stepCustody(0.25)
+		if g.Custody[1].Ask > 0 {
+			t.Fatal("deux interrogatoires à la fois")
+		}
+	}
+	steps(1)
+	if g.InCustody() != 1 || g.Thieves() != avant {
 		t.Fatalf("le fourgon emmène un voleur : garde à vue %d, voleurs %d (avant %d)", g.InCustody(), g.Thieves(), avant)
 	}
 	steps(PrisVanTrip)

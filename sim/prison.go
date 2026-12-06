@@ -613,10 +613,10 @@ func (p *Place) cellFree(n int) bool {
 	return true
 }
 
-// takeCustody : un voleur quitte la garde à vue (le fourgon l'emmène).
+// takeCustody : un voleur interrogé quitte la garde à vue (le fourgon l'emmène).
 func (g *Game) takeCustody() bool {
 	for i, c := range g.Custody {
-		if c.N > 0 {
+		if c.N > 0 && c.Asked && c.Ask == 0 {
 			c.N--
 			if c.N == 0 {
 				g.Custody = append(g.Custody[:i], g.Custody[i+1:]...)
@@ -658,7 +658,7 @@ func (p *Place) stepPrison(dt float64, active bool) {
 			}
 			continue
 		}
-		if g.InCustody() == 0 {
+		if g.Interrogated() == 0 { // (seulement ceux que le commissaire a interrogés)
 			continue
 		}
 		for n := 1; n <= PrisCellN; n++ {

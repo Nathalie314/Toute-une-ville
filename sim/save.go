@@ -455,15 +455,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.depart"] = 1
 	}
-	g.Custody = nil
 	g.History = s.Histo
 	g.prisonRestore(s.Prison)
-	for _, c := range s.Garde { // (le commissariat ne fonctionne pas jeu fermé : la garde à vue reprend où elle en était)
-		left := c.Reste
-		if left > 0 && c.N > 0 {
-			g.Custody = append(g.Custody, &Custody{N: c.N, Left: left})
-		}
-	}
+	g.custodyRestore(s.Garde) // (le commissariat ne fonctionne pas jeu fermé : la garde à vue reprend où elle en était)
 	if s.Vol != nil && s.Unix > 0 && nowUnix > s.Unix {
 		s.Vol.Reste -= float64(nowUnix - s.Unix) // (le temps du vol s'écoule aussi jeu fermé)
 	}
