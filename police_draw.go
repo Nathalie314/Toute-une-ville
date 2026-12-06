@@ -202,7 +202,10 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		}
 		cx, cy := r.C().X, r.Y+120
 		ds = append(ds, drawable{x: cx, y: cy + 130, fn: func() {
-			o := officeDesk{kind: offCapitaine, cx: cx, top: cy, t: t}
+			o := officeDesk{kind: offCapitaine, cx: cx, top: cy, t: t, up: (n-1)%2 == 1} // (rangée du bas : face à la porte, en haut)
+			if o.up {
+				o.top = r.Y + 96
+			}
 			o.w, o.h = officeSize(o.kind)
 			for k := -1; k <= 1; k++ { // les écrans de la vidéosurveillance
 				c := uint32(0x3a5a4a)

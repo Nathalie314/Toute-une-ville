@@ -373,9 +373,9 @@ func newPrison(g *Game) *Place {
 		spot("poste_"+itoa(n), "Poste", PrisPoste(n), "Nouveau poste de travail !")
 	}
 	up("psy", "Psychologue", 1000, "formation", "Elle reçoit un prisonnier à la fois (1 000 points d'université).")
-	spot("psy", "Psy", PrisPsy(), "La psy est arrivée !")
+	spot("psy", "Psy", prisLowSpot(PrisPsy()), "La psy est arrivée !")
 	up("as", "Assistant social", 1000, "formation", "Il aide un prisonnier à la fois à préparer sa sortie (1 000 points d'université).")
-	spot("as", "Assistant social", PrisAS(), "L'assistant social est arrivé !")
+	spot("as", "Assistant social", prisLowSpot(PrisAS()), "L'assistant social est arrivé !")
 	p.setupYardH(PrisYardX+650, PrisParkY)
 	return p
 }
@@ -909,3 +909,7 @@ func (g *Game) PrisonStats() (held, reins, recid int) {
 	}
 	return held, g.Levels["prison.reinseres"], g.Levels["prison.recidivistes"]
 }
+
+// prisLowSpot : une zone dont le centre est en bas de la pièce r (6/12 : les cases de la psy et de
+// l'assistant social, sous leur bureau, qui les cachait).
+func prisLowSpot(r Rect) Rect { return Rect{r.X, r.Y + r.H - 140, r.W, 140} }

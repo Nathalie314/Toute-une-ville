@@ -34,6 +34,7 @@ type officeDesk struct {
 	guests int
 	sitter *look
 	screen []uint32
+	up     bool // (6/12) bureau de la rangée du bas : la porte est en haut, la personne s'assoit en bas, face à elle
 	t      float64
 }
 
@@ -64,11 +65,26 @@ func officeGuest(cx, top, h float64, i, n int) V {
 // par-dessus).
 func drawOffice(dst *ebiten.Image, o officeDesk) {
 	x, y, w, h, cx := o.cx-o.w/2, o.top, o.w, o.h, o.cx
-	for i := 0; i < o.guests; i++ {
-		drawOfficeChair(dst, officeGuest(cx, y, h, i, o.guests), -1, 0x5a5f6a)
+	// Y : une hauteur sur le plateau, comptée depuis le bord de la personne (retournée si up)
+	Y := func(off float64) float64 {
+		if o.up {
+			return y + h - off
+		}
+		return y + off
 	}
-	s := V{X: cx, Y: y - 6}
-	drawOfficeChair(dst, s, 1, 0x2b2f38)
+	for i := 0; i < o.guests; i++ {
+		g := officeGuest(cx, y, h, i, o.guests)
+		dir := -1.0
+		if o.up {
+			g.Y, dir = y-40, 1
+		}
+		drawOfficeChair(dst, g, dir, 0x5a5f6a)
+	}
+	s, d := V{X: cx, Y: y - 6}, V{Y: 1}
+	if o.up {
+		s, d = V{X: cx, Y: y + h + 6}, V{Y: -1}
+	}
+	drawOfficeChair(dst, s, d.Y, 0x2b2f38)
 	// le plateau
 	roundRect(dst, x+7, y+9, w, h, 9, rgba(0x000000, 0.16))
 	roundRect(dst, x-3, y-3, w+6, h+6, 10, rgb(0x7a5230))
@@ -83,75 +99,80 @@ func drawOffice(dst *ebiten.Image, o officeDesk) {
 		}
 		return 0x5b9bd5
 	}
-	kb := V{X: cx, Y: y + 26}
+	kb := V{X: cx, Y: Y(26)}
 	switch o.kind {
 	case offCommissaire:
-		deskMonitor(dst, cx, y+86, 110, scr(0))
-		deskPapers(dst, cx-118, y+38)
-		deskPhone(dst, cx-112, y+90)
-		deskCoffee(dst, cx+104, y+36)
-		deskPlant(dst, cx+128, y+88)
-		deskPen(dst, cx-62, y+80)
+		deskMonitor(dst, o.up, cx, Y(86), 110, scr(0))
+		deskPapers(dst, cx-118, Y(38))
+		deskPhone(dst, cx-112, Y(90))
+		deskCoffee(dst, cx+104, Y(36))
+		deskPlant(dst, cx+128, Y(88))
+		deskPen(dst, cx-62, Y(80))
 		rect(dst, cx-34, y+h-13, 68, 10, rgb(0x2b2b33)) // la plaque à son nom
 		rect(dst, cx-28, y+h-10, 56, 4, rgb(0xd9b552))
 	case offCapitaine:
 		for k := -1; k <= 1; k++ { // les écrans de la vidéosurveillance
-			deskMonitor(dst, cx+float64(k)*82, y+86, 74, scr(k+1))
+			deskMonitor(dst, o.up, cx+float64(k)*82, Y(86), 74, scr(k+1))
 		}
-		deskCoffee(dst, cx-112, y+32)
-		deskNotebook(dst, cx+108, y+32)
+		deskCoffee(dst, cx-112, Y(32))
+		deskNotebook(dst, cx+108, Y(32))
 	case offDirecteur:
-		deskMonitor(dst, cx, y+86, 100, scr(0))
-		deskClipboard(dst, cx-114, y+42)
-		deskCoffee(dst, cx+104, y+34)
-		deskPlant(dst, cx-118, y+92)
-		deskPhone(dst, cx+110, y+90)
+		deskMonitor(dst, o.up, cx, Y(86), 100, scr(0))
+		deskClipboard(dst, cx-114, Y(42))
+		deskCoffee(dst, cx+104, Y(34))
+		deskPlant(dst, cx-118, Y(92))
+		deskPhone(dst, cx+110, Y(90))
 		rect(dst, cx-34, y+h-13, 68, 10, rgb(0x2b2b33))
 		rect(dst, cx-28, y+h-10, 56, 4, rgb(0xd9b552))
 	case offPsy:
 		kb = V{}
-		deskNotebook(dst, cx, y+30)
-		deskPlant(dst, cx-86, y+70)
-		deskCoffee(dst, cx+80, y+30)
-		roundRect(dst, cx+60, y+60, 40, 26, 4, rgb(0x8ec5e8)) // la boîte de mouchoirs
-		polygon(dst, []V{{X: cx + 74, Y: y + 64}, {X: cx + 86, Y: y + 64}, {X: cx + 82, Y: y + 56}, {X: cx + 76, Y: y + 56}}, rgb(0xffffff))
+		deskNotebook(dst, cx, Y(30))
+		deskPlant(dst, cx-86, Y(70))
+		deskCoffee(dst, cx+80, Y(30))
+		roundRect(dst, cx+60, Y(73)-13, 40, 26, 4, rgb(0x8ec5e8)) // la boîte de mouchoirs
+		polygon(dst, []V{{X: cx + 74, Y: Y(64)}, {X: cx + 86, Y: Y(64)}, {X: cx + 82, Y: Y(56)}, {X: cx + 76, Y: Y(56)}}, rgb(0xffffff))
 	case offAS:
-		deskMonitor(dst, cx, y+76, 90, scr(0))
-		deskPapers(dst, cx-86, y+34)
-		deskPhone(dst, cx+86, y+76)
-		deskPen(dst, cx+86, y+30)
+		deskMonitor(dst, o.up, cx, Y(76), 90, scr(0))
+		deskPapers(dst, cx-86, Y(34))
+		deskPhone(dst, cx+86, Y(76))
+		deskPen(dst, cx+86, Y(30))
 	case offCommandant:
-		deskMonitor(dst, cx, y+86, 100, scr(0))
-		deskHelmet(dst, cx-112, y+44)
-		deskPapers(dst, cx+104, y+38)
-		deskPhone(dst, cx+110, y+92)
-		deskCoffee(dst, cx-62, y+86)
+		deskMonitor(dst, o.up, cx, Y(86), 100, scr(0))
+		deskHelmet(dst, cx-112, Y(44))
+		deskPapers(dst, cx+104, Y(38))
+		deskPhone(dst, cx+110, Y(92))
+		deskCoffee(dst, cx-62, Y(86))
 	default: // prévention
-		deskMonitor(dst, cx, y+80, 90, scr(0))
-		deskPhone(dst, cx-96, y+36)
-		deskClipboard(dst, cx-98, y+82)
-		roundRect(dst, cx+70, y+58, 54, 40, 4, rgb(0xd8d8d8)) // l'imprimante
-		rect(dst, cx+76, y+54, 42, 9, rgb(0xffffff))
-		rect(dst, cx+78, y+84, 38, 4, rgb(0x5a5f6a))
-		deskCoffee(dst, cx+104, y+28)
+		deskMonitor(dst, o.up, cx, Y(80), 90, scr(0))
+		deskPhone(dst, cx-96, Y(36))
+		deskClipboard(dst, cx-98, Y(82))
+		roundRect(dst, cx+70, Y(78)-20, 54, 40, 4, rgb(0xd8d8d8)) // l'imprimante
+		py := Y(78) - 24                                          // (la feuille qui sort, côté mur)
+		if o.up {
+			py = Y(78) + 15
+		}
+		rect(dst, cx+76, py, 42, 9, rgb(0xffffff))
+		rect(dst, cx+78, Y(86)-2, 38, 4, rgb(0x5a5f6a))
+		deskCoffee(dst, cx+104, Y(28))
 	}
 	if kb.X != 0 {
 		deskKeyboard(dst, kb.X, kb.Y)
-		deskMouse(dst, cx+58, y+28)
+		deskMouse(dst, cx+58, Y(28))
 	}
 	if o.sitter != nil {
-		d := V{Y: 1}
 		var hs [2]V
 		if kb.X != 0 { // (il tape au clavier, l'autre main sur la souris de temps en temps)
 			w := math.Sin(o.t*3+o.cx) > 0.3
-			hs = [2]V{{X: cx - 20, Y: y + 26 + 2*math.Sin(o.t*11)}, {X: cx + 18, Y: y + 26 - 2*math.Sin(o.t*13)}}
+			hs = [2]V{{X: cx - 20, Y: Y(26) + 2*math.Sin(o.t*11)}, {X: cx + 18, Y: Y(26) - 2*math.Sin(o.t*13)}}
 			if w {
-				hs[1] = V{X: cx + 56, Y: y + 30}
+				hs[1] = V{X: cx + 56, Y: Y(30)}
 			}
 		} else { // (elle écrit dans son carnet)
-			hs = [2]V{{X: cx - 22, Y: y + 30}, {X: cx + 14 + 4*math.Sin(o.t*4), Y: y + 32}}
+			hs = [2]V{{X: cx - 22, Y: Y(30)}, {X: cx + 14 + 4*math.Sin(o.t*4), Y: Y(32)}}
 		}
-		hs[0], hs[1] = hs[1], hs[0] // (tourné vers le bas : sa main droite est à gauche de l'écran ; bras décroisés)
+		if !o.up {
+			hs[0], hs[1] = hs[1], hs[0] // (tourné vers le bas : sa main droite est à gauche de l'écran ; bras décroisés)
+		}
 		drawTopFigure(dst, s, d, *o.sitter, hs, nil)
 	}
 }
@@ -178,7 +199,13 @@ func drawOfficeChair(dst *ebiten.Image, s V, dir float64, col uint32) {
 
 // les objets du bureau, vus de dessus
 
-func deskMonitor(dst *ebiten.Image, x, y, w float64, scr uint32) {
+func deskMonitor(dst *ebiten.Image, up bool, x, y, w float64, scr uint32) {
+	if up { // (retourné : le pied au fond, l'écran vers la personne, en bas)
+		roundRect(dst, x-16, y-14, 32, 12, 4, rgb(0x3d434b))
+		roundRect(dst, x-w/2, y-4, w, 34, 4, rgb(0x2b2b2b))
+		rect(dst, x-w/2+4, y, w-8, 26, rgb(scr))
+		return
+	}
 	roundRect(dst, x-16, y+2, 32, 12, 4, rgb(0x3d434b)) // le pied
 	roundRect(dst, x-w/2, y-30, w, 34, 4, rgb(0x2b2b2b))
 	rect(dst, x-w/2+4, y-26, w-8, 26, rgb(scr))
