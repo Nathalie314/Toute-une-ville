@@ -545,8 +545,8 @@ func aqFloaty(dst *ebiten.Image, c V, i int) {
 
 // ---------------------------------------------------------------- le parcours gonflable
 
-// Le parcours gonflable, d'après ses photos : cinq éléments, chacun dans le style d'une
-// photo, reliés par des passerelles ; une guirlande de fanions au-dessus du bassin.
+// Le parcours gonflable, d'après ses photos : cinq parcours indépendants, chacun dans le style
+// d'une photo ; une guirlande de fanions au-dessus du bassin.
 
 const (
 	gfGreen, gfGreenD   = 0x3dbb3d, 0x2a8f2a
@@ -605,16 +605,6 @@ func gfWall(dst *ebiten.Image, cx, y, h float64) {
 
 func aqInflatables(dst *ebiten.Image, pl sim.Rect, n int) {
 	y0, y1 := pl.Y+200, pl.Y+pl.H-170
-	// les passerelles qui relient les éléments, en haut et en bas (bleu et vert en alternance)
-	for i := 0; i+1 < n; i++ {
-		a, b := sim.AqGonflX(i)+100, sim.AqGonflX(i+1)-100
-		for _, y := range []float64{y0 + 45, y1 - 45} {
-			gfPad(dst, a, y-36, b-a, 72, []uint32{gfBlue, gfGreen}[i%2])
-			for x := a + 40; x < b-20; x += 40 {
-				rect(dst, x, y-28, 3, 56, rgba(0x000000, 0.12))
-			}
-		}
-	}
 	for i := 0; i < n; i++ {
 		cx := sim.AqGonflX(i)
 		switch i {
@@ -709,5 +699,67 @@ func aqInflatables(dst *ebiten.Image, pl sim.Rect, n int) {
 		c := []uint32{gfBlue, gfWhite, gfYellow}[k%3]
 		polygon(dst, []V{{X: x, Y: y}, {X: x + 40, Y: y}, {X: x + 20, Y: y + 46}}, rgb(c))
 		k++
+	}
+}
+
+// aqRainbowSlide : le toboggan extérieur (sa photo) : des glissades droites côte à côte, une
+// couleur de l'arc-en-ciel chacune, séparées par des murets blancs, avec leurs bosses ; la
+// tour de départ et ses drapeaux en haut, un escalier de chaque côté.
+func aqRainbowSlide(dst *ebiten.Image, r sim.Rect, n int) {
+	cols := []uint32{0xe8392f, 0xf7892a, 0xf9cf2a, 0x3cb44b, 0x2f7fe0}
+	top := r.Y + 330
+	bot := sim.AqToboOutPool().Y + 70
+	xl, xr := sim.AqToboOutX(0)-140, sim.AqToboOutX(4)+140
+	// les escaliers
+	for _, sx := range []float64{sim.AqToboOutStairX(0), sim.AqToboOutStairX(4)} {
+		rect(dst, sx-70+10, top-40+14, 140, bot-top, rgba(0x000000, 0.12))
+		rect(dst, sx-70, top-40, 140, bot-top-20, rgb(0xaab7bf))
+		for y := top - 30; y < bot-70; y += 40 {
+			rect(dst, sx-62, y, 124, 26, rgb(0xdfe6e9))
+		}
+		line(dst, sx-70, top-40, sx-70, bot-60, 6, rgb(0x2f7fe0)) // les rampes
+		line(dst, sx+70, top-40, sx+70, bot-60, 6, rgb(0x2f7fe0))
+	}
+	// l'ombre du toboggan, son socle blanc
+	rect(dst, xl+18, top+24, xr-xl, bot-top, rgba(0x000000, 0.13))
+	rect(dst, xl, top, xr-xl, bot-top, rgb(0xf4f6f7))
+	for i := 0; i < 5; i++ {
+		x := sim.AqToboOutX(i)
+		if i >= n {
+			dashedRect(dst, x-110, top+10, 220, bot-top-20, 5, 30, 0, rgba(0x7d93a1, 0.6))
+			continue
+		}
+		c := cols[i]
+		rect(dst, x-112, top, 224, bot-top, shade(c, 0.85))
+		rect(dst, x-100, top, 200, bot-top, rgb(c))
+		// les bosses : une bande claire au sommet, une plus foncée au creux
+		for _, f := range []float64{0.3, 0.6, 0.85} {
+			y := top + (bot-top)*f
+			rect(dst, x-100, y-70, 200, 50, shade(c, 1.12))
+			rect(dst, x-100, y-20, 200, 30, shade(c, 1.22))
+			rect(dst, x-100, y+10, 200, 60, shade(c, 0.9))
+		}
+		line(dst, x-60, top, x-60, bot, 6, rgba(0xffffff, 0.22)) // un reflet
+	}
+	for i := 0; i <= 5; i++ { // les murets blancs entre les glissades
+		x := sim.AqToboOutX(0) - 135 + float64(i)*270
+		rect(dst, x-14, top, 28, bot-top, rgb(0xffffff))
+		line(dst, x+14, top, x+14, bot, 3, rgba(0x000000, 0.10))
+	}
+	// la tour de départ : sa plateforme, son toit, ses drapeaux
+	roundRect(dst, xl-60+14, r.Y+120+18, xr-xl+120, 240, 20, rgba(0x000000, 0.13))
+	roundRect(dst, xl-60, r.Y+120, xr-xl+120, 240, 20, rgb(0xc9d3d6))
+	roundRect(dst, xl-44, r.Y+136, xr-xl+88, 208, 14, rgb(0xe9eef0))
+	for i := 0; i < 5; i++ { // la barre de départ de chaque glissade
+		x := sim.AqToboOutX(i)
+		rect(dst, x-100, r.Y+330, 200, 14, rgb(0x8a9aa4))
+	}
+	rect(dst, xl-20, r.Y+150, xr-xl+40, 60, rgb(0xffffff)) // le toit
+	strokeRect(dst, xl-20, r.Y+150, xr-xl+40, 60, 4, rgb(0xb2bec3))
+	for _, fx := range []float64{xl - 30, xr + 30} {
+		circle(dst, fx, r.Y+180, 12, rgb(0x7d8a92))
+		w := math.Sin(gameT*3+fx) * 10
+		polygon(dst, []V{{X: fx, Y: r.Y + 180}, {X: fx, Y: r.Y + 110}, {X: fx + 90, Y: r.Y + 130 + w}}, rgb(0xe8392f))
+		polygon(dst, []V{{X: fx, Y: r.Y + 150}, {X: fx, Y: r.Y + 130}, {X: fx + 70, Y: r.Y + 140 + w*0.7}}, rgb(0xffffff))
 	}
 }

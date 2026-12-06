@@ -467,39 +467,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		aqPool(dst, aqShapeRect(pl, 60), aqWater, seed, aqLook{aqCopeTile, aqFloorMosaic})
 		aqFloaty(dst, V{X: pl.X + 250, Y: pl.C().Y}, 3)
 		aqFloaty(dst, V{X: pl.X + pl.W - 250, Y: pl.C().Y}, 5)
-		// la tour (en haut), sa plateforme
-		roundRect(dst, r.X+200, r.Y+120, r.W-400, 260, 24, rgb(0xd4dadc))
-		cols := []uint32{0xf7a1c4, 0xffd56b, 0x8fe3c8, 0xc5a3ff, 0xffb38a} // (des couleurs pastel)
-		for i := 0; i < 5; i++ {
-			x := sim.AqToboOutX(i)
-			if i >= p.AqLanes(z) {
-				dashedRect(dst, x-60, r.Y+380, 120, pl.Y-r.Y-380, 5, 30, 0, rgba(0x7d93a1, 0.5))
-				continue
-			}
-			var prev V
-			for k := 0; k <= 60; k++ {
-				q := sim.AqToboOutPath(i, float64(k)/60)
-				if k > 0 {
-					line(dst, prev.X+14, prev.Y+20, q.X+14, q.Y+20, 100, rgba(0x000000, 0.12))
-				}
-				prev = q
-			}
-			for k := 0; k <= 60; k++ {
-				q := sim.AqToboOutPath(i, float64(k)/60)
-				if k > 0 {
-					line(dst, prev.X, prev.Y, q.X, q.Y, 104, shade(cols[i], 0.85))
-					line(dst, prev.X, prev.Y, q.X, q.Y, 88, rgb(cols[i]))
-					if k%4 < 2 { // (les bandes claires du tube, comme sur ses images)
-						line(dst, prev.X, prev.Y, q.X, q.Y, 40, shade(cols[i], 1.12))
-					}
-				}
-				prev = q
-			}
-			// l'escalier de la glissade (à droite)
-			for y := r.Y + 400; y < pl.Y-40; y += 50 {
-				rect(dst, x+225, y, 70, 30, rgba(0x8a9aa4, 0.7))
-			}
-		}
+		aqRainbowSlide(dst, r, p.AqLanes(z))
 	case sim.AqExt:
 		pl := p.AqExtPool()
 		lag := aqShapeLagoon(pl)

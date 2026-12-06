@@ -2080,3 +2080,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   4. l'arc-en-ciel (boudin rose, anneaux colorés, piliers, gros rouleau) ;
   5. rouge, blanc et bleu (passerelle blanche à joints rouges, boules, tunnel, trampoline rond).
 - Une guirlande de fanions bleus, blancs et jaunes au-dessus du bassin.
+
+### Centre aquatique : toboggan arc-en-ciel, parcours gonflables indépendants
+- Toboggan extérieur (sa photo) : jusqu'à cinq glissades droites, côte à côte (rouge, orange, jaune, vert, bleu),
+  séparées par des murets blancs, avec leurs bosses ; une voie s'ouvre à chaque achat « Glissade » (inchangé). Tour
+  de départ avec toit et drapeaux, un escalier de chaque côté (AqToboOutStairX) ; bassin de réception raccourci.
+- Parcours gonflables : plus de passerelles entre eux, « ils sont indépendants les uns des autres ».
+- aqEnter : on prend au hasard une des voies les moins pleines (avant : toujours la première en cas d'égalité) ;
+  vaut pour toutes les zones.

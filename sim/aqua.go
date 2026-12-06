@@ -977,21 +977,27 @@ func (p *Place) aqNext(b *Bather) {
 	b.path = aqRoute(from, best)
 }
 
-// aqEnter : il entre dans la zone (sur la voie la moins pleine).
+// aqEnter : il entre dans la zone, sur une des voies les moins pleines, prise au hasard (les
+// parcours gonflables sont indépendants : on en choisit un parmi les plus disponibles).
 func (p *Place) aqEnter(b *Bather, zn *AqZone) bool {
 	n := p.AqLanes(zn.I)
 	c := p.AqLaneCap(zn.I)
-	var best *AqLane
-	bi := 0
+	var cand []int
 	for i := 0; i < n; i++ {
-		l := zn.Lanes[i]
-		if len(l.Occ) < c && (best == nil || len(l.Occ) < len(best.Occ)) {
-			best, bi = l, i
+		k := len(zn.Lanes[i].Occ)
+		switch {
+		case k >= c:
+		case len(cand) == 0 || k < len(zn.Lanes[cand[0]].Occ):
+			cand = []int{i}
+		case k == len(zn.Lanes[cand[0]].Occ):
+			cand = append(cand, i)
 		}
 	}
-	if best == nil {
+	if len(cand) == 0 {
 		return false
 	}
+	bi := cand[min(len(cand)-1, int(p.rand()*float64(len(cand))))]
+	best := zn.Lanes[bi]
 	best.Occ = append(best.Occ, b)
 	b.Lane = bi
 	b.State = bIn
@@ -1353,10 +1359,10 @@ func (p *Place) aqSeqPos(b *Bather, z, lane, idx int, ph float64) V {
 			return V{x, AqToboOutPool().Y + 150}
 		case ph < 0.6:
 			set(PoseWalk, 0)
-			return V{x + 260, AqToboOutPool().Y - 30}
+			return V{AqToboOutStairX(lane), AqToboOutPool().Y - 30}
 		}
 		set(PoseClimb, 0)
-		return V{x + 260, r.Y + 200}
+		return V{AqToboOutStairX(lane), r.Y + 200}
 	case AqGonfl:
 		pl := AqGonflPool()
 		cx := AqGonflX(lane)
@@ -1623,14 +1629,20 @@ func AqToboInPath(f float64, size int) V {
 	return from.Lerp(end, g)
 }
 
-// le toboggan extérieur : cinq glissades qui descendent de la tour jusqu'au bassin de réception
-func AqToboOutX(i int) float64 { return 14300 + float64(i)*720 }
-func AqToboOutPool() Rect      { return Rect{13950, -1150, 3700, 330} }
+// le toboggan extérieur (sa photo) : jusqu'à cinq glissades droites, côte à côte en arc-en-ciel,
+// qui descendent de la tour jusqu'au bassin de réception ; un escalier de chaque côté pour remonter.
+func AqToboOutX(i int) float64 { return 15800 + float64(i-2)*270 }
+func AqToboOutPool() Rect      { return Rect{14650, -1150, 2300, 330} }
+func AqToboOutStairX(i int) float64 {
+	if i < 2 {
+		return AqToboOutX(0) - 280
+	}
+	return AqToboOutX(4) + 280
+}
 func AqToboOutPath(i int, f float64) V {
 	r := AqKinds[AqToboOut].R
-	x := AqToboOutX(i)
-	y0, y1 := r.Y+280, AqToboOutPool().Y+60
-	return V{x + 110*math.Sin(f*math.Pi*(2+float64(i%3))), y0 + (y1-y0)*f}
+	y0, y1 := r.Y+300, AqToboOutPool().Y+60
+	return V{AqToboOutX(i), y0 + (y1-y0)*f}
 }
 
 // le bassin extérieur (il s'agrandit avec ses places)
