@@ -218,3 +218,114 @@ func TestIncendieParking(t *testing.T) {
 		t.Fatal("pas de « Cadeaux » dans les points du collège de la crêperie")
 	}
 }
+
+// TestIncendieToutSauve (6/12, signalé : « 15 sur 15 sauvés » et plus de drones) : les drones, les
+// étals, l'entrepôt et les niveaux des machines comptent comme des éléments ; tout sauvé, rien
+// n'est perdu ; sans camions, tout brûle.
+func TestIncendieToutSauve(t *testing.T) {
+	for _, trucks := range []bool{true, false} {
+		g := NewGame()
+		p := g.Place("patisserie")
+		p.Owned = true
+		for _, u := range p.Unlocks {
+			p.complete(u)
+		}
+		var keys []string
+		want := map[string]int{}
+		drone := ""
+		for _, sp := range p.Spots {
+			if u := p.SpotUpgrade(sp); u != nil && fireSpot(sp) && u.Max > 0 {
+				g.Levels[u.Key] = u.Max // (plusieurs drones au même étal : un seul élément, sauvé en entier)
+				want[u.Key] = u.Max
+				keys = append(keys, u.Key)
+				if drone == "" && len(sp.ID) > 6 && sp.ID[:6] == "drone_" {
+					drone = u.Key
+				}
+			}
+		}
+		for _, u := range p.stationUps("") {
+			g.Levels[u.Key] = 1
+			want[u.Key] = 1
+			keys = append(keys, u.Key)
+		}
+		if drone == "" {
+			t.Fatal("pas de case de drone à la pâtisserie")
+		}
+		n := g.FireElems("patisserie")
+		if n < len(keys)+len(p.Unlocks) {
+			t.Fatalf("éléments : %d, il en faut au moins %d", n, len(keys)+len(p.Unlocks))
+		}
+		if m := g.FireElemsMax("patisserie"); n != m {
+			t.Fatalf("tout acheté : %d éléments, le maximum annoncé est %d", n, m)
+		}
+		if trucks {
+			g.Levels["caserne.commandant"] = 1
+			for k := 1; k <= CasTruckN; k++ {
+				g.Levels["caserne.camion_"+itoa(k)], g.Levels["caserne.pompier_"+itoa(k)] = 1, 1
+				g.Levels["caserne.camion_niv_"+itoa(k)] = g.TruckLvlMax()
+			}
+			if g.SaveCapacity() < n {
+				t.Fatalf("5 camions au maximum sauvent %d éléments sur %d", g.SaveCapacity(), n)
+			}
+		}
+		g.burn(p)
+		for _, k := range keys {
+			if got := g.Levels[k]; (got == want[k]) != trucks {
+				t.Fatalf("camions %v : %s = %d après le feu", trucks, k, got)
+			}
+		}
+		for _, u := range p.Unlocks {
+			if u.Done != trucks {
+				t.Fatalf("camions %v : %s acheté = %v après le feu", trucks, u.ID, u.Done)
+			}
+		}
+	}
+}
+
+// TestIncendieOrdre : l'ordre de sauvetage suit ce que vaut chaque élément avec ses niveaux (une
+// machine bon marché mais très améliorée passe devant une plus chère jamais améliorée).
+func TestIncendieOrdre(t *testing.T) {
+	g := NewGame()
+	p := g.Place("patisserie")
+	p.Owned = true
+	var cheap, dear *Unlock
+	for _, u := range p.Unlocks {
+		if len(p.stationUps(u.ID)) == 0 {
+			continue
+		}
+		p.complete(u)
+		if cheap == nil || u.Cost < cheap.Cost {
+			cheap = u
+		}
+		if dear == nil || u.Cost > dear.Cost {
+			dear = u
+		}
+	}
+	if cheap == nil || cheap == dear {
+		t.Fatal("il faut deux machines améliorables")
+	}
+	first := func() *Unlock {
+		for _, e := range p.fireElems() {
+			if e.u == cheap || e.u == dear {
+				return e.u
+			}
+		}
+		return nil
+	}
+	if first() != dear {
+		t.Fatal("sans amélioration, la machine la plus chère passe d'abord")
+	}
+	for _, u := range p.stationUps(cheap.ID) {
+		g.Levels[u.Key] = u.Max
+	}
+	val := cheap.Cost
+	for _, u := range p.stationUps(cheap.ID) {
+		val += g.spent(u)
+	}
+	if val <= dear.Cost {
+		t.Fatalf("essai sans effet : %.0f ≤ %.0f", val, dear.Cost)
+	}
+	if first() != cheap {
+		t.Fatalf("la machine améliorée (%.0f) doit passer devant la plus chère (%.0f)", val, dear.Cost)
+	}
+}

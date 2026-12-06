@@ -2093,3 +2093,18 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - deskKeyboard / deskMouse (office_draw.go) prennent le côté de la personne (en haut du bureau, ou en bas pour les
   bureaux retournés de la rangée du bas) : la barre d'espace est tournée vers elle, la séparation des boutons de la
   souris est à l'opposé. Vaut pour tous les bureaux (commissariat, prison, caserne).
+
+### Incendie : les drones, la vitrine et l'entrepôt comptent comme des éléments (signalé, 6/12)
+- Sa pâtisserie a brûlé avec « 15 éléments sur 15 sauvés », et pourtant plus de drones : seuls la caissière, les
+  employés et les objets achetés étaient comptés ; les autres cases (drones, vitrine, entrepôt) et les niveaux des
+  machines de départ brûlaient toujours.
+- Choix (avec elle) : les compter. fireElems : la caissière, les employés (un élément par personne), puis du plus
+  cher au moins cher les objets et les autres cases : les drones d'un étal (« 2 drones au même étal : sauver
+  l'élément, c'est sauver les deux »), la vitrine, l'entrepôt, le niveau d'une machine de départ font chacun UN
+  élément, sauvé avec tous ses niveaux (fireElem.all). « 7 drones, la vitrine et l'entrepôt : 9 éléments de plus ».
+- FireElemsMax suit (le plafond des améliorations des camions, TruckLvlMax, monte avec : 60 éléments au plus, à la
+  crêperie, soit 11 améliorations par camion). Tout sauvé : rien n'est perdu, seules les marchandises brûlent.
+- L'ordre (« selon ce que le joueur a amélioré, l'ordre change ») : chaque élément vaut ce qu'il a coûté avec ses
+  niveaux (Game.spent) : une machine, son prix plus ses niveaux et son stock agrandi ; la vitrine, ses niveaux ; les
+  drones d'un étal, leurs prix. Les humains d'abord, puis du plus cher au moins cher. Test TestIncendieOrdre.
+- Aide et menu de la caserne mis à jour (FR/EN). Test TestIncendieToutSauve.
