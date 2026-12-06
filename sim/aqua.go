@@ -286,7 +286,9 @@ type Aqua struct {
 	Hostess             *Agent
 	Visits              int // visiteurs entrés (badges, statistiques)
 	Fixers              []*AqFixer
-	Breakdowns, Repairs int // (badges, statistiques)
+	Breakdowns, Repairs int      // (badges, statistiques)
+	Bays                []*PSpot // l'aire des cars
+	Buses               int      // cars venus (badges)
 }
 
 func newAqua(g *Game) *Place {
@@ -411,6 +413,9 @@ func newAqua(g *Game) *Place {
 			x := AqDoorX + (float64(c)-24.5)*parcSpotW
 			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ai - 105}, Aisle: ai}, &PSpot{Pos: V{x, ai + 105}, Aisle: ai})
 		}
+	}
+	for i := 0; i < ParcBusN; i++ {
+		a.Bays = append(a.Bays, &PSpot{Pos: ParcBusBay(i), Aisle: ParcAisles[0]})
 	}
 	p.setupYard(-620)
 	return p
@@ -909,6 +914,10 @@ func (p *Place) aqPlan(b *Bather) {
 	if len(av) == 0 {
 		return
 	}
+	if b.Bus != 0 { // (venu en car : quelques longueurs au grand bassin)
+		b.Plan[AqGrand] = aqBusLaps
+		return
+	}
 	for i := 0; i < 10; i++ {
 		b.Plan[av[p.rng.Intn(len(av))]]++
 	}
@@ -1079,6 +1088,9 @@ func (p *Place) aqStepZone(zn *AqZone, dt float64) {
 			if b.T >= act {
 				b.T = 0
 				zn.Done++
+				if z == AqPlongee {
+					p.g.Levels["aqua.plongees"]++
+				}
 				b.Plan[z]--
 				if b.Plan[z] <= 0 {
 					p.aqLeaveZone(b, zn)
@@ -1113,6 +1125,9 @@ func (p *Place) aqStepBather(b *Bather, dt float64) {
 		b.Pos = s.Pos
 		gx := AqDoorX + 40*float64(b.Look%3-1)
 		b.path = []V{{s.Pos.X, s.Aisle - 40}, {gx, s.Aisle - 40}, {gx, roadY + 180}, {gx, roadY - 20}, AqEntry()}
+		if b.veh.Kind == VBus { // (du car : le long de l'aire, sans traverser le parking)
+			b.path = []V{{s.Pos.X, roadY + 180}, {gx, roadY + 180}, {gx, roadY - 20}, AqEntry()}
+		}
 		b.State = bToDesk
 	case bToDesk:
 		if b.follow(sp, dt) {
@@ -1153,7 +1168,11 @@ func (p *Place) aqStepBather(b *Bather, dt float64) {
 			b.State = bLeave
 			b.path = []V{{r.C().X, 1000}, {AqDoorX + 230, 1180}, {AqDoorX + 230, 1380}, AqEntry(), {AqDoorX, roadY - 20}, {AqDoorX, roadY + 180}}
 			if s := b.veh; s != nil && s.spot != nil {
-				b.path = append(b.path, V{AqDoorX, s.spot.Aisle - 40}, V{s.spot.Pos.X, s.spot.Aisle - 40}, s.spot.Pos)
+				if s.Kind == VBus {
+					b.path = append(b.path[:len(b.path)-1], V{s.spot.Pos.X, roadY + 180}, s.spot.Pos)
+				} else {
+					b.path = append(b.path, V{AqDoorX, s.spot.Aisle - 40}, V{s.spot.Pos.X, s.spot.Aisle - 40}, s.spot.Pos)
+				}
 			}
 			return
 		}
@@ -1698,7 +1717,9 @@ func (g *Game) AquaShowcase() {
 	if zn := p.Aq.Zones[AqSauna]; !zn.Broken {
 		zn.Broken, zn.Fix = true, 200
 	}
-	for i := 0; i < 30*60; i++ {
+	p.Aq.Zones[AqGrand].Broken = false
+	p.aqBusArrive(AqBusSchool) // (et un car de l'école, pour voir les professeurs dans l'eau)
+	for i := 0; i < 30*150; i++ {
 		p.step(1.0/30, false)
 	}
 }

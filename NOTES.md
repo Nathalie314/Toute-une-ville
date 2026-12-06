@@ -2014,3 +2014,22 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   se charge sans panne.
 - Tout acheté, sur 3 h : une cinquantaine de pannes (avec l'ancien rythme de 30 min), presque toutes réparées ;
   ~1,8 M€/s au lieu de 2,1.
+
+## Le centre aquatique, étape 3 : cars, badges, aide — 6 décembre
+
+- Les cars : le centre aquatique entre dans la loterie des événements (jamais de vol ni d'incendie) avec un seul
+  événement, un car de 20 nageurs (eventGroup.act : un événement sans commande). Il vient de l'école (20 élèves,
+  dont un tiers d'ados, et deux professeurs dans l'eau pour le dessin, qui ne prennent pas de place), de la caserne
+  (pompiers), du commissariat (policiers) ou de la prison (surveillants), seulement si ce lieu est acheté. Pas de
+  car si le grand bassin est fermé ou en panne, sans vestiaire, ou si les trois aires de cars sont prises.
+- Les nageurs des cars : grand bassin seul (4 longueurs chacun), devant les autres dans la file, hors du maximum,
+  et ils paient l'entrée (les élèves moitié prix). Avant de se changer, chacun porte sa tenue (bleu marine pour les
+  pompiers, chemise bleu clair pour les policiers, gris pour les surveillants). À pied, ils longent l'aire des cars
+  sans traverser le parking.
+- Badges : Plouf !, Tout le centre aquatique, Personnel au complet (hôtesse, maîtres nageurs, masseurs, moniteurs,
+  réparateurs), Bonne adresse (1 000 baigneurs), Le grand bleu (100 plongées), Sortie scolaire (un car de l'école),
+  Tous à l'eau (les quatre cars). Pas de badge d'étoiles : pas de réputation. Compteurs gardés dans Levels
+  (aqua.plongees, aqua.car_1…4, aqua.reparations) pour survivre à la sauvegarde.
+- Aide du lieu (place_help.go), README (FR et EN), anglais.
+- Équilibrage : le bot ne joue pas les lieux après le parc ; d'après les tests, tout acheté ≈ 1,8 à 2 M€/s
+  (pannes comprises), environ le double du zoo ; un car rapporte 20 entrées en plus.

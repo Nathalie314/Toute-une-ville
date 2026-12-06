@@ -674,6 +674,17 @@ func (g *game) aquaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 			add(q.X, q.Y+120, func() { aqParasol(dst, q, i) })
 		}
 	}
+	// des élèves venus en car : leurs professeurs sont dans l'eau avec eux
+	if p.AqSchoolSwim() {
+		pool := sim.AqGrandPool()
+		for k, q := range []V{{X: pool.X + 140, Y: sim.AqGrandLaneY(1)}, {X: pool.X + pool.W - 140, Y: sim.AqGrandLaneY(3)}} {
+			q, k := q, k
+			add(q.X, q.Y, func() {
+				lk := lookFrom(8800 + k*37)
+				drawInWater(dst, q, lk, 0x1f3f6a, 1, false, false, t+float64(k))
+			})
+		}
+	}
 	// les baigneurs
 	for _, b := range p.Aq.Bathers {
 		b := b
@@ -778,6 +789,14 @@ func aqParasol(dst *ebiten.Image, q V, i int) {
 func bathLook(b *sim.Bather) (look, uint32) {
 	lk := lookFrom(b.Look)
 	suit := []uint32{0x1f5fa8, 0xe74c3c, 0x16a085, 0x8e44ad, 0xf39c12, 0x2c3e50, 0xe84393, 0x27ae60}[(b.Look/11)%8]
+	switch b.Bus { // venus en car : leur tenue (avant de se changer)
+	case sim.AqBusFire:
+		lk.shirt, lk.pants, lk.skirt = 0x1d2a4a, 0x1d2a4a, 0
+	case sim.AqBusPolice:
+		lk.shirt, lk.pants, lk.skirt = 0x7fa7d6, 0x1f2f5a, 0
+	case sim.AqBusGuards:
+		lk.shirt, lk.pants, lk.skirt = 0x5b6770, 0x2e3a42, 0
+	}
 	return lk, suit
 }
 

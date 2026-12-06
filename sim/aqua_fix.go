@@ -144,6 +144,7 @@ func (p *Place) aqStepFix(dt float64) {
 		}
 		zn.Broken, zn.Fix, zn.Fixer = false, 0, nil
 		a.Repairs++
+		g.Levels["aqua.reparations"]++
 		g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: f.Pos, Text: tr.F("« {zone} » est réparé : la zone rouvre.", "zone", tr.T(zn.K.Name))})
 		last := f.Z
 		f.Z = -1

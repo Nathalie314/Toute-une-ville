@@ -137,3 +137,62 @@ func TestAquaSansReparateur(t *testing.T) {
 	}
 	t.Logf("2 h sans réparateur : %d zones en panne, %d ouvertes", p.Aq.Breakdowns, p.AqOpenN())
 }
+
+// TestAquaCars : un car arrive, ses 20 nageurs ne vont qu'au grand bassin, paient, repartent.
+func TestAquaCars(t *testing.T) {
+	g := NewGame()
+	p := aqOpenAll(g)
+	g.Cur = g.Place("ferme")
+	for _, id := range aqBusFrom {
+		g.Place(id).Owned = false
+	}
+	if len(g.aqBusEvent()) != 0 {
+		t.Fatal("un car sans lieu d'origine")
+	}
+	g.Place("caserne").Owned = true
+	if len(g.aqBusEvent()) == 0 {
+		t.Fatal("pas de car des pompiers")
+	}
+	for i := 0; i < 30*60; i++ {
+		g.Step(1.0 / 30)
+	}
+	m0, s0 := p.Aq.Visits, p.Served
+	p.aqBusArrive(AqBusSchool)
+	inGrand := 0
+	for i := 0; i < 30*1800; i++ {
+		g.Step(1.0 / 30)
+		for z, zn := range p.Aq.Zones {
+			for _, l := range zn.Lanes {
+				for _, b := range l.Occ {
+					if b.Bus != 0 && z != AqGrand {
+						t.Fatalf("un nageur du car dans %s", zn.K.ID)
+					}
+					if b.Bus != 0 {
+						inGrand++
+					}
+				}
+			}
+		}
+	}
+	left := 0
+	for _, b := range p.Aq.Bathers {
+		if b.Bus != 0 {
+			left++
+			t.Logf("encore là : état %d zone %d", b.State, b.Z)
+		}
+	}
+	t.Logf("30 min : %d entrées, %d repartis, car : %d restent", p.Aq.Visits-m0, p.Served-s0, left)
+	if inGrand == 0 || left > 0 {
+		t.Fatalf("car : vu au grand bassin %d, restent %d", inGrand, left)
+	}
+	for _, b := range p.Aq.Bays {
+		if b.used {
+			t.Fatal("l'aire des cars reste occupée")
+		}
+	}
+	// grand bassin en panne : pas de car
+	p.Aq.Zones[AqGrand].Broken = true
+	if len(g.aqBusEvent()) != 0 {
+		t.Fatal("un car alors que le grand bassin est en panne")
+	}
+}
