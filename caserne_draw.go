@@ -366,7 +366,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	txt := tr.F("Ensemble, les camions sauvent {n} élément(s) d'un lieu en feu (le plus grand en compte {m}).", "n", itoa(gs.SaveCapacity()), "m", itoa(gs.MaxFireElems()))
 	tr.Seen(txt)
 	sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
-	say(dst, "D'abord la caissière, puis les employés, puis les objets du plus cher au moins cher.", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
+	sayFit(dst, "D'abord la caissière, puis les employés, puis le reste du plus cher au moins cher, améliorations comprises : machines, les drones de chaque étal, la vitrine, l'entrepôt (sauvés, ils gardent tous leurs niveaux).", x+w/2, y+34, 18, false, 0, w-60, rgb(0x5a4a3a))
 	// les éléments de chaque lieu à risque (aujourd'hui / tout acheté)
 	var parts []string
 	for _, id := range sim.HotPlaces() {

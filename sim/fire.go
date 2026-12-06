@@ -221,38 +221,124 @@ func (g *Game) SaveCapacity() int {
 
 // fireElem : un élément à sauver.
 type fireElem struct {
-	key  string  // le niveau (caissière, employés) ; "" pour un objet
-	u    *Unlock // l'objet (four, table…)
+	key  string   // le niveau (caissière, employés) ; "" pour un objet
+	all  []string // sauvé, il garde tous ces niveaux (les drones d'un étal, la vitrine, l'entrepôt, une machine de départ)
+	u    *Unlock  // l'objet (four, table…)
 	cost float64
 }
+
+// stationUps1 : les améliorations d'une machine (son niveau, son stock agrandi).
+func (p *Place) stationUps1(s *Station) []*Upgrade {
+	var out []*Upgrade
+	if s.Upgradable() {
+		out = append(out, p.StationUpgrade(s))
+	}
+	if s.Stockable() {
+		out = append(out, p.StockUpgrade(s))
+	}
+	return out
+}
+
+// stationUps : les améliorations des machines du déblocage id ("" : les machines de départ).
+// (Celles d'une machine achetée suivent la machine : sauvée, elle les garde.)
+func (p *Place) stationUps(id string) []*Upgrade {
+	var out []*Upgrade
+	for _, s := range p.Stations {
+		if s.Unlock == id {
+			out = append(out, p.stationUps1(s)...)
+		}
+	}
+	return out
+}
+
+// baseStations : les machines de départ qui ont quelque chose à améliorer (un élément chacune).
+func (p *Place) baseStations() int {
+	n := 0
+	for _, s := range p.Stations {
+		if s.Unlock == "" && len(p.stationUps1(s)) > 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// spent : ce qu'ont coûté les niveaux achetés de cette amélioration (pour l'ordre de sauvetage :
+// du plus cher au moins cher, selon ce que le joueur a amélioré).
+func (g *Game) spent(u *Upgrade) float64 {
+	c := 0.0
+	for i := 0; i < g.Levels[u.Key]; i++ {
+		c += u.Cost(i)
+	}
+	return c
+}
+
+// perLevel : chaque niveau de la case est un élément (une caissière, un employé) ; les autres
+// cases (les drones d'un étal, la vitrine, l'entrepôt…) font un seul élément, sauvé en entier.
+func perLevel(sp *Spot) bool { return staffKey(sp.ID) }
+
+// fireSpot : une case qu'un incendie détruit (tout sauf le parking, dehors).
+func fireSpot(sp *Spot) bool { return sp.ID != "parking" }
 
 // staffKey : une case d'embauche (caissière, employés, serveurs) ?
 func staffKey(id string) bool {
 	return strings.HasPrefix(id, "caissiere") || id == "ouvriers" || strings.HasPrefix(id, "ouvriers_") || id == "serveurs"
 }
 
-// fireElems : ce qu'il y a à sauver, dans l'ordre : la caissière, les employés, puis les objets
-// du plus cher au moins cher.
+// fireElems : ce qu'il y a à sauver, dans l'ordre : la caissière, les employés, puis du plus cher
+// au moins cher les objets et les autres cases (les drones d'un étal, la vitrine, l'entrepôt : un
+// élément chacune, qui garde tous ses niveaux ; « 2 drones au même étal : sauver l'élément, c'est
+// sauver les deux »). (6/12, signalé : les drones n'étaient pas comptés et
+// brûlaient toujours, même « 15 sur 15 » ; « 7 drones, la vitrine et l'entrepôt : 9 éléments ».)
 func (p *Place) fireElems() []fireElem {
 	g := p.g
 	var cash, staff, objs []fireElem
 	for _, sp := range p.Spots {
 		u := p.SpotUpgrade(sp)
-		if u == nil || !staffKey(sp.ID) {
+		if u == nil || !fireSpot(sp) {
 			continue
 		}
-		for i := 0; i < g.Levels[u.Key]; i++ {
+		lv := g.Levels[u.Key]
+		if !perLevel(sp) {
+			if lv > 0 {
+				objs = append(objs, fireElem{all: []string{u.Key}, cost: g.spent(u)})
+			}
+			continue
+		}
+		for i := 0; i < lv; i++ {
 			e := fireElem{key: u.Key}
-			if strings.HasPrefix(sp.ID, "caissiere") {
+			switch {
+			case strings.HasPrefix(sp.ID, "caissiere"):
 				cash = append(cash, e)
-			} else {
+			case staffKey(sp.ID):
 				staff = append(staff, e)
+			default:
+				e.cost = u.Cost(i)
+				objs = append(objs, e)
 			}
 		}
 	}
 	for _, u := range p.Unlocks {
 		if u.Done && !outdoor(u) {
-			objs = append(objs, fireElem{u: u, cost: u.Cost})
+			c := u.Cost // (une machine vaut son prix et celui de ses niveaux, de son stock agrandi)
+			for _, su := range p.stationUps(u.ID) {
+				c += g.spent(su)
+			}
+			objs = append(objs, fireElem{u: u, cost: c})
+		}
+	}
+	for _, s := range p.Stations { // (le niveau, le stock agrandi d'une machine de départ : un élément)
+		if s.Unlock != "" {
+			continue
+		}
+		e := fireElem{}
+		for _, su := range p.stationUps1(s) {
+			if g.Levels[su.Key] > 0 {
+				e.all = append(e.all, su.Key)
+				e.cost += g.spent(su)
+			}
+		}
+		if len(e.all) > 0 {
+			objs = append(objs, e)
 		}
 	}
 	sort.SliceStable(objs, func(i, j int) bool { return objs[i].cost > objs[j].cost })
@@ -275,13 +361,22 @@ func (g *Game) FireElemsMax(id string) int {
 	if p == nil {
 		return 0
 	}
-	n := len(p.Unlocks)
-	for _, sp := range p.Spots {
-		if u := p.SpotUpgrade(sp); u != nil && staffKey(sp.ID) {
-			n += u.Max
+	n := 0
+	for _, u := range p.Unlocks {
+		if !outdoor(u) {
+			n++
 		}
 	}
-	return n
+	for _, sp := range p.Spots {
+		if u := p.SpotUpgrade(sp); u != nil && fireSpot(sp) {
+			if perLevel(sp) {
+				n += u.Max
+			} else if u.Max > 0 {
+				n++
+			}
+		}
+	}
+	return n + p.baseStations()
 }
 
 // FireElems : les éléments qu'un lieu a aujourd'hui (ce qu'un incendie détruirait, ce que les
@@ -319,23 +414,28 @@ func (g *Game) burn(p *Place) {
 	elems := p.fireElems()
 	cap := min(g.SaveCapacity(), len(elems))
 	g.Levels["caserne.sauves"] += cap
-	keepStaff := map[string]int{}
+	keepLvl := map[string]int{}
 	keepObj := map[*Unlock]bool{}
 	for _, e := range elems[:cap] {
-		if e.u != nil {
+		switch {
+		case e.u != nil:
 			keepObj[e.u] = true
-		} else {
-			keepStaff[e.key]++
+		case len(e.all) > 0:
+			for _, k := range e.all {
+				keepLvl[k] = g.Levels[k]
+			}
+		default:
+			keepLvl[e.key]++
 		}
 	}
-	// les cases : les employés sauvés restent ; tout le reste revient à zéro (drones, étals…)
+	// les cases : ce qui est sauvé reste (employés, drones, étals…) ; le reste revient à zéro
 	for _, sp := range p.Spots {
 		u := p.SpotUpgrade(sp)
-		if u == nil || sp.ID == "parking" {
+		if u == nil || !fireSpot(sp) {
 			continue // (2/12, demande : le parking, dehors, ne brûle pas)
 		}
 		g.insureLost(u.Key, g.Levels[u.Key])
-		g.Levels[u.Key] = keepStaff[u.Key]
+		g.Levels[u.Key] = keepLvl[u.Key]
 		if g.Levels[u.Key] == 0 {
 			delete(g.Levels, u.Key)
 		}
@@ -361,16 +461,20 @@ func (g *Game) burn(p *Place) {
 				s.Plants = []Plant{pl}
 			}
 		}
-		if s.Unlock == "" || gone[s.Unlock] { // (et son niveau, son stock agrandi)
+		if s.Unlock == "" || gone[s.Unlock] { // (et son niveau, son stock agrandi : sauvés ou non)
+			var ks []string
 			if s.Upgradable() {
-				k := p.StationUpgrade(s).Key
-				g.insureLost(k, g.Levels[k])
-				delete(g.Levels, k)
+				ks = append(ks, p.StationUpgrade(s).Key)
 			}
 			if s.Stockable() {
-				k := p.StockUpgrade(s).Key
+				ks = append(ks, p.StockUpgrade(s).Key)
+			}
+			for _, k := range ks {
 				g.insureLost(k, g.Levels[k])
-				delete(g.Levels, k)
+				g.Levels[k] = keepLvl[k]
+				if g.Levels[k] == 0 {
+					delete(g.Levels, k)
+				}
 			}
 			s.LvlPaid, s.StkPaid = 0, 0
 		}

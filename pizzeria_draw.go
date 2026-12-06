@@ -171,14 +171,14 @@ func (g *game) drawScooter(dst *ebiten.Image, p *sim.Place, sc *sim.Scooter) {
 		switch {
 		case trip < 12:
 			k := trip / 12
-			if k < 0.4 {
-				drawScooterAt(dst, b.X, b.Y+(sim.RoadY+40-b.Y)*k/0.4, true, true, lk)
+			if k < 0.4 { // (il part vers la droite : la voie du bas, on roule à droite)
+				drawScooterAt(dst, b.X, b.Y+(sim.RoadY+110-b.Y)*k/0.4, true, true, lk)
 			} else {
-				drawScooterAt(dst, b.X+1600*(k-0.4)/0.6, sim.RoadY+40, true, true, lk)
+				drawScooterAt(dst, b.X+1600*(k-0.4)/0.6, sim.RoadY+110, true, true, lk)
 			}
 		case left < 12:
 			k := left / 12
-			if k < 0.4 {
+			if k < 0.4 { // (il revient vers la gauche : la voie du haut)
 				drawScooterAt(dst, b.X, b.Y+(sim.RoadY+40-b.Y)*k/0.4, false, true, lk)
 			} else {
 				drawScooterAt(dst, b.X+1600*(k-0.4)/0.6, sim.RoadY+40, false, true, lk)
