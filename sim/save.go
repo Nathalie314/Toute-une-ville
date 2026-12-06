@@ -48,6 +48,7 @@ type PlaceSave struct {
 	Scooters   []ScooterSave      `json:",omitempty"` // pizzeria : les scooters (commande en cours, livraison)
 	Visiteurs  []ParcVisitorSave  `json:",omitempty"` // parc : les visiteurs entrés (en pause)
 	Zoo        *ZooSave           `json:",omitempty"` // zoo : les animaux, les auges (en pause)
+	Aqua       *AqSave            `json:",omitempty"` // centre aquatique : les pannes en cours
 }
 
 func (g *Game) Snapshot(unix int64) *Save {
@@ -88,6 +89,9 @@ func (g *Game) Snapshot(unix int64) *Save {
 			if len(m) > 0 {
 				ps.Pourboires = m
 			}
+		}
+		if p.Aq != nil && p.Owned {
+			ps.Aqua = p.aqSave()
 		}
 		if p.Zoo != nil && p.Owned {
 			ps.Zoo = p.zooSave()
@@ -378,6 +382,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		if p.Parc != nil && s.Places[p.ID] != nil && p.Owned {
 			p.restoreVisitors(s.Places[p.ID].Visiteurs) // (le parc aussi : ses visiteurs reprennent leur visite)
+		}
+		if p.Aq != nil && s.Places[p.ID] != nil && p.Owned {
+			p.aqRestore(s.Places[p.ID].Aqua)
 		}
 		if p.Zoo != nil && s.Places[p.ID] != nil && p.Owned {
 			p.zooRestore(s.Places[p.ID].Zoo)

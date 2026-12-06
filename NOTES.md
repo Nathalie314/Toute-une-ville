@@ -1998,3 +1998,19 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Dessins sobres : maillots une pièce pour les femmes et les filles, shorts de bain pour les hommes.
 - À suivre : étape 2 (pannes et réparateurs), étape 3 (cars de l'école, des pompiers, de la police, des surveillants ;
   badges, aide, README).
+
+## Le centre aquatique, étape 2 : pannes et réparateurs — 6 décembre
+
+- Une zone ouverte où il y a du monde tombe en panne au hasard (en moyenne après 45 minutes d'utilisation). Elle
+  ferme aussitôt : ceux qui y sont vont à leur activité suivante, la file se disperse, plus personne ne la choisit,
+  et le prix d'entrée baisse (il dépend du nombre de zones ouvertes). Panneau orange « En panne » avec la barre
+  d'avancement de la réparation ; un message dans le journal (avec « Embauche un réparateur » s'il n'y en a aucun).
+- Réparateurs (5 au plus, achetés un par un dans le local du personnel, à gauche du sauna : établi, panneau
+  d'outils, casiers) : chacun part vers la panne libre la plus proche par le couloir, la répare (10 minutes), enchaîne
+  sur une autre panne s'il y en a, sinon rentre au local. Sans réparateur, la zone reste fermée.
+- Le joueur ne répare pas, mais s'il se tient à côté d'un réparateur au travail, ça va deux fois plus vite
+  (comme la caissière). Point d'école primaire « Réparations » : +1 % de vitesse par point.
+- Sauvegarde : PlaceSave.Aqua (omitempty) garde les pannes en cours et leur avancement ; une partie sans ce champ
+  se charge sans panne.
+- Tout acheté, sur 3 h : une cinquantaine de pannes (avec l'ancien rythme de 30 min), presque toutes réparées ;
+  ~1,8 M€/s au lieu de 2,1.

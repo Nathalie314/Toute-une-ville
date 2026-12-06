@@ -269,19 +269,24 @@ type AqZone struct {
 	Queue   []*Bather // ceux qui attendent devant
 	heading int       // en route vers elle
 	Done    int       // activités faites ici (badges)
+	Broken  bool      // en panne : fermée jusqu'à la réparation
+	Fix     float64   // réparation faite (secondes)
+	Fixer   *AqFixer  // le réparateur qui s'en occupe
 }
 
 // Aqua : ce qui est propre au centre aquatique.
 type Aqua struct {
-	Zones   [AqN]*AqZone
-	Bathers []*Bather
-	DeskQ   []*Bather
-	VestQ   []*Bather
-	Cabs    [AqVestN]*Bather
-	deskT   float64
-	cars    map[*Vehicle]int
-	Hostess *Agent
-	Visits  int // visiteurs entrés (badges, statistiques)
+	Zones               [AqN]*AqZone
+	Bathers             []*Bather
+	DeskQ               []*Bather
+	VestQ               []*Bather
+	Cabs                [AqVestN]*Bather
+	deskT               float64
+	cars                map[*Vehicle]int
+	Hostess             *Agent
+	Visits              int // visiteurs entrés (badges, statistiques)
+	Fixers              []*AqFixer
+	Breakdowns, Repairs int // (badges, statistiques)
 }
 
 func newAqua(g *Game) *Place {
@@ -395,6 +400,11 @@ func newAqua(g *Game) *Place {
 		return "Une cabine pour se changer : sans vestiaire, personne n'entre."
 	})
 	spot("vestiaires", "Vestiaire +1", Rect{AqHallX0 + 40, 1120, 130, 124}, func(int) string { return "Nouvelle cabine de vestiaire !" })
+	// les réparateurs, dans le local du personnel
+	up("reparateurs", "Réparateur", AqFixMax, 4e6, 1.5, func(l int) string {
+		return "Quand une zone tombe en panne, il part la réparer : elle reste fermée jusque-là."
+	})
+	spot("reparateurs", "Réparateur +1", Rect{AqShop().X + 100, 1180, 130, 124}, func(int) string { return "Nouveau réparateur !" })
 	// le parking (toutes ses places, sans achat) et l'aire des cars
 	for _, ai := range ParcAisles {
 		for c := 0; c < 50; c++ {
@@ -542,7 +552,7 @@ func (p *Place) AqLaneCap(z int) int {
 
 // AqOpen : la zone accueille du monde (achetée, équipée, surveillée).
 func (p *Place) AqOpen(z int) bool {
-	if p.AqLanes(z) == 0 {
+	if p.AqLanes(z) == 0 || p.Aq.Zones[z].Broken {
 		return false
 	}
 	if AqKinds[z].Guard && !p.AqHasGuard(z) {
@@ -661,7 +671,7 @@ func (p *Place) aqSpotVisible(sp *Spot) bool {
 		return false
 	}
 	switch sp.ID {
-	case "hotesse", "vestiaires":
+	case "hotesse", "vestiaires", "reparateurs":
 		return true
 	case "voies", "mn_grand":
 		return p.AqZoneBuilt(AqGrand) && (sp.ID == "voies" || p.aqLv("voies") > 0)
@@ -707,6 +717,7 @@ func (p *Place) stepAqua(dt float64, active bool) {
 			p.aqSpawn()
 		}
 	}
+	p.aqStepFix(dt)
 	p.aqStepDesk(dt)
 	p.aqStepVest(dt)
 	for _, zn := range a.Zones {
@@ -1681,6 +1692,13 @@ func (g *Game) AquaShowcase() {
 		g.Levels[u.Key] = u.Max
 	}
 	for i := 0; i < 30*60*12; i++ {
+		p.step(1.0/30, false)
+	}
+	// (pour les captures : le sauna en panne, son réparateur au travail)
+	if zn := p.Aq.Zones[AqSauna]; !zn.Broken {
+		zn.Broken, zn.Fix = true, 200
+	}
+	for i := 0; i < 30*60; i++ {
 		p.step(1.0/30, false)
 	}
 }

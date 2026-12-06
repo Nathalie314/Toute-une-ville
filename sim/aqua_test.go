@@ -26,11 +26,12 @@ func TestAquaVisiteurs(t *testing.T) {
 	}
 	m0 := g.Money
 	served := 0
-	maxIn := 0
+	maxIn, maxCap := 0, 0
 	seen := map[int]bool{}
 	for i := 0; i < 30*3600; i++ {
 		g.Step(1.0 / 30)
 		maxIn = max(maxIn, p.AqVisitors())
+		maxCap = max(maxCap, p.AqMax()) // (une panne baisse le nombre de places)
 		if i%300 == 0 {
 			for z := 0; z < AqN; z++ {
 				zn := p.Aq.Zones[z]
@@ -51,8 +52,8 @@ func TestAquaVisiteurs(t *testing.T) {
 		}
 	}
 	served = p.Served
-	if maxIn > p.AqMax() {
-		t.Fatalf("visiteurs : %d pour %d places", maxIn, p.AqMax())
+	if maxIn > maxCap {
+		t.Fatalf("visiteurs : %d pour %d places", maxIn, maxCap)
 	}
 	if len(seen) != AqN {
 		t.Fatalf("zones visitées : %d sur %d", len(seen), AqN)
@@ -80,4 +81,59 @@ func TestAquaVisiteurs(t *testing.T) {
 	if stuck > 0 {
 		t.Fatalf("%d visiteurs immobiles", stuck)
 	}
+}
+
+// TestAquaPannes : des zones tombent en panne, se vident, les réparateurs les réparent ;
+// une panne en cours survit à la sauvegarde.
+func TestAquaPannes(t *testing.T) {
+	g := NewGame()
+	p := aqOpenAll(g)
+	g.Cur = g.Place("ferme")
+	for i := 0; i < 30*3*3600; i++ {
+		g.Step(1.0 / 30)
+		if i%30 == 0 {
+			for _, zn := range p.Aq.Zones {
+				if !zn.Broken {
+					continue
+				}
+				for _, l := range zn.Lanes {
+					if len(l.Occ) > 0 {
+						t.Fatalf("%s en panne, et quelqu'un dedans", zn.K.ID)
+					}
+				}
+				if len(zn.Queue) > 0 {
+					t.Fatalf("%s en panne, et une file devant", zn.K.ID)
+				}
+			}
+		}
+	}
+	t.Logf("3 h : %d pannes, %d réparations, %d repartis", p.Aq.Breakdowns, p.Aq.Repairs, p.Served)
+	if p.Aq.Breakdowns == 0 || p.Aq.Repairs == 0 {
+		t.Fatalf("pannes %d, réparations %d", p.Aq.Breakdowns, p.Aq.Repairs)
+	}
+	// sauvegarde : une panne à moitié réparée
+	zn := p.Aq.Zones[AqSauna]
+	zn.Broken, zn.Fix = true, 300
+	s := g.Snapshot(0)
+	g2 := NewGame()
+	g2.Restore(s, 0)
+	q := g2.Place("aqua")
+	if !q.AqBroken(AqSauna) || q.AqFixLeft(AqSauna) != 300 {
+		t.Fatalf("panne après chargement : %v, reste %.0f", q.AqBroken(AqSauna), q.AqFixLeft(AqSauna))
+	}
+}
+
+// TestAquaSansReparateur : sans réparateur, une zone en panne reste fermée.
+func TestAquaSansReparateur(t *testing.T) {
+	g := NewGame()
+	p := aqOpenAll(g)
+	g.Levels[p.key("reparateurs")] = 0
+	g.Cur = g.Place("ferme")
+	for i := 0; i < 30*2*3600; i++ {
+		g.Step(1.0 / 30)
+	}
+	if p.Aq.Repairs != 0 || p.Aq.Breakdowns == 0 {
+		t.Fatalf("pannes %d, réparations %d", p.Aq.Breakdowns, p.Aq.Repairs)
+	}
+	t.Logf("2 h sans réparateur : %d zones en panne, %d ouvertes", p.Aq.Breakdowns, p.AqOpenN())
 }

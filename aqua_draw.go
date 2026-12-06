@@ -146,7 +146,7 @@ func (g *game) aquaGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		aqVWall(dst, sim.AqBX1, sim.AqBY0, sim.AqBY1, []float64{sim.AqCorY0 + 200}, 340)
 		// le haut et le bas du couloir
 		aqHWall(dst, sim.AqBX0, sim.AqBX1, sim.AqCorY0-150, sortFloats(topDoors), 260)
-		bd := append(sortFloats(botDoors), sim.AqDoorX)
+		bd := append(sortFloats(botDoors), sim.AqDoorX, sim.AqShopDoor().X)
 		aqHWall(dst, sim.AqBX0, sim.AqBX1, 150, sortFloats(bd), 260)
 		// entre les zones du haut
 		for z := 0; z < sim.AqN; z++ {
@@ -193,6 +193,13 @@ func aqClosed(dst *ebiten.Image, p *sim.Place, z int) {
 	c := sim.V{X: r.C().X, Y: r.Y + 70}
 	if sim.AqKinds[z].Row == 1 {
 		c.Y = r.Y + r.H - 230
+	}
+	if p.AqBroken(z) { // en panne : panneau orange, l'avancement de la réparation
+		roundRect(dst, c.X-150, c.Y-34, 300, 92, 12, rgb(0xe67e22))
+		say(dst, "En panne", c.X, c.Y-6, 28, true, 0, rgb(0xffffff))
+		rect(dst, c.X-120, c.Y+24, 240, 14, rgba(0x000000, 0.25))
+		rect(dst, c.X-120, c.Y+24, 240*p.AqFixF(z), 14, rgb(0xffffff))
+		return
 	}
 	roundRect(dst, c.X-110, c.Y-30, 220, 60, 12, rgb(0xc0392b))
 	say(dst, "Fermé", c.X, c.Y, 28, true, 0, rgb(0xffffff))
@@ -549,9 +556,23 @@ func (g *game) aqHall(dst *ebiten.Image, p *sim.Place, tl, br V) {
 
 // aqWorkshop : le local du personnel (à gauche du sauna).
 func (g *game) aqWorkshop(dst *ebiten.Image, p *sim.Place, tl, br V) {
-	r := sim.Rect{X: 600, Y: 150, W: 900, H: 1250}
+	r := sim.AqShop()
 	aqTiles(dst, r, 100, 0xcfd5d8, 0xb5bec3, tl, br)
 	say(dst, "Réservé au personnel", r.C().X, r.Y+80, 26, true, 0, rgba(0x5a6b75, 0.7))
+	// l'établi et le panneau d'outils, contre le mur de gauche
+	rect(dst, r.X+20, r.Y+260, 120, 560, rgb(0x8d6e4c))
+	rect(dst, r.X+28, r.Y+268, 104, 544, rgb(0xa98463))
+	for i := 0; i < 5; i++ {
+		y := r.Y + 320 + float64(i)*100
+		line(dst, r.X+50, y, r.X+110, y+30, 8, rgb(0x7f8c8d))
+		circle(dst, r.X+110, y+30, 10, rgb(0x7f8c8d))
+	}
+	// les casiers du personnel, en bas
+	for i := 0; i < 5; i++ {
+		x := r.X + 330 + float64(i)*110
+		rect(dst, x, r.Y+r.H-140, 96, 120, rgb(0x5d7b8a))
+		rect(dst, x+70, r.Y+r.H-100, 6, 20, rgb(0xeeeeee))
+	}
 }
 
 // ---------------------------------------------------------------- ce qui a une hauteur
@@ -613,6 +634,12 @@ func (g *game) aquaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 		pos := aqGuardPos(p, z)
 		z := z
 		add(pos.X, pos.Y, func() { drawLifeguard(dst, pos, z, t) })
+	}
+	// les réparateurs (combinaison bleue, casquette, caisse à outils)
+	for _, f := range p.Aq.Fixers {
+		f := f
+		helped := p.AqFixerHelped(f)
+		add(f.Pos.X, f.Pos.Y, func() { drawFixer(dst, f, helped, t) })
 	}
 	// les masseurs, les moniteurs de plongée
 	for i := 0; i < p.AqLanes(sim.AqMassage); i++ {
@@ -690,6 +717,28 @@ func drawLifeguard(dst *ebiten.Image, pos V, z int, t float64) {
 	if z == sim.AqExt { // (dehors : un parasol)
 		ellipse(dst, pos.X, pos.Y-150, 90, 40, rgba(0xffffff, 0.9))
 		ellipse(dst, pos.X, pos.Y-150, 70, 30, rgba(0xd62d20, 0.9))
+	}
+}
+
+// drawFixer : un réparateur ; au travail, il manie sa clé à côté de sa caisse à outils.
+func drawFixer(dst *ebiten.Image, f *sim.AqFixer, helped bool, t float64) {
+	lk := lookFrom(7300 + f.I*61)
+	lk.shirt, lk.pants, lk.hat, lk.hatC, lk.skirt, lk.vest = 0x2c5f9e, 0x2c5f9e, 2, 0xf39c12, 0, 0x2c5f9e
+	if f.Working {
+		rect(dst, f.Pos.X+30, f.Pos.Y-24, 54, 30, rgb(0xc0392b))
+		rect(dst, f.Pos.X+48, f.Pos.Y-32, 18, 8, rgb(0x7f1d14))
+	}
+	drawPerson(dst, f.Pos, f.Face, f.WalkT, f.Moving, lk, nil)
+	if f.Working {
+		a := 0.5 * math.Sin(t*6+float64(f.I))
+		hx, hy := f.Pos.X-18, f.Pos.Y-50
+		line(dst, hx, hy, hx-30*math.Cos(a), hy-30*math.Sin(a)-10, 6, rgb(0x95a5a6))
+		if helped { // (le joueur l'aide : des étincelles de bonne humeur)
+			for k := 0; k < 3; k++ {
+				ph := t*3 + float64(k)*2.1
+				circle(dst, hx-40+20*math.Cos(ph), hy-50+14*math.Sin(ph), 5, rgb(0xf1c40f))
+			}
+		}
 	}
 }
 
@@ -1076,6 +1125,28 @@ func (g *game) aquaHint(p *sim.Place) (string, V, bool) {
 				return "Reste immobile sur la case : l'argent s'y verse…", V{}, false
 			}
 			return "Achète ta première zone : toutes sont ouvertes dès le départ.", best.Zone.C(), true
+		}
+	}
+	// les pannes
+	for _, f := range p.Aq.Fixers {
+		if f.Working && f.Z >= 0 && f.Pos.Dist(pl.Pos) < sim.HelpDist {
+			return "Reste là : tu aides le réparateur (deux fois plus vite).", V{}, false
+		}
+	}
+	for z := range sim.AqKinds {
+		if !p.AqBroken(z) {
+			continue
+		}
+		if p.AqFixers() == 0 {
+			if sp := p.Spot("reparateurs"); sp != nil {
+				if here(sp.Zone) {
+					return "Reste immobile sur la case : l'argent s'y verse…", V{}, false
+				}
+				return tr.F("« {zone} » est en panne : embauche un réparateur dans le local du personnel.", "zone", tr.T(sim.AqKinds[z].Name)), sp.Zone.C(), true
+			}
+		}
+		if zn := p.AqZoneOf(z); zn.Fixer != nil && zn.Fixer.Working {
+			return tr.F("« {zone} » est en panne : tiens-toi à côté du réparateur, il ira deux fois plus vite.", "zone", tr.T(sim.AqKinds[z].Name)), zn.Fixer.Pos, true
 		}
 	}
 	if !p.AqDeskManned() && len(p.Aq.DeskQ) > 0 {
