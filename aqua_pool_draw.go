@@ -165,8 +165,8 @@ const (
 
 const (
 	aqFloorNone   = iota
-	aqFloorGrid         // un fond carrelé
-	aqFloorMosaic       // une mosaïque de bleus
+	aqFloorGrid   // un fond carrelé
+	aqFloorMosaic // une mosaïque de bleus
 )
 
 func aqPool(dst *ebiten.Image, s aqShape, water uint32, seed int, lk aqLook) {
