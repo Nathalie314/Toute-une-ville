@@ -17,7 +17,7 @@ import (
 //     cellules (points du lycée : 10, 20, 40… ; pas de cellule sans son surveillant).
 //   - La cantine (tables : 4, 4 et 2 places), la salle de bain (10 cabines), la salle de sport
 //     (10 places), les salles des familles (5), la salle de travail (10 postes), la psy et
-//     l'assistant social (1 000 points d'université chacun).
+//     l'assistant social (200 points d'université chacun).
 //   - Les niveaux (10 au plus, 10 × n points le niveau n) : chaque cellule et chaque cabine
 //     (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la
 //     salle de travail (lycée). La psy et l'assistant social comptent au niveau 10.
@@ -372,9 +372,9 @@ func newPrison(g *Game) *Place {
 		up("poste_"+itoa(n), "Poste de travail", prisMoney(16e6, 1.25, n), "", "Un poste de travail de plus.")
 		spot("poste_"+itoa(n), "Poste", PrisPoste(n), "Nouveau poste de travail !")
 	}
-	up("psy", "Psychologue", 1000, "formation", "Elle reçoit un prisonnier à la fois (1 000 points d'université).")
+	up("psy", "Psychologue", 200, "formation", "Elle reçoit un prisonnier à la fois (200 points d'université).")
 	spot("psy", "Psy", prisLowSpot(PrisPsy()), "La psy est arrivée !")
-	up("as", "Assistant social", 1000, "formation", "Il aide un prisonnier à la fois à préparer sa sortie (1 000 points d'université).")
+	up("as", "Assistant social", 200, "formation", "Il aide un prisonnier à la fois à préparer sa sortie (200 points d'université).")
 	spot("as", "Assistant social", prisLowSpot(PrisAS()), "L'assistant social est arrivé !")
 	p.setupYardH(PrisYardX+650, PrisParkY)
 	return p

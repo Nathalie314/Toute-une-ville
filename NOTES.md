@@ -1971,3 +1971,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   en bas, face à la porte, l'écran au fond, le clavier devant elle.
 - Touches R et G : elles ouvrent les améliorations de la prison de partout (sa demande ; avant, elles y emmenaient).
   J reste l'historique. Sans directeur : « Il faut d'abord un directeur à la prison. »
+
+## Prison : la psy et l'assistant social moins chers — 6 décembre
+
+- Sa remarque : à 4 min le point d'université, 1 000 points demandaient 67 h chacun. Son choix : 200 points
+  d'université chacun (environ 13 h 30). Aide, textes et anglais mis à jour.
