@@ -1964,3 +1964,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   épaules et plient au coude, tourné vers l'extérieur (drawTopFigure) — bureaux, restaurants, zoo, prison.
 - Bureaux : les bras étaient croisés (main droite à gauche) ; décroisés (sa remarque). Dans drawTopFigure, hs[0] est
   la main du côté −n : pour quelqu'un tourné vers le bas, c'est la droite de l'écran.
+- Cases d'achat de la psy et de l'assistant social descendues en bas de leur pièce (prisLowSpot) : le nouveau bureau
+  les cachait.
+- Sa règle : « personne ne tourne le dos à une porte ». Les bureaux de la rangée du bas (capitaines, chargés de
+  prévention), dont la porte donne sur le couloir au-dessus, sont retournés (officeDesk.up) : la personne s'assoit
+  en bas, face à la porte, l'écran au fond, le clavier devant elle.

@@ -112,7 +112,10 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 		x, y := r.C().X, r.Y+120
 		n := n
 		add(x, y+120, func() {
-			o := officeDesk{kind: offPrevention, cx: x, top: y, t: t}
+			o := officeDesk{kind: offPrevention, cx: x, top: y, t: t, up: (n-1)%2 == 1} // (rangée du bas : face à la porte, en haut)
+			if o.up {
+				o.top = r.Y + 96
+			}
 			o.w, o.h = officeSize(o.kind)
 			if gs.Levels["caserne.charge_"+itoa(n)] > 0 {
 				lk := lookFrom(1300 + n*17)
