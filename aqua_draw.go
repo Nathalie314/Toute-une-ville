@@ -386,37 +386,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		aqPool(dst, aqShapeRect(pl, 18), aqWater, seed, aqLook{aqCopeTile, aqFloorMosaic})
 		aqLadder(dst, V{X: pl.X + 120, Y: pl.Y + pl.H}, V{Y: -1})
 		aqLadder(dst, V{X: pl.X + pl.W - 120, Y: pl.Y + pl.H}, V{Y: -1})
-		cols := []uint32{0xe74c3c, 0xf1c40f, 0x2ecc71, 0x9b59b6, 0xe67e22}
-		for i := 0; i < p.AqLanes(z); i++ {
-			cx := sim.AqGonflX(i)
-			y0, y1 := pl.Y+200, pl.Y+pl.H-170
-			c := cols[i]
-			roundRect(dst, cx-110+10, y0+14, 220, y1-y0, 40, rgba(0x000000, 0.12))
-			roundRect(dst, cx-110, y0, 220, y1-y0, 40, rgb(c))
-			roundRect(dst, cx-90, y0+20, 180, y1-y0-40, 30, shade(c, 1.15))
-			switch i { // chaque élément sa forme : bosses, obstacles, arche…
-			case 0:
-				for y := y0 + 80; y < y1-40; y += 120 {
-					ellipse(dst, cx, y, 80, 30, shade(c, 0.85))
-				}
-			case 1:
-				for y := y0 + 90; y < y1-40; y += 160 {
-					circle(dst, cx-40, y, 26, shade(c, 0.8))
-					circle(dst, cx+40, y+70, 26, shade(c, 0.8))
-				}
-			case 2:
-				for y := y0 + 60; y < y1-40; y += 90 {
-					rect(dst, cx-80, y, 160, 14, shade(c, 0.85))
-				}
-			case 3:
-				ellipse(dst, cx, (y0+y1)/2, 70, 140, shade(c, 0.8))
-				ellipse(dst, cx, (y0+y1)/2, 40, 100, shade(c, 1.2))
-			default:
-				for y := y0 + 70; y < y1-40; y += 110 {
-					polygon(dst, []V{{X: cx - 60, Y: y + 40}, {X: cx, Y: y}, {X: cx + 60, Y: y + 40}}, shade(c, 0.8))
-				}
-			}
-		}
+		aqInflatables(dst, pl, p.AqLanes(z))
 	case sim.AqPetit:
 		aqPool(dst, aqShapeEight(), aqWaterShallow, seed, aqLook{aqCopeStone, aqFloorMosaic})
 		for i := 0; i < p.AqLanes(z); i++ {

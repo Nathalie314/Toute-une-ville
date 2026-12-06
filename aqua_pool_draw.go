@@ -542,3 +542,172 @@ func aqFloaty(dst *ebiten.Image, c V, i int) {
 		circle(dst, q.X, q.Y, 12, rgb(0xffffff))
 	}
 }
+
+// ---------------------------------------------------------------- le parcours gonflable
+
+// Le parcours gonflable, d'après ses photos : cinq éléments, chacun dans le style d'une
+// photo, reliés par des passerelles ; une guirlande de fanions au-dessus du bassin.
+
+const (
+	gfGreen, gfGreenD   = 0x3dbb3d, 0x2a8f2a
+	gfYellow, gfYellowD = 0xf7c815, 0xd9a400
+	gfBlue, gfBlueD     = 0x2449b8, 0x1a3590
+	gfRed, gfRedD       = 0xe03a3a, 0xa82424
+	gfPink              = 0xf05a9b
+	gfWhite             = 0xf4f4f4
+)
+
+// gfTube : un boudin gonflable (ombre, couleur, reflet).
+func gfTube(dst *ebiten.Image, a, b V, w float64, col uint32) {
+	line(dst, a.X+8, a.Y+12, b.X+8, b.Y+12, w, rgba(0x000000, 0.13))
+	line(dst, a.X, a.Y, b.X, b.Y, w, shade(col, 0.82))
+	line(dst, a.X, a.Y, b.X, b.Y, w-8, rgb(col))
+	circle(dst, a.X, a.Y, w/2, shade(col, 0.82))
+	circle(dst, b.X, b.Y, w/2, shade(col, 0.82))
+	circle(dst, a.X, a.Y, w/2-4, rgb(col))
+	circle(dst, b.X, b.Y, w/2-4, rgb(col))
+	n := b.Sub(a).Norm()
+	o := V{X: -n.Y, Y: n.X}.Mul(-w * 0.22)
+	line(dst, a.X+o.X, a.Y+o.Y, b.X+o.X, b.Y+o.Y, w*0.18, rgba(0xffffff, 0.35))
+}
+
+// gfPad : un coussin gonflable rectangulaire.
+func gfPad(dst *ebiten.Image, x, y, w, h float64, col uint32) {
+	roundRect(dst, x+8, y+12, w, h, 18, rgba(0x000000, 0.13))
+	roundRect(dst, x, y, w, h, 18, shade(col, 0.82))
+	roundRect(dst, x+5, y+5, w-10, h-10, 14, rgb(col))
+	roundRect(dst, x+14, y+10, w-28, math.Min(14, h/5), 7, rgba(0xffffff, 0.3))
+}
+
+// gfRoll : un rouleau rayé en travers (les barreaux de l'échelle).
+func gfRoll(dst *ebiten.Image, cx, y float64, col uint32) {
+	gfTube(dst, V{X: cx - 70, Y: y}, V{X: cx + 70, Y: y}, 34, col)
+	for _, dx := range []float64{-30, 30} {
+		rect(dst, cx+dx-7, y-15, 14, 30, rgb(gfWhite))
+	}
+}
+
+// gfCushion : le coussin bleu à bande jaune, au bout d'un élément.
+func gfCushion(dst *ebiten.Image, cx, y float64) {
+	gfPad(dst, cx-110, y-45, 220, 90, gfBlue)
+	rect(dst, cx-100, y+18, 200, 18, rgb(gfYellow))
+}
+
+// gfWall : un mur d'escalade jaune et ses prises.
+func gfWall(dst *ebiten.Image, cx, y, h float64) {
+	gfPad(dst, cx-110, y, 220, h, gfYellow)
+	for k := 0; k < 8; k++ {
+		x := cx - 70 + float64(k%4)*46
+		yy := y + 30 + float64(k/4)*(h-60) + float64(k%2)*10
+		ring(dst, x, yy, 10, 5, rgb(gfBlueD))
+	}
+}
+
+func aqInflatables(dst *ebiten.Image, pl sim.Rect, n int) {
+	y0, y1 := pl.Y+200, pl.Y+pl.H-170
+	// les passerelles qui relient les éléments, en haut et en bas (bleu et vert en alternance)
+	for i := 0; i+1 < n; i++ {
+		a, b := sim.AqGonflX(i)+100, sim.AqGonflX(i+1)-100
+		for _, y := range []float64{y0 + 45, y1 - 45} {
+			gfPad(dst, a, y-36, b-a, 72, []uint32{gfBlue, gfGreen}[i%2])
+			for x := a + 40; x < b-20; x += 40 {
+				rect(dst, x, y-28, 3, 56, rgba(0x000000, 0.12))
+			}
+		}
+	}
+	for i := 0; i < n; i++ {
+		cx := sim.AqGonflX(i)
+		switch i {
+		case 0: // l'échelle : deux longs tubes verts, des rouleaux rayés, un mur au départ, le tapis en U
+			gfTube(dst, V{X: cx - 88, Y: y0 + 120}, V{X: cx - 88, Y: y1 - 150}, 38, gfGreen)
+			gfTube(dst, V{X: cx + 88, Y: y0 + 120}, V{X: cx + 88, Y: y1 - 150}, 38, gfGreen)
+			k := 0
+			for y := y0 + 200; y < y1-180; y += 95 {
+				gfRoll(dst, cx, y, []uint32{gfBlue, gfYellow}[k%2])
+				k++
+			}
+			gfWall(dst, cx, y0, 130)
+			gfCushion(dst, cx, y1-140)
+			gfPad(dst, cx-110, y1-95, 220, 95, gfGreen) // le tapis jaune en U, bordé de vert
+			roundRect(dst, cx-100, y1-88, 200, 80, 12, rgb(gfYellow))
+			roundRect(dst, cx-38, y1-50, 76, 50, 14, rgb(gfGreen))
+			roundRect(dst, cx-28, y1-42, 56, 50, 10, rgb(aqWater))
+		case 1: // les arches jaunes sur un tapis vert, des coussins bleus aux bouts
+			gfPad(dst, cx-100, y0+60, 200, y1-y0-120, gfGreen)
+			roundRect(dst, cx-70, y0+90, 140, y1-y0-180, 12, shade(gfGreen, 1.12))
+			gfCushion(dst, cx, y0+45)
+			gfCushion(dst, cx, y1-45)
+			for _, y := range []float64{y0 + 260, y0 + 490, y0 + 720} {
+				gfTube(dst, V{X: cx - 95, Y: y}, V{X: cx + 95, Y: y}, 40, gfYellow)
+				gfTube(dst, V{X: cx - 60, Y: y - 50}, V{X: cx + 60, Y: y - 50}, 26, gfYellow)
+				for _, dx := range []float64{-95, 95} {
+					circle(dst, cx+dx, y, 28, rgb(gfGreenD))
+					circle(dst, cx+dx, y, 20, rgb(gfGreen))
+				}
+			}
+		case 2: // les trampolines : des carrés verts au cadre jaune, reliés par une poutre
+			gfTube(dst, V{X: cx, Y: y0 + 100}, V{X: cx, Y: y1 - 100}, 54, gfGreen)
+			for _, y := range []float64{y0 + 250, y1 - 260} {
+				gfPad(dst, cx-112, y-112, 224, 224, gfGreen)
+				roundRect(dst, cx-88, y-88, 176, 176, 12, rgb(gfYellow))
+				roundRect(dst, cx-62, y-62, 124, 124, 6, rgb(0x6b5a45))
+				for d := -45.0; d <= 45; d += 30 { // la toile
+					line(dst, cx+d, y-60, cx+d, y+60, 2, rgba(0x000000, 0.25))
+					line(dst, cx-60, y+d, cx+60, y+d, 2, rgba(0x000000, 0.25))
+				}
+			}
+			gfPad(dst, cx-80, y0+10, 160, 70, gfBlue)
+			gfPad(dst, cx-80, y1-80, 160, 70, gfBlue)
+		case 3: // l'arc-en-ciel : un long boudin rose, des piliers, des anneaux, le gros rouleau
+			gfPad(dst, cx-100, y0+20, 200, y1-y0-40, gfPink)
+			roundRect(dst, cx-80, y0+40, 160, y1-y0-80, 12, rgb(0x6fd36f))
+			for k, y := range []float64{y0 + 110, y0 + 330, y0 + 610, y0 + 830} { // les anneaux
+				c := []uint32{gfYellow, 0x3fa9f5, gfPink, 0xff8c2a}[k]
+				gfTube(dst, V{X: cx - 90, Y: y}, V{X: cx + 90, Y: y}, 44, c)
+				rect(dst, cx-50, y-8, 100, 16, rgba(0x000000, 0.18))
+			}
+			for k, dx := range []float64{-60, 0, 60} { // les piliers
+				circle(dst, cx+dx+5, y0+220+7, 26, rgba(0x000000, 0.13))
+				circle(dst, cx+dx, y0+220, 26, rgb([]uint32{gfRed, 0x3fa9f5, gfYellow}[k]))
+				circle(dst, cx+dx-8, y0+212, 8, rgba(0xffffff, 0.4))
+			}
+			gfTube(dst, V{X: cx - 80, Y: y0 + 470}, V{X: cx + 80, Y: y0 + 470}, 90, gfYellow) // le gros rouleau
+			for _, dx := range []float64{-80, 80} {
+				circle(dst, cx+dx, y0+470, 45, rgb(0x3fa9f5))
+				circle(dst, cx+dx, y0+470, 22, rgb(gfPink))
+			}
+		default: // rouge, blanc et bleu : une passerelle blanche, des boules, un tunnel, un trampoline rond
+			gfPad(dst, cx-70, y0+20, 140, y1-y0-40, gfBlue)
+			roundRect(dst, cx-58, y0+30, 116, y1-y0-60, 10, rgb(gfWhite))
+			for y := y0 + 120; y < y1-40; y += 120 { // les joints rouges
+				rect(dst, cx-58, y, 116, 12, rgb(gfRed))
+			}
+			for k := 0; k < 3; k++ { // la rangée de boules
+				y := y0 + 150 + float64(k)*95
+				circle(dst, cx+6, y+9, 38, rgba(0x000000, 0.15))
+				circle(dst, cx, y, 38, rgb(gfRed))
+				circle(dst, cx-12, y-12, 12, rgba(0xffffff, 0.45))
+			}
+			roundRect(dst, cx-80, y0+470, 160, 200, 30, rgb(gfRedD)) // le tunnel
+			roundRect(dst, cx-72, y0+478, 144, 184, 26, rgb(gfRed))
+			for y := y0 + 500.0; y < y0+660; y += 40 {
+				line(dst, cx-72, y, cx+72, y, 4, rgba(0xffffff, 0.35))
+			}
+			c := V{X: cx, Y: y1 - 150} // le trampoline rond
+			circle(dst, c.X+8, c.Y+12, 100, rgba(0x000000, 0.13))
+			circle(dst, c.X, c.Y, 100, rgb(gfBlue))
+			circle(dst, c.X, c.Y, 82, rgb(gfWhite))
+			circle(dst, c.X, c.Y, 58, rgb(0x2b2b2b))
+			ring(dst, c.X, c.Y, 58, 4, rgb(gfRed))
+		}
+	}
+	// la guirlande de fanions, au-dessus du bassin
+	y := pl.Y + 95
+	line(dst, pl.X-20, y, pl.X+pl.W+20, y, 3, rgba(0x555555, 0.8))
+	k := 0
+	for x := pl.X; x < pl.X+pl.W; x += 56 {
+		c := []uint32{gfBlue, gfWhite, gfYellow}[k%3]
+		polygon(dst, []V{{X: x, Y: y}, {X: x + 40, Y: y}, {X: x + 20, Y: y + 46}}, rgb(c))
+		k++
+	}
+}

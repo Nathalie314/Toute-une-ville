@@ -2069,3 +2069,14 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   carrelage + mosaïque ; toboggan extérieur : carrelage + mosaïque sur un dallage beige ; lagon : galets.
 - Dehors : plantes tropicales fleuries et rochers aux coins du lagon (aqLagoonDecor), terrasse en bois sous les
   transats (aqDeck), parasols ronds rouge et blanc à huit pans.
+
+### Centre aquatique : le parcours gonflable d'après ses photos
+- Elle a envoyé des photos de parcours gonflables « pour qu'ils soient plus réalistes et différents les uns des
+  autres ». aqInflatables (aqua_pool_draw.go) : cinq éléments, chacun le style d'une photo, reliés en haut et en bas
+  par des passerelles bleues et vertes :
+  1. l'échelle (deux tubes verts, rouleaux rayés bleu/jaune et blanc, mur d'escalade jaune, tapis jaune en U) ;
+  2. les arches jaunes sur tapis vert, coussins bleus à bande jaune aux bouts ;
+  3. deux trampolines carrés (cadre jaune, toile) reliés par une poutre verte ;
+  4. l'arc-en-ciel (boudin rose, anneaux colorés, piliers, gros rouleau) ;
+  5. rouge, blanc et bleu (passerelle blanche à joints rouges, boules, tunnel, trampoline rond).
+- Une guirlande de fanions bleus, blancs et jaunes au-dessus du bassin.
