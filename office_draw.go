@@ -156,8 +156,12 @@ func drawOffice(dst *ebiten.Image, o officeDesk) {
 		deskCoffee(dst, cx+104, Y(28))
 	}
 	if kb.X != 0 {
-		deskKeyboard(dst, kb.X, kb.Y)
-		deskMouse(dst, cx+58, Y(28))
+		side := -1.0 // (la personne : en haut du bureau, ou en bas s'il est retourné)
+		if o.up {
+			side = 1
+		}
+		deskKeyboard(dst, kb.X, kb.Y, side)
+		deskMouse(dst, cx+58, Y(28), side)
 	}
 	if o.sitter != nil {
 		var hs [2]V
@@ -212,19 +216,29 @@ func deskMonitor(dst *ebiten.Image, up bool, x, y, w float64, scr uint32) {
 	polygon(dst, []V{{X: x - w/2 + 4, Y: y - 26}, {X: x - w/2 + 22, Y: y - 26}, {X: x - w/2 + 4, Y: y - 6}}, rgba(0xffffff, 0.18))
 }
 
-func deskKeyboard(dst *ebiten.Image, x, y float64) {
+// deskKeyboard : un clavier ; la barre d'espace du côté de la personne (side : -1 en haut, +1 en bas).
+func deskKeyboard(dst *ebiten.Image, x, y, side float64) {
 	roundRect(dst, x-42, y-11, 84, 22, 4, rgb(0x8a929c))
+	ry := y - 8.0 // (les rangées de touches, loin de la personne)
+	if side < 0 {
+		ry = y - 3
+	}
 	for r := 0; r < 3; r++ {
 		for c := 0; c < 10; c++ {
-			rect(dst, x-38+float64(c)*7.8, y-8+float64(r)*5.2, 6, 4, rgb(0xeef0f2))
+			rect(dst, x-38+float64(c)*7.8, ry+float64(r)*5.2, 6, 4, rgb(0xeef0f2))
 		}
 	}
-	rect(dst, x-18, y+7, 36, 3, rgb(0xeef0f2))
+	sy := y + 7.0
+	if side < 0 {
+		sy = y - 10
+	}
+	rect(dst, x-18, sy, 36, 3, rgb(0xeef0f2))
 }
 
-func deskMouse(dst *ebiten.Image, x, y float64) {
+// deskMouse : une souris ; la séparation des boutons à l'opposé de la personne.
+func deskMouse(dst *ebiten.Image, x, y, side float64) {
 	ellipse(dst, x, y, 6, 9, rgb(0xe8e8e8))
-	line(dst, x, y-9, x, y-3, 1, rgb(0x9aa3ad))
+	line(dst, x, y-side*9, x, y-side*3, 1, rgb(0x9aa3ad))
 }
 
 func deskCoffee(dst *ebiten.Image, x, y float64) {
