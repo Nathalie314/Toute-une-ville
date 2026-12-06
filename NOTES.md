@@ -1962,3 +1962,5 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   tombent autour de lui. Capture : CAPPRIS=3 met aussi des détenus à la douche, chez la psy et l'assistant social.
 - Bras des gens vus de dessus (sa remarque : « on dirait qu'ils viennent de leur estomac ») : ils partent du bord des
   épaules et plient au coude, tourné vers l'extérieur (drawTopFigure) — bureaux, restaurants, zoo, prison.
+- Bureaux : les bras étaient croisés (main droite à gauche) ; décroisés (sa remarque). Dans drawTopFigure, hs[0] est
+  la main du côté −n : pour quelqu'un tourné vers le bas, c'est la droite de l'écran.

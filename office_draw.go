@@ -151,6 +151,7 @@ func drawOffice(dst *ebiten.Image, o officeDesk) {
 		} else { // (elle écrit dans son carnet)
 			hs = [2]V{{X: cx - 22, Y: y + 30}, {X: cx + 14 + 4*math.Sin(o.t*4), Y: y + 32}}
 		}
+		hs[0], hs[1] = hs[1], hs[0] // (tourné vers le bas : sa main droite est à gauche de l'écran ; bras décroisés)
 		drawTopFigure(dst, s, d, *o.sitter, hs, nil)
 	}
 }
