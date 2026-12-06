@@ -135,6 +135,9 @@ type eventGroup struct {
 // eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
 func (g *Game) eventGroups(id string) []eventGroup {
 	var gs []eventGroup
+	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), ses cars viendront à l'étape 3
+		return nil
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}

@@ -264,6 +264,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Zoo != nil {
 		ds = g.zooDrawables(dst, p, ds, tl, br)
 	}
+	if p.Aq != nil {
+		ds = g.aquaDrawables(dst, p, ds, tl, br)
+	}
 	if p.Pris != nil {
 		ds = g.prisonDrawables(dst, p, ds)
 	}

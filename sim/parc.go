@@ -472,7 +472,12 @@ func unitLabel(rk *RideKind) string {
 func (p *Place) ParcParkTotalAt(l int) int { return min(ParcParkMax, parcParkStart+10*l) }
 
 // ParcParkTotal, ParcTrottTotal : ce qu'il y a aujourd'hui.
-func (p *Place) ParcParkTotal() int  { return p.ParcParkTotalAt(p.g.Levels[p.key("parking")]) }
+func (p *Place) ParcParkTotal() int {
+	if p.Aq != nil {
+		return len(p.Parks) // (le centre aquatique : toutes ses places, sans achat)
+	}
+	return p.ParcParkTotalAt(p.g.Levels[p.key("parking")])
+}
 func (p *Place) ParcTrottTotal() int { return min(ParcTrottMax, 10*p.g.Levels[p.key("trott")]) }
 
 // ParcAccessX, ParcExitX : les routes d'accès (à gauche) et de sortie (à droite)

@@ -861,6 +861,11 @@ func (p *Place) PointKinds() []PointKind {
 		p.salPointKinds(add)
 		return ks
 	}
+	if p.Aq != nil { // (pas d'incendie, pas de vol, pas de marchandise)
+		add("pts_caisse", "ouvrier", "Mécaniciens", "Accueil", "L'accueil encaisse les entrées plus vite (+2 % par point).", func(n int) string { return pctVal(2 * n) })
+		add("pts_comptable", "comptable", "Comptables", "Gains", "Les entrées rapportent plus (+1 % par point).", pctVal)
+		return ks
+	}
 	if p.Zoo != nil { // (pas d'incendie au zoo : pas d'assurance)
 		capped := p.zooPointKinds(add)
 		for i := range ks {

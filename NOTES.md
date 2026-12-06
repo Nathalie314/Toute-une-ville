@@ -1976,3 +1976,25 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 
 - Sa remarque : à 4 min le point d'université, 1 000 points demandaient 67 h chacun. Son choix : 200 points
   d'université chacun (environ 13 h 30). Aide, textes et anglais mis à jour.
+
+## Le centre aquatique, étape 1 — 6 décembre
+
+- 18e lieu, après le zoo (coefficient des paliers 42,83). Un grand bâtiment carrelé, le hall au milieu en bas (accueil,
+  vestiaires, casiers), le parking de 200 places et l'aire des cars en dessous, le « dehors » au soleil à droite.
+- 13 zones, toutes achetables dès le départ (il faut l'accueil et une cabine de vestiaire pour que quelqu'un entre) :
+  fosse de plongée (5 moniteurs), plongeoir (1 à 10 m, une place de plus par niveau), grand bassin (5 voies de 2 nageurs,
+  un dans chaque sens), toboggan intérieur (1/3/5/7/10 places), parcours gonflable (5 éléments de 2), petit bassin
+  (10 jeux, enfants seuls), sauna et hammam (2 cabines de 5), jacuzzi (2 bassins de 5), salon de massage (10 cabines,
+  un masseur chacune), toboggan extérieur (5 glissades de 2), bassin extérieur (1 à 10 places), transats (10).
+  Les bassins avec maître nageur restent fermés sans lui (« Fermé » en rouge).
+- Visiteurs : 1/3 d'enfants (petits avec brassards, ados sans), qui marchent seuls. Chacun tire 10 activités au hasard
+  parmi les zones ouvertes permises à son âge, les groupe par zone, va à la plus proche qui a de la place (sinon la
+  moins attendue), et repart après. Une cabine de vestiaire par personne ; des casiers pour tous. Jamais plus de
+  visiteurs que de places (somme des capacités) : la sécurité d'abord, pas de point d'école qui en ajoute.
+- Entrée payée à l'accueil (hôtesse, ou le joueur derrière le comptoir ; le joueur à côté d'elle l'aide, ×2) : elle
+  monte avec le nombre de zones ouvertes (+30 % par zone), les enfants paient moitié. Tout acheté : ~2 M€/s.
+- Lieu calme : pas de marchandise, ni vol, ni incendie, ni réputation, pas de gains hors ligne (comme le parc, le zoo).
+  Points d'école : « Accueil » (primaire) et comptables. La police n'y ouvre pas de bureau (watchedN).
+- Dessins sobres : maillots une pièce pour les femmes et les filles, shorts de bain pour les hommes.
+- À suivre : étape 2 (pannes et réparateurs), étape 3 (cars de l'école, des pompiers, de la police, des surveillants ;
+  badges, aide, README).

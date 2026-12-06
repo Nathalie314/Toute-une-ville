@@ -405,7 +405,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
 		fid, nf := 0.0, 0
 		for _, p := range g.Places {
-			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
+			if p.Owned && p.sells() && p.Crep == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil && p.Aq == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
 				fid += p.ptsF("pts_fidele")
 				nf++
 			}
