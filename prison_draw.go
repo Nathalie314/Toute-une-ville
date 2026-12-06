@@ -152,30 +152,33 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	lv := func(k string) int { return gs.Levels["prison."+k] }
 	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
 	person := func(pos V, lk look) { add(pos.X, pos.Y, func() { drawPerson(dst, pos, V{Y: 1}, 0, false, lk, nil) }) }
-	desk := func(x, y float64) {
-		add(x, y+60, func() {
-			roundRect(dst, x-110, y, 220, 60, 6, rgb(0x6e4322))
-			roundRect(dst, x-80, y+10, 60, 36, 4, rgb(0xf3ead8))
-		})
-	}
-	// la direction, la psy, l'assistant social
+	// la direction, la psy, l'assistant social : des bureaux vus de dessus (office_draw.go)
 	d := sim.PrisDirector()
-	dx, dy := d.C().X-60, d.Y+160
-	desk(dx, dy)
-	if gs.HasWarden() {
-		lk := chiefLook()
-		lk.vest, lk.shirt = 0x4a4a4a, 0x6a6a6a
-		person(V{X: dx, Y: dy - 12}, lk)
-	}
-	for i, r := range []sim.Rect{sim.PrisPsy(), sim.PrisAS()} {
-		x, y := r.C().X-50, r.Y+120
-		desk(x, y)
-		if (i == 0 && lv("psy") > 0) || (i == 1 && lv("as") > 0) {
-			lk := lookFrom(5000 + i*77)
-			lk.woman = i == 0
-			lk.shirt = []uint32{0xb07ab8, 0x5a8a6a}[i]
-			person(V{X: x, Y: y - 12}, lk)
+	dx, dy := d.C().X-60, d.Y+130
+	add(dx, dy+200, func() {
+		o := officeDesk{kind: offDirecteur, cx: dx, top: dy, guests: 2, t: t}
+		o.w, o.h = officeSize(o.kind)
+		if gs.HasWarden() {
+			lk := chiefLook()
+			lk.vest, lk.shirt = 0x4a4a4a, 0x6a6a6a
+			o.sitter = &lk
 		}
+		drawOffice(dst, o)
+	})
+	for i, r := range []sim.Rect{sim.PrisPsy(), sim.PrisAS()} {
+		i := i
+		x, y := prisCounsel(r)
+		add(x, y+180, func() {
+			o := officeDesk{kind: []officeKind{offPsy, offAS}[i], cx: x, top: y, guests: 1, t: t}
+			o.w, o.h = officeSize(o.kind)
+			if (i == 0 && lv("psy") > 0) || (i == 1 && lv("as") > 0) {
+				lk := lookFrom(5000 + i*77)
+				lk.woman = i == 0
+				lk.shirt = []uint32{0xb07ab8, 0x5a8a6a}[i]
+				o.sitter = &lk
+			}
+			drawOffice(dst, o)
+		})
 	}
 	// les cellules : barreaux côté couloir ; le mobilier selon le niveau
 	for n := 1; n <= sim.PrisCellN; n++ {
@@ -215,11 +218,7 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	for k := 1; k <= sim.PrisCabineN; k++ {
 		if lv("cabine_"+itoa(k)) > 0 {
 			r := sim.PrisCabin(k)
-			add(r.C().X, r.Y+40, func() {
-				roundRect(dst, r.X, r.Y, r.W, 40, 6, rgb(0xe8eef2))
-				circle(dst, r.C().X, r.Y+20, 10, rgb(0x9fc9e0))
-				rect(dst, r.X, r.Y, 4, r.H, rgba(0x7a9ab0, 0.8))
-			})
+			add(r.C().X, r.Y+1, func() { drawPrisCabin(dst, r) })
 		}
 	}
 	// la salle de sport
@@ -277,6 +276,39 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 					})
 					continue
 				}
+			}
+			// à la douche : sous le pommeau, l'eau qui coule
+			if busy && pr.Need == sim.NeedBain {
+				if r, ok := prisCabinAt(pr.Pos); ok {
+					add(r.C().X, r.Y+2, func() {
+						s := V{X: r.C().X, Y: r.Y + 56}
+						w := math.Sin(t*4 + float64(pr.Look))
+						lk := prisonerLook(pr.Look)
+						lk.shirt = lk.skin
+						drawTopFigure(dst, s, V{Y: -1}, lk, [2]V{{X: s.X - 14, Y: s.Y - 30 + 6*w}, {X: s.X + 14, Y: s.Y - 30 - 6*w}}, nil)
+						for k := 0; k < 12; k++ { // les gouttes
+							ph := math.Mod(t*2.5+float64(k)*0.37, 1)
+							a := float64(k) * 2.4
+							dx, dy := math.Cos(a)*(8+40*ph), math.Sin(a)*(6+34*ph)
+							circle(dst, s.X+dx, r.Y+40+dy, 2.4, rgba(0x9fd4f0, 0.9-0.6*ph))
+						}
+					})
+					continue
+				}
+			}
+			// chez la psy ou l'assistant social : assis en face d'eux
+			if busy && (pr.Need == sim.NeedPsy || pr.Need == sim.NeedAS) {
+				r := sim.PrisPsy()
+				if pr.Need == sim.NeedAS {
+					r = sim.PrisAS()
+				}
+				x, y := prisCounsel(r)
+				_, h := officeSize(offPsy)
+				gp := officeGuest(x, y, h, 0, 1)
+				add(x, y+181, func() {
+					drawTopFigure(dst, gp, V{Y: -1}, prisonerLook(pr.Look), [2]V{{X: gp.X - 22, Y: gp.Y - 30}, {X: gp.X + 22, Y: gp.Y - 30}}, nil)
+				})
+				continue
 			}
 			// à la salle de travail : à son établi, vu de dessus, les mains sur l'ouvrage
 			if busy && pr.Need == sim.NeedTravail {
@@ -1000,4 +1032,62 @@ func drawPrisBench(dst *ebiten.Image, k int, r sim.Rect) {
 		line(dst, cx-32, cy+4, cx-8, cy-2, 4, rgb(0x7a4e2c))
 		roundRect(dst, cx-10, cy-6, 10, 8, 2, black)
 	}
+}
+
+// prisCounsel : le bureau de la psy ou de l'assistant social (le centre, le bord du haut).
+func prisCounsel(r sim.Rect) (float64, float64) { return r.C().X - 20, r.Y + 110 }
+
+// prisCabinAt : la cabine de douche où l'on est.
+func prisCabinAt(at V) (sim.Rect, bool) {
+	for k := 1; k <= sim.PrisCabineN; k++ {
+		r := sim.PrisCabin(k)
+		if at.X >= r.X && at.X <= r.X+r.W && at.Y >= r.Y && at.Y <= r.Y+r.H+10 {
+			return r, true
+		}
+	}
+	return sim.Rect{}, false
+}
+
+// drawPrisCabin : une cabine de la salle de bain vue de dessus, d'après son image : le sol en
+// damier, la douche au fond (petit carrelage, caniveau, pommeau, paroi vitrée), le lavabo et son
+// miroir devant.
+func drawPrisCabin(dst *ebiten.Image, r sim.Rect) {
+	const sq = 22.0
+	for yy := r.Y; yy < r.Y+r.H; yy += sq {
+		for xx := r.X; xx < r.X+r.W; xx += sq {
+			c := rgb(0xe9ecee)
+			if (int((xx-r.X)/sq)+int((yy-r.Y)/sq))%2 == 0 {
+				c = rgb(0xa7adb3)
+			}
+			rect(dst, xx, yy, math.Min(sq, r.X+r.W-xx), math.Min(sq, r.Y+r.H-yy), c)
+		}
+	}
+	// la douche : petit carrelage, le caniveau, le pommeau au mur du fond
+	sh := 88.0
+	rect(dst, r.X, r.Y, r.W, sh, rgb(0xcfc8c4))
+	for yy := r.Y; yy < r.Y+sh; yy += 9 {
+		line(dst, r.X, yy, r.X+r.W, yy, 1, rgba(0xffffff, 0.55))
+	}
+	for xx := r.X; xx < r.X+r.W; xx += 9 {
+		line(dst, xx, r.Y, xx, r.Y+sh, 1, rgba(0xffffff, 0.55))
+	}
+	rect(dst, r.C().X-28, r.Y+sh-22, 56, 8, rgb(0x8a9097))
+	for xx := r.C().X - 25; xx < r.C().X+25; xx += 5 {
+		rect(dst, xx, r.Y+sh-20, 2, 4, rgb(0x5a5f66))
+	}
+	rect(dst, r.C().X-2, r.Y+2, 4, 16, rgb(0xb0b6bc))
+	circle(dst, r.C().X, r.Y+20, 9, rgb(0xc8ced4))
+	circle(dst, r.C().X, r.Y+20, 6, rgb(0x9aa3ad))
+	// la paroi vitrée (une porte ouverte à droite)
+	rect(dst, r.X, r.Y+sh-3, r.W*0.62, 6, rgba(0xb8dcef, 0.8))
+	rect(dst, r.X, r.Y+sh-3, r.W*0.62, 2, rgba(0xffffff, 0.8))
+	// le lavabo, contre le mur du bas, et son miroir
+	ellipse(dst, r.C().X+4, r.Y+r.H-18, 26, 18, rgb(0xffffff))
+	ellipse(dst, r.C().X+4, r.Y+r.H-16, 18, 11, rgb(0xdfe6ea))
+	circle(dst, r.C().X+4, r.Y+r.H-14, 2.5, rgb(0x9aa3ad))
+	rect(dst, r.C().X+1, r.Y+r.H-36, 6, 8, rgb(0xb0b6bc))
+	rect(dst, r.C().X-30, r.Y+r.H-4, 68, 4, rgb(0xcfe6f2))
+	// les cloisons
+	rect(dst, r.X, r.Y, 4, r.H, rgb(0x8a9097))
+	rect(dst, r.X+r.W-4, r.Y, 4, r.H, rgb(0x8a9097))
 }

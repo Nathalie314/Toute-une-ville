@@ -160,19 +160,17 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	t := g.t
 	off, hall := sim.PolOffice(), sim.PolHall()
 	// le bureau du commissaire, au fond de la pièce (sa case est à droite)
-	dx, dy := off.C().X-60, off.Y+170
-	ds = append(ds, drawable{x: dx, y: dy + 70, fn: func() {
-		roundRect(dst, dx-150, dy, 300, 70, 8, rgb(0x6e4322))
-		rect(dst, dx-140, dy+6, 280, 8, rgb(0x8a5a33))
-		roundRect(dst, dx-110, dy+16, 70, 44, 4, rgb(0xf3ead8)) // des dossiers
-		roundRect(dst, dx+40, dy+14, 60, 40, 4, rgb(0x2b2b2b))  // un écran
-		rect(dst, dx+46, dy+18, 48, 28, rgb(0x5b9bd5))
+	dx, dy := off.C().X-40, off.Y+120
+	ds = append(ds, drawable{x: dx, y: dy + 200, fn: func() {
+		o := officeDesk{kind: offCommissaire, cx: dx, top: dy, guests: 2, t: t}
+		o.w, o.h = officeSize(o.kind)
+		if g.sim.HasChief() {
+			lk := chiefLook()
+			o.sitter = &lk
+		}
+		drawOffice(dst, o)
 	}})
 	ds = append(ds, drawable{x: dx, y: dy - 5, fn: func() {
-		roundRect(dst, dx-32, dy-80, 64, 70, 14, rgb(0x2b2b33))
-		if g.sim.HasChief() {
-			drawPerson(dst, V{X: dx, Y: dy - 12}, V{Y: 1}, 0, false, chiefLook(), nil)
-		}
 		emergencySign(dst, off.X+off.W-100, off.Y+50, "17", polBlue) // (le numéro de la police)
 		fx := off.X + 40                                             // le drapeau
 		rect(dst, fx, off.Y+60, 5, 150, rgb(0x9a9a9a))
@@ -203,11 +201,10 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			continue
 		}
 		cx, cy := r.C().X, r.Y+120
-		ds = append(ds, drawable{x: cx, y: cy + 60, fn: func() {
-			roundRect(dst, cx-120, cy, 240, 60, 6, rgb(0x6e4322))
+		ds = append(ds, drawable{x: cx, y: cy + 130, fn: func() {
+			o := officeDesk{kind: offCapitaine, cx: cx, top: cy, t: t}
+			o.w, o.h = officeSize(o.kind)
 			for k := -1; k <= 1; k++ { // les écrans de la vidéosurveillance
-				sx := cx + float64(k)*74
-				roundRect(dst, sx-32, cy-34, 64, 44, 4, rgb(0x2b2b2b))
 				c := uint32(0x3a5a4a)
 				if g.sim.PolWatching(n) && g.sim.PolCamera(n) != "" {
 					c = 0x5fae8a
@@ -215,14 +212,15 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 						c = 0x9fe0c0
 					}
 				}
-				rect(dst, sx-27, cy-30, 54, 34, rgb(c))
+				o.screen = append(o.screen, c)
 			}
+			if g.sim.PolCaptain(n) {
+				lk := captainLook(n)
+				o.sitter = &lk
+			}
+			drawOffice(dst, o)
 		}})
 		ds = append(ds, drawable{x: cx, y: cy - 5, fn: func() {
-			roundRect(dst, cx-30, cy-70, 60, 62, 14, rgb(0x2b2b33))
-			if g.sim.PolCaptain(n) {
-				drawPerson(dst, V{X: cx, Y: cy - 10}, V{Y: 1}, 0, false, captainLook(n), nil)
-			}
 			lbl := tr.F("Bureau n° {n}", "n", itoa(n))
 			if id := g.sim.PolCamera(n); id != "" && g.sim.PolCaptain(n) {
 				lbl = tr.F("{lieu} : {p} %", "lieu", tr.T(mapNames[id]), "p", itoa(int(math.Round(100*g.sim.CatchChance(n)))))
