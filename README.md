@@ -39,7 +39,7 @@ La partie est enregistrée automatiquement, dans un fichier à côté du jeu (`T
 | Tab | Carte de la ville |
 | 1 à 9, 0 | Lieux du haut de la carte (au départ dans l'ordre de la carte ; sur la carte, mets la main sur un lieu et appuie sur un chiffre pour changer) |
 | E ou K | Aller à l'école |
-| R ou G | Aller à la prison |
+| R ou G | Prison : les améliorations |
 | C | Vidéosurveillance (commissariat) |
 | O | Patrouilles (commissariat) |
 | I ou F | Caserne de pompiers (incendies) |
@@ -141,7 +141,7 @@ Your game is saved automatically, in a file next to the game (`ToutUneVille_sauv
 | Tab | Town map |
 | 1 to 9, 0 | Places in the top row of the map (in map order at first; on the map, point at a place and press a number to change it) |
 | E or K | Go to the school |
-| R or G | Go to the prison |
+| R or G | Prison: upgrades |
 | C | CCTV (police station) |
 | O | Patrols (police station) |
 | I or F | Fire station (fires) |

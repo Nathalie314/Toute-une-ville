@@ -110,11 +110,20 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelMairie)
 		return
 	}
-	// E, K : aller à l'école ; R, G : aller à la prison
+	// R, G : les améliorations de la prison, de partout (6/12 : avant, on y allait)
+	if anyKey(ebiten.KeyR, ebiten.KeyG) {
+		if pr := g.sim.Place("prison"); pr == nil || !pr.Owned || !g.sim.HasWarden() {
+			g.toast("Il faut d'abord un directeur à la prison.", "")
+			return
+		}
+		g.openPanel(panelPrison)
+		return
+	}
+	// E, K : aller à l'école
 	for _, d := range []struct {
 		id   string
 		keys []ebiten.Key
-	}{{"ecole", []ebiten.Key{ebiten.KeyE, ebiten.KeyK}}, {"prison", []ebiten.Key{ebiten.KeyR, ebiten.KeyG}}} {
+	}{{"ecole", []ebiten.Key{ebiten.KeyE, ebiten.KeyK}}} {
 		if anyKey(d.keys...) {
 			if q := g.sim.Place(d.id); q != nil && q.Owned {
 				g.busGo(d.id)
