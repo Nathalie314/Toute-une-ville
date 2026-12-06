@@ -2036,3 +2036,12 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Sa question : « Chaque zone indique-t-elle son nom ? » — non, seulement avant l'achat. Une plaque blanche bordée de
   bleu porte maintenant le nom de chaque zone achetée (aqNamePlate) : sur le mur du couloir, à droite de sa porte ;
   dehors, à côté de l'entrée (bassin extérieur, transats) ou en bas à droite (toboggan extérieur).
+- D'après ses deux images (un parc aquatique vu de dessus, un catalogue de formes de piscines), elle a choisi les
+  quatre idées proposées (aqua_pool_draw.go) :
+  - reflets : au fond de chaque bassin, un réseau de lignes blanches ondulées qui bouge lentement (aqCaustics) ;
+  - margelles de dalles claires avec leurs joints, échelles chromées ;
+  - formes : plongeoir en arche, petit bassin en « 8 » couché (ses 10 jeux en deux cercles de 5 : AqPetitPool,
+    AqPetitCircles, AqPetitToy), jacuzzis octogonaux, bassin extérieur en lagon aux bords qui ondulent (il garde
+    ses agrandissements) ; le grand bassin reste rectangulaire (ses couloirs) ;
+  - dehors : dallage gris aux bords courbes autour du lagon, palmiers, bouées et ballons qui dérivent, toboggans
+    extérieurs plus larges aux couleurs pastel (rose, jaune, menthe, lilas, pêche) avec leurs bandes claires.

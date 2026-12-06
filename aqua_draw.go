@@ -45,27 +45,6 @@ func aqTiles(dst *ebiten.Image, r sim.Rect, step float64, col, joint uint32, tl,
 	}
 }
 
-// aqPool : un bassin rectangulaire aux coins arrondis : sa margelle, l'eau, des reflets qui bougent.
-func aqPool(dst *ebiten.Image, r sim.Rect, rad float64, water uint32, seed int) {
-	roundRect(dst, r.X-26, r.Y-26, r.W+52, r.H+52, rad+20, rgb(aqCoping))
-	roundStroke(dst, r.X-26, r.Y-26, r.W+52, r.H+52, rad+20, 3, rgb(0xc9d3d6))
-	roundRect(dst, r.X, r.Y, r.W, r.H, rad, rgb(shadeHex(water, 0.8)))
-	roundRect(dst, r.X+8, r.Y+8, r.W-16, r.H-16, math.Max(2, rad-6), rgb(water))
-	aqRipples(dst, r, seed)
-}
-
-// aqRipples : des reflets clairs qui ondulent sur l'eau.
-func aqRipples(dst *ebiten.Image, r sim.Rect, seed int) {
-	n := int(r.W*r.H/90000) + 3
-	for i := 0; i < n; i++ {
-		x := r.X + 40 + hash2(seed, i, 1)*(r.W-120)
-		y := r.Y + 30 + hash2(seed, i, 2)*(r.H-60)
-		w := 30 + 50*hash2(seed, i, 3)
-		dx := 14 * math.Sin(gameT*0.9+float64(i))
-		rect(dst, x+dx, y, w, 4, rgba(0xffffff, 0.28))
-	}
-}
-
 // aqWall : un mur (vu de dessus), avec son arête claire.
 func aqWall(dst *ebiten.Image, x, y, w, h float64) {
 	rect(dst, x, y, w, h, rgb(0x7d93a1))
@@ -244,7 +223,9 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 	switch z {
 	case sim.AqGrand:
 		pl := sim.AqGrandPool()
-		aqPool(dst, pl, 14, aqWater, seed)
+		aqPoolShape(dst, aqShapeRect(pl, 14), aqWater, seed)
+		aqLadder(dst, V{X: pl.X + 260, Y: pl.Y + pl.H}, V{Y: -1})
+		aqLadder(dst, V{X: pl.X + pl.W - 260, Y: pl.Y + pl.H}, V{Y: -1})
 		n := p.AqLanes(z)
 		for l := 0; l < 5; l++ {
 			y := sim.AqGrandLaneY(l)
@@ -269,7 +250,8 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		aqBenches(dst, sim.Rect{X: r.X + 900, Y: r.Y + r.H - 330, W: r.W - 1000, H: 70})
 	case sim.AqPlongeoir:
 		pl := sim.AqPlongPool()
-		aqPool(dst, pl, 10, aqWaterDeep, seed)
+		aqPoolShape(dst, aqShapeArch(pl), aqWaterDeep, seed)
+		aqLadder(dst, V{X: pl.X + pl.W, Y: pl.Y + pl.H - 160}, V{X: -1})
 		lv := min(4, p.AqLaneCap(z)-1)
 		for i := 0; i <= lv; i++ { // le fond, de plus en plus profond
 			k := float64(i+1) / 5
@@ -292,8 +274,9 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqPlongee:
 		c := sim.AqFosseC()
+		circle(dst, c.X, c.Y, sim.AqFosseR+34, rgb(0xc9d3d6))
 		circle(dst, c.X, c.Y, sim.AqFosseR+30, rgb(aqCoping))
-		ring(dst, c.X, c.Y, sim.AqFosseR+30, 3, rgb(0xc9d3d6))
+		aqCopingJoints(dst, aqShape{aqDisc(c, sim.AqFosseR)})
 		circle(dst, c.X, c.Y, sim.AqFosseR, rgb(aqWater))
 		circle(dst, c.X, c.Y, sim.AqFosseR*0.78, rgb(aqWaterDeep))
 		circle(dst, c.X, c.Y, sim.AqFosseR*0.5, rgb(aqWaterAbyss))
@@ -302,7 +285,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 			a := float64(i) * math.Pi / 4
 			ring(dst, c.X+math.Cos(a)*20, c.Y+math.Sin(a)*20, sim.AqFosseR*0.62, 2, rgba(0xffffff, 0.05))
 		}
-		aqRipples(dst, sim.Rect{X: c.X - 300, Y: c.Y - 300, W: 600, H: 600}, seed)
+		aqCaustics(dst, aqShape{aqDisc(c, sim.AqFosseR)}, seed)
 		say(dst, "20 m", c.X, c.Y, 30, true, 0, rgba(0xffffff, 0.5))
 		for i := 0; i < 5; i++ { // les bancs où l'on s'équipe, les bouteilles accrochées
 			bp := sim.AqDiveBench(i)
@@ -315,7 +298,8 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqToboIn:
 		pl := sim.AqToboInPool()
-		aqPool(dst, pl, 40, aqWater, seed)
+		aqPoolShape(dst, aqShapeRect(pl, 40), aqWater, seed)
+		aqLadder(dst, V{X: pl.X + pl.W, Y: pl.Y + pl.H - 90}, V{X: -1})
 		size := min(4, p.AqLaneCap(z)/2)
 		lv := []int{0, 1, 2, 3, 4}[min(4, size)]
 		_ = lv
@@ -358,7 +342,9 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		say(dst, itoa([]int{4, 6, 8, 10, 12}[lvl])+" m", t.X, t.Y+10, 24, true, 0, rgb(0x5a6b75))
 	case sim.AqGonfl:
 		pl := sim.AqGonflPool()
-		aqPool(dst, pl, 18, aqWater, seed)
+		aqPoolShape(dst, aqShapeRect(pl, 18), aqWater, seed)
+		aqLadder(dst, V{X: pl.X + 120, Y: pl.Y + pl.H}, V{Y: -1})
+		aqLadder(dst, V{X: pl.X + pl.W - 120, Y: pl.Y + pl.H}, V{Y: -1})
 		cols := []uint32{0xe74c3c, 0xf1c40f, 0x2ecc71, 0x9b59b6, 0xe67e22}
 		for i := 0; i < p.AqLanes(z); i++ {
 			cx := sim.AqGonflX(i)
@@ -391,8 +377,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 			}
 		}
 	case sim.AqPetit:
-		pl := sim.AqPetitPool()
-		aqPool(dst, pl, 60, aqWaterShallow, seed)
+		aqPoolShape(dst, aqShapeEight(), aqWaterShallow, seed)
 		for i := 0; i < p.AqLanes(z); i++ {
 			aqToy(dst, i, sim.AqPetitToy(i))
 		}
@@ -444,8 +429,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 				ring(dst, c.X, c.Y, sim.AqJacuzziR, 5, rgba(0x7d93a1, 0.6))
 				continue
 			}
-			circle(dst, c.X, c.Y, sim.AqJacuzziR+28, rgb(0xd7c3a2))
-			circle(dst, c.X, c.Y, sim.AqJacuzziR, rgb(0x5cc1e6))
+			aqPoolShape(dst, aqShape{aqPoly(c, sim.AqJacuzziR, 8)}, 0x5cc1e6, seed+u)
 			for i := 0; i < 26; i++ { // les bulles
 				a := hash2(u, i, 7)*2*math.Pi + gameT*0.4
 				d := hash2(u, i, 8) * (sim.AqJacuzziR - 40)
@@ -476,10 +460,12 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqToboOut:
 		pl := sim.AqToboOutPool()
-		aqPool(dst, pl, 60, aqWater, seed)
+		aqPoolShape(dst, aqShapeRect(pl, 60), aqWater, seed)
+		aqFloaty(dst, V{X: pl.X + 250, Y: pl.C().Y}, 3)
+		aqFloaty(dst, V{X: pl.X + pl.W - 250, Y: pl.C().Y}, 5)
 		// la tour (en haut), sa plateforme
 		roundRect(dst, r.X+200, r.Y+120, r.W-400, 260, 24, rgb(0xd4dadc))
-		cols := []uint32{0x1abc9c, 0xe74c3c, 0x3498db, 0xf39c12, 0x9b59b6}
+		cols := []uint32{0xf7a1c4, 0xffd56b, 0x8fe3c8, 0xc5a3ff, 0xffb38a} // (des couleurs pastel)
 		for i := 0; i < 5; i++ {
 			x := sim.AqToboOutX(i)
 			if i >= p.AqLanes(z) {
@@ -490,15 +476,18 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 			for k := 0; k <= 60; k++ {
 				q := sim.AqToboOutPath(i, float64(k)/60)
 				if k > 0 {
-					line(dst, prev.X+14, prev.Y+20, q.X+14, q.Y+20, 74, rgba(0x000000, 0.12))
+					line(dst, prev.X+14, prev.Y+20, q.X+14, q.Y+20, 100, rgba(0x000000, 0.12))
 				}
 				prev = q
 			}
 			for k := 0; k <= 60; k++ {
 				q := sim.AqToboOutPath(i, float64(k)/60)
 				if k > 0 {
-					line(dst, prev.X, prev.Y, q.X, q.Y, 76, rgb(cols[i]))
-					line(dst, prev.X, prev.Y, q.X, q.Y, 50, shade(cols[i], 1.25))
+					line(dst, prev.X, prev.Y, q.X, q.Y, 104, shade(cols[i], 0.85))
+					line(dst, prev.X, prev.Y, q.X, q.Y, 88, rgb(cols[i]))
+					if k%4 < 2 { // (les bandes claires du tube, comme sur ses images)
+						line(dst, prev.X, prev.Y, q.X, q.Y, 40, shade(cols[i], 1.12))
+					}
 				}
 				prev = q
 			}
@@ -509,8 +498,14 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqExt:
 		pl := p.AqExtPool()
-		roundRect(dst, pl.X-70, pl.Y-60, pl.W+140, pl.H+120, 240, rgb(0xe6dcc6)) // la plage autour
-		aqPool(dst, pl, 220, aqWaterShallow, seed)
+		lag := aqShapeLagoon(pl)
+		lag.draw(dst, 130, 0xb9b4aa, 1) // le dallage gris autour, aux bords courbes
+		lag.draw(dst, 124, 0xd3cec4, 1)
+		aqPoolShape(dst, lag, aqWaterShallow, seed)
+		aqLadder(dst, V{X: pl.X, Y: pl.C().Y}, V{X: 1})
+		for i, f := range []float64{0.22, 0.5, 0.78} { // des bouées et un ballon qui flottent
+			aqFloaty(dst, V{X: pl.X + f*pl.W, Y: pl.C().Y + 60*float64(i%2*2-1)}, i)
+		}
 	case sim.AqTransat:
 		for i := 0; i < 10; i++ {
 			q := sim.AqTransatPos(i)
@@ -717,6 +712,13 @@ func (g *game) aquaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 			})
 		}
 	}
+	// les palmiers du dehors
+	for i, q := range aqPalms {
+		q, i := q, i
+		if pointSeen(q, 300) {
+			add(q.X, q.Y+60, func() { aqPalm(dst, q, i) })
+		}
+	}
 	// les baigneurs
 	for _, b := range p.Aq.Bathers {
 		b := b
@@ -727,6 +729,10 @@ func (g *game) aquaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 	}
 	return ds
 }
+
+// aqPalms : les palmiers, entre le toboggan extérieur et l'allée, et le long du bord droit.
+var aqPalms = []V{{X: 15100, Y: -600}, {X: 16500, Y: -600}, {X: 17700, Y: -600},
+	{X: 18150, Y: -2300}, {X: 18150, Y: -1300}, {X: 18150, Y: 550}, {X: 18150, Y: 1300}}
 
 // aqGuardPos : la chaise haute du maître nageur d'une zone.
 func aqGuardPos(p *sim.Place, z int) V {

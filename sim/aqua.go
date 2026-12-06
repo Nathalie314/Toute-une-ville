@@ -1531,10 +1531,24 @@ func AqMassageCab(i int) Rect {
 }
 
 // le petit bassin et ses dix jeux
-func AqPetitPool() Rect { return Rect{11550, -2450, 1300, 1250} }
-func AqPetitToy(i int) V {
+func AqPetitPool() Rect { return Rect{11450, -2450, 1500, 960} }
+
+// AqPetitCircles : le petit bassin est un « 8 » couché : deux ronds qui se touchent.
+func AqPetitCircles() (V, V, float64) {
 	pl := AqPetitPool()
-	return V{pl.X + 150 + float64(i%5)*250, pl.Y + 260 + float64(i/5)*560}
+	r := pl.H / 2
+	return V{pl.X + r, pl.Y + r}, V{pl.X + pl.W - r, pl.Y + r}, r
+}
+
+// AqPetitToy : les jeux, cinq en cercle dans chaque rond (un à gauche, un à droite…).
+func AqPetitToy(i int) V {
+	c1, c2, _ := AqPetitCircles()
+	c := c1
+	if i%2 == 1 {
+		c = c2
+	}
+	a := -math.Pi/2 + float64(i/2)*2*math.Pi/5
+	return c.Add(V{math.Cos(a) * 270, math.Sin(a)*270 - 50})
 }
 
 // le parcours gonflable : cinq éléments côte à côte
