@@ -2045,3 +2045,10 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
     ses agrandissements) ; le grand bassin reste rectangulaire (ses couloirs) ;
   - dehors : dallage gris aux bords courbes autour du lagon, palmiers, bouées et ballons qui dérivent, toboggans
     extérieurs plus larges aux couleurs pastel (rose, jaune, menthe, lilas, pêche) avec leurs bandes claires.
+- Sauna d'après sa photo (aqSaunaRoom) : plancher de lames claires, murs en rondins, banc court en haut (seau et
+  louche, serviette pliée), deux gradins à lattes à droite, poêle à pierres en bas à gauche, porte vitrée. Les
+  places (AqSaunaSeat, sauna seulement) : deux sur le banc du haut, trois sur les gradins.
+- Jacuzzi d'après sa deuxième photo (aqSpa ; la première, une baignoire pour deux, convenait moins à 5 places) :
+  spa carré aux coins arrondis, rebord gris clair, appuie-tête gris dans les quatre coins et au milieu à gauche,
+  sièges moulés autour d'un puits octogonal plus foncé, écume blanche qui tourbillonne, panneau de commande à droite.
+  Places : AqJacuzziSeat (les quatre coins, puis le milieu du côté gauche).

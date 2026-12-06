@@ -389,10 +389,8 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 				continue
 			}
 			if z == sim.AqSauna {
-				rect(dst, c.X, c.Y, c.W, c.H, rgb(0xc9935a))
-				for x := c.X; x < c.X+c.W; x += 40 {
-					rect(dst, x, c.Y, 3, c.H, rgb(0xae7a45))
-				}
+				aqSaunaRoom(dst, c)
+				continue
 			} else {
 				aqTiles(dst, c, 34, 0x8fc3bb, 0x6aa79d, tl, br)
 				for i := 0; i < 5; i++ { // la vapeur
@@ -426,16 +424,10 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		for u := 0; u < 2; u++ {
 			c := sim.AqJacuzziC(u)
 			if u >= p.AqLanes(z) {
-				ring(dst, c.X, c.Y, sim.AqJacuzziR, 5, rgba(0x7d93a1, 0.6))
+				dashedRect(dst, c.X-310, c.Y-310, 620, 620, 5, 30, 0, rgba(0x7d93a1, 0.6))
 				continue
 			}
-			aqPoolShape(dst, aqShape{aqPoly(c, sim.AqJacuzziR, 8)}, 0x5cc1e6, seed+u)
-			for i := 0; i < 26; i++ { // les bulles
-				a := hash2(u, i, 7)*2*math.Pi + gameT*0.4
-				d := hash2(u, i, 8) * (sim.AqJacuzziR - 40)
-				r := 5 + 6*math.Abs(math.Sin(gameT*3+float64(i)))
-				circle(dst, c.X+math.Cos(a)*d, c.Y+math.Sin(a)*d, r, rgba(0xffffff, 0.55))
-			}
+			aqSpa(dst, c, u)
 		}
 	case sim.AqMassage:
 		aqTiles(dst, r, 120, 0xeadfcc, 0xd8c8ac, tl, br)
@@ -521,6 +513,112 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	}
 	aqClosed(dst, p, z)
+}
+
+// aqSpa : un spa (jacuzzi) d'après sa photo : carré aux coins arrondis, un rebord gris clair, un
+// appuie-tête gris dans chaque coin (et un au milieu à gauche), des sièges moulés autour d'un
+// puits octogonal plus profond, l'écume blanche qui bouillonne, le panneau de commande à droite.
+func aqSpa(dst *ebiten.Image, c V, u int) {
+	const h = 310.0 // la demi-largeur
+	roundRect(dst, c.X-h+14, c.Y-h+18, 2*h, 2*h, 80, rgba(0x000000, 0.12))
+	roundRect(dst, c.X-h, c.Y-h, 2*h, 2*h, 80, rgb(0xcfd6d9))
+	roundRect(dst, c.X-h+5, c.Y-h+5, 2*h-10, 2*h-10, 76, rgb(0xeef2f3))
+	w := h - 42.0 // l'eau
+	roundRect(dst, c.X-w, c.Y-w, 2*w, 2*w, 46, rgb(0x5fc4cf))
+	roundRect(dst, c.X-w+8, c.Y-w+8, 2*w-16, 2*w-16, 40, rgb(0x93dde2))
+	// les sièges moulés : des cloisons qui vont du puits vers les coins et les côtés
+	oct := aqPolyPts(c, 125, 8)
+	for i, q := range oct {
+		a := math.Pi/8 + float64(i)*math.Pi/4
+		e := c.Add(V{X: math.Cos(a), Y: math.Sin(a)}.Mul(w / math.Cos(math.Mod(a+math.Pi/4, math.Pi/2)-math.Pi/4)))
+		line(dst, q.X, q.Y, e.X, e.Y, 5, rgba(0x3a9fab, 0.5))
+	}
+	polygon(dst, aqPolyPts(c, 135, 8), rgb(0x52b9c6))
+	polygon(dst, oct, rgb(0x2fa6b6))
+	aqCaustics(dst, aqShape{aqRR(sim.Rect{X: c.X - w, Y: c.Y - w, W: 2 * w, H: 2 * w}, 46)}, 900+u)
+	// l'écume : des traînées blanches qui partent des buses et tourbillonnent
+	for i := 0; i < 34; i++ {
+		a := hash2(u, i, 7)*2*math.Pi + gameT*0.35*(1+hash2(u, i, 4))
+		d := 40 + hash2(u, i, 8)*(w-70)
+		p := c.Add(V{X: math.Cos(a) * d, Y: math.Sin(a) * d})
+		l := 18 + 30*hash2(u, i, 5)
+		t := V{X: -math.Sin(a), Y: math.Cos(a)}.Mul(l)
+		line(dst, p.X-t.X, p.Y-t.Y, p.X+t.X, p.Y+t.Y, 7+5*math.Abs(math.Sin(gameT*2+float64(i))), rgba(0xffffff, 0.6))
+	}
+	for i := 0; i < 20; i++ { // les bulles
+		a := hash2(u, i, 17)*2*math.Pi - gameT*0.5
+		d := hash2(u, i, 18) * (w - 30)
+		r := 4 + 5*math.Abs(math.Sin(gameT*3+float64(i)))
+		circle(dst, c.X+math.Cos(a)*d, c.Y+math.Sin(a)*d, r, rgba(0xffffff, 0.75))
+	}
+	// les appuie-tête (gris), sur le rebord derrière chaque place
+	for k := 0; k < 5; k++ {
+		q := sim.AqJacuzziSeat(k)
+		n := q.Norm()
+		hp := c.Add(n.Mul(h - 30))
+		if k == 4 {
+			hp = c.Add(V{X: -h + 26})
+		}
+		t := V{X: -n.Y, Y: n.X}
+		pts := []V{hp.Add(t.Mul(52)).Add(n.Mul(-22)), hp.Add(t.Mul(52)).Add(n.Mul(18)), hp.Add(t.Mul(-52)).Add(n.Mul(18)), hp.Add(t.Mul(-52)).Add(n.Mul(-22))}
+		polygon(dst, pts, rgb(0xa9b2b7))
+		line(dst, pts[0].X, pts[0].Y, pts[3].X, pts[3].Y, 6, rgb(0xc5cdd1))
+	}
+	// le panneau de commande, à droite
+	circle(dst, c.X+h-24, c.Y, 30, rgb(0xb2bec3))
+	circle(dst, c.X+h-24, c.Y, 22, rgb(0x5a6770))
+	circle(dst, c.X+h-24, c.Y, 8, rgb(0xdfe6e9))
+}
+
+// aqSaunaRoom : une cabine de sauna, d'après sa photo : plancher clair, murs en rondins, un banc
+// court en haut (le seau et sa louche, une serviette pliée), deux gradins à lattes à droite, le
+// poêle et ses pierres en bas à gauche, la porte vitrée en bas.
+func aqSaunaRoom(dst *ebiten.Image, c sim.Rect) {
+	// le plancher (des lames claires)
+	rect(dst, c.X, c.Y, c.W, c.H, rgb(0xdcb27c))
+	for x := c.X; x < c.X+c.W; x += 46 {
+		rect(dst, x, c.Y, 3, c.H, rgb(0xc89a62))
+	}
+	for k := 0; k < 14; k++ { // (les joints des bouts de lames, en quinconce)
+		x := c.X + 46*float64(k%11) + 20
+		y := c.Y + 60 + hash2(9, k, 1)*(c.H-120)
+		rect(dst, x, y, 26, 3, rgb(0xc89a62))
+	}
+	// le banc du haut
+	tb := sim.Rect{X: c.X + 24, Y: c.Y + 24, W: 260, H: 120}
+	rect(dst, tb.X+8, tb.Y+10, tb.W, tb.H, rgba(0x000000, 0.12))
+	rect(dst, tb.X, tb.Y, tb.W, tb.H, rgb(0xb97a45))
+	for x := tb.X + 6; x < tb.X+tb.W-6; x += 36 {
+		rect(dst, x, tb.Y+6, 28, tb.H-12, rgb(0xd29a5e))
+	}
+	// le seau et sa louche, la serviette pliée
+	circle(dst, tb.X+tb.W-30, tb.Y+60, 26, rgb(0x8a5a32))
+	circle(dst, tb.X+tb.W-30, tb.Y+60, 19, rgb(0x6a9fb5))
+	line(dst, tb.X+tb.W-30, tb.Y+60, tb.X+tb.W+6, tb.Y+32, 6, rgb(0x6b4a2a))
+	roundRect(dst, tb.X+8, tb.Y+28, 44, 64, 6, rgb(0xf4f1ea))
+	rect(dst, tb.X+8, tb.Y+50, 44, 4, rgb(0xd8d2c4))
+	// les deux gradins de droite (le plus haut contre le mur), à lattes en travers
+	for g := 0; g < 2; g++ {
+		w := 118.0
+		b := sim.Rect{X: c.X + c.W - 24 - w*float64(2-g), Y: c.Y + 24, W: w, H: c.H - 190}
+		rect(dst, b.X+8, b.Y+10, b.W, b.H, rgba(0x000000, 0.10+0.05*float64(g)))
+		rect(dst, b.X, b.Y, b.W, b.H, rgb([]uint32{0xb07040, 0xa86a3c}[g]))
+		for y := b.Y + 6; y < b.Y+b.H-6; y += 30 {
+			rect(dst, b.X+6, y, b.W-12, 22, rgb([]uint32{0xd9a066, 0xcf955a}[g]))
+		}
+	}
+	// le poêle et ses pierres
+	st := sim.Rect{X: c.X + 30, Y: c.Y + c.H - 170, W: 130, H: 130}
+	rect(dst, st.X+8, st.Y+10, st.W, st.H, rgba(0x000000, 0.15))
+	roundRect(dst, st.X, st.Y, st.W, st.H, 10, rgb(0x4a4a4a))
+	rect(dst, st.X+12, st.Y+12, st.W-24, st.H-24, rgb(0x2e2e2e))
+	for k := 0; k < 9; k++ {
+		circle(dst, st.X+32+float64(k%3)*33, st.Y+32+float64(k/3)*33, 14, rgb([]uint32{0x8a8a8a, 0x6e6e6e, 0x9a9a9a}[k%3]))
+	}
+	// les murs en rondins, la porte vitrée
+	strokeRect(dst, c.X, c.Y, c.W, c.H, 24, rgb(0xb98552))
+	strokeRect(dst, c.X+6, c.Y+6, c.W-12, c.H-12, 6, rgb(0xd7a46a))
+	rect(dst, c.C().X-60, c.Y+c.H-14, 120, 20, rgb(0xbfe3ef))
 }
 
 // aqBenches : un banc le long d'une zone.

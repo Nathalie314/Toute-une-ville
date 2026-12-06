@@ -1461,11 +1461,11 @@ func (p *Place) aqSlotPos(z, lane, k int, ph float64, b *Bather) V {
 	case AqJacuzzi:
 		set(PoseBath)
 		c := AqJacuzziC(lane)
-		ang := math.Pi*0.5 + float64(k)*2*math.Pi/5
+		q := AqJacuzziSeat(k)
 		if b != nil {
-			b.Face = V{-math.Cos(ang), -math.Sin(ang)}
+			b.Face = q.Mul(-1).Norm()
 		}
-		return c.Add(V{math.Cos(ang) * 205, math.Sin(ang) * 205})
+		return c.Add(q)
 	case AqMassage:
 		set(PoseLie)
 		r := AqMassageCab(lane)
@@ -1510,6 +1510,15 @@ func AqSaunaCab(z, u int) Rect {
 
 func AqSaunaSeat(z, u, k int) (V, V) {
 	c := AqSaunaCab(z, u)
+	if z == AqSauna { // (d'après sa photo : deux places sur le banc du haut, trois sur les gradins de droite)
+		switch k {
+		case 0, 1:
+			return V{c.X + 115 + float64(k)*78, c.Y + 95}, V{0, 1}
+		case 2, 3:
+			return V{c.X + c.W - 200, c.Y + 260 + float64(k-2)*230}, V{-1, 0}
+		}
+		return V{c.X + c.W - 82, c.Y + 380}, V{-1, 0}
+	}
 	if k < 3 {
 		return V{c.X + 150 + float64(k)*150, c.Y + 110}, V{0, 1}
 	}
@@ -1523,6 +1532,22 @@ func AqJacuzziC(u int) V {
 }
 
 const AqJacuzziR = 300.0
+
+// AqJacuzziSeat : la place n° k dans un spa (par rapport à son centre) : les quatre coins, puis
+// le milieu du côté gauche (d'après sa photo : un spa carré, un appuie-tête dans chaque coin).
+func AqJacuzziSeat(k int) V {
+	switch k {
+	case 0:
+		return V{-190, -190}
+	case 1:
+		return V{190, -190}
+	case 2:
+		return V{190, 190}
+	case 3:
+		return V{-190, 190}
+	}
+	return V{-215, 0}
+}
 
 // le salon de massage : dix cabines (deux rangées de cinq)
 func AqMassageCab(i int) Rect {
@@ -1727,8 +1752,8 @@ func (g *Game) AquaShowcase() {
 	for i := 0; i < 30*60*12; i++ {
 		p.step(1.0/30, false)
 	}
-	// (pour les captures : le sauna en panne, son réparateur au travail)
-	if zn := p.Aq.Zones[AqSauna]; !zn.Broken {
+	// (pour les captures : le hammam en panne, son réparateur au travail)
+	if zn := p.Aq.Zones[AqHammam]; !zn.Broken {
 		zn.Broken, zn.Fix = true, 200
 	}
 	p.Aq.Zones[AqGrand].Broken = false
