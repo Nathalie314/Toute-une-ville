@@ -1944,3 +1944,19 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   au lieu d'attendre dans sa cellule il va se promener dans la cour de son quartier (NeedCour), en faisant le tour de
   l'arbre. « La cour n'est pas un besoin » : la promenade elle-même ne rapporte ni ne coûte rien. TestPrison mis à
   jour. Capture : CAPPRIS=3 montre aussi travail et promenade.
+
+## Bureaux vus de dessus, douches de la prison — 6 décembre
+
+- D'après ses images (bureaux vus de dessus) : office_draw.go dessine tous les bureaux de la même façon (drawOffice) :
+  plateau de bois, fauteuil à roulettes (piétement à 5 branches, dossier, accoudoirs), écran(s), clavier, souris, et
+  ce qui va avec chaque métier. La personne est assise, vue de dessus, les mains sur le clavier (l'une passe parfois à
+  la souris), comme aux restaurants. Commissaire : dossiers, téléphone, café, plante, pot à crayons, plaque à son nom,
+  deux fauteuils de visiteurs. Capitaines : trois écrans de vidéosurveillance (même couleur qu'avant : vert quand il
+  surveille, éclairs), café, carnet. Directeur de la prison : écran, porte-documents, café, plante, téléphone, plaque,
+  deux visiteurs. Psy : carnet (elle écrit), plante, café, boîte de mouchoirs ; assistant social : écran, papiers,
+  téléphone. Le détenu qui les voit est assis en face d'eux (fauteuil des visiteurs). Commandant des pompiers : son
+  casque rouge sur le bureau, papiers, téléphone, café, deux visiteurs. Prévention : écran, téléphone, porte-documents,
+  imprimante, café.
+- Douches de la prison, d'après son image : sol en damier, au fond la douche (petit carrelage, caniveau, pommeau),
+  une paroi vitrée, le lavabo et son miroir contre le mur ; le détenu qui se lave est sous le pommeau, les gouttes
+  tombent autour de lui. Capture : CAPPRIS=3 met aussi des détenus à la douche, chez la psy et l'assistant social.

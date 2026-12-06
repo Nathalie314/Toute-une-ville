@@ -91,19 +91,18 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
 	// le commandant
 	c := sim.CasChief()
-	dx, dy := c.C().X-60, c.Y+170
-	add(dx, dy+70, func() {
-		roundRect(dst, dx-150, dy, 300, 70, 8, rgb(0x6e4322))
-		roundRect(dst, dx-110, dy+16, 70, 44, 4, rgb(0xf3ead8))
-	})
-	add(dx+230, c.Y+90, func() { emergencySign(dst, dx+230, c.Y+20, "18", fireRed) }) // (le numéro des pompiers)
-	if gs.HasCommander() {
-		add(dx, dy-5, func() {
+	dx, dy := c.C().X-60, c.Y+120
+	add(dx, dy+200, func() {
+		o := officeDesk{kind: offCommandant, cx: dx, top: dy, guests: 2, t: t}
+		o.w, o.h = officeSize(o.kind)
+		if gs.HasCommander() {
 			lk := firemanLook(1)
 			lk.shirt, lk.vest = 0x1c2a44, fireRed
-			drawPerson(dst, V{X: dx, Y: dy - 12}, V{Y: 1}, 0, false, lk, nil)
-		})
-	}
+			o.sitter = &lk
+		}
+		drawOffice(dst, o)
+	})
+	add(dx+230, c.Y+90, func() { emergencySign(dst, dx+230, c.Y+20, "18", fireRed) }) // (le numéro des pompiers)
 	// les bureaux de prévention : un ordinateur, un téléphone, une imprimante ; leur chargé
 	for n := 1; n <= sim.CasOffN; n++ {
 		r := sim.CasOffice(n)
@@ -111,22 +110,17 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			continue
 		}
 		x, y := r.C().X, r.Y+120
-		add(x, y+60, func() {
-			roundRect(dst, x-120, y, 240, 60, 6, rgb(0x6e4322))
-			roundRect(dst, x-30, y-30, 60, 40, 4, rgb(0x2b2b2b)) // l'ordinateur
-			rect(dst, x-25, y-26, 50, 30, rgb(0x5b9bd5))
-			roundRect(dst, x-100, y+12, 40, 26, 6, rgb(0x2b2b2b)) // le téléphone
-			roundRect(dst, x+60, y+8, 50, 36, 4, rgb(0xd8d8d8))   // l'imprimante
-			rect(dst, x+66, y+4, 38, 8, rgb(0xffffff))
-		})
-		if gs.Levels["caserne.charge_"+itoa(n)] > 0 {
-			n := n
-			add(x, y-5, func() {
+		n := n
+		add(x, y+120, func() {
+			o := officeDesk{kind: offPrevention, cx: x, top: y, t: t}
+			o.w, o.h = officeSize(o.kind)
+			if gs.Levels["caserne.charge_"+itoa(n)] > 0 {
 				lk := lookFrom(1300 + n*17)
 				lk.shirt = 0xe8833a
-				drawPerson(dst, V{X: x, Y: y - 12}, V{Y: 1}, 0, false, lk, nil)
-			})
-		}
+				o.sitter = &lk
+			}
+			drawOffice(dst, o)
+		})
 	}
 	// les camions au garage (partis au feu : la place est vide) ; leur pompier à côté
 	away := gs.Theft != nil && gs.Theft.Fire
