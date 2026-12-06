@@ -2117,3 +2117,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 ### Pizzeria : les scooters roulent à droite (signalé)
 - Au départ (vers la droite), le scooter prenait la voie du haut (RoadY+40, celle qui va vers la gauche) : il prend
   maintenant la voie du bas (RoadY+110, laneE des voitures). Au retour (vers la gauche), la voie du haut, inchangé.
+
+### Ouvriers : une machine passe selon ce qu'elle fabrique (signalé : la distillerie de whisky manque de blé)
+- pickJob classait les livraisons d'après le prix de ce qu'on porte : le blé (3 €) passait après les pommes de
+  terre, les poires, les pommes et le jus de pomme : la distillerie de whisky (1 000 €, la plus chère) restait sans
+  blé 61 % du temps (contre ~42 % pour les autres). Pour une machine, on prend maintenant le prix de ce qu'elle
+  fabrique (le plus grand des deux). Mesure (5 ouvriers, 20 min, ventes illimitées) : whisky sans blé 20 % du temps,
+  106 bouteilles au lieu de 52 ; le cidre (le moins cher) passe après ; le domaine rapporte ~20 % de plus. Vaut pour
+  tous les lieux ; tests et bot d'équilibrage (3 h) inchangés.

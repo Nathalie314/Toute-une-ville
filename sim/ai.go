@@ -149,7 +149,13 @@ func (p *Place) pickJob(w *Agent) *job {
 				}
 				want := min(capa-w.load(), n, av) // (les places qui restent dans ses bras)
 				// on privilégie ce qui manque le plus et ce qui rapporte le plus
-				score := float64(n) / float64(p.needMax(dst)) * (1 + math.Sqrt(Items[it].Price)/4)
+				// (pour une machine : ce qu'elle fabrique, pas ce qu'on lui apporte ; 6/12, signalé : le blé
+				// à 3 € passait après tout le reste, et la distillerie de whisky, la plus chère, attendait)
+				price := Items[it].Price
+				if dst.Kind == Machine {
+					price = math.Max(price, Items[dst.Item].Price)
+				}
+				score := float64(n) / float64(p.needMax(dst)) * (1 + math.Sqrt(price)/4)
 				if dst.Kind == Shelf && dst.Stock == 0 {
 					score *= 1.6
 				}
