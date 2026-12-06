@@ -2059,3 +2059,13 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Toboggan intérieur : tube rouge à anneaux de jonction (reflet sur un côté), posé sur une charpente bleue (six pieds
   autour d'un pilier au centre de la spirale, AqToboInHub) ; la tour devient une plateforme d'acier bleu avec sa croix
   de renfort, marches en métal, hauteur sur une plaque.
+
+### Centre aquatique : des bassins qui ne se ressemblent pas tous (ses images)
+- aqPool + aqLook (aqua_pool_draw.go) : chaque bassin a sa margelle (dalles grises, carrelage blanc, pierres de
+  couleurs mêlées aqStones, galets aqPebbles) et son fond (rien, carrelé aqFloorTiles, mosaïque de bleus aqMosaic).
+- Grand bassin olympique : carrelage blanc, fond carrelé, lignes sombres en T au fond, lignes d'eau rouges aux
+  bouts et bleu-blanc au milieu, plots de départ rouges numérotés.
+- Plongeoir : dalles + fond carrelé ; toboggan intérieur et petit bassin : pierres + mosaïque ; parcours gonflable :
+  carrelage + mosaïque ; toboggan extérieur : carrelage + mosaïque sur un dallage beige ; lagon : galets.
+- Dehors : plantes tropicales fleuries et rochers aux coins du lagon (aqLagoonDecor), terrasse en bois sous les
+  transats (aqDeck), parasols ronds rouge et blanc à huit pans.

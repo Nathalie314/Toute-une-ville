@@ -223,7 +223,8 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 	switch z {
 	case sim.AqGrand:
 		pl := sim.AqGrandPool()
-		aqPoolShape(dst, aqShapeRect(pl, 14), aqWater, seed)
+		// une piscine olympique (son image) : carrelage blanc, fond carrelé, lignes sombres en T
+		aqPool(dst, aqShapeRect(pl, 14), aqWater, seed, aqLook{aqCopeTile, aqFloorGrid})
 		aqLadder(dst, V{X: pl.X + 260, Y: pl.Y + pl.H}, V{Y: -1})
 		aqLadder(dst, V{X: pl.X + pl.W - 260, Y: pl.Y + pl.H}, V{Y: -1})
 		n := p.AqLanes(z)
@@ -232,25 +233,36 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 			if l >= n { // (voie pas encore achetée : une bâche)
 				rect(dst, pl.X+10, y-128, pl.W-20, 256, rgba(0x1b4f7a, 0.35))
 			}
-			rect(dst, pl.X+40, y-6, pl.W-80, 12, rgba(0x1a3f6a, 0.25)) // la ligne au fond
-			if l > 0 {
+			lc := rgba(0x123a6b, 0.45) // la ligne au fond, et son T à chaque bout
+			x0, x1 := pl.X+170, pl.X+pl.W-170
+			rect(dst, x0, y-11, x1-x0, 22, lc)
+			rect(dst, x0-11, y-55, 22, 110, lc)
+			rect(dst, x1-11, y-55, 22, 110, lc)
+			if l > 0 { // les lignes d'eau : rouges près des bouts, bleu et blanc au milieu
 				ly := y - 135
-				for x := pl.X + 10; x < pl.X+pl.W-10; x += 26 { // les lignes d'eau : des flotteurs
-					c := uint32(0xe74c3c)
-					if int((x-pl.X)/26)%4 < 2 {
-						c = 0xffffff
+				line(dst, pl.X+8, ly+6, pl.X+pl.W-8, ly+6, 16, rgba(0x000000, 0.10))
+				k := 0
+				for x := pl.X + 8; x < pl.X+pl.W-8; x += 42 {
+					c := uint32(0x2f6fd6)
+					switch {
+					case x < pl.X+260 || x > pl.X+pl.W-300:
+						c = 0xe03a3a
+					case k%2 == 1:
+						c = 0xf5f5f5
 					}
-					circle(dst, x, ly, 9, rgb(c))
+					line(dst, x+2, ly, math.Min(x+40, pl.X+pl.W-8), ly, 14, rgb(c))
+					k++
 				}
 			}
-			// les plots de départ
-			roundRect(dst, pl.X-60, y-30, 44, 60, 8, rgb(0xd9e1e4))
-			say(dst, itoa(l+1), pl.X-38, y, 22, true, 0, rgb(0x1f5f9a))
+			// les plots de départ, rouges et numérotés
+			roundRect(dst, pl.X-66, y-34, 54, 68, 8, rgb(0xa61e1e))
+			roundRect(dst, pl.X-62, y-30, 46, 60, 6, rgb(0xe03131))
+			say(dst, itoa(l+1), pl.X-39, y, 26, true, 0, rgb(0xffffff))
 		}
 		aqBenches(dst, sim.Rect{X: r.X + 900, Y: r.Y + r.H - 330, W: r.W - 1000, H: 70})
 	case sim.AqPlongeoir:
 		pl := sim.AqPlongPool()
-		aqPoolShape(dst, aqShapeArch(pl), aqWaterDeep, seed)
+		aqPool(dst, aqShapeArch(pl), aqWaterDeep, seed, aqLook{aqCopeSlab, aqFloorGrid})
 		aqLadder(dst, V{X: pl.X + pl.W, Y: pl.Y + pl.H - 160}, V{X: -1})
 		lv := min(4, p.AqLaneCap(z)-1)
 		for i := 0; i <= lv; i++ { // le fond, de plus en plus profond
@@ -298,7 +310,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqToboIn:
 		pl := sim.AqToboInPool()
-		aqPoolShape(dst, aqShapeRect(pl, 40), aqWater, seed)
+		aqPool(dst, aqShapeRect(pl, 40), aqWater, seed, aqLook{aqCopeStone, aqFloorMosaic})
 		aqLadder(dst, V{X: pl.X + pl.W, Y: pl.Y + pl.H - 90}, V{X: -1})
 		size := min(4, p.AqLaneCap(z)/2)
 		lv := []int{0, 1, 2, 3, 4}[min(4, size)]
@@ -371,7 +383,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		say(dst, itoa([]int{4, 6, 8, 10, 12}[lvl])+" m", t.X, t.Y+r-32, 24, true, 0, rgb(0x1e3a8a))
 	case sim.AqGonfl:
 		pl := sim.AqGonflPool()
-		aqPoolShape(dst, aqShapeRect(pl, 18), aqWater, seed)
+		aqPool(dst, aqShapeRect(pl, 18), aqWater, seed, aqLook{aqCopeTile, aqFloorMosaic})
 		aqLadder(dst, V{X: pl.X + 120, Y: pl.Y + pl.H}, V{Y: -1})
 		aqLadder(dst, V{X: pl.X + pl.W - 120, Y: pl.Y + pl.H}, V{Y: -1})
 		cols := []uint32{0xe74c3c, 0xf1c40f, 0x2ecc71, 0x9b59b6, 0xe67e22}
@@ -406,7 +418,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 			}
 		}
 	case sim.AqPetit:
-		aqPoolShape(dst, aqShapeEight(), aqWaterShallow, seed)
+		aqPool(dst, aqShapeEight(), aqWaterShallow, seed, aqLook{aqCopeStone, aqFloorMosaic})
 		for i := 0; i < p.AqLanes(z); i++ {
 			aqToy(dst, i, sim.AqPetitToy(i))
 		}
@@ -481,7 +493,8 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		}
 	case sim.AqToboOut:
 		pl := sim.AqToboOutPool()
-		aqPoolShape(dst, aqShapeRect(pl, 60), aqWater, seed)
+		aqTiles(dst, pl.Grow(150), 80, 0xefe5d2, 0xdccfb6, tl, br) // un dallage beige autour (sa dernière image)
+		aqPool(dst, aqShapeRect(pl, 60), aqWater, seed, aqLook{aqCopeTile, aqFloorMosaic})
 		aqFloaty(dst, V{X: pl.X + 250, Y: pl.C().Y}, 3)
 		aqFloaty(dst, V{X: pl.X + pl.W - 250, Y: pl.C().Y}, 5)
 		// la tour (en haut), sa plateforme
@@ -520,14 +533,16 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 	case sim.AqExt:
 		pl := p.AqExtPool()
 		lag := aqShapeLagoon(pl)
-		lag.draw(dst, 130, 0xb9b4aa, 1) // le dallage gris autour, aux bords courbes
-		lag.draw(dst, 124, 0xd3cec4, 1)
-		aqPoolShape(dst, lag, aqWaterShallow, seed)
+		lag.draw(dst, 130, 0xcbbd9f, 1) // le dallage autour, aux bords courbes
+		lag.draw(dst, 124, 0xe6dbc3, 1)
+		aqLagoonDecor(dst, pl)
+		aqPool(dst, lag, aqWaterShallow, seed, aqLook{aqCopePebble, aqFloorNone})
 		aqLadder(dst, V{X: pl.X, Y: pl.C().Y}, V{X: 1})
 		for i, f := range []float64{0.22, 0.5, 0.78} { // des bouées et un ballon qui flottent
 			aqFloaty(dst, V{X: pl.X + f*pl.W, Y: pl.C().Y + 60*float64(i%2*2-1)}, i)
 		}
 	case sim.AqTransat:
+		aqDeck(dst, r)
 		for i := 0; i < 10; i++ {
 			q := sim.AqTransatPos(i)
 			if i >= p.AqLanes(z) {
@@ -932,20 +947,77 @@ func drawMasseur(dst *ebiten.Image, pos V, i int, busy bool, t float64) {
 
 // drawParasol : un parasol entre deux transats.
 func aqParasol(dst *ebiten.Image, q V, i int) {
-	ellipse(dst, q.X+30, q.Y+110, 80, 26, rgba(0x000000, 0.12))
-	line(dst, q.X, q.Y+110, q.X, q.Y, 5, rgb(0xeeeeee))
-	cols := []uint32{0xe74c3c, 0xf1c40f, 0x1abc9c, 0x3498db, 0xff7eb6}
-	c := cols[(i/2)%len(cols)]
-	for k := 0; k < 8; k++ {
-		a0 := float64(k) * math.Pi / 4
+	circle(dst, q.X+40, q.Y+50, 100, rgba(0x000000, 0.12)) // l'ombre
+	rot := float64(i%2) * math.Pi / 8
+	for k := 0; k < 8; k++ { // huit pans rouges et blancs (son image)
+		a0 := rot + float64(k)*math.Pi/4
 		a1 := a0 + math.Pi/4
-		cc := c
+		c := uint32(0xe8463a)
 		if k%2 == 1 {
-			cc = 0xffffff
+			c = 0xf7f7f7
 		}
-		polygon(dst, []V{q, {X: q.X + math.Cos(a0)*95, Y: q.Y + math.Sin(a0)*55}, {X: q.X + math.Cos(a1)*95, Y: q.Y + math.Sin(a1)*55}}, rgb(cc))
+		polygon(dst, []V{q, {X: q.X + math.Cos(a0)*100, Y: q.Y + math.Sin(a0)*100}, {X: q.X + math.Cos(a1)*100, Y: q.Y + math.Sin(a1)*100}}, rgb(c))
 	}
-	circle(dst, q.X, q.Y, 7, rgb(0x888888))
+	for k := 0; k < 8; k++ { // les baleines, un peu plus foncées
+		a := rot + float64(k)*math.Pi/4
+		line(dst, q.X, q.Y, q.X+math.Cos(a)*100, q.Y+math.Sin(a)*100, 2, rgba(0x000000, 0.12))
+	}
+	circle(dst, q.X, q.Y, 9, rgb(0xd0d0d0))
+}
+
+// aqDeck : la terrasse en bois sous les transats (ses images).
+func aqDeck(dst *ebiten.Image, r sim.Rect) {
+	x0 := sim.AqTransatPos(0).X - 200
+	x1 := sim.AqTransatPos(9).X + 200
+	y0, y1 := r.Y+120, r.Y+r.H-20
+	rect(dst, x0+12, y0+16, x1-x0, y1-y0, rgba(0x000000, 0.10))
+	rect(dst, x0, y0, x1-x0, y1-y0, rgb(0xb98a5c))
+	k := 0
+	for y := y0; y < y1-4; y += 42 { // les lames, et leurs joints décalés
+		rect(dst, x0, y+38, x1-x0, 4, rgb(0x8f6640))
+		for x := x0 + float64(k%3)*130; x < x1; x += 390 {
+			rect(dst, x, y, 4, 38, rgb(0x9a7048))
+		}
+		k++
+	}
+	strokeRect(dst, x0, y0, x1-x0, y1-y0, 6, rgb(0x8f6640))
+}
+
+// aqLagoonDecor : autour du lagon, des plantes tropicales et des rochers (sa photo).
+func aqLagoonDecor(dst *ebiten.Image, pl sim.Rect) {
+	for i, c := range []V{{X: pl.X - 20, Y: pl.Y - 10}, {X: pl.X + pl.W + 20, Y: pl.Y - 10}, {X: pl.X + pl.W + 20, Y: pl.Y + pl.H + 10}} {
+		aqTropical(dst, c, i)
+		for k := 0; k < 3; k++ { // des rochers à leur pied
+			a := float64(k)*2.1 + float64(i)
+			q := c.Add(V{X: math.Cos(a) * 130, Y: math.Sin(a) * 90})
+			ellipse(dst, q.X+5, q.Y+7, 34, 24, rgba(0x000000, 0.12))
+			ellipse(dst, q.X, q.Y, 34, 24, rgb([]uint32{0x9c968c, 0xb9b2a6, 0x8a847a}[k]))
+			ellipse(dst, q.X-8, q.Y-7, 14, 9, rgba(0xffffff, 0.25))
+		}
+	}
+	rk := V{X: pl.X - 30, Y: pl.Y + pl.H + 10} // (en bas à gauche : la chaise du maître nageur)
+	ellipse(dst, rk.X+50, rk.Y-40, 30, 20, rgb(0xa8a196))
+}
+
+// aqTropical : une touffe de grandes feuilles tropicales, et quelques fleurs.
+func aqTropical(dst *ebiten.Image, c V, i int) {
+	ellipse(dst, c.X+30, c.Y+30, 140, 100, rgba(0x000000, 0.12))
+	for k := 0; k < 9; k++ {
+		a := float64(k)*2*math.Pi/9 + float64(i)
+		d := V{X: math.Cos(a), Y: math.Sin(a)}
+		n := V{X: -d.Y, Y: d.X}
+		l := 110 + 25*hash2(i, k, 51)
+		tip, mid := c.Add(d.Mul(l)), c.Add(d.Mul(l*0.55))
+		col := []uint32{0x1f7a45, 0x2f9a58, 0x3fb36a}[k%3]
+		polygon(dst, []V{c, mid.Add(n.Mul(42)), tip, mid.Add(n.Mul(-42))}, rgb(col))
+		line(dst, c.X, c.Y, tip.X, tip.Y, 3, rgba(0x0f4a28, 0.6))
+	}
+	for k := 0; k < 4; k++ { // les fleurs
+		a := float64(k)*1.7 + float64(i)*0.9
+		q := c.Add(V{X: math.Cos(a) * 55, Y: math.Sin(a) * 45})
+		circle(dst, q.X, q.Y, 14, rgb([]uint32{0xff6b81, 0xffa94d, 0xf783ac}[(k+i)%3]))
+		circle(dst, q.X, q.Y, 5, rgb(0xffe066))
+	}
 }
 
 // ---------------------------------------------------------------- les baigneurs
