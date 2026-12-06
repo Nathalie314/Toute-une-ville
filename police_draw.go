@@ -232,41 +232,47 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			sayFit(dst, lbl, cx, r.Y+22, 16, true, 0, r.W-20, rgb(0xffffff))
 		}})
 	}
-	// la garde à vue : des barreaux ; dedans, les voleurs arrêtés
-	left := g.sim.InCustody()
-	times := g.sim.CustodyLeft()
+	// la garde à vue : des barreaux ; dedans, le voleur arrêté (un par cellule)
 	for n := 1; n <= sim.PolCellN; n++ {
 		n, r := n, sim.PolCell(n)
 		if g.sim.Levels["commissariat.cellule_"+itoa(n)] == 0 {
 			continue
 		}
-		in := min(left, sim.PolCellCap)
-		left -= in
-		if in > 0 {
-			// le temps qu'il reste au premier relâché de la cellule
-			soon := times[0]
-			for _, v := range times[:in] {
-				soon = math.Min(soon, v)
-			}
-			times = times[in:]
-			lbl := tr.F("encore {t}", "t", clock(soon))
+		if c := g.sim.CustodyIn(n); c != nil {
+			// le temps qu'il lui reste ; « interrogé » quand le commissaire l'a vu
+			lbl := tr.F("encore {t}", "t", clock(c.Left))
 			tr.Seen(lbl)
-			ly := r.Y + 20 // (au fond de la cellule, contre le mur, au-dessus des voleurs)
+			ly := r.Y + 20 // (au fond de la cellule, contre le mur, au-dessus du voleur)
 			if n > 5 {
 				ly = r.Y + 150 // (sous les barreaux)
 			}
+			asked := c.Asked
 			ds = append(ds, drawable{x: r.C().X, y: r.Y + r.H + 1, fn: func() {
-				rect(dst, r.C().X-75, ly-16, 150, 32, rgba(0x1b2230, 0.8))
+				h := 32.0
+				if asked {
+					h = 58
+				}
+				rect(dst, r.C().X-75, ly-16, 150, h, rgba(0x1b2230, 0.8))
 				sayFit(dst, lbl, r.C().X, ly, 18, true, 0, 140, rgb(0xffd166))
+				if asked {
+					sayFit(dst, tr.T("interrogé"), r.C().X, ly+26, 16, false, 0, 140, rgb(0x9fe0a0))
+				}
 			}})
-		}
-		for k := 0; k < in; k++ {
-			y0 := r.Y + 125 // (au fond de la cellule, loin des barreaux, sous le temps restant)
-			if n > 5 {
-				y0 = r.Y + 210
+			rb := &sim.Robber{Pos: sim.CustodySpot(n), Face: V{Y: 1}, Look: 31 * n}
+			if c.Ask > 0 { // il est chez le commissaire (ou en chemin)
+				var talk bool
+				rb.Pos, rb.Face, rb.Moving, talk = sim.InterroPos(n, c.Ask)
+				rb.WalkT = c.Ask * 6
+				if talk {
+					tt := c.Ask
+					ds = append(ds, drawable{x: rb.Pos.X, y: rb.Pos.Y + 3000, fn: func() { drawInterroBubbles(dst, rb.Pos, tt) }})
+				}
 			}
-			rb := &sim.Robber{Pos: V{X: r.X + 30 + float64(k%3)*55, Y: y0 + float64(k/3)*80}, Face: V{Y: 1}, Look: 31*n + 7*k}
-			ds = append(ds, drawable{x: rb.Pos.X, y: rb.Pos.Y, fn: func() { drawRobber(dst, rb, t) }})
+			dy := rb.Pos.Y
+			if rb.Pos == sim.InterroSeat() {
+				dy += 300 // (assis : devant le bureau du commissaire, qui se dessine avec ses fauteuils)
+			}
+			ds = append(ds, drawable{x: rb.Pos.X, y: dy, fn: func() { drawRobber(dst, rb, t) }})
 		}
 		top := n <= 5 // (les barreaux du côté du couloir)
 		ds = append(ds, drawable{x: r.C().X, y: r.Y + r.H, fn: func() {
@@ -411,4 +417,27 @@ func ptsPrice(t string, n int) string {
 		}
 	}
 	return itoa(n)
+}
+
+// drawInterroBubbles : l'interrogatoire. Le voleur parle (« bla bla », au-dessus de sa tête) ;
+// de temps en temps, c'est le commissaire qui le questionne.
+func drawInterroBubbles(dst *ebiten.Image, seat V, tt float64) {
+	off := sim.PolOffice()
+	chief := V{X: off.C().X - 40, Y: off.Y + 120 - 6}
+	if math.Mod(tt, 7) < 2.2 { // le commissaire : « ? »
+		speechBubble(dst, chief.X-100, chief.Y-30, "?", 0x2b3a5a)
+		return
+	}
+	dots := []string{"bla", "bla bla", "bla bla bla"}[int(tt*1.5)%3]
+	speechBubble(dst, seat.X+20, seat.Y-120, dots, 0x3a3a3a)
+}
+
+// speechBubble : une bulle blanche, sa pointe vers le bas à gauche, un petit texte dedans.
+func speechBubble(dst *ebiten.Image, x, y float64, txt string, col uint32) {
+	txt = tr.T(txt)
+	w := math.Max(54, textWidth(txt, 18, true)+30)
+	polygon(dst, []V{{X: x - w/2 + 16, Y: y + 18}, {X: x - w/2 + 34, Y: y + 18}, {X: x - w/2 + 8, Y: y + 36}}, rgb(0xffffff))
+	roundRect(dst, x-w/2-2, y-20, w+4, 42, 14, rgba(0x000000, 0.25))
+	roundRect(dst, x-w/2, y-18, w, 38, 13, rgb(0xffffff))
+	say(dst, txt, x, y+1, 18, true, 0, rgb(col))
 }

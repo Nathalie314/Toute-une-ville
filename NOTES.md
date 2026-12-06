@@ -2125,3 +2125,13 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   fabrique (le plus grand des deux). Mesure (5 ouvriers, 20 min, ventes illimitées) : whisky sans blé 20 % du temps,
   106 bouteilles au lieu de 52 ; le cidre (le moins cher) passe après ; le domaine rapporte ~20 % de plus. Vaut pour
   tous les lieux ; tests et bot d'équilibrage (3 h) inchangés.
+- Garde à vue (6/12, demande) : un seul voleur par cellule (PolCellCap 1). Chaque voleur est désormais suivi seul
+  (Custody : Cell, sa cellule fixe ; Asked, interrogé ; Ask, l'interrogatoire en cours). Un par un, dans l'ordre
+  d'arrestation, il va au bureau du commissaire (par le couloir et le hall ; InterroPos), s'assoit devant lui, une
+  bulle « bla bla » au-dessus de la tête (le commissaire répond par des « ? »), puis revient dans sa cellule
+  (environ 2 minutes : InterroTalk 100 s + la marche). Sans commissaire, pas d'interrogatoire. Le fourgon de la prison
+  n'emmène que les voleurs interrogés (takeCustody, Interrogated) ; les 30 minutes continuent : un voleur interrogé
+  que la prison ne peut pas prendre est relâché au bout (jamais au milieu de son interrogatoire). Étiquette de la
+  cellule : « encore 12:30 » et « interrogé ». Vieilles sauvegardes (groupes de 5 par cellule) : les groupes sont
+  séparés au chargement (custodyRestore) ; ceux qui n'ont pas de cellule y entrent quand une se libère. Champs de
+  GardeSave ajoutés (Cellule, Interroge, Interro), rien à migrer. Test TestGardeAVueUnParCellule ; capture CAPPOL=1.

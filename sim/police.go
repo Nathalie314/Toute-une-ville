@@ -47,7 +47,7 @@ const (
 	PolCellW   = 170.0                                 // une cellule de garde à vue (deux rangées de cinq)
 	PolCellH   = 330.0                                 //
 	PolCellN   = 10                                    // cellules au plus (quel que soit le nombre de bureaux)
-	PolCellCap = 5                                     // voleurs par cellule
+	PolCellCap = 1                                     // voleurs par cellule (un seul : demande du 6/12 ; 5 avant)
 	PolGap     = 60.0                                  // l'épaisseur des murs entre les pièces
 )
 
@@ -261,7 +261,7 @@ func newPolice(g *Game) *Place {
 		}
 		p.ups = append(p.ups, &Upgrade{Key: k("cellule_" + itoa(n)), Name: "Cellule de garde à vue", Max: 1, Costs: []float64{math.Round(PlacePrice(survRank(n)) / 2)},
 			Desc: func(int) string {
-				return "Elle garde 5 voleurs arrêtés pendant 30 minutes (même jeu fermé) : pendant ce temps, ils n'attaquent plus."
+				return "Elle garde un voleur arrêté pendant 30 minutes de jeu : pendant ce temps, il n'attaque plus."
 			}})
 		p.Spots = append(p.Spots, &Spot{ID: "cellule_" + itoa(n), Label: "Cellule", Needs: prev, Zone: Rect{r.C().X - 70, r.C().Y - 65, 140, 130},
 			Done: func(int) string { return "Nouvelle cellule de garde à vue !" }})
@@ -557,14 +557,25 @@ func (g *Game) PolCellsOwned() int {
 	return n
 }
 
-// Custody : des voleurs en garde à vue (relâchés au bout de 30 minutes, même jeu fermé).
+// Custody : un voleur en garde à vue (relâché au bout de 30 minutes de jeu), dans sa cellule.
+// Il passe d'abord dans le bureau du commissaire, pour son interrogatoire (un seul à la fois) :
+// le fourgon de la prison n'emmène que ceux qui ont été interrogés.
 type Custody struct {
-	N    int
-	Left float64
+	N     int     // (toujours 1 ; les vieilles sauvegardes gardaient des groupes : séparés au chargement)
+	Left  float64 // le temps avant qu'il soit relâché
+	Cell  int     // sa cellule (0 : aucune de libre ; vieilles sauvegardes à 5 par cellule)
+	Asked bool    // interrogé
+	Ask   float64 // > 0 : son interrogatoire est en cours (le temps écoulé)
 }
 
 // CustodyTime : 30 minutes (demande ; 2 heures avant).
 const CustodyTime = 30 * 60.0
+
+// L'interrogatoire : il va au bureau du commissaire, parle, revient dans sa cellule.
+const (
+	InterroTalk  = 100.0 // secondes de « bla bla » (avec la marche : environ 2 minutes)
+	InterroSpeed = 170.0 // sa vitesse de marche
+)
 
 // InCustody : le nombre de voleurs en garde à vue.
 func (g *Game) InCustody() int {
@@ -575,8 +586,17 @@ func (g *Game) InCustody() int {
 	return n
 }
 
-// CustodyLeft : le temps qu'il reste à chaque voleur en garde à vue, dans l'ordre des cellules
-// (les premiers arrêtés d'abord, comme au dessin).
+// CustodyIn : le voleur de la cellule n (nil : elle est vide).
+func (g *Game) CustodyIn(cell int) *Custody {
+	for _, c := range g.Custody {
+		if c.Cell == cell && c.N > 0 {
+			return c
+		}
+	}
+	return nil
+}
+
+// CustodyLeft : le temps qu'il reste à chaque voleur en garde à vue (les premiers arrêtés d'abord).
 func (g *Game) CustodyLeft() []float64 {
 	var out []float64
 	for _, c := range g.Custody {
@@ -601,6 +621,16 @@ func (g *Game) NextRelease() float64 {
 // CellRoom : les places libres en garde à vue.
 func (g *Game) CellRoom() int { return max(0, g.PolCellsOwned()*PolCellCap-g.InCustody()) }
 
+// freeCell : une cellule achetée et vide (0 : aucune).
+func (g *Game) freeCell() int {
+	for n := 1; n <= PolCellN; n++ {
+		if g.Levels["commissariat.cellule_"+itoa(n)] > 0 && g.CustodyIn(n) == nil {
+			return n
+		}
+	}
+	return 0
+}
+
 // arrest : les voleurs repérés sont arrêtés à leur départ (s'il y a de la place en cellule).
 func (g *Game) arrest(id string, n int, left float64) {
 	at := V{}
@@ -613,7 +643,9 @@ func (g *Game) arrest(id string, n int, left float64) {
 		g.hist(id, -1, tr.T("La vidéosurveillance a repéré les voleurs, mais il n'y a pas de place en garde à vue : ils restent libres."))
 		return
 	}
-	g.Custody = append(g.Custody, &Custody{N: k, Left: left})
+	for i := 0; i < k; i++ {
+		g.Custody = append(g.Custody, &Custody{N: 1, Left: left, Cell: g.freeCell()})
+	}
 	g.Levels["commissariat.arrestations"] += k
 	txt := tr.F("Grâce à la vidéosurveillance, {n} voleur(s) arrêté(s) en partant : garde à vue pendant 30 minutes.", "n", itoa(k))
 	g.emit(Event{Kind: EvLevel, Place: id, Pos: at, Text: txt})
@@ -621,10 +653,12 @@ func (g *Game) arrest(id string, n int, left float64) {
 }
 
 // stepCustody : le temps de la garde à vue s'écoule ; au bout, les voleurs sont relâchés.
+// Un par un, ceux qui ne l'ont pas été vont se faire interroger par le commissaire.
 func (g *Game) stepCustody(dt float64) {
 	keep := g.Custody[:0]
 	for _, c := range g.Custody {
-		if c.Left -= dt; c.Left > 0 {
+		if c.Left -= dt; c.Left > 0 || c.Ask > 0 { // (pas relâché au milieu de son interrogatoire)
+			c.Left = math.Max(c.Left, 0.01)
 			keep = append(keep, c)
 		} else {
 			txt := tr.F("Fin de la garde à vue : {n} voleur(s) relâché(s).", "n", itoa(c.N))
@@ -633,20 +667,163 @@ func (g *Game) stepCustody(dt float64) {
 		}
 	}
 	g.Custody = keep
+	for _, c := range g.Custody { // une cellule s'est libérée : celui qui n'en avait pas y entre
+		if c.Cell == 0 {
+			c.Cell = g.freeCell()
+		}
+	}
+	// l'interrogatoire en cours ; sinon, le suivant (le premier arrêté), si le commissaire est là
+	var cur *Custody
+	for _, c := range g.Custody {
+		if c.Ask > 0 {
+			cur = c
+			break
+		}
+	}
+	if cur == nil && g.HasChief() {
+		for _, c := range g.Custody {
+			if !c.Asked && c.Cell > 0 {
+				cur = c
+				break
+			}
+		}
+	}
+	if cur == nil {
+		return
+	}
+	cur.Ask += dt
+	if cur.Ask >= InterroTime(cur.Cell) {
+		cur.Ask, cur.Asked = 0, true
+	}
+}
+
+// Interrogation : le voleur en cours d'interrogatoire (nil : aucun).
+func (g *Game) Interrogation() *Custody {
+	for _, c := range g.Custody {
+		if c.Ask > 0 {
+			return c
+		}
+	}
+	return nil
+}
+
+// Interrogated : le nombre de voleurs interrogés, revenus dans leur cellule (le fourgon peut les prendre).
+func (g *Game) Interrogated() int {
+	n := 0
+	for _, c := range g.Custody {
+		if c.Asked && c.Ask == 0 {
+			n += c.N
+		}
+	}
+	return n
+}
+
+// CustodySpot : la place du voleur dans la cellule n (au fond, loin des barreaux).
+func CustodySpot(n int) V {
+	r := PolCell(n)
+	if n > 5 {
+		return V{r.C().X, r.Y + 230}
+	}
+	return V{r.C().X, r.Y + 150}
+}
+
+// InterroSeat : le fauteuil des visiteurs (à droite) devant le bureau du commissaire.
+func InterroSeat() V {
+	off := PolOffice()
+	return V{off.C().X - 40 + 62, off.Y + 120 + 120 + 40}
+}
+
+// interroPath : de sa cellule au fauteuil, par le couloir et le hall.
+func interroPath(n int) []V {
+	sp, seat := CustodySpot(n), InterroSeat()
+	cy := PolCorridorY() + PolCorH/2
+	return []V{sp, {sp.X, cy}, {seat.X, cy}, seat}
+}
+
+func pathLen(ps []V) float64 {
+	d := 0.0
+	for i := 1; i < len(ps); i++ {
+		d += ps[i].Sub(ps[i-1]).Len()
+	}
+	return d
+}
+
+// InterroTime : la durée de tout l'interrogatoire (l'aller, la minute de bla bla, le retour).
+func InterroTime(n int) float64 { return 2*pathLen(interroPath(n))/InterroSpeed + InterroTalk }
+
+// InterroPos : où est le voleur, t secondes après le début de son interrogatoire ; talking :
+// assis devant le commissaire.
+func InterroPos(n int, t float64) (pos, face V, moving, talking bool) {
+	ps := interroPath(n)
+	walk := pathLen(ps) / InterroSpeed
+	d := 0.0
+	switch {
+	case t < walk:
+		d = t * InterroSpeed
+	case t < walk+InterroTalk:
+		return ps[len(ps)-1], V{0, -1}, false, true
+	default: // le retour : le même chemin, à l'envers
+		d = pathLen(ps) - (t-walk-InterroTalk)*InterroSpeed
+		if d <= 0 {
+			return ps[0], V{0, 1}, false, false
+		}
+		rev := make([]V, len(ps))
+		for i := range ps {
+			rev[i] = ps[len(ps)-1-i]
+		}
+		ps, d = rev, pathLen(ps)-d
+	}
+	for i := 1; i < len(ps); i++ {
+		seg := ps[i].Sub(ps[i-1])
+		l := seg.Len()
+		if d <= l && l > 0 {
+			return ps[i-1].Add(seg.Mul(d / l)), seg.Mul(1 / l), true, false
+		}
+		d -= l
+	}
+	return ps[len(ps)-1], V{0, -1}, false, false
 }
 
 // GardeSave : la garde à vue, dans la sauvegarde.
 type GardeSave struct {
-	N     int
-	Reste float64
+	N         int
+	Reste     float64
+	Cellule   int     `json:",omitempty"`
+	Interroge bool    `json:",omitempty"`
+	Interro   float64 `json:",omitempty"`
 }
 
 func (g *Game) custodySave() []GardeSave {
 	var out []GardeSave
 	for _, c := range g.Custody {
-		out = append(out, GardeSave{N: c.N, Reste: c.Left})
+		out = append(out, GardeSave{N: c.N, Reste: c.Left, Cellule: c.Cell, Interroge: c.Asked, Interro: c.Ask})
 	}
 	return out
+}
+
+// custodyRestore : la garde à vue reprend où elle en était (un voleur par cellule : les groupes
+// des vieilles sauvegardes sont séparés ; ceux qui n'ont pas de cellule attendent qu'une se libère).
+func (g *Game) custodyRestore(gs []GardeSave) {
+	g.Custody = nil
+	used := map[int]bool{}
+	for _, c := range gs {
+		if c.Reste <= 0 {
+			continue
+		}
+		for k := 0; k < c.N; k++ {
+			cu := &Custody{N: 1, Left: c.Reste}
+			if k == 0 && c.Cellule > 0 && !used[c.Cellule] {
+				cu.Cell, cu.Asked, cu.Ask = c.Cellule, c.Interroge, c.Interro
+				used[c.Cellule] = true
+			}
+			g.Custody = append(g.Custody, cu)
+		}
+	}
+	for _, c := range g.Custody {
+		if c.Cell == 0 {
+			c.Cell = g.freeCell()
+		}
+	}
 }
 
 // PatrolAssigned : la voiture à qui ce lieu est confié, même sans son lieutenant (0 : aucune).
