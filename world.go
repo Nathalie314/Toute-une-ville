@@ -2559,10 +2559,13 @@ func drawTopFigure(dst *ebiten.Image, s, d V, lk look, hs [2]V, feet []V) {
 	for _, f := range feet {
 		ellipse(dst, f.X, f.Y, 7, 7, rgb(0x3a2a1a))
 	}
-	for i, k := range []float64{-1, 1} {
-		a := sh.Add(n.Mul(k * 19))
+	for i, k := range []float64{-1, 1} { // (6/12 : les bras partent du bord des épaules, coude vers l'extérieur)
+		a := sh.Add(n.Mul(k * 21))
 		h := hs[i]
-		line(dst, a.X, a.Y, h.X, h.Y, 10, shade(lk.shirt, 0.85))
+		el := a.Add(h).Mul(0.5).Add(n.Mul(k * 9))
+		line(dst, a.X, a.Y, el.X, el.Y, 11, shade(lk.shirt, 0.85))
+		circle(dst, el.X, el.Y, 5, shade(lk.shirt, 0.85))
+		line(dst, el.X, el.Y, h.X, h.Y, 9, shade(lk.shirt, 0.85))
 		circle(dst, h.X, h.Y, 6, rgb(lk.skin))
 	}
 	// les épaules (une ellipse en travers de d)

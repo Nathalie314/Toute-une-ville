@@ -1960,3 +1960,5 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Douches de la prison, d'après son image : sol en damier, au fond la douche (petit carrelage, caniveau, pommeau),
   une paroi vitrée, le lavabo et son miroir contre le mur ; le détenu qui se lave est sous le pommeau, les gouttes
   tombent autour de lui. Capture : CAPPRIS=3 met aussi des détenus à la douche, chez la psy et l'assistant social.
+- Bras des gens vus de dessus (sa remarque : « on dirait qu'ils viennent de leur estomac ») : ils partent du bord des
+  épaules et plient au coude, tourné vers l'extérieur (drawTopFigure) — bureaux, restaurants, zoo, prison.
