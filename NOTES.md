@@ -2033,3 +2033,6 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Aide du lieu (place_help.go), README (FR et EN), anglais.
 - Équilibrage : le bot ne joue pas les lieux après le parc ; d'après les tests, tout acheté ≈ 1,8 à 2 M€/s
   (pannes comprises), environ le double du zoo ; un car rapporte 20 entrées en plus.
+- Sa question : « Chaque zone indique-t-elle son nom ? » — non, seulement avant l'achat. Une plaque blanche bordée de
+  bleu porte maintenant le nom de chaque zone achetée (aqNamePlate) : sur le mur du couloir, à droite de sa porte ;
+  dehors, à côté de l'entrée (bassin extérieur, transats) ou en bas à droite (toboggan extérieur).

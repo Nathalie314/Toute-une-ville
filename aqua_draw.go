@@ -166,6 +166,38 @@ func (g *game) aquaGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		roundRect(dst, sim.AqDoorX-420, sim.AqBY1+30, 840, 90, 20, rgb(0x1f7fc0))
 		say(dst, "Centre aquatique", sim.AqDoorX, sim.AqBY1+75, 40, true, 0, rgb(0xffffff))
 	}
+	// le nom de chaque zone achetée, sur une plaque à côté de son entrée
+	for z := 0; z < sim.AqN; z++ {
+		if p.AqZoneBuilt(z) && aqVis(sim.AqKinds[z].R.Grow(400), tl, br) {
+			aqNamePlate(dst, z)
+		}
+	}
+}
+
+// aqNamePlate : la plaque au nom d'une zone (sur le mur du couloir, à droite de sa porte ;
+// dehors, à côté de l'entrée).
+func aqNamePlate(dst *ebiten.Image, z int) {
+	k := &sim.AqKinds[z]
+	d := sim.AqZoneDoor(z)
+	const size = 46
+	w := textWidth(k.Name, size, true) + 60
+	var c V
+	switch {
+	case z == sim.AqExt || z == sim.AqTransat:
+		c = V{X: k.R.X + 40, Y: d.Y - 150}
+	case k.Row == 1:
+		c = V{X: d.X + w/2 + 160, Y: 150}
+	case k.Row == 0:
+		c = V{X: d.X + w/2 + 160, Y: sim.AqCorY0 - 150}
+	default: // (le toboggan extérieur : en bas, à droite de son entrée)
+		c = V{X: d.X + w/2 + 160, Y: k.R.Y + k.R.H - 20}
+	}
+	if z == sim.AqExt || z == sim.AqTransat {
+		c.X += w / 2
+	}
+	roundRect(dst, c.X-w/2-5, c.Y-41, w+10, 82, 16, rgb(0x1f7fc0))
+	roundRect(dst, c.X-w/2, c.Y-36, w, 72, 13, rgb(0xffffff))
+	say(dst, k.Name, c.X, c.Y, size, true, 0, rgb(0x1f5f90))
 }
 
 func sortFloats(a []float64) []float64 {
