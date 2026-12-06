@@ -2088,3 +2088,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Parcours gonflables : plus de passerelles entre eux, « ils sont indépendants les uns des autres ».
 - aqEnter : on prend au hasard une des voies les moins pleines (avant : toujours la première en cas d'égalité) ;
   vaut pour toutes les zones.
+
+### Bureaux : claviers et souris dans le bon sens
+- deskKeyboard / deskMouse (office_draw.go) prennent le côté de la personne (en haut du bureau, ou en bas pour les
+  bureaux retournés de la rangée du bas) : la barre d'espace est tournée vers elle, la séparation des boutons de la
+  souris est à l'opposé. Vaut pour tous les bureaux (commissariat, prison, caserne).
