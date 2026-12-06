@@ -2108,3 +2108,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   niveaux (Game.spent) : une machine, son prix plus ses niveaux et son stock agrandi ; la vitrine, ses niveaux ; les
   drones d'un étal, leurs prix. Les humains d'abord, puis du plus cher au moins cher. Test TestIncendieOrdre.
 - Aide et menu de la caserne mis à jour (FR/EN). Test TestIncendieToutSauve.
+
+### Prison : les détenus dorment (question : « je ne les vois jamais dormir »)
+- Le besoin « Dormir » se remplit dans sa cellule, mais il y restait debout. drawSleeper (prison_draw.go) : couché
+  dans son lit (même place que dans drawCellFurniture), la tête sur l'oreiller, la couverture qui se soulève (il
+  respire), les bras dessus, des « Z » qui s'envolent vers le milieu de la cellule. Capture : CAPPRIS=3 (cellules 1 et 2).

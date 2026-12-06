@@ -321,6 +321,15 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 					continue
 				}
 			}
+			// dans sa cellule, l'heure de dormir : couché dans son lit, sous la couverture, des « Z »
+			if busy && pr.Need == sim.NeedDormir {
+				n := pr.Cell
+				r := sim.PrisCell(n)
+				top := ((n-1)%10)%2 == 0
+				l := lv("niv_cellule_" + itoa(n))
+				add(r.C().X, r.Y+11, func() { drawSleeper(dst, r, top, l, prisonerLook(pr.Look), t+float64(i)) })
+				continue
+			}
 			// à la salle de sport : il s'entraîne
 			if busy && pr.Need == sim.NeedSport {
 				k := prisAgresAt(pr.Pos)
@@ -1090,4 +1099,49 @@ func drawPrisCabin(dst *ebiten.Image, r sim.Rect) {
 	// les cloisons
 	rect(dst, r.X, r.Y, 4, r.H, rgb(0x8a9097))
 	rect(dst, r.X+r.W-4, r.Y, 4, r.H, rgb(0x8a9097))
+}
+
+// drawSleeper : un détenu qui dort dans son lit (même place que dans drawCellFurniture) : la tête
+// sur l'oreiller, la couverture remontée, les bras dessus ; des « Z » qui montent.
+func drawSleeper(dst *ebiten.Image, r sim.Rect, top bool, l int, lk look, t float64) {
+	fy := func(y, h float64) float64 {
+		if top {
+			return r.Y + y
+		}
+		return r.Y + r.H - y - h
+	}
+	bx := r.X + 14
+	cx := bx + 38
+	hy := fy(33, 0) // (la tête, sur l'oreiller)
+	circle(dst, cx, hy, 15, rgb(lk.skin))
+	hd := -1.0 // (les cheveux, du côté du mur)
+	if !top {
+		hd = 1
+	}
+	ellipse(dst, cx, hy+hd*7, 15, 9, rgb(lk.hair))
+	cov := uint32(0x8a8f96)
+	if l >= 1 {
+		cov = 0x3f6fb8
+	}
+	br := 1 + 0.03*math.Sin(t*1.6) // (il respire)
+	cy := fy(50, 96)
+	roundRect(dst, bx+4, cy, 68, 96, 8, rgb(shade32(cov, 0.85)))
+	roundRect(dst, bx+8, cy+4, 60*br, 88, 8, rgb(cov))
+	fold := fy(50, 14)
+	rect(dst, bx+4, fold, 68, 14, rgb(shade32(cov, 1.25)))
+	for _, dx := range []float64{-20, 20} { // les bras, sur la couverture
+		a, b := V{X: cx + dx, Y: fold + 7}, V{X: cx + dx*0.8, Y: fy(110, 0)}
+		line(dst, a.X, a.Y, b.X, b.Y, 9, rgb(lk.shirt))
+		circle(dst, b.X, b.Y, 5, rgb(lk.skin))
+	}
+	for k := 0; k < 3; k++ { // les « Z », qui montent en grandissant puis s'effacent
+		f := math.Mod(t*0.5+float64(k)/3, 1)
+		z := 6 + 10*f
+		x := cx + 24 + 30*f + 6*math.Sin(t*2+float64(k))
+		y := hy - hd*(10+70*f) // (vers le milieu de la cellule, loin du mur)
+		c := rgba(0x34495e, 0.9*(1-f))
+		line(dst, x-z, y-z, x+z, y-z, 3, c)
+		line(dst, x+z, y-z, x-z, y+z, 3, c)
+		line(dst, x-z, y+z, x+z, y+z, 3, c)
+	}
 }

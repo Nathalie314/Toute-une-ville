@@ -223,7 +223,7 @@ func (g *Game) SaveCapacity() int {
 type fireElem struct {
 	key  string   // le niveau (caissière, employés) ; "" pour un objet
 	all  []string // sauvé, il garde tous ces niveaux (les drones d'un étal, la vitrine, l'entrepôt, une machine de départ)
-	u    *Unlock // l'objet (four, table…)
+	u    *Unlock  // l'objet (four, table…)
 	cost float64
 }
 

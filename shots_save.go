@@ -190,6 +190,12 @@ func newSaveShots(dir, file string) *saveShots {
 						}
 					}
 				}
+				for k := 1; k <= 2 && len(ps.Pris) > 0; k++ { // deux détenus qui dorment (cellules 1 et 2 : haut et bas)
+					c := *ps.Pris[0]
+					c.Look += 500 + k*37
+					c.Cell, c.Need, c.State, c.Pos, c.Moving, c.Left = k, sim.NeedDormir, 2, sim.PrisCell(k).C(), false, 1e9
+					ps.Pris = append(ps.Pris, &c)
+				}
 			}
 			if os.Getenv("CAPPRIS") == "2" {
 				s.queue = append(s.queue, func(g *game) string {
