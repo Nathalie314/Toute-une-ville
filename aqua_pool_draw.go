@@ -346,7 +346,28 @@ func aqFloaty(dst *ebiten.Image, c V, i int) {
 		}
 		return
 	}
-	col := []uint32{0xff6b81, 0xfeca57}[i%2]
+	if i%2 == 1 { // un matelas gonflable orange (sa photo), qui tourne lentement
+		a := 0.6*math.Sin(t*0.4) + float64(i)
+		u := V{X: math.Cos(a), Y: math.Sin(a)} // sa longueur
+		n := V{X: -u.Y, Y: u.X}
+		corner := func(l, w float64) V { return p.Add(u.Mul(l)).Add(n.Mul(w)) }
+		sh := V{X: 8, Y: 10}
+		polygon(dst, []V{corner(-95, -36).Add(sh), corner(95, -36).Add(sh), corner(95, 36).Add(sh), corner(-95, 36).Add(sh)}, rgba(0x000000, 0.12))
+		polygon(dst, []V{corner(-95, -36), corner(95, -36), corner(95, 36), corner(-95, 36)}, rgb(0xe8590c))
+		polygon(dst, []V{corner(-90, -31), corner(90, -31), corner(90, 31), corner(-90, 31)}, rgb(0xff7a1a))
+		for _, w := range []float64{-16, 0, 16} { // les boudins, dans la longueur
+			a, b := corner(-88, w), corner(52, w)
+			line(dst, a.X, a.Y, b.X, b.Y, 3, rgb(0xd9480f))
+		}
+		a1, b1 := corner(58, -31), corner(58, 31) // l'oreiller, au bout
+		line(dst, a1.X, a1.Y, b1.X, b1.Y, 4, rgb(0xd9480f))
+		for _, w := range []float64{-20, 20} { // (des reflets)
+			a, b := corner(-70, w+5), corner(30, w+5)
+			line(dst, a.X, a.Y, b.X, b.Y, 4, rgba(0xffffff, 0.35))
+		}
+		return
+	}
+	col := uint32(0xff6b81)
 	ring(dst, p.X+6, p.Y+8, 40, 22, rgba(0x000000, 0.10))
 	ring(dst, p.X, p.Y, 40, 24, rgb(col))
 	for k := 0; k < 4; k++ { // les bandes blanches

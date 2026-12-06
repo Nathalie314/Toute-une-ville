@@ -1599,10 +1599,13 @@ func AqToboStair(k int) V {
 	return t.Add(V{math.Cos(ang) * r, math.Sin(ang)*r*0.8 + 40})
 }
 
+// AqToboInHub : le pilier au centre de la spirale du tube.
+func AqToboInHub() V { return V{8000, -2100} }
+
 // AqToboInPath : le tube du toboggan (f de 0 à 1), qui fait plus de tours quand il grandit.
 func AqToboInPath(f float64, size int) V {
 	start := AqToboTower().Add(V{40, -120})
-	c := V{8000, -2100}
+	c := AqToboInHub()
 	turns := 1.0 + 0.5*float64(size)
 	end := AqToboInPool().C().Add(V{-120, -80})
 	switch {

@@ -314,32 +314,61 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 		case 10:
 			lvl = 4
 		}
-		// le tube : une ombre, puis le tube lui-même (jaune, translucide)
+		// la charpente (sa photo) : des pieds bleus qui partent d'un pilier, au centre de la spirale
+		hub := sim.AqToboInHub()
+		for k := 0; k < 6; k++ {
+			a := float64(k)*math.Pi/3 + 0.3
+			q := hub.Add(V{X: math.Cos(a) * 300, Y: math.Sin(a) * 225})
+			line(dst, hub.X+14, hub.Y+20, q.X+14, q.Y+20, 16, rgba(0x000000, 0.10))
+			line(dst, hub.X, hub.Y, q.X, q.Y, 12, rgb(0x1e3a8a))
+			circle(dst, q.X, q.Y, 12, rgb(0x16306f))
+		}
+		circle(dst, hub.X, hub.Y, 30, rgb(0x16306f))
+		circle(dst, hub.X, hub.Y, 18, rgb(0xdfe6e9))
+		// le tube : une ombre, puis le tube rouge, ses anneaux de jonction
 		var pts []V
 		for i := 0; i <= 140; i++ {
 			pts = append(pts, sim.AqToboInPath(float64(i)/140, lvl))
 		}
 		for i := 1; i < len(pts); i++ {
-			line(dst, pts[i-1].X+18, pts[i-1].Y+26, pts[i].X+18, pts[i].Y+26, 64, rgba(0x000000, 0.12))
+			line(dst, pts[i-1].X+18, pts[i-1].Y+26, pts[i].X+18, pts[i].Y+26, 66, rgba(0x000000, 0.12))
 		}
-		for i := 1; i < len(pts); i++ {
-			line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 66, rgb(0xf39c12))
+		for _, st := range []struct {
+			w   float64
+			col uint32
+		}{{72, 0xa61e1e}, {62, 0xe03131}, {30, 0xf26b6b}} {
+			for i := 1; i < len(pts); i++ {
+				line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, st.w, rgb(st.col))
+			}
 		}
-		for i := 1; i < len(pts); i++ {
-			line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 44, rgb(0xffc75a))
+		for i := 1; i < len(pts); i++ { // un reflet clair, sur un côté
+			a, b := pts[i-1], pts[i]
+			n := b.Sub(a).Norm()
+			o := V{X: -n.Y, Y: n.X}.Mul(-16)
+			line(dst, a.X+o.X, a.Y+o.Y, b.X+o.X, b.Y+o.Y, 8, rgba(0xffffff, 0.35))
 		}
-		for i := 0; i < len(pts); i += 10 {
-			circle(dst, pts[i].X, pts[i].Y, 33, rgba(0xd35400, 0.25))
+		for i := 7; i < len(pts)-1; i += 7 { // les anneaux entre deux morceaux de tube
+			d := pts[i+1].Sub(pts[i-1]).Norm()
+			o := V{X: -d.Y, Y: d.X}.Mul(36)
+			line(dst, pts[i].X-o.X, pts[i].Y-o.Y, pts[i].X+o.X, pts[i].Y+o.Y, 5, rgb(0x8f1717))
 		}
-		// la tour, son escalier
+		// la tour en acier bleu (une plateforme et sa croix de renfort), son escalier
 		t := sim.AqToboTower()
 		for k := p.AqLaneCap(z) - 1; k >= 1; k-- {
 			s := sim.AqToboStair(k)
-			roundRect(dst, s.X-34, s.Y-20, 68, 40, 6, rgb(0xbac6cc))
+			roundRect(dst, s.X-36, s.Y-22, 72, 44, 4, rgb(0x1e3a8a))
+			roundRect(dst, s.X-30, s.Y-16, 60, 32, 3, rgb(0xdfe6e9))
+			line(dst, s.X-30, s.Y+4, s.X+30, s.Y+4, 3, rgb(0xb2bec3))
 		}
-		circle(dst, t.X, t.Y, 110+float64(lvl)*8, rgb(0xd4dadc))
-		circle(dst, t.X, t.Y, 70, rgb(0xb8c4ca))
-		say(dst, itoa([]int{4, 6, 8, 10, 12}[lvl])+" m", t.X, t.Y+10, 24, true, 0, rgb(0x5a6b75))
+		r := 110 + float64(lvl)*8
+		roundRect(dst, t.X-r+14, t.Y-r+20, 2*r, 2*r, 10, rgba(0x000000, 0.12))
+		roundRect(dst, t.X-r, t.Y-r, 2*r, 2*r, 10, rgb(0x1e3a8a))
+		roundRect(dst, t.X-r+12, t.Y-r+12, 2*r-24, 2*r-24, 6, rgb(0xeef2f4))
+		line(dst, t.X-r+12, t.Y-r+12, t.X+r-12, t.Y+r-12, 7, rgb(0x2f4fb0))
+		line(dst, t.X+r-12, t.Y-r+12, t.X-r+12, t.Y+r-12, 7, rgb(0x2f4fb0))
+		circle(dst, t.X, t.Y, 22, rgb(0x16306f))
+		roundRect(dst, t.X-50, t.Y+r-62, 100, 40, 8, rgba(0xffffff, 0.9))
+		say(dst, itoa([]int{4, 6, 8, 10, 12}[lvl])+" m", t.X, t.Y+r-32, 24, true, 0, rgb(0x1e3a8a))
 	case sim.AqGonfl:
 		pl := sim.AqGonflPool()
 		aqPoolShape(dst, aqShapeRect(pl, 18), aqWater, seed)

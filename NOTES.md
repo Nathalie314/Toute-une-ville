@@ -2052,3 +2052,10 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   spa carré aux coins arrondis, rebord gris clair, appuie-tête gris dans les quatre coins et au milieu à gauche,
   sièges moulés autour d'un puits octogonal plus foncé, écume blanche qui tourbillonne, panneau de commande à droite.
   Places : AqJacuzziSeat (les quatre coins, puis le milieu du côté gauche).
+
+### Centre aquatique : matelas flottant et toboggan intérieur (d'après ses photos)
+- Bassin extérieur : la bouée jaune est remplacée par un matelas gonflable orange (boudins, oreiller, reflets) qui
+  tourne lentement ; la bouée rose et le ballon restent.
+- Toboggan intérieur : tube rouge à anneaux de jonction (reflet sur un côté), posé sur une charpente bleue (six pieds
+  autour d'un pilier au centre de la spirale, AqToboInHub) ; la tour devient une plateforme d'acier bleu avec sa croix
+  de renfort, marches en métal, hauteur sur une plaque.
