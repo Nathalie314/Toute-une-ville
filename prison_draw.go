@@ -21,6 +21,8 @@ func prisonerLook(n int) look {
 	lk := lookFrom(n)
 	lk.shirt, lk.pants, lk.skirt = prisOrange, prisOrange, 0
 	lk.hat = 0
+	lk.woman = n%2 == 1 // (7/12 : avant, lookFrom donnait toujours une femme aux numéros sous 1013 : tous les détenus)
+	lk.long = lk.woman
 	return lk
 }
 
@@ -29,6 +31,8 @@ func guardLook(n int) look {
 	lk := lookFrom(800 + n*13)
 	lk.shirt, lk.pants, lk.hat, lk.hatC, lk.badge = 0x5f6f86, 0x2b3240, 2, 0x2b3240, true
 	lk.skirt = 0
+	lk.woman = n%2 == 0 // (des surveillants et des surveillantes : même raison)
+	lk.long = lk.woman
 	return lk
 }
 

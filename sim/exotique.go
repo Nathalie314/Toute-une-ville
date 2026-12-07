@@ -48,7 +48,14 @@ func newExotic(g *Game) *Place {
 		s := &Station{ID: id, Name: name, Kind: Field, Item: it, Time: t, Unlock: unl, Team: team}
 		s.Body = Rect{x, fieldY, 40 + 80*float64(cols), fieldH}
 		s.Zone = s.Body
-		for k, r := range []int{2, 1, 0} {
+		rows := []int{2, 1, 0}
+		if id == "canne" || id == "vanille" || id == "cannelle" { // (7/12, demande : deux rangées de plus, vers le haut ;
+			// les nouvelles cases viennent après les anciennes : les sauvegardes gardent leurs plants)
+			rows = []int{2, 1, 0, -1, -2}
+			s.Body = Rect{x, fieldY - 180, 40 + 80*float64(cols), fieldH + 180}
+			s.Zone = s.Body
+		}
+		for k, r := range rows {
 			for i := 0; i < cols; i++ {
 				c := i
 				if k%2 == 1 {
@@ -108,7 +115,7 @@ func newExotic(g *Game) *Place {
 		p.Station("etal_" + itoa(int(Ananas))).Unlock = ""
 	}
 	// --- sucre
-	field("canne", "Canne à sucre", "sucre", Canne, 2160, 4, 6, "canne") // (7/12, demande : pousse plus vite ; 6 avant)
+	field("canne", "Canne à sucre", "sucre", Canne, 2160, 6, 6, "canne")
 	machine("raffinerie", "Raffinerie", "sucre", SucreMorceaux, []Item{Canne}, 2160, 3, "raffinerie")
 	ms := machine("moulin_sucre", "Moulin à sucre", "sucre", SucrePoudre, []Item{SucreMorceaux}, 2560, 2.5, "moulin_sucre")
 	ms.Shared = true // la chocolaterie (espace cacao) s'y sert aussi
@@ -137,8 +144,8 @@ func newExotic(g *Game) *Place {
 	shelf("riz", Riz, 4710, 360, "riz", false)
 	// --- épices : vanille, cannelle, thé (le thé en dernier : son séchoir dessous, à
 	// droite ; l'embauche des épices au milieu, sous les cannelliers)
-	field("vanille", "Vanille", "epices", Vanille, 5450, 7, 3, "vanille")          // (7/12, demande : pousse plus vite ; 12 avant)
-	field("cannelle", "Cannelliers", "epices", Cannelle, 5830, 6.5, 3, "cannelle") // (7/12 : 11 avant)
+	field("vanille", "Vanille", "epices", Vanille, 5450, 12, 3, "vanille")
+	field("cannelle", "Cannelliers", "epices", Cannelle, 5830, 11, 3, "cannelle")
 	field("the", "Théiers", "epices", FeuillesThe, 6210, 7, 3, "the")
 	field("poivre", "Poivriers", "epices", BaiesPoivre, 6590, 10, 3, "poivre") // (lianes sur tuteurs, grappes vertes puis rouges)
 	machine("sechoir", "Séchoir à thé", "epices", The, []Item{FeuillesThe}, 6220, 3.5, "sechoir")

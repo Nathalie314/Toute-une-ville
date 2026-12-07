@@ -2147,8 +2147,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   et le verger reçoivent autant de points que les champs (migr.agro3), ils ne perdent pas de vitesse.
 - Murs franchissables par le joueur (crêperie, pizzeria, salon, école) : Station.Wall (nom « Mur ») ; le joueur passe
   au travers (moveFor / solidFor avec player) ; employés et clients passent toujours par les portes.
-- Ferme exotique : la canne à sucre pousse plus vite (temps 6 → 4), la vanille (12 → 7), la cannelle (11 → 6,5), le
-  citronnier (14 → 9). (Agrandir les champs aurait décalé tout le lieu : elle a laissé le choix.)
+- Ferme exotique (sa correction : seul le citron accélère) : citronnier 14 → 9. Les champs de canne, de vanille et de
+  cannelle gagnent deux rangées vers le haut (5 au lieu de 3 : canne 18 → 30 cases, vanille et cannelle 9 → 15) ; les
+  nouvelles cases viennent après les anciennes dans Slots, les sauvegardes gardent leurs plants.
+- Prison : les prisonniers étaient tous des femmes (lookFrom donne une femme sous 1013, et leurs numéros allaient de
+  600 à 800 environ) ; prisonerLook et guardLook alternent maintenant hommes et femmes.
 - Salon : 5 coiffeurs par zone au plus (SalStaffCap ; une sauvegarde qui en a plus est ramenée à 5 et l'argent des
   coiffeurs en trop rendu : salClampStaff). Les points primaire (marche, gestes, robot, bacs, postes) sont séparés par
   zone (clés pts_xxx_hommes…, une colonne par zone à l'école ; salSplitPts recopie les anciens points dans chaque
