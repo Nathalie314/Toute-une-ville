@@ -421,6 +421,7 @@ type SalWorker struct {
 	path  []V
 	t     float64
 	fetch []*Station // les étagères où il passe prendre ses objets avant l'action
+	own   *SalSeat   // le poste où il vient de coiffer : il le nettoie avant de prendre un nouveau client
 }
 
 // ---------------------------------------------------------------- construction
@@ -1703,6 +1704,15 @@ func (p *Place) salPick(w *SalWorker) {
 		go_(1, nil, SalCashierAt(z))
 		return
 	}
+	// son poste d'abord (7/12, demande : « l'employé termine avec son client (il encaisse) puis va
+	// s'occuper de nettoyer son poste (sauf si un robot est présent) puis va s'occuper d'un nouveau client »)
+	if s := w.own; s != nil {
+		w.own = nil
+		if s.Dirty && s.Cl == nil && s.by == nil && !p.SalRobot(z) {
+			go_(4, s, s.WorkAt())
+			return
+		}
+	}
 	for _, s := range sz.Stands {
 		c := s.Cl
 		if c != nil && (c.State == slStand || c.State == slToStand) && c.Act == nil && s.by == nil && !c.Done {
@@ -1834,7 +1844,11 @@ func (p *Place) salActStep(c *SalClient, dt float64) {
 		} else {
 			c.CutRes = 2
 		}
+		st := c.seat
 		p.salToReg(c)
+		if st != nil && st.Dirty && !p.SalRobot(c.Z) {
+			w.own = st // (7/12, demande : il encaisse, nettoie son poste, puis prend un nouveau client)
+		}
 	}
 	d := -1.0
 	if ok {

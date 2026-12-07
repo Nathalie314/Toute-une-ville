@@ -496,7 +496,7 @@ func slab(dst *ebiten.Image, x, y, w, h, r, thick float64, top uint32) {
 // stationShadow : l'ombre d'une machine ou d'un bâtiment sur le sol.
 func stationShadow(dst *ebiten.Image, s *sim.Station) {
 	b := s.Body
-	if b.W <= 0 || b.H <= 0 {
+	if b.W <= 0 || b.H <= 0 || s.Kind == sim.Oven { // (le four en arc a sa propre ombre)
 		return
 	}
 	roundRect(dst, b.X+12, b.Y+16, b.W, b.H, 12, rgba(0x000000, 0.10))

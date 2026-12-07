@@ -2245,3 +2245,21 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   dessin (escortDrawables, police_draw.go), déduit du temps écoulé.
 - Domaine (ses demandes) : l'alambic à rhum et le pressoir à canne échangent leurs places (le pressoir en face de la
   palette de canne, l'alambic au-dessus) ; la dalle grise des réserves de jus s'étend à gauche sous la réserve de sirop.
+
+## Lot du 7 décembre (suite) : le coiffeur nettoie son poste avant le client suivant
+
+- Sa question : avec un robot dans une zone, les coiffeurs des autres zones ne nettoient plus ? Vérifié : non (le robot
+  est compté zone par zone), mais le ménage était leur dernière tâche : une zone pleine de clients gardait ses postes
+  sales longtemps. Sa règle : « l'employé termine avec son client (il encaisse) puis va s'occuper de nettoyer son poste
+  (sauf si un robot est présent) puis va s'occuper d'un nouveau client ».
+- SalWorker.own : le poste où il vient de coiffer (posé à la fin de la coupe, s'il est sale et sans robot). salPick :
+  la caisse d'abord (si personne n'y est), puis son poste, puis les coupes, les shampoings et les autres postes sales.
+  Essai (15 min, zone sans robot) : postes sales 300 s au lieu de 1 050, autant de clients servis.
+- Sa partie : les quatre zones ont leur robot (aucun coiffeur n'y nettoie, comme prévu).
+
+## Lot du 7 décembre (suite) : le four à pizza redessiné
+
+- D'après ses images (« juste pour te donner une idée ») : une voûte en arc de briques (15 claveaux de couleurs mêlées,
+  joints clairs), la gueule sombre avec la lueur du feu, trois couches de flammes qui dansent (rouge, orange, jaune),
+  la sole grise où cuisent les pizzas (leur jauge dessous), un socle de deux rangs de briques. Plus de dôme ni de
+  cheminée ; pas d'ombre carrée sous le four (stationShadow), il a la sienne.
