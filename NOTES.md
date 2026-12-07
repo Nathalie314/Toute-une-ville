@@ -2209,3 +2209,20 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   du mur gauche du garage (les camions sont au milieu) ; le directeur descend entre la psy et l'assistant social.
 - Elle : « L'aide n'a pas besoin de le mentionner. C'est juste une jolie animation. » : les phrases de l'aide sur la
   salle de pause et sur le lieutenant sans patrouille sont retirées (aide des lieux, tutoriel du commissariat, en.txt).
+
+## Lot du 7 décembre (suite) : donuts et cannelés à la pâtisserie
+
+- Demande : donut (lait, sucre, œufs, farine) et cannelé (lait, farine, rhum, sucre, beurre, œufs, vanille) ; « de
+  celle qui a le moins d'ingrédients à celle qui en a le plus au niveau de l'ordre de déblocage des machines » ; les
+  donuts dans la commande du commissariat.
+- Nouvel ordre des machines : tarte aux pommes, riz au lait (3) ; clafoutis, gâteau au chocolat, tarte au citron,
+  donut (4) ; éclair, fraisier (5) ; cannelé (7). Deux rangées de 5 et 4 (perRow 5), vitrines écartées (shelfStep 280).
+- Prix (règle des paliers, aucun ne baisse) : donut 55 000, cannelé 90 000 (de base) ; l'éclair (40 000 → 62 000) et le
+  fraisier (60 000 → 70 000) montent en passant après le donut : migratePatisserie garde payé ce qui l'était à
+  l'ancien prix. extension["patisserie"] = 381 000 / 204 000 (coefficient inchangé). Deux pâtissiers de plus (4 M, 9 M).
+- Produits Donut (1 850) et Canele (2 600 : le rhum coûte cher), ajoutés en fin de liste (sauvegardes). Au
+  supermarché, PatisserieSold suit l'ordre des machines (deux rayons de plus). Pas à la pizzeria (desserts inchangés).
+- Le sucre en poudre arrive par le bateau de la ferme exotique (quai existant) ; le rhum par un nouveau quai du
+  domaine, au-dessus des trois autres (DomTop -900).
+- Commissariat : les lieutenants veulent des donuts (des éclairs au café avant). Badge « La pause des policiers »
+  (100 donuts). Aide, en.txt, README FR/EN.

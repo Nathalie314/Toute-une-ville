@@ -161,6 +161,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	migrateEpices(s)
 	migrateAbattoirs(s)
 	migrateAvocatier(s)
+	migratePatisserie(s)
 	migrateRayonsAgrumes(s)
 	// crêperie : « Clients fidèles » (absences) est devenu « Clients heureux » (elle n'ouvre que quand on joue)
 	// (de même au parc : « Visiteurs heureux »)
@@ -505,6 +506,21 @@ func migrateGlaces(s *Save) {
 	}
 	if ps := s.Places["super"]; ps != nil {
 		move(ps.Paid, "r_"+itoa(int(GlaceCerise)), "r_"+itoa(int(GlaceVanille)))
+	}
+}
+
+// migratePatisserie : avec le donut et le cannelé (7/12), les machines de la pâtisserie sont
+// rangées par nombre d'ingrédients ; l'éclair (40 000 → patEclair) et le fraisier (60 000 →
+// patFraisier) coûtent plus : ce qui était entièrement payé à l'ancien prix reste payé.
+func migratePatisserie(s *Save) {
+	ps := s.Places["patisserie"]
+	if ps == nil || ps.Paid == nil {
+		return
+	}
+	for id, c := range map[string][2]float64{"eclair": {40000, patEclair}, "fraisier": {60000, patFraisier}} {
+		if v := ps.Paid[id]; v >= c[0]*0.99 && v < c[1] {
+			ps.Paid[id] = c[1]
+		}
 	}
 }
 

@@ -248,6 +248,9 @@ const (
 	// le domaine (7/12) : le rhum, fait avec la canne à sucre de la ferme exotique
 	SiropCanne
 	Rhum
+	// la pâtisserie (7/12) : le donut (4 ingrédients) et le cannelé (7, avec le rhum du domaine)
+	Donut
+	Canele
 	NItems
 )
 
@@ -490,6 +493,8 @@ var Items = [NItems]ItemInfo{
 	Clafoutis:   {"Clafoutis aux cerises", 1400},
 	Eclair:      {"Éclair au café", 1800},
 	Fraisier:    {"Fraisier", 2000},
+	Donut:       {"Donut", 1850},
+	Canele:      {"Cannelé", 2600}, // (le rhum coûte cher)
 }
 
 // DomaineSold : ce que vend le domaine sur place (le raisin et les jus ne partent
@@ -514,7 +519,8 @@ var FarmSold = append(append(append([]Item{Mais, FarineMais, Oeuf, Farine, Lait,
 // (pains et viennoiseries), la crèmerie et le glacier. Les gâteaux, tartes et
 // pains d'épices iront à la future pâtisserie.
 // PatisserieSold : ce que fabrique la pâtisserie (chaque recette : au moins 3 ingrédients).
-var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, Eclair, TarteCitron, Fraisier}
+// (dans l'ordre des machines : du moins d'ingrédients au plus)
+var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron, Donut, Eclair, Fraisier, Canele}
 
 var BakerySold = []Item{Pain, PainMie, BaguetteMais, PainMele, Brioche, Croissant, PainChoco}
 var CremerieSold = []Item{Creme, Beurre, FromageBlanc, Yaourt, Fromage, YaourtChevre, FromageChevre, YaourtBrebis, FromageBrebis}
