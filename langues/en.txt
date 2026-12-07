@@ -1650,7 +1650,6 @@ la crêperie = the creperie
 CRÊPERIE = CREPERIE
 CUISINE = KITCHEN
 TERRASSE = TERRACE
-Cuisine ↕ Salle = Kitchen ↕ Dining room
 Crêpe nature = Plain crepe
 Crêpe au sucre = Sugar crepe
 Crêpe banane-chocolat = Banana-chocolate crepe

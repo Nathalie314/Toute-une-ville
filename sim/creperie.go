@@ -338,15 +338,15 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 			k++
 		}
 	}
-	// les murs (la porte de la cuisine, à gauche du comptoir ; celle de la salle, à gauche
-	// aussi ; la porte des clients en bas ; celle de la terrasse à droite)
+	// les murs (la porte des clients en bas ; celle de la terrasse à droite ; plus de porte pour
+	// le joueur entre la cuisine et la salle ni vers sa zone : il traverse les murs, 7/12)
 	wall := func(id string, r Rect) {
 		w := &Station{ID: "mur_" + id, Name: "Mur", Kind: Trash, Built: true}
 		w.Body = r
 		w.Zone = Rect{-1000, -1000, 0, 0}
 		p.Stations = append(p.Stations, w)
 	}
-	// mur du milieu : de la porte de la cuisine (250 à 430) au mur de droite, sauf le comptoir
+	// mur du milieu : d'un bout à l'autre, sauf le comptoir
 	x := 430.0
 	var shelves []*Station
 	for _, s := range p.Stations {
@@ -360,9 +360,8 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		x = s.Body.X + s.Body.W
 	}
 	wall("milieu_fin", Rect{x, CrepWallY, CrepBX1 - x, CrepWallH})
-	wall("milieu_debut", Rect{CrepBX0, CrepWallY, 250 - CrepBX0, CrepWallH})
-	wall("gauche_haut", Rect{CrepBX0 - 30, CrepKY0, 30, 1250 - CrepKY0})
-	wall("gauche_bas", Rect{CrepBX0 - 30, 1420, 30, CrepBotY - 1420}) // (la porte de la salle : de 1250 à 1420)
+	wall("milieu_debut", Rect{CrepBX0, CrepWallY, 430 - CrepBX0, CrepWallH})
+	wall("gauche", Rect{CrepBX0 - 30, CrepKY0, 30, CrepBotY - CrepKY0})
 	wall("droite_haut", Rect{CrepBX1, CrepKY0, 30, CrepTerDY - 90 - CrepKY0})
 	wall("droite_bas", Rect{CrepBX1, CrepTerDY + 90, 30, CrepBotY - CrepTerDY - 90})
 	wall("haut", Rect{CrepBX0 - 30, CrepKY0 - 30, CrepBX1 - CrepBX0 + 60, 30})

@@ -2166,3 +2166,16 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
     réserve « sirop de canne » à gauche des jus ; deux ouvriers de plus pour la distillerie ; l'alambic peut brûler.
   - prix : extension exotique et domaine (les anciens prix ne bougent pas, TestPaliers) ; badge « Rhum des îles ».
   - capture : CAPRHUM=1 (sim/shots_rhum.go).
+
+## Lot du 7 décembre (suite) : portes du joueur, cartes des points d'école
+
+- Le joueur traversant les murs, ses portes ne servent plus (demande : « elles enlaidissent la zone ») : au salon, le
+  mur du haut de chaque zone est continu (plus de paillasson en haut) ; à la crêperie et à la pizzeria, plus de porte
+  « Cuisine ↕ Salle » ni de porte à gauche vers la zone du joueur. Les portes des clients et de la terrasse restent ;
+  celles de l'école aussi (élèves et professeurs y passent).
+- Cartes des points d'école (demande : « je dois tout le temps chercher si j'accélère les gens, les drones ou les
+  camions ») : chaque carte a une sorte (PointKind.Icon, pointIcon d'après la clé) : gens, cuisine, machine, plante,
+  animal, drone, véhicule, bateau, caisse, clients, argent, commande, école. Un petit dessin blanc dans un rond de sa
+  couleur, et une bande de la même couleur à gauche (points_icons.go). Les cartes sont rangées par sorte, dans cet
+  ordre, partout (PointKinds : tri stable). Au salon (ses choix) : une colonne par zone, son nom au-dessus dans la
+  couleur de son enseigne, le nom de la zone sur chaque carte aussi dans cette couleur. À essayer avec ses testeurs.

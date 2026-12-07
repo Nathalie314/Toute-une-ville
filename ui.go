@@ -2524,6 +2524,17 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 		} else if len(kinds) > 12 { // (le zoo : une « faim apaisée » par enclos)
 			cols = 4
 		}
+		// au salon, une colonne par zone (7/12) : son nom au-dessus, dans la couleur de son enseigne
+		salZones := cur.Salon != nil && t == "ouvrier"
+		if salZones {
+			cols = len(sim.SalZones)
+			for z, zd := range sim.SalZones {
+				zx := rx + float64(z)*rw/float64(cols)
+				roundRect(dst, zx+5, y, rw/float64(cols)-10, 34, 12, rgb(salThemes[z].accent))
+				say(dst, strings.ToUpper(tr.T(zd.Name)), zx+rw/float64(cols)/2, y+17, 18, true, 0, rgb(0xffffff))
+			}
+			y += 42
+		}
 		cw, ch := rw/float64(cols), 128.0
 		if rows := (len(kinds) + cols - 1) / cols; rows > 0 {
 			ch = math.Min(128, (by-20-y-float64(rows-1)*8)/float64(rows)) // (tout doit tenir au-dessus des boutons)
@@ -2538,19 +2549,31 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			have := g.sim.Levels[key]
 			pend := g.pending[key]
 			roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(levelColUI(tab), 0.22))
-			say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), kx+20, ky+20*sc, 15*fs, true, -1, rgb(0x8a6a3a))
+			// sa sorte : une bande de couleur à gauche et un petit dessin (les gens, les drones, les camions…)
+			ic := pointIconColor(k.Icon)
+			roundRect(dst, kx+5, ky, 12, ch, 6, rgb(ic))
+			drawPointIcon(dst, k.Icon, kx+38, ky+22*sc, 15*fs)
+			grpCol := rgb(0x8a6a3a)
+			if salZones {
+				for z, zd := range sim.SalZones {
+					if zd.Name == k.Group {
+						grpCol = rgb(salThemes[z].accent)
+					}
+				}
+			}
+			say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), kx+38+15*fs+8, ky+20*sc, 15*fs, true, -1, grpCol)
 			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ky+20*sc, 15*fs, true, 1, rgb(0x8a6a3a))
-			sayFit(dst, k.Name, kx+20, ky+46*sc, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
+			sayFit(dst, k.Name, kx+26, ky+46*sc, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
 			if pend > 0 {
-				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+20, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x2fa86b))
+				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x2fa86b))
 			} else {
-				sayFit(dst, k.Val(have), kx+20, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x5a3a1a))
+				sayFit(dst, k.Val(have), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x5a3a1a))
 			}
 			desc := k.Desc
 			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
 				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
 			}
-			sayFit(dst, desc, kx+20, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
+			sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
 			if k.Max > 0 && have+pend >= k.Max {
 				// le maximum est atteint : la case est grisée, « MAX »
 				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(0x8a8a8a, 0.35))
