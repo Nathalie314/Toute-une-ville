@@ -2256,3 +2256,10 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   la caisse d'abord (si personne n'y est), puis son poste, puis les coupes, les shampoings et les autres postes sales.
   Essai (15 min, zone sans robot) : postes sales 300 s au lieu de 1 050, autant de clients servis.
 - Sa partie : les quatre zones ont leur robot (aucun coiffeur n'y nettoie, comme prévu).
+
+## Lot du 7 décembre (suite) : le four à pizza redessiné
+
+- D'après ses images (« juste pour te donner une idée ») : une voûte en arc de briques (15 claveaux de couleurs mêlées,
+  joints clairs), la gueule sombre avec la lueur du feu, trois couches de flammes qui dansent (rouge, orange, jaune),
+  la sole grise où cuisent les pizzas (leur jauge dessous), un socle de deux rangs de briques. Plus de dôme ni de
+  cheminée ; pas d'ombre carrée sous le four (stationShadow), il a la sienne.

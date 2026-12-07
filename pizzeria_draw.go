@@ -68,41 +68,76 @@ func drawItemPizza(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 	return true
 }
 
-// drawOven : le four à bois de la pizzeria : un dôme de briques sur son socle, la gueule où
-// brillent les braises, les pizzas qui cuisent (une petite jauge chacune), la cheminée qui fume.
+// drawOven : le four à bois de la pizzeria (7/12, d'après ses images) : une voûte en arc de
+// briques (claveaux de couleurs mêlées, joints clairs), la gueule sombre où dansent les flammes
+// (rouges, orange, jaunes), la sole grise, le socle de briques ; les pizzas qui cuisent sur la sole.
 func drawOven(dst *ebiten.Image, s *sim.Station, t float64) {
 	b := s.Body
 	cx := b.C().X
-	// le socle (pierre)
-	roundRect(dst, b.X, b.Y+150, b.W, b.H-150, 12, rgb(0x8f8a80))
-	rect(dst, b.X, b.Y+150, b.W, 14, rgb(0xb3ada2))
-	for k := 0; k < 4; k++ {
-		line(dst, b.X+float64(k+1)*b.W/5, b.Y+170, b.X+float64(k+1)*b.W/5, b.Y+b.H-6, 2, rgba(0x5a554c, 0.5))
+	cy := b.Y + 178 // (le centre de l'arc, au niveau de la sole)
+	const ro, ri = 192.0, 138.0
+	ellipse(dst, cx+8, b.Y+b.H-2, b.W/2+6, 16, rgba(0x000000, 0.22))
+	bricks := []uint32{0xc4532f, 0xd8693a, 0xb8432a, 0xe07a45, 0xcf5d36, 0xa9402a}
+	// le socle : des rangs de briques décalés
+	base := b.Y + b.H - cy
+	rect(dst, cx-ro-6, cy, 2*ro+12, base, rgb(0xefe2cf))
+	for r := 0; r < 2; r++ {
+		y := cy + 14 + float64(r)*(base-14)/2
+		h := (base-14)/2 - 5
+		off := float64(r%2) * 34
+		for x := cx - ro - 6 - off; x < cx+ro+6; x += 68 {
+			x0, x1 := math.Max(x+3, cx-ro-3), math.Min(x+65, cx+ro+3)
+			if x1 > x0 {
+				rect(dst, x0, y, x1-x0, h, rgb(bricks[(int((x-cx)/68)+r*3+20)%len(bricks)]))
+			}
+		}
 	}
-	// la cheminée et sa fumée
-	rect(dst, cx+90, b.Y-40, 40, 90, rgb(0x7a3a22))
-	rect(dst, cx+84, b.Y-48, 52, 14, rgb(0x5e2c18))
-	for k := 0; k < 3; k++ {
-		ph := math.Mod(t*0.6+float64(k)/3, 1)
-		circle(dst, cx+110+math.Sin(t+float64(k))*10, b.Y-60-ph*80, 12+ph*14, rgba(0xd0d0d0, 0.5*(1-ph)))
+	// les joints de la voûte (un demi-anneau clair), puis la gueule
+	semi := func(r float64, c uint32) {
+		var ps []V
+		for k := 0; k <= 40; k++ {
+			a := math.Pi * float64(k) / 40
+			ps = append(ps, V{X: cx + r*math.Cos(a), Y: cy - r*math.Sin(a)})
+		}
+		polygon(dst, ps, rgb(c))
 	}
-	// le dôme de briques
-	ellipse(dst, cx, b.Y+150, b.W/2-10, 140, rgb(0xb5562e))
-	ellipse(dst, cx, b.Y+150, b.W/2-30, 120, rgb(0xc4673a))
-	for r := 0; r < 5; r++ { // les rangs de briques
-		y := b.Y + 40 + float64(r)*22
-		line(dst, cx-b.W/2+40+float64(4-r)*6, y, cx+b.W/2-40-float64(4-r)*6, y, 2, rgba(0x7a3a22, 0.5))
+	semi(ro+5, 0xefe2cf)
+	semi(ri, 0x2a140c)
+	ellipse(dst, cx, cy-30, ri*0.75, ri*0.5, rgba(0x7a2e10, 0.55)) // (la lueur du feu au fond)
+	ellipse(dst, cx, cy-14, ri*0.55, ri*0.3, rgba(0xb8481a, 0.45))
+	// les claveaux de l'arc
+	const nb = 15
+	for k := 0; k < nb; k++ {
+		a0 := math.Pi*float64(k)/nb + 0.012
+		a1 := math.Pi*float64(k+1)/nb - 0.012
+		pt := func(r, a float64) V { return V{X: cx + r*math.Cos(a), Y: cy - r*math.Sin(a)} }
+		polygon(dst, []V{pt(ro, a0), pt(ro, a1), pt(ri+4, a1), pt(ri+4, a0)}, rgb(bricks[(k*7+3)%len(bricks)]))
+		polygon(dst, []V{pt(ro, a0), pt(ro, a1), pt(ro-8, a1), pt(ro-8, a0)}, rgba(0xffffff, 0.12)) // (un peu de relief)
 	}
-	rect(dst, b.X+6, b.Y+150, b.W-12, 10, rgb(0x8f8a80)) // (le bas du dôme posé sur le socle)
-	// la gueule : braises et flammes
-	ellipse(dst, cx, b.Y+150, 110, 62, rgb(0x2a1a12))
-	glow := 0.6 + 0.25*math.Sin(t*5)
-	ellipse(dst, cx, b.Y+140, 96, 40, rgba(0xff7a1a, glow*0.55))
+	// les flammes : trois couches (rouge, orange, jaune), qui dansent
+	flame := func(fx, w, h float64, c uint32, ph float64) {
+		top := h * (0.85 + 0.15*math.Sin(t*6+ph))
+		sway := 8 * math.Sin(t*4.3+ph*1.7)
+		polygon(dst, []V{
+			{X: fx - w, Y: cy - 6}, {X: fx - w*0.7, Y: cy - top*0.45}, {X: fx - w*0.25 + sway*0.5, Y: cy - top*0.7},
+			{X: fx + sway, Y: cy - top}, {X: fx + w*0.35 + sway*0.4, Y: cy - top*0.6}, {X: fx + w*0.75, Y: cy - top*0.35}, {X: fx + w, Y: cy - 6},
+		}, rgb(c))
+	}
 	for k := 0; k < 5; k++ {
-		fx := cx - 60 + float64(k)*30
-		h := 26 + 10*math.Sin(t*7+float64(k)*1.7)
-		polygon(dst, []V{{X: fx - 10, Y: b.Y + 148}, {X: fx + 10, Y: b.Y + 148}, {X: fx, Y: b.Y + 148 - h}}, rgba(0xffb030, 0.85))
+		fx := cx - 84 + float64(k)*42
+		flame(fx, 30, 84+float64(k%2)*22, 0xc8231e, float64(k))
 	}
+	for k := 0; k < 4; k++ {
+		fx := cx - 63 + float64(k)*42
+		flame(fx, 24, 64+float64((k+1)%2)*18, 0xf07a18, float64(k)+2.3)
+	}
+	for k := 0; k < 3; k++ {
+		fx := cx - 42 + float64(k)*42
+		flame(fx, 16, 40+float64(k%2)*12, 0xffd040, float64(k)+4.1)
+	}
+	// la sole (la pierre grise où cuisent les pizzas)
+	rect(dst, cx-ri-14, cy-6, 2*(ri+14), 20, rgb(0x8d8f93))
+	rect(dst, cx-ri-14, cy-6, 2*(ri+14), 5, rgb(0xb5b8bd))
 	// les pizzas qui cuisent, au bord de la gueule (jauge dessous)
 	its, prog := s.OvenCooking()
 	n := 0
@@ -111,9 +146,9 @@ func drawOven(dst *ebiten.Image, s *sim.Station, t float64) {
 			continue
 		}
 		x := cx - 125 + float64(n)*50
-		drawItem(dst, it, x, b.Y+172, 18)
-		roundRect(dst, x-18, b.Y+196, 36, 7, 3, rgba(0x000000, 0.35))
-		roundRect(dst, x-17, b.Y+197, 34*prog[i], 5, 2, rgb(0xffb030))
+		drawItem(dst, it, x, cy-12, 18)
+		roundRect(dst, x-18, cy+20, 36, 7, 3, rgba(0x000000, 0.45))
+		roundRect(dst, x-17, cy+21, 34*prog[i], 5, 2, rgb(0xffb030))
 		n++
 	}
 	sign(dst, cx, b.Y+b.H-4, tr.F("Four : {n} / {max}", "n", itoa(s.OvenLoad()), "max", itoa(s.BufMax)))
