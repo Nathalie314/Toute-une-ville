@@ -2222,8 +2222,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   l'ancien prix. extension["patisserie"] = 381 000 / 204 000 (coefficient inchangé). Deux pâtissiers de plus (4 M, 9 M).
 - Produits Donut (1 850) et Canele (2 600 : le rhum coûte cher), ajoutés en fin de liste (sauvegardes). Au
   supermarché, PatisserieSold suit l'ordre des machines (deux rayons de plus).
-- Elle : « La pizzeria propose tous les desserts de la pâtisserie » : PizzaDesserts = PatisserieSold (neuf frigos ;
-  ils se resserrent entre le comptoir et le mur de droite, 148 au lieu de 190 ; leur contenu est gardé).
+- Elle : « La pizzeria propose tous les desserts de la pâtisserie » : PizzaDesserts = PatisserieSold (neuf frigos,
+  leur contenu est gardé). Elle préfère les lieux aérés : les frigos gardent leur taille (160, tous les 190) et la
+  salle de la pizzeria s'élargit de PizzaDX = 400 (Creperie.DX ; RestoBX1/RestoTerX0/RestoTerX1 remplacent les
+  constantes, les chemins des portes de la terrasse deviennent des méthodes du lieu) : mur de droite, terrasse et
+  ses tables, four, compost décalés. La crêperie ne change pas.
 - Le sucre en poudre arrive par le bateau de la ferme exotique (quai existant) ; le rhum par un nouveau quai du
   domaine, au-dessus des trois autres (DomTop -900).
 - Commissariat : les lieutenants veulent des donuts (des éclairs au café avant). Badge « La pause des policiers »

@@ -64,7 +64,7 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// portes : paillassons
 	roundRect(dst, sim.CrepDoorX-80, sim.CrepBotY-6, 160, 40, 10, rgb(0x6e4322)) // entrée
-	roundRect(dst, p.RestoBX1()-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322))  // terrasse
+	roundRect(dst, p.RestoBX1()-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322)) // terrasse
 	// devant : le trottoir (on y attend une table) et l'allée jusqu'au passage piéton
 	rect(dst, sim.CrepBX0-30, sim.CrepBotY+26, p.RestoTerX1()-sim.CrepBX0+60, sim.RoadY-sim.CrepBotY-26, rgb(0xd5cfc4))
 	for x := sim.CrepBX0 - 30.0; x < p.RestoTerX1()+30; x += 90 {
