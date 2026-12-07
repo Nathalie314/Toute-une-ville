@@ -2179,3 +2179,27 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   couleur, et une bande de la même couleur à gauche (points_icons.go). Les cartes sont rangées par sorte, dans cet
   ordre, partout (PointKinds : tri stable). Au salon (ses choix) : une colonne par zone, son nom au-dessus dans la
   couleur de son enseigne, le nom de la zone sur chaque carte aussi dans cette couleur. À essayer avec ses testeurs.
+
+## Lot du 7 décembre (fin) : salles de pause, un peu de vie, camions de pompiers
+
+- Demande : « apporter un peu de vie » au commissariat, à la caserne et à la prison. Ses choix : bâtiments allongés
+  (une pièce au bout, rien de décalé à l'intérieur), salle de pause offerte, camions de pompiers redessinés d'après
+  ses images (dessus et côté).
+- Salles de pause : PolPause (au bout du couloir, après la garde à vue ; polCX ne dépend plus de la largeur du
+  bâtiment), CasPause (à droite du garage, porte sur l'allée des pompiers CasLaneY), PrisPause (6e pièce de la
+  rangée du bas, PrisPauseRoom ; l'écart minimal entre les pièces passe à 100 : le bâtiment s'élargit, les cours
+  aussi). Mobilier : comptoir (machine à café qui fume, évier, micro-ondes, tasses), frigo, deux tables rondes et
+  leurs chaises, plante, canapé (life_draw.go : breakFloor, breakFurniture, breakSeats).
+- La vie (life_draw.go) : tout est du dessin, rien n'est sauvegardé ni simulé. Chacun a une journée type qui se
+  répète (lifePlan.at(t)) : à son poste (il sifflote, ou travaille à son bureau), bavarder avec son voisin (bulle aux
+  trois points ; deux voisins ont la même journée), laver son véhicule (éponge, bulles, seau), un café (assis dans la
+  salle de pause, ou debout au distributeur des parkings).
+  - commissariat : les capitaines (une pause café de temps en temps, la vidéosurveillance continue) ; les
+    lieutenants sans patrouille (leur errance de sim.Cop n'est plus dessinée) : voiture, voisin, distributeur ;
+  - caserne : les pompiers dont le camion est au garage ;
+  - prison : les surveillants (voisins du même quartier), la psy et l'assistant social quand personne ne va chez
+    eux, les chauffeurs des fourgons garés (nouveaux, driverLook) : fourgon, voisin, distributeur.
+- Camions de pompiers : dessus (cabine aux vitres bleues, gyrophares, tourelle et grande échelle, bandes jaunes,
+  lance à l'arrière) ; côté (cabine arrondie, coffre à volets, bandes blanche et jaune, échelle en treillis,
+  gyrophares, roues dans leurs passages, lance à eau qui arrose le lieu en feu). Espacés de 290 devant un incendie.
+- Aide des trois lieux et en.txt : la salle de pause ; le lieutenant sans patrouille ne « erre » plus.

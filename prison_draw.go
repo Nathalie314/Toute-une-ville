@@ -104,6 +104,12 @@ func (g *game) prisonGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		rect(dst, r.X, r.Y, r.W, r.H, c)
 		say(dst, []string{"PSY", "ASSISTANT SOCIAL"}[i], r.C().X, r.Y+24, 18, true, 0, rgba(0x2b4a2b, 0.7))
 	}
+	// la salle de pause du personnel (7/12, offerte), au bout de la rangée du bas
+	breakFloor(dst, sim.PrisPause())
+	if gs.HasWarden() { // le distributeur du garage, pour les chauffeurs des fourgons
+		m := prisMachine()
+		vendingMachine(dst, m.X, m.Y, g.t)
+	}
 	// les pièces du bas
 	names := []string{"CANTINE", "SALLE DE BAIN", "FAMILLES", "SALLE DE SPORT", "SALLE DE TRAVAIL"}
 	keys := []string{"cantine", "bains", "", "sport", "travail"}
@@ -155,7 +161,6 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	t := g.t
 	lv := func(k string) int { return gs.Levels["prison."+k] }
 	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
-	person := func(pos V, lk look) { add(pos.X, pos.Y, func() { drawPerson(dst, pos, V{Y: 1}, 0, false, lk, nil) }) }
 	// la direction, la psy, l'assistant social : des bureaux vus de dessus (office_draw.go)
 	d := sim.PrisDirector()
 	dx, dy := d.C().X-60, d.Y+130
@@ -175,10 +180,8 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		add(x, y+180, func() {
 			o := officeDesk{kind: []officeKind{offPsy, offAS}[i], cx: x, top: y, guests: 1, t: t}
 			o.w, o.h = officeSize(o.kind)
-			if (i == 0 && lv("psy") > 0) || (i == 1 && lv("as") > 0) {
-				lk := lookFrom(5000 + i*77)
-				lk.woman = i == 0
-				lk.shirt = []uint32{0xb07ab8, 0x5a8a6a}[i]
+			if st, away := g.counselAway(p, i); ((i == 0 && lv("psy") > 0) || (i == 1 && lv("as") > 0)) && (!away || st.act == actHome) {
+				lk := counselLook(i)
 				o.sitter = &lk
 			}
 			drawOffice(dst, o)
@@ -204,10 +207,22 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			}
 		})
 	}
-	// les surveillants, chacun devant ses deux cellules
-	for k := 1; k <= sim.PrisCellN/2; k++ {
-		if lv("surveillant_"+itoa(k)) > 0 {
-			person(sim.PrisGuardPos(k), guardLook(k))
+	// les surveillants, chacun devant ses deux cellules (ils sifflotent, bavardent avec leur voisin,
+	// prennent un café dans la salle de pause) ; les chauffeurs des fourgons
+	breakFurniture(dst, sim.PrisPause(), t, add)
+	guards, staff, drivers := g.prisonLife(p)
+	for k, st := range guards {
+		k, st := k, st
+		add(st.pos.X, st.pos.Y, func() { drawLifer(dst, st, guardLook(k), t, k, true) })
+	}
+	for k, st := range drivers {
+		k, st := k, st
+		add(st.pos.X, st.pos.Y, func() { drawLifer(dst, st, driverLook(k), t, 20+k, true) })
+	}
+	for i, st := range staff {
+		if st.act != actHome {
+			i, st := i, st
+			add(st.pos.X, st.pos.Y, func() { drawLifer(dst, st, counselLook(i), t, 40+i, false) })
 		}
 	}
 	// la cantine
@@ -1148,4 +1163,128 @@ func drawSleeper(dst *ebiten.Image, r sim.Rect, top bool, l int, lk look, t floa
 		line(dst, x+z, y-z, x-z, y+z, 3, c)
 		line(dst, x-z, y+z, x+z, y+z, 3, c)
 	}
+}
+
+// counselLook : la psy (0), l'assistant social (1).
+func counselLook(i int) look {
+	lk := lookFrom(5000 + i*77)
+	lk.woman = i == 0
+	lk.long = lk.woman
+	lk.shirt = []uint32{0xb07ab8, 0x5a8a6a}[i]
+	return lk
+}
+
+// driverLook : un chauffeur de fourgon (blouson gris foncé, casquette).
+func driverLook(k int) look {
+	lk := guardLook(30 + k)
+	lk.shirt, lk.badge = 0x3d4654, false
+	return lk
+}
+
+// prisMachine : le distributeur de boissons chaudes, au bout du garage des fourgons (à gauche).
+func prisMachine() V { return V{X: sim.PrisBay(1).X - sim.PrisGarageM + 75, Y: sim.PrisParkY + 175} }
+
+// counselAway : la psy (0) ou l'assistant social (1) est-il libre (personne avec lui, ni en chemin) ?
+// Libre, il suit sa journée (un café de temps en temps).
+func (g *game) counselAway(p *sim.Place, i int) (lifeState, bool) {
+	_, staff, _ := g.prisonLife(p)
+	st, ok := staff[i]
+	return st, ok
+}
+
+// prisonLife : les surveillants, la psy et l'assistant social, les chauffeurs des fourgons garés.
+func (g *game) prisonLife(p *sim.Place) (guards, staff, drivers map[int]lifeState) {
+	gs := g.sim
+	lv := func(k string) int { return gs.Levels["prison."+k] }
+	guards, staff, drivers = map[int]lifeState{}, map[int]lifeState{}, map[int]lifeState{}
+	pause := sim.PrisPause()
+	seats, faces := breakSeats(pause)
+	mainMid := sim.PrisMainY() + sim.PrisMainH/2
+	door := []V{{X: pause.X + 60, Y: mainMid}, {X: pause.X + 60, Y: pause.Y + 110}}
+	var ps []lifePlan
+	var ks []int
+	for k := 1; k <= sim.PrisCellN/2; k++ {
+		if lv("surveillant_"+itoa(k)) == 0 {
+			continue
+		}
+		h := sim.PrisGuardPos(k)
+		z, i := (k-1)/5, (k-1)%5
+		pass := sim.PrisPass(z)
+		j := (k - 1) % len(seats)
+		ps = append(ps, lifePlan{home: h, homeFace: V{Y: 1}, homeT: 30, phase: float64(z*3+i/2) * 41, seated: true, seatFace: faces[j],
+			toSeat: append([]V{{X: pass.C().X, Y: h.Y}, {X: pass.C().X, Y: mainMid}}, append(door, seats[j])...)})
+		ks = append(ks, k)
+	}
+	for i := 0; i+1 < len(ps); i++ { // (deux voisins du même quartier : 1 et 2, 3 et 4, 6 et 7, 8 et 9)
+		a, b := ks[i], ks[i+1]
+		if b == a+1 && (a-1)/5 == (b-1)/5 && (a-1)%5%2 == 0 {
+			pairUp(&ps[i], &ps[i+1], 0, false)
+			i++
+		}
+	}
+	slot := lifeSlot(ps)
+	for i := range ps {
+		ps[i].walkSlot = slot
+		guards[ks[i]] = ps[i].at(g.t)
+	}
+	// la psy, l'assistant social (quand personne n'est avec eux : counselAway)
+	var cs []lifePlan
+	var ci []int
+	for i, r := range []sim.Rect{sim.PrisPsy(), sim.PrisAS()} {
+		if lv([]string{"psy", "as"}[i]) == 0 || counselBusy(p, i) {
+			continue
+		}
+		h := V{X: r.X + r.W - 50, Y: r.Y + r.H - 60}
+		j := (len(seats) - 1 - i) % len(seats)
+		cs = append(cs, lifePlan{home: h, homeFace: V{Y: 1}, homeT: 150, phase: float64(i) * 90, seated: true, seatFace: faces[j],
+			toSeat: append([]V{{X: h.X, Y: mainMid}}, append(door, seats[j])...)})
+		ci = append(ci, i)
+	}
+	slot = lifeSlot(cs)
+	for n := range cs {
+		cs[n].walkSlot = slot
+		staff[ci[n]] = cs[n].at(g.t)
+	}
+	// les chauffeurs des fourgons garés : ils lavent leur fourgon, bavardent, vont au distributeur
+	var dp []lifePlan
+	var dk []int
+	m := prisMachine()
+	laneY := sim.PrisParkY + 60 + 250 + 45
+	for k := 1; k <= sim.PrisVanN; k++ {
+		if lv("fourgon_"+itoa(k)) == 0 || p.Pris.Vans[k-1].T > 0 {
+			continue
+		}
+		b := sim.PrisBay(k)
+		cc := b.C()
+		h := V{X: b.X - 70, Y: cc.Y + 30}
+		spot := V{X: m.X - 40 + 40*float64((k-1)%3), Y: m.Y + 70}
+		dp = append(dp, lifePlan{home: h, homeFace: V{Y: 1}, phase: float64((k-1)/2) * 59,
+			wash:     []V{{X: cc.X - 90, Y: cc.Y - 60}, {X: cc.X - 90, Y: cc.Y + 55}, {X: cc.X, Y: cc.Y - 140}},
+			washFace: []V{{X: 1}, {X: 1}, {Y: 1}},
+			toSeat:   []V{{X: h.X, Y: laneY}, {X: spot.X, Y: laneY}, spot}, seatFace: V{Y: -1}})
+		dk = append(dk, k)
+	}
+	for i := 0; i+1 < len(dp); i++ {
+		if (dk[i]-1)/2 == (dk[i+1]-1)/2 {
+			pairUp(&dp[i], &dp[i+1], laneY, true)
+			i++
+		}
+	}
+	slot = lifeSlot(dp)
+	for i := range dp {
+		dp[i].walkSlot = slot
+		drivers[dk[i]] = dp[i].at(g.t)
+	}
+	return
+}
+
+// counselBusy : un prisonnier va chez la psy (0) ou l'assistant social (1), ou y est.
+func counselBusy(p *sim.Place, i int) bool {
+	need := []int{sim.NeedPsy, sim.NeedAS}[i]
+	for _, pr := range p.Pris.Pris {
+		if pr.Need == need && (pr.State == 1 || pr.State == 2) {
+			return true
+		}
+	}
+	return false
 }

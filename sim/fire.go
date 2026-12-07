@@ -527,6 +527,7 @@ const (
 	PPITime    = 2 * 3600.0 // un PPI toutes les 2 heures, par chargé de prévention
 	casBldH    = 60 + CasOffH + CasCorH + CasOffH + 60
 	casOffCols = 3
+	CasPauseW  = 600.0 // la salle de pause (7/12 : à droite du garage)
 )
 
 // CasBldH : la hauteur du bâtiment.
@@ -536,7 +537,7 @@ func casLeftW() float64  { return casOffCols*(CasOffW+CasOffGap) - CasOffGap }
 func casRightW() float64 { return CasTruckN*(CasBayW+CasBayGap) - CasBayGap }
 
 // CasBldW : la largeur du bâtiment.
-var CasBldW = 60 + casLeftW() + CasGap + CasRoomW + CasGap + casRightW() + 60
+var CasBldW = 60 + casLeftW() + CasGap + CasRoomW + CasGap + casRightW() + CasGap + CasPauseW + 60
 
 // CasW : la largeur de la caserne.
 var CasW = math.Max(CasBldW+600, CasYardX+2150+400)
@@ -570,6 +571,15 @@ func CasGarage() Rect {
 	c := CasChief()
 	return Rect{c.X + c.W + CasGap, casTop(), casRightW(), CasBldH - 120}
 }
+
+// CasPause : la salle de pause (offerte), à droite du garage (sa porte donne sur l'allée des pompiers).
+func CasPause() Rect {
+	g := CasGarage()
+	return Rect{g.X + g.W + CasGap, g.Y, CasPauseW, g.H}
+}
+
+// CasLaneY : l'allée du garage, sous les camions (les pompiers y attendent).
+func CasLaneY() float64 { b := CasBay(1); return b.Y + b.H + 60 }
 
 // CasBay : la place du camion n° k.
 func CasBay(k int) Rect {

@@ -141,7 +141,13 @@ const (
 // les largeurs des pièces du bas, de gauche à droite : cantine, salle de bain, salles des
 // familles, salle de sport, salle de travail
 // (5/12 : salles de sport et de travail agrandies, pour qu'on ne s'y marche pas dessus)
-var prisRoomW = []float64{760, 620, 5*150 + 4*20, 1280, 1100}
+var prisRoomW = []float64{760, 620, 5*150 + 4*20, 1280, 1100, 700} // (7/12 : la salle de pause du personnel, au bout)
+
+// PrisPauseRoom : l'indice de la salle de pause dans la rangée du bas (offerte, pour les surveillants).
+const PrisPauseRoom = 5
+
+// PrisPause : la salle de pause.
+func PrisPause() Rect { return PrisRoom(PrisPauseRoom) }
 
 func prisRowW() float64 {
 	w := 0.0
@@ -158,7 +164,7 @@ func prisTopW() float64 {
 }
 
 // PrisBldW, PrisBldH : le bâtiment.
-var PrisBldW = math.Max(prisRowW()+120+4*60, prisTopW())
+var PrisBldW = math.Max(prisRowW()+120+float64(len(prisRoomW)-1)*100, prisTopW())
 
 // PrisRoomGap : l'espace entre les pièces du bas (elles occupent toute la largeur).
 var PrisRoomGap = (PrisBldW - 120 - prisRowW()) / float64(len(prisRoomW)-1)

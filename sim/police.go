@@ -49,6 +49,7 @@ const (
 	PolCellN   = 10                                    // cellules au plus (quel que soit le nombre de bureaux)
 	PolCellCap = 1                                     // voleurs par cellule (un seul : demande du 6/12 ; 5 avant)
 	PolGap     = 60.0                                  // l'épaisseur des murs entre les pièces
+	PolPauseW  = 600.0                                 // la salle de pause (7/12 : au bout du bâtiment, à droite)
 )
 
 // survRank : le rang (dans la rangée du haut) du lieu que protège en théorie le bureau n° n :
@@ -83,7 +84,7 @@ func polSide() float64 {
 
 // PolBldW : la largeur du bâtiment : au centre, le commissaire (en haut) et le hall (en bas) ;
 // à gauche, les bureaux des capitaines ; à droite, la garde à vue.
-var PolBldW = 60 + polSide() + PolGap + PolRoomW + PolGap + polSide() + 60
+var PolBldW = 60 + polSide() + PolGap + PolRoomW + PolGap + polSide() + PolGap + PolPauseW + 60
 
 // PolW : la largeur du commissariat (le bâtiment, la zone du joueur et le parking).
 var PolW = math.Max(PolBldW+600, PolParkX0+2*PolParkM+float64(PolCars())*(PolBayW+PolBayGap)-PolBayGap+300)
@@ -91,7 +92,12 @@ var PolW = math.Max(PolBldW+600, PolParkX0+2*PolParkM+float64(PolCars())*(PolBay
 // PolBldX : le bord gauche du bâtiment.
 var PolBldX = (PolW - PolBldW) / 2
 
-func polCX() float64 { return PolBldX + PolBldW/2 }
+func polCX() float64 { return PolBldX + 60 + polSide() + PolGap + PolRoomW/2 } // (le centre du bureau du commissaire)
+
+// PolPause : la salle de pause (offerte), au bout du bâtiment, après la garde à vue ; le couloir y mène.
+func PolPause() Rect {
+	return Rect{polCX() + PolRoomW/2 + PolGap + polSide() + PolGap, PolBldY + 60, PolPauseW, PolBldH - 120}
+}
 
 // PolOffice : le bureau du commissaire : au sommet, au centre (le symbole de sa mission).
 func PolOffice() Rect { return Rect{polCX() - PolRoomW/2, PolBldY + 60, PolRoomW, PolOffH} }

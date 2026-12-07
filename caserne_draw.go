@@ -56,6 +56,10 @@ func (g *game) caserneGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// le garage
 	rect(dst, gar.X, gar.Y, gar.W, gar.H, rgb(0x8a8e93))
+	// la salle de pause (7/12, offerte), à droite du garage ; sa porte donne sur l'allée des pompiers
+	pz := sim.CasPause()
+	breakFloor(dst, pz)
+	rect(dst, gar.X+gar.W, sim.CasLaneY()-70, sim.CasGap, 140, rgb(0xe6d3b3))
 	say(dst, "ACTION", gar.C().X, by+28, 20, true, 0, rgba(0xffffff, 0.85))
 	for k := 1; k <= sim.CasTruckN; k++ {
 		b := sim.CasBay(k)
@@ -125,7 +129,7 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			drawOffice(dst, o)
 		})
 	}
-	// les camions au garage (partis au feu : la place est vide) ; leur pompier à côté
+	// les camions au garage (partis au feu : la place est vide)
 	away := gs.Theft != nil && gs.Theft.Fire
 	for k := 1; k <= sim.CasTruckN; k++ {
 		if gs.Levels["caserne.camion_"+itoa(k)] == 0 {
@@ -138,47 +142,165 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			continue
 		}
 		add(cc.X, cc.Y+150, func() { drawFireTruckTop(dst, cc.X, cc.Y, false, t) })
-		if gs.Levels["caserne.pompier_"+itoa(k)] > 0 {
-			v := V{X: b.X + b.W - 20, Y: b.Y + b.H + 60}
-			k := k
-			add(v.X, v.Y, func() { drawPerson(dst, v, V{Y: 1}, 0, false, firemanLook(k), nil) })
-		}
+	}
+	// la salle de pause ; les pompiers : ils sifflotent, bavardent, lavent leur camion, prennent un café
+	breakFurniture(dst, sim.CasPause(), t, add)
+	for k, st := range g.casLife(away) {
+		k, st := k, st
+		add(st.pos.X, st.pos.Y, func() { drawLifer(dst, st, firemanLook(k), t, k, true) })
 	}
 	return ds
 }
 
-// drawFireTruckTop : un camion de pompiers vu de dessus (l'avant en bas : il sort vers la route).
-func drawFireTruckTop(dst *ebiten.Image, x, y float64, siren bool, t float64) {
-	ellipse(dst, x+6, y+10, 80, 160, rgba(0x000000, 0.22))
-	roundRect(dst, x-70, y-150, 140, 300, 18, rgb(fireRed))
-	roundRect(dst, x-56, y+90, 112, 40, 8, rgb(0x2b3a4a)) // le pare-brise
-	rect(dst, x-14, y-140, 28, 220, rgb(0xb0b0b0))        // l'échelle
-	for k := 0; k < 8; k++ {
-		rect(dst, x-14, y-130+float64(k)*26, 28, 4, rgb(0x7a7a7a))
+// casLife : où sont les pompiers (ceux dont le camion est au garage), et ce qu'ils font.
+func (g *game) casLife(away bool) map[int]lifeState {
+	gs := g.sim
+	out := map[int]lifeState{}
+	pause := sim.CasPause()
+	seats, faces := breakSeats(pause)
+	lane := sim.CasLaneY()
+	var ps []lifePlan
+	var ks []int
+	for k := 1; k <= sim.CasTruckN; k++ {
+		if gs.Levels["caserne.camion_"+itoa(k)] == 0 || gs.Levels["caserne.pompier_"+itoa(k)] == 0 || (away && gs.TruckReady(k)) {
+			continue
+		}
+		b := sim.CasBay(k)
+		cc := b.C()
+		h := V{X: b.X + b.W - 20, Y: lane}
+		j := (k - 1) % len(seats)
+		ps = append(ps, lifePlan{home: h, homeFace: V{Y: 1}, phase: float64((k-1)/2) * 47, seated: true, seatFace: faces[j],
+			wash:     []V{{X: cc.X - 102, Y: cc.Y - 80}, {X: cc.X - 102, Y: cc.Y + 60}, {X: cc.X + 10, Y: cc.Y + 212}},
+			washFace: []V{{X: 1}, {X: 1}, {Y: -1}},
+			toSeat:   []V{{X: pause.X + 70, Y: lane}, seats[j]}})
+		ks = append(ks, k)
 	}
-	on := siren && math.Mod(t*3, 1) < 0.5
-	c := uint32(0x2b6cff)
-	if on {
-		c = 0x9fc0ff
+	for i := 0; i+1 < len(ps); i++ { // (deux voisins : 1 et 2, 3 et 4)
+		if (ks[i]-1)/2 == (ks[i+1]-1)/2 {
+			pairUp(&ps[i], &ps[i+1], 0, false)
+			i++
+		}
 	}
-	roundRect(dst, x-40, y+70, 80, 14, 4, rgb(c))
+	slot := lifeSlot(ps)
+	for i := range ps {
+		ps[i].walkSlot = slot
+		out[ks[i]] = ps[i].at(g.t)
+	}
+	return out
 }
 
-// drawFireTruckSide : le camion de profil, sur la route (fx : 1 vers la droite).
-func drawFireTruckSide(dst *ebiten.Image, x, y, fx, t float64) {
-	ellipse(dst, x, y+2, 110, 12, rgba(0x000000, 0.25))
-	roundRect(dst, x-108, y-90, 216, 80, 10, rgb(fireRed))
-	roundRect(dst, x+fx*70-26, y-84, 50, 34, 6, rgb(0xbfe3f5))
-	rect(dst, x-100, y-102, 150, 10, rgb(0xb0b0b0)) // l'échelle
-	on := math.Mod(t*3, 1) < 0.5
-	c := uint32(0x2b6cff)
-	if on {
-		c = 0x9fc0ff
+// drawFireTruckTop : un camion de pompiers vu de dessus (l'avant en bas : il sort vers la route).
+// (7/12, d'après ses images : la cabine aux vitres bleues, les gyrophares, la grande échelle sur
+// sa tourelle, les bandes jaunes, la lance à eau à l'arrière.)
+func drawFireTruckTop(dst *ebiten.Image, x, y float64, siren bool, t float64) {
+	ellipse(dst, x+6, y+10, 80, 160, rgba(0x000000, 0.22))
+	for _, wy := range []float64{-95, 95} { // les roues qui dépassent
+		roundRect(dst, x-76, y+wy-20, 10, 40, 3, rgb(0x2b2b2b))
+		roundRect(dst, x+66, y+wy-20, 10, 40, 3, rgb(0x2b2b2b))
 	}
-	roundRect(dst, x+fx*70-14, y-100, 28, 10, 3, rgb(c))
-	for _, wx := range []float64{-70, 0, 70} {
-		circle(dst, x+wx, y-8, 15, rgb(0x2b2b2b))
-		circle(dst, x+wx, y-8, 6, rgb(0xb0b0b0))
+	roundRect(dst, x-70, y-150, 140, 300, 16, rgb(fireRed))
+	rect(dst, x-70, y-130, 9, 250, rgb(0xf5c518)) // les bandes jaunes
+	rect(dst, x+61, y-130, 9, 250, rgb(0xf5c518))
+	roundRect(dst, x-66, y+58, 132, 88, 12, rgb(0xb8261b)) // la cabine
+	roundRect(dst, x-54, y+112, 108, 30, 8, rgb(0x8fd3f0)) // le pare-brise
+	line(dst, x-36, y+136, x-14, y+116, 3, rgba(0xffffff, 0.6))
+	// les gyrophares sur la cabine
+	on := math.Mod(t*3, 1) < 0.5
+	l, r := uint32(0x2b6cff), uint32(0xd9342b)
+	if siren && on {
+		l, r = r, l
+	}
+	a := 0.75
+	if siren {
+		a = 1
+	}
+	roundRect(dst, x-48, y+70, 34, 16, 6, rgba(l, a))
+	roundRect(dst, x+14, y+70, 34, 16, 6, rgba(r, a))
+	// la tourelle et la grande échelle, couchée vers l'arrière
+	circle(dst, x, y+30, 26, rgb(0x7a7f87))
+	circle(dst, x, y+30, 16, rgb(0x9aa0a8))
+	rect(dst, x-24, y-146, 7, 180, rgb(0xd0d4da))
+	rect(dst, x+17, y-146, 7, 180, rgb(0xd0d4da))
+	for k := 0; k < 10; k++ {
+		rect(dst, x-17, y-140+float64(k)*18, 34, 4, rgb(0xa8aeb6))
+	}
+	// la lance à eau, à l'arrière ; les feux arrière
+	circle(dst, x+44, y-112, 11, rgb(0x5d6166))
+	line(dst, x+44, y-112, x+44, y-140, 6, rgb(0x5d6166))
+	roundRect(dst, x-62, y-150, 16, 8, 2, rgb(0xff6b5a))
+	roundRect(dst, x+46, y-150, 16, 8, 2, rgb(0xff6b5a))
+}
+
+// drawFireTruckSide : le camion de profil, sur la route (fx : 1 vers la droite) : la cabine aux
+// vitres bleues, le coffre aux volets, les bandes blanche et jaune, l'échelle sur le toit, les
+// gyrophares, la lance à eau (spray : elle arrose).
+func drawFireTruckSide(dst *ebiten.Image, x, y, fx, t float64, spray bool) {
+	X := func(d float64) float64 { return x + fx*d }
+	box := func(a, b, top, h float64, c uint32) {
+		x0, x1 := X(a), X(b)
+		rect(dst, math.Min(x0, x1), top, math.Abs(x1-x0), h, rgb(c))
+	}
+	ellipse(dst, x, y+2, 126, 13, rgba(0x000000, 0.25))
+	box(-118, 110, y-34, 14, 0x2b2b33) // le châssis
+	// le coffre (l'arrière) et ses volets
+	box(-122, 40, y-114, 86, 0xd8352a)
+	for i := 0; i < 3; i++ {
+		a := -112 + float64(i)*50
+		box(a, a+44, y-106, 40, 0xe8665a)
+		box(a, a+44, y-106, 6, 0xf08a7f)
+	}
+	// la cabine, l'avant arrondi
+	polygon(dst, []V{{X: X(40), Y: y - 104}, {X: X(96), Y: y - 104}, {X: X(122), Y: y - 66}, {X: X(122), Y: y - 30}, {X: X(40), Y: y - 30}}, rgb(fireRed))
+	polygon(dst, []V{{X: X(88), Y: y - 96}, {X: X(98), Y: y - 96}, {X: X(115), Y: y - 68}, {X: X(88), Y: y - 68}}, rgb(0x8fd3f0)) // le pare-brise
+	box(48, 82, y-96, 28, 0x8fd3f0)                                                                                               // la vitre de la portière
+	line(dst, X(54), y-72, X(64), y-92, 2.5, rgba(0xffffff, 0.6))
+	box(50, 62, y-58, 4, 0x5a1a14) // la poignée
+	// les bandes, tout le long
+	box(-122, 122, y-56, 9, 0xf4f4f4)
+	box(-122, 122, y-45, 6, 0xf5c518)
+	// l'avant : le pare-chocs, le phare
+	box(108, 128, y-34, 10, 0xc9ced4)
+	circle(dst, X(117), y-64, 6, rgb(0xffe066))
+	// l'échelle sur le toit (une poutre en treillis)
+	box(-128, 84, y-132, 5, 0xd0d4da)
+	box(-128, 84, y-120, 5, 0xd0d4da)
+	for d := -124.0; d < 80; d += 22 {
+		line(dst, X(d), y-118, X(d+11), y-130, 2.5, rgb(0xa8aeb6))
+		line(dst, X(d+11), y-130, X(d+22), y-118, 2.5, rgb(0xa8aeb6))
+	}
+	box(-6, 6, y-120, 8, 0x7a7f87) // son support
+	// les gyrophares
+	on := math.Mod(t*3, 1) < 0.5
+	c1, c2 := uint32(0x2b6cff), uint32(0xd9342b)
+	if on {
+		c1, c2 = c2, c1
+	}
+	roundRect(dst, X(70)-12, y-116, 24, 12, 5, rgb(c1))
+	roundRect(dst, X(-100)-10, y-124, 20, 10, 4, rgb(c2))
+	// la lance à eau, sur la tourelle de l'arrière
+	nx, ny := X(-64), y-150
+	circle(dst, X(-58), y-118, 9, rgb(0x5d6166))
+	line(dst, X(-58), y-118, nx, ny, 9, rgb(0x5d6166))
+	circle(dst, nx, ny, 6, rgb(0x9aa0a8))
+	if spray { // le jet, qui monte vers le lieu en feu, et ses gouttes
+		for j := 0; j < 22; j++ {
+			f := math.Mod(t*1.6+float64(j)/22, 1)
+			wx := nx + fx*(-30*f) + math.Sin(t*3)*20*f
+			wy := ny - f*300 + f*f*60
+			circle(dst, wx, wy, 5+f*7, rgba(0x6fb7e6, 0.85-0.55*f))
+		}
+		for j := 0; j < 8; j++ {
+			f := math.Mod(t*1.3+float64(j)*0.37, 1)
+			a := float64(j) * 0.8
+			circle(dst, nx-fx*24+math.Cos(a)*50*f, ny-240-math.Sin(a)*30*f+f*40, 3, rgba(0xbfe3f5, 0.9-0.8*f))
+		}
+	}
+	// les roues, dans leurs passages
+	for _, wx := range []float64{-72, 76} {
+		circle(dst, X(wx), y-14, 27, rgb(0x5a1a14))
+		circle(dst, X(wx), y-12, 22, rgb(0x2b2b2b))
+		circle(dst, X(wx), y-12, 11, rgb(0xc9ced4))
+		circle(dst, X(wx), y-12, 4, rgb(0x5d6166))
 	}
 }
 
@@ -205,14 +327,10 @@ func (g *game) fireDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 	n := g.sim.TrucksReady()
 	if n > 0 && el > 8 {
 		for i := 0; i < n; i++ {
-			x := p.Gate.X - float64(n-1)*130 + float64(i)*260
+			x := p.Gate.X - float64(n-1)*145 + float64(i)*290
 			y := sim.RoadY + 130
 			ds = append(ds, drawable{x: x, y: y + 20, fn: func() {
-				drawFireTruckSide(dst, x, y, 1, t)
-				for j := 0; j < 6; j++ { // l'eau
-					f := math.Mod(t*1.4+float64(j)/6, 1)
-					circle(dst, x+20+f*20, y-110-f*260, 6+f*6, rgba(0x6fb7e6, 0.8-0.6*f))
-				}
+				drawFireTruckSide(dst, x, y, 1, t, true) // (il arrose, avec sa lance)
 			}})
 		}
 	}
