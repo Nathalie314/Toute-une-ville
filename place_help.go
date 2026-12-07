@@ -168,8 +168,8 @@ func placeHelp(id string) []string {
 		}
 	case "patisserie":
 		return []string{
-			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des éclairs au café, des tartes au citron meringuées et des fraisiers.",
-			"Elle reçoit les pommes, les cerises, les fraises, la farine de blé, le lait et les œufs de la ferme, le beurre de la crèmerie, le riz, la vanille, le chocolat et le café de la ferme exotique.",
+			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des tartes au citron meringuées, des donuts, des éclairs au café, des fraisiers et des cannelés (ses machines vont du dessert qui a le moins d'ingrédients à celui qui en a le plus).",
+			"Elle reçoit les pommes, les cerises, les fraises, la farine de blé, le lait et les œufs de la ferme, le beurre de la crèmerie, le riz, la vanille, le chocolat, le café et le sucre de la ferme exotique, et le rhum du domaine.",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 		}
@@ -177,10 +177,10 @@ func placeHelp(id string) []string {
 		return []string{
 			"Le commissariat protège la ville des voleurs. Il est offert avec le supermarché, mais rien n'y fonctionne sans le commissaire : il coûte 10 points d'université (sa case est dans son bureau).",
 			"La première voiture de police est offerte avec le commissaire ; les suivantes s'achètent au parking (la 2e coûte le prix du 4e lieu de la carte, la 3e celui du 8e, la 4e celui du 12e…). Une nouvelle voiture arrive tous les quatre lieux de la rangée du haut.",
-			"Chaque voiture a besoin de son lieutenant, formé avec des points du collège sur la case sous la voiture (10, puis 50, puis 250…). Un lieutenant sans patrouille erre sur le parking en sifflotant.",
+			"Chaque voiture a besoin de son lieutenant, formé avec des points du collège sur la case sous la voiture (10, puis 50, puis 250…).",
 			"La case « Patrouilles » du parking (ou un clic sur le parking) ouvre le menu des voitures : une voiture qui patrouille dans un lieu le protège, les voleurs n'y viennent plus. On l'y voit passer de temps en temps.",
 			"Des mécaniciens (points du primaire : 100 fois les points de son lieutenant) permettent à une voiture de protéger un deuxième lieu.",
-			"Commandes du commissariat, selon les rangs : à la boulangerie (brioche du commissaire, pains au chocolat des capitaines, croissants des lieutenants, baguettes des voleurs en garde à vue), à la pâtisserie (fraisier, tartes au citron meringuées, éclairs au café), à la ferme exotique (un café moulu par policier) et à la crêperie (deux crêpes nature par policier, une par voleur en garde à vue). Livrée : les policiers coûtent 2 fois moins de points d'école ; ratée : 2 fois plus.",
+			"Commandes du commissariat, selon les rangs : à la boulangerie (brioche du commissaire, pains au chocolat des capitaines, croissants des lieutenants, baguettes des voleurs en garde à vue), à la pâtisserie (fraisier, tartes au citron meringuées, donuts), à la ferme exotique (un café moulu par policier) et à la crêperie (deux crêpes nature par policier, une par voleur en garde à vue). Livrée : les policiers coûtent 2 fois moins de points d'école ; ratée : 2 fois plus.",
 			"À gauche du bâtiment, les bureaux des capitaines : chacun coûte le prix d'un lieu de la carte (le 3e, puis le 6e, le 7e, le 10e…). Le capitaine se forme sur la case de son bureau, avec des points du lycée (50, puis 100, 200, 400… : deux fois plus à chaque bureau).",
 			"La case « Vidéosurveillance » du hall ouvre le menu des capitaines : chacun surveille un lieu. Quand des voleurs y attaquent, il a une chance de les repérer (1 %, puis +1 % tous les 10 points du primaire placés dans son bureau) : ils volent quand même, mais sont arrêtés en partant.",
 			"Les voleurs arrêtés vont en garde à vue (à droite du bâtiment ; un par cellule, 10 cellules au plus) pendant 30 minutes de jeu : pendant ce temps, ils n'attaquent plus. Sans cellule libre, ils restent libres. Un par un, chacun passe dans le bureau du commissaire pour son interrogatoire (environ 2 minutes, aller et retour compris), puis revient dans sa cellule.",

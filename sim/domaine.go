@@ -27,7 +27,7 @@ const domainePrice = 32000000 // (remplacé par la courbe des prix : PlacePrice(
 // Géométrie du domaine.
 const (
 	DomW        = 4900.0
-	DomTop      = -730.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum ; -430 avant)
+	DomTop      = -900.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum, puis de 170 pour le quai de la pâtisserie)
 	DomFieldY   = -170.0 // haut des champs (300 de haut)
 	DomStoreY   = 250.0  // stockage du raisin, jus de raisin
 	DomHopY     = 190.0  // haut du champ de houblon (plus bas que la vigne)
@@ -41,7 +41,7 @@ const (
 	DomPalX     = 4210.0 // les palettes de la réserve
 	DomRoadX    = 4520.0 // la route des camions (verticale)
 	DomRoadW    = 160.0
-	DomDockY0   = -600.0 // les quais (supermarché, crêperie, zoo), au nord de la réserve (7/12 : -300 avant)
+	DomDockY0   = -600.0 // les quais (pâtisserie au-dessus, puis supermarché, crêperie, zoo), au nord de la réserve (7/12 : -300 avant)
 	DomDockStep = 170.0  // (des quais hauts : on lit « QUAI DU CAMION → … » au-dessus du quai)
 )
 
@@ -128,10 +128,11 @@ func newDomaine(g *Game) *Place {
 	colMachine("alcool_poire", "Alambic : alcool de poire", AlcoolPoire, []Item{Poire}, 2, 7)
 	colMachine("cidre", "Cidrerie", Cidre, []Item{JusPomme}, 3, 6)
 	colMachine("jus_pomme", "Pressoir à pommes", JusPomme, []Item{Pomme}, 4, 3)
-	// --- le rhum (7/12, demande) : en haut de la distillerie, au-dessus du whisky : le pressoir à
-	// canne (sirop), puis l'alambic à rhum, en face de la palette de canne (en haut de la réserve)
-	colMachine("pressoir_canne", "Pressoir à canne", SiropCanne, []Item{Canne}, -2, 3)
-	colMachine("rhum", "Alambic à rhum", Rhum, []Item{SiropCanne}, -1, 9)
+	// --- le rhum (7/12, demande) : en haut de la distillerie, au-dessus du whisky : l'alambic à rhum,
+	// puis le pressoir à canne (sirop), en face de la palette de canne (en haut de la réserve ; 7/12,
+	// demande : les deux places échangées)
+	colMachine("rhum", "Alambic à rhum", Rhum, []Item{SiropCanne}, -2, 9)
+	colMachine("pressoir_canne", "Pressoir à canne", SiropCanne, []Item{Canne}, -1, 3)
 	// --- la réserve (palettes, contre la route des camions), chacune s'achète
 	for _, pl := range []struct {
 		it  Item
@@ -181,12 +182,16 @@ func newDomaine(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// --- les quais, au nord de la réserve, contre la route verticale (la crêperie
 	// et le zoo n'existent pas encore : leurs quais restent invisibles)
-	for i, to := range []string{"super", "creperie", "zoo"} {
+	// (7/12 : le quai de la pâtisserie, pour le rhum des cannelés, au-dessus des autres)
+	for i, to := range []string{"super", "creperie", "zoo", "patisserie"} {
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to
 		}
 		y := DomDockY0 + float64(i)*DomDockStep
+		if to == "patisserie" {
+			y = DomDockY0 - DomDockStep
+		}
 		q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to}
 		q.Body = Rect{DomRoadX - 230, y, 210, 56}
 		q.Zone = Rect{DomPalX - 10, y - 72, 270, 154} // (le texte au-dessus, le quai dessous)

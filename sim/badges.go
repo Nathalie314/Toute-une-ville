@@ -545,7 +545,8 @@ func init() {
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),
-		madeBadge("patisserie_fraisier", "patisserie", "Cerise sur le gâteau", "Faire un fraisier.", Fraisier, 1, IconCake))
+		madeBadge("patisserie_fraisier", "patisserie", "Cerise sur le gâteau", "Faire un fraisier.", Fraisier, 1, IconCake),
+		madeBadge("patisserie_donuts", "patisserie", "La pause des policiers", "Faire 100 donuts.", Donut, 100, IconCake))
 	// l'huilerie
 	B(placeBadges("huilerie", "huilerie", "Tout baigne", "Toutes les huiles", "Huiliers au complet", "", 0, IconFruit)...)
 	B(madeBadge("huilerie_olive", "huilerie", "Huile vierge", "Faire 100 bouteilles d'huile d'olive.", HuileOlive, 100, IconFruit),

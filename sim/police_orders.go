@@ -8,7 +8,8 @@ import "math"
 // Le commissariat (dès qu'il a son commissaire) :
 //   boulangerie : brioche (commissaire), pain au chocolat (capitaines), croissant (lieutenants),
 //                 baguette (voleurs en garde à vue : leur sandwich)
-//   pâtisserie  : fraisier (commissaire), tarte au citron meringuée (capitaines), éclair au café (lieutenants)
+//   pâtisserie  : fraisier (commissaire), tarte au citron meringuée (capitaines), donuts (lieutenants ;
+//                 7/12 : des éclairs au café avant)
 //   ferme exotique : un café moulu par policier (la machine à café du commissariat)
 //   pizzeria    : une pizza par personne : magret-figues-noix (commissaire), jambon-fromage
 //                 (capitaines), 3 fromages (lieutenants), crème-saumon (voleurs en garde à vue)
@@ -96,7 +97,7 @@ func (g *Game) policeOrder(at string) *Order {
 	case "boulangerie":
 		return g.crewOrder(whoPolice, at, [][2]int{{int(Brioche), c}, {int(PainChoco), k}, {int(Croissant), l}, {int(Pain), g.InCustody()}})
 	case "patisserie":
-		return g.crewOrder(whoPolice, at, [][2]int{{int(Fraisier), c}, {int(TarteCitron), k}, {int(Eclair), l}})
+		return g.crewOrder(whoPolice, at, [][2]int{{int(Fraisier), c}, {int(TarteCitron), k}, {int(Donut), l}})
 	case "exotique":
 		return g.crewOrder(whoPolice, at, [][2]int{{int(CafeMoulu), c + k + l}})
 	case "creperie": // deux crêpes par policier, une par voleur en garde à vue

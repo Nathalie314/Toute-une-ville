@@ -80,6 +80,9 @@ var extension = map[string]float64{
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	"exotique": 1390000.0 / 1215000,
 	"domaine":  1311000.0 / 851000,
+	// le donut et le cannelé (7/12) : 145 000 de plus, et l'éclair (40 000 → 62 000) et le fraisier
+	// (60 000 → 70 000) montent en passant après le donut ; les autres prix ne bougent pas
+	"patisserie": 381000.0 / 204000,
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).

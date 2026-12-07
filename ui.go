@@ -2054,7 +2054,7 @@ func placeDesc(id string) string {
 	case "pizzeria":
 		txt = "La pizzeria est un restaurant : des pizzas (crème-saumon, poulet-ananas, 3 fromages, œuf-olives, jambon-fromage, magret-figues-noix) et les desserts de la pâtisserie. Comme à la crêperie, des serveurs s'occupent des tables et des commis aident les chefs en cuisine ; les pizzas cuisent dans un grand four à bois, et des scooters livrent les commandes passées par téléphone. Elle n'est ouverte que quand tu joues."
 	case "patisserie":
-		txt = "La pâtisserie : tartes aux pommes, riz au lait, clafoutis, gâteaux au chocolat, éclairs au café, tartes au citron meringuées et fraisiers. Chaque recette demande au moins 3 ingrédients, qui viennent de ta ferme, de la crèmerie et de la ferme exotique. Rien n'est offert : même la première machine s'achète."
+		txt = "La pâtisserie : tartes aux pommes, riz au lait, clafoutis, gâteaux au chocolat, tartes au citron meringuées, donuts, éclairs au café, fraisiers et cannelés. Chaque recette demande au moins 3 ingrédients, qui viennent de ta ferme, de la crèmerie, de la ferme exotique et du domaine. Rien n'est offert : même la première machine s'achète."
 	case "domaine":
 		txt = "Le domaine : la vigne, le houblon et une distillerie. Le raisin et les jus partent en camion au supermarché ; on vend sur place les vins, la bière, le cidre et les alcools (avec les pommes, poires, pommes de terre et le blé de ta ferme). Chaque espace a ses ouvriers. L'alcool est dangereux pour la santé : à consommer avec modération."
 	case "huilerie":

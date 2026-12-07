@@ -23,7 +23,7 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// la cuisine : carrelage blanc et gris
 	kx, ky := sim.CrepBX0, sim.CrepKY0
-	kw, kh := sim.CrepBX1-sim.CrepBX0, sim.CrepWallY-sim.CrepKY0
+	kw, kh := p.RestoBX1()-sim.CrepBX0, sim.CrepWallY-sim.CrepKY0
 	rect(dst, kx, ky, kw, kh, rgb(0xeef0f2))
 	for y := ky; y < ky+kh; y += 80 {
 		for x := kx; x < kx+kw; x += 80 {
@@ -64,10 +64,10 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// portes : paillassons
 	roundRect(dst, sim.CrepDoorX-80, sim.CrepBotY-6, 160, 40, 10, rgb(0x6e4322)) // entrée
-	roundRect(dst, sim.CrepBX1-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322))  // terrasse
+	roundRect(dst, p.RestoBX1()-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322)) // terrasse
 	// devant : le trottoir (on y attend une table) et l'allée jusqu'au passage piéton
-	rect(dst, sim.CrepBX0-30, sim.CrepBotY+26, sim.CrepTerX1-sim.CrepBX0+60, sim.RoadY-sim.CrepBotY-26, rgb(0xd5cfc4))
-	for x := sim.CrepBX0 - 30.0; x < sim.CrepTerX1+30; x += 90 {
+	rect(dst, sim.CrepBX0-30, sim.CrepBotY+26, p.RestoTerX1()-sim.CrepBX0+60, sim.RoadY-sim.CrepBotY-26, rgb(0xd5cfc4))
+	for x := sim.CrepBX0 - 30.0; x < p.RestoTerX1()+30; x += 90 {
 		line(dst, x, sim.CrepBotY+26, x, sim.RoadY, 1.2, rgba(0x9a948a, 0.5))
 	}
 	// l'enseigne au-dessus de la porte
@@ -78,7 +78,7 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	say(dst, enseigne, sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, rgb(0xffffff))
 	// la terrasse : un plancher de bois, une barrière basse (ouverte en bas à gauche)
-	tx0, tx1 := sim.CrepTerX0-120, sim.CrepTerX1
+	tx0, tx1 := p.RestoTerX0()-120, p.RestoTerX1()
 	if p.TerraceOpen() {
 		rect(dst, tx0, 300, tx1-tx0, sim.CrepBotY-280, rgb(0xb7895a))
 		for y := 300.0; y < sim.CrepBotY+20; y += 40 {

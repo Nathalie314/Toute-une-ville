@@ -89,20 +89,32 @@ var cremerieSpec = workshopSpec{
 // demande au moins 3 ingrédients, venus de ma ferme (pommes, farine, cerises,
 // œufs, lait, fraises), de la crèmerie (beurre) et de la ferme exotique (riz,
 // vanille, chocolat, café moulu). Rien n'est offert : même la tarte s'achète.
+// Les prix de l'éclair et du fraisier (7/12 : ils passent après le donut ; avant 40 000 et 60 000).
+const (
+	patEclair   = 62000.0
+	patFraisier = 70000.0
+)
+
 var patisserieSpec = workshopSpec{
 	id: "patisserie", name: "La pâtisserie", price: 64000000, seed: 83,
-	inputs: []Item{Pomme, Beurre, Farine, Riz, Lait, Vanille, Cerise, Oeuf, Chocolat, CafeMoulu, Citron, Fraise},
+	inputs: []Item{Pomme, Beurre, Farine, Riz, Lait, Vanille, Cerise, Oeuf, Chocolat, CafeMoulu, Citron, Fraise, SucrePoudre, Rhum},
+	// (7/12, demande : les machines dans l'ordre du nombre d'ingrédients, du moins au plus ; le donut
+	// et le cannelé arrivent, l'éclair et le fraisier passent après : leurs prix montent, ce qui était
+	// payé reste payé : migratePatisserie)
 	recipes: []recipe{
 		{"tarte_pommes", "Tartes aux pommes", TartePommes, []Item{Pomme, Beurre, Farine}, 5, 5000, "Pommes, beurre et farine.", "cremerie:beurre,ferme:pommier"},
 		{"riz_lait", "Riz au lait", RizLait, []Item{Riz, Lait, Vanille}, 5, 9000, "Riz, lait et vanille.", "exotique:riz,exotique:vanille"},
 		{"clafoutis", "Clafoutis aux cerises", Clafoutis, []Item{Cerise, Farine, Oeuf, Lait}, 6, 15000, "Cerises, farine, œufs et lait.", "ferme:cerisier"},
 		{"gateau", "Gâteaux au chocolat", Gateau, []Item{Chocolat, Beurre, Farine, Oeuf}, 6, 25000, "Chocolat, beurre, farine et œufs.", "exotique:chocolaterie,cremerie:beurre"},
-		{"eclair", "Éclairs au café", Eclair, []Item{Farine, Oeuf, Lait, Beurre, CafeMoulu}, 7, 40000, "Farine, œufs, lait, beurre et café moulu.", "exotique:moulin_cafe,cremerie:beurre"},
 		{"tarte_citron", "Tartes au citron meringuées", TarteCitron, []Item{Oeuf, Citron, Farine, Beurre}, 7, 50000, "Œufs, citrons, farine et beurre.", "exotique:citronnier,cremerie:beurre"},
-		{"fraisier", "Fraisiers", Fraisier, []Item{Farine, Oeuf, Lait, Beurre, Fraise}, 7, 60000, "Farine, œufs, lait, beurre et fraises.", "ferme:fraisier,cremerie:beurre"},
+		{"donut", "Donuts", Donut, []Item{Lait, SucrePoudre, Oeuf, Farine}, 6, 55000, "Lait, sucre, œufs et farine.", "exotique:moulin_sucre"},
+		{"eclair", "Éclairs au café", Eclair, []Item{Farine, Oeuf, Lait, Beurre, CafeMoulu}, 7, patEclair, "Farine, œufs, lait, beurre et café moulu.", "exotique:moulin_cafe,cremerie:beurre"},
+		{"fraisier", "Fraisiers", Fraisier, []Item{Farine, Oeuf, Lait, Beurre, Fraise}, 7, patFraisier, "Farine, œufs, lait, beurre et fraises.", "ferme:fraisier,cremerie:beurre"},
+		{"canele", "Cannelés", Canele, []Item{Lait, Farine, Rhum, SucrePoudre, Beurre, Oeuf, Vanille}, 8, 90000, "Lait, farine, rhum, sucre, beurre, œufs et vanille.", "domaine:rhum,exotique:moulin_sucre,exotique:vanille,cremerie:beurre"},
 	},
-	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000}, upBase: 12000, // (un par machine)
+	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000, 4000000, 9000000}, upBase: 12000, // (un par machine)
 	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, gap: 260,
+	perRow: 5, shelfStep: 280, // (9 machines : deux rangées de 5 et 4 ; vitrines écartées, un lieu aéré)
 	docks: []string{"super", "pizzeria"}, // (les desserts de la pizzeria : 1 gâteau = 8 parts)
 }
 
@@ -365,7 +377,7 @@ func needsText(needs string) string {
 		"boucherie:saucisse": "les saucisses (boucherie)", "boucherie:hache": "le steak haché (boucherie)", "boucherie:magret": "les magrets (boucherie)",
 		"ferme:chou": "la salade (ma ferme)", "ferme:poireau": "les poireaux (ma ferme)", "port:thon": "le thon (port)",
 		"exotique:bananier": "les bananes (ferme exotique)", "exotique:cannelle": "la cannelle (ferme exotique)",
-		"cremerie:fromage_brebis": "le fromage de brebis (crèmerie)", "glacier:glace_vanille": "la glace à la vanille (glacier)", "domaine:whisky": "le whisky (domaine)"}
+		"cremerie:fromage_brebis": "le fromage de brebis (crèmerie)", "glacier:glace_vanille": "la glace à la vanille (glacier)", "domaine:whisky": "le whisky (domaine)", "domaine:rhum": "le rhum (domaine)"}
 	var parts []string
 	for _, n := range strings.Split(needs, ",") {
 		t := txt[n]

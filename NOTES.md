@@ -2179,3 +2179,69 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   couleur, et une bande de la même couleur à gauche (points_icons.go). Les cartes sont rangées par sorte, dans cet
   ordre, partout (PointKinds : tri stable). Au salon (ses choix) : une colonne par zone, son nom au-dessus dans la
   couleur de son enseigne, le nom de la zone sur chaque carte aussi dans cette couleur. À essayer avec ses testeurs.
+
+## Lot du 7 décembre (fin) : salles de pause, un peu de vie, camions de pompiers
+
+- Demande : « apporter un peu de vie » au commissariat, à la caserne et à la prison. Ses choix : bâtiments allongés
+  (une pièce au bout, rien de décalé à l'intérieur), salle de pause offerte, camions de pompiers redessinés d'après
+  ses images (dessus et côté).
+- Salles de pause : PolPause (au bout du couloir, après la garde à vue ; polCX ne dépend plus de la largeur du
+  bâtiment), CasPause (à droite du garage, porte sur l'allée des pompiers CasLaneY), PrisPause (6e pièce de la
+  rangée du bas, PrisPauseRoom ; l'écart minimal entre les pièces passe à 100 : le bâtiment s'élargit, les cours
+  aussi). Mobilier : comptoir (machine à café qui fume, évier, micro-ondes, tasses), frigo, deux tables rondes et
+  leurs chaises, plante, canapé (life_draw.go : breakFloor, breakFurniture, breakSeats).
+- La vie (life_draw.go) : tout est du dessin, rien n'est sauvegardé ni simulé. Chacun a une journée type qui se
+  répète (lifePlan.at(t)) : à son poste (il sifflote, ou travaille à son bureau), bavarder avec son voisin (bulle aux
+  trois points ; deux voisins ont la même journée), laver son véhicule (éponge, bulles, seau), un café (assis dans la
+  salle de pause, ou debout au distributeur des parkings).
+  - commissariat : les capitaines (une pause café de temps en temps, la vidéosurveillance continue) ; les
+    lieutenants sans patrouille (leur errance de sim.Cop n'est plus dessinée) : voiture, voisin, distributeur ;
+  - caserne : les pompiers dont le camion est au garage ;
+  - prison : les surveillants (voisins du même quartier), la psy et l'assistant social quand personne ne va chez
+    eux, les chauffeurs des fourgons garés (nouveaux, driverLook) : fourgon, voisin, distributeur.
+- Camions de pompiers : dessus (cabine aux vitres bleues, gyrophares, tourelle et grande échelle, bandes jaunes,
+  lance à l'arrière) ; côté (cabine arrondie, coffre à volets, bandes blanche et jaune, échelle en treillis,
+  gyrophares, roues dans leurs passages, lance à eau qui arrose le lieu en feu). Espacés de 290 devant un incendie.
+- Aide des trois lieux et en.txt : la salle de pause ; le lieutenant sans patrouille ne « erre » plus.
+- Suite (sa question : « et le commissaire, le commandant et le directeur ? ») : eux aussi prennent un café de temps
+  en temps (chiefLife, commanderLife, wardenLife ; leur fauteuil reste vide pendant ce temps). Le commissaire jamais
+  pendant un interrogatoire, le commandant jamais pendant un incendie. Le commandant passe par le hall puis le long
+  du mur gauche du garage (les camions sont au milieu) ; le directeur descend entre la psy et l'assistant social.
+- Elle : « L'aide n'a pas besoin de le mentionner. C'est juste une jolie animation. » : les phrases de l'aide sur la
+  salle de pause et sur le lieutenant sans patrouille sont retirées (aide des lieux, tutoriel du commissariat, en.txt).
+
+## Lot du 7 décembre (suite) : donuts et cannelés à la pâtisserie
+
+- Demande : donut (lait, sucre, œufs, farine) et cannelé (lait, farine, rhum, sucre, beurre, œufs, vanille) ; « de
+  celle qui a le moins d'ingrédients à celle qui en a le plus au niveau de l'ordre de déblocage des machines » ; les
+  donuts dans la commande du commissariat.
+- Nouvel ordre des machines : tarte aux pommes, riz au lait (3) ; clafoutis, gâteau au chocolat, tarte au citron,
+  donut (4) ; éclair, fraisier (5) ; cannelé (7). Deux rangées de 5 et 4 (perRow 5), vitrines écartées (shelfStep 280).
+- Prix (règle des paliers, aucun ne baisse) : donut 55 000, cannelé 90 000 (de base) ; l'éclair (40 000 → 62 000) et le
+  fraisier (60 000 → 70 000) montent en passant après le donut : migratePatisserie garde payé ce qui l'était à
+  l'ancien prix. extension["patisserie"] = 381 000 / 204 000 (coefficient inchangé). Deux pâtissiers de plus (4 M, 9 M).
+- Produits Donut (1 850) et Canele (2 600 : le rhum coûte cher), ajoutés en fin de liste (sauvegardes). Au
+  supermarché, PatisserieSold suit l'ordre des machines (deux rayons de plus).
+- Elle : « La pizzeria propose tous les desserts de la pâtisserie » : PizzaDesserts = PatisserieSold (neuf frigos,
+  leur contenu est gardé). Elle préfère les lieux aérés : les frigos gardent leur taille (160, tous les 190) et la
+  salle de la pizzeria s'élargit de PizzaDX = 400 (Creperie.DX ; RestoBX1/RestoTerX0/RestoTerX1 remplacent les
+  constantes, les chemins des portes de la terrasse deviennent des méthodes du lieu) : mur de droite, terrasse et
+  ses tables, four, compost décalés. La crêperie ne change pas.
+- Le sucre en poudre arrive par le bateau de la ferme exotique (quai existant) ; le rhum par un nouveau quai du
+  domaine, au-dessus des trois autres (DomTop -900).
+- Commissariat : les lieutenants veulent des donuts (des éclairs au café avant). Badge « La pause des policiers »
+  (100 donuts). Aide, en.txt, README FR/EN.
+
+## Lot du 7 décembre (suite) : le fourgon vient chercher le voleur au commissariat
+
+- Elle : le voleur interrogé « retourne dans sa cellule et disparaît soudain » ; « Le camion pénitentiaire arrive. Un
+  garde va chercher le prisonnier, l'escorte jusqu'au camion et le camion repart. Là, c'est un peu abrupt. »
+- Van.From (sauvegardé : VanSave.Depuis, omitempty ; une vieille sauvegarde n'a pas d'escorte) : la cellule de garde à
+  vue du voleur (takeCustody la rend). Le voyage du fourgon (PrisVanTrip, 2 min) ne change pas : après ses 12 s de
+  départ de la prison (EscortDepart), il arrive devant le commissariat (7 s, EscortVan : sur la route, devant la porte),
+  un surveillant (guardLook) descend, marche jusqu'à la cellule (EscortPath : allée, porte, hall à droite de l'accueil,
+  couloir), ouvre (3 s), revient devant le voleur, ils montent, le fourgon repart vers la droite (EscortTimes).
+- La cellule reste prise tant que le voleur n'en est pas sorti (escortHolds, dans freeCell). Tout le reste est du
+  dessin (escortDrawables, police_draw.go), déduit du temps écoulé.
+- Domaine (ses demandes) : l'alambic à rhum et le pressoir à canne échangent leurs places (le pressoir en face de la
+  palette de canne, l'alambic au-dessus) ; la dalle grise des réserves de jus s'étend à gauche sous la réserve de sirop.

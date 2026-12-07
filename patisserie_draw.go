@@ -68,6 +68,29 @@ func drawItemPatisserie(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		}
 		circle(dst, x, y-r*0.7, r*0.18, rgb(0xe8333f))
 		line(dst, x, y-r*0.85, x+r*0.12, y-r*0.98, r*0.06, rgb(0x3f9b35))
+	case sim.Donut:
+		// un donut vu de dessus : la pâte dorée, le glaçage rose, des vermicelles, le trou au milieu
+		circle(dst, x, y, r*0.9, rgb(0xd9a056))
+		circle(dst, x, y-r*0.04, r*0.78, rgb(0xf27aa8))
+		cols := []uint32{0xffffff, 0x7ad3f0, 0xf5e04a, 0x8be07a}
+		for k := 0; k < 10; k++ {
+			a := float64(k) * 0.63
+			d := r * (0.45 + 0.17*float64(k%2))
+			cx, cy := x+d*math.Cos(a), y-r*0.04+d*math.Sin(a)
+			line(dst, cx-r*0.07*math.Sin(a+1), cy-r*0.07*math.Cos(a+1), cx+r*0.07*math.Sin(a+1), cy+r*0.07*math.Cos(a+1), r*0.06, rgb(cols[k%4]))
+		}
+		circle(dst, x, y, r*0.28, rgb(0xc98a3d))
+		circle(dst, x, y, r*0.22, rgb(0xfff4e6))
+	case sim.Canele:
+		// un cannelé : petit, haut, cannelé (des côtes), la croûte caramélisée presque noire au sommet
+		polygon(dst, []V{{X: x - r*0.7, Y: y + r*0.7}, {X: x + r*0.7, Y: y + r*0.7}, {X: x + r*0.55, Y: y - r*0.45}, {X: x - r*0.55, Y: y - r*0.45}}, rgb(0x8a4a1c))
+		for k := 0; k < 5; k++ {
+			fx := -0.48 + float64(k)*0.24
+			line(dst, x+r*fx*1.25, y+r*0.68, x+r*fx, y-r*0.42, r*0.07, rgb(0xb5652a))
+		}
+		ellipse(dst, x, y-r*0.45, r*0.55, r*0.18, rgb(0x4a230c))
+		ellipse(dst, x, y-r*0.47, r*0.3, r*0.09, rgb(0x2e1506))
+		ellipse(dst, x, y+r*0.7, r*0.7, r*0.12, rgb(0x6e3812))
 	default:
 		return false
 	}

@@ -96,11 +96,16 @@ func (g *game) policeGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// les couloirs, entre les deux rangées (ils partent des portes de côté du hall)
 	cy := sim.PolCorridorY()
-	for _, r := range []sim.Rect{{X: wing.X - 10, Y: cy, W: wing.W + sim.PolGap + 10, H: sim.PolCorH}, {X: hall.X + hall.W, Y: cy, W: cells.W + sim.PolGap + 10, H: sim.PolCorH}} {
+	for _, r := range []sim.Rect{{X: wing.X - 10, Y: cy, W: wing.W + sim.PolGap + 10, H: sim.PolCorH}, {X: hall.X + hall.W, Y: cy, W: sim.PolPause().X - hall.X - hall.W + 10, H: sim.PolCorH}} { // (jusqu'à la salle de pause)
 		rect(dst, r.X, r.Y+20, r.W, r.H-40, rgb(0xd9d6ce))
 		for x := r.X; x < r.X+r.W; x += 80 {
 			rect(dst, x, r.Y+r.H/2-2, 40, 4, rgba(0xb8b4aa, 0.8))
 		}
+	}
+	breakFloor(dst, sim.PolPause()) // la salle de pause (7/12, offerte)
+	if g.sim.HasChief() {           // le distributeur du parking, pour les lieutenants
+		m := polMachine()
+		vendingMachine(dst, m.X, m.Y, g.t)
 	}
 	for n := 1; n <= sim.PolOffices(); n++ { // les bureaux : moquette (grisée tant qu'ils ne sont pas construits)
 		r := sim.PolCapOffice(n)
@@ -159,12 +164,19 @@ func captainLook(n int) look {
 func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []drawable {
 	t := g.t
 	off, hall := sim.PolOffice(), sim.PolHall()
+	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
+	breakFurniture(dst, sim.PolPause(), t, add)
+	caps, cops := g.policeLife(p)
+	chief := g.chiefLife()
+	if g.sim.HasChief() && chief.act != actHome { // (le commissaire en pause café)
+		add(chief.pos.X, chief.pos.Y, func() { drawLifer(dst, chief, chiefLook(), t, 90, false) })
+	}
 	// le bureau du commissaire, au fond de la pièce (sa case est à droite)
 	dx, dy := off.C().X-40, off.Y+120
 	ds = append(ds, drawable{x: dx, y: dy + 200, fn: func() {
 		o := officeDesk{kind: offCommissaire, cx: dx, top: dy, guests: 2, t: t}
 		o.w, o.h = officeSize(o.kind)
-		if g.sim.HasChief() {
+		if g.sim.HasChief() && chief.act == actHome {
 			lk := chiefLook()
 			o.sitter = &lk
 		}
@@ -217,12 +229,15 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 				}
 				o.screen = append(o.screen, c)
 			}
-			if g.sim.PolCaptain(n) {
+			if g.sim.PolCaptain(n) && caps[n].act == actHome {
 				lk := captainLook(n)
 				o.sitter = &lk
 			}
 			drawOffice(dst, o)
 		}})
+		if st, ok := caps[n]; ok && st.act != actHome { // (en pause café)
+			ds = append(ds, drawable{x: st.pos.X, y: st.pos.Y, fn: func() { drawLifer(dst, st, captainLook(n), t, n, false) }})
+		}
 		ds = append(ds, drawable{x: cx, y: cy - 5, fn: func() {
 			lbl := tr.F("Bureau n° {n}", "n", itoa(n))
 			if id := g.sim.PolCamera(n); id != "" && g.sim.PolCaptain(n) {
@@ -286,6 +301,7 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			rect(dst, r.X, by-4, r.W, 8, rgb(0x3a3f47))
 		}})
 	}
+	ds = g.escortDrawables(dst, ds)
 	// les voitures garées (achetées, pas en patrouille)
 	for k := 1; k <= sim.PolCars(); k++ {
 		if !g.sim.PolCarOwned(k) || g.sim.PolOnPatrol(k) {
@@ -295,20 +311,74 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		c := b.C()
 		ds = append(ds, drawable{x: c.X, y: c.Y + 90, fn: func() { drawPoliceCarTop(dst, c.X, c.Y, false, t) }})
 	}
-	// les lieutenants à pied : ils errent sur le parking en sifflotant
-	for i, c := range p.Pol.Cops {
+	// les lieutenants sans patrouille : ils sifflotent, bavardent, lavent leur voiture, prennent un café
+	for k, st := range cops {
+		k, st := k, st
+		lk := copLook(p.Pol.Cops[k-1].Look)
+		ds = append(ds, drawable{x: st.pos.X, y: st.pos.Y, fn: func() { drawLifer(dst, st, lk, t, k, true) }})
+	}
+	return ds
+}
+
+// polMachine : le distributeur de boissons chaudes, au bout du parking (à gauche).
+func polMachine() V { return V{X: sim.PolBay(1).X - sim.PolParkM + 75, Y: sim.PolParkY + 175} }
+
+// policeLife : où sont les capitaines (une pause café de temps en temps : la vidéosurveillance tourne
+// toute seule) et les lieutenants sans patrouille, et ce qu'ils font.
+func (g *game) policeLife(p *sim.Place) (caps, cops map[int]lifeState) {
+	caps, cops = map[int]lifeState{}, map[int]lifeState{}
+	pause := sim.PolPause()
+	seats, faces := breakSeats(pause)
+	corMid := sim.PolCorridorY() + sim.PolCorH/2
+	var cp []lifePlan
+	var cn []int
+	for n := 1; n <= sim.PolOffices(); n++ {
+		if !g.sim.PolOfficeOwned(n) || !g.sim.PolCaptain(n) {
+			continue
+		}
+		r := sim.PolCapOffice(n)
+		h := V{X: r.X + r.W - 50, Y: r.C().Y}
+		j := (n - 1) % len(seats)
+		cp = append(cp, lifePlan{home: h, homeFace: V{X: -1}, homeT: 200, seated: true, seatFace: faces[j], phase: float64(n) * 61,
+			toSeat: []V{{X: h.X, Y: corMid}, {X: pause.X + 70, Y: corMid}, seats[j]}})
+		cn = append(cn, n)
+	}
+	slot := lifeSlot(cp)
+	for i := range cp {
+		cp[i].walkSlot = slot
+		caps[cn[i]] = cp[i].at(g.t)
+	}
+	var lp []lifePlan
+	var ln []int
+	m := polMachine()
+	laneY := sim.PolParkY + 60 + 250 + 45
+	for k := 1; k <= sim.PolCars() && k <= len(p.Pol.Cops); k++ {
+		c := p.Pol.Cops[k-1]
 		if c == nil || c.InCar {
 			continue
 		}
-		c, i := c, i
-		ds = append(ds, drawable{x: c.Pos.X, y: c.Pos.Y, fn: func() {
-			drawPerson(dst, c.Pos, c.Face, c.WalkT, c.Moving, copLook(c.Look), nil)
-			if !c.Moving {
-				drawNotes(dst, c.Pos.X, c.Pos.Y, t+float64(i))
-			}
-		}})
+		b := sim.PolBay(k)
+		cc := b.C()
+		h := V{X: b.X - 70, Y: cc.Y + 30}
+		spot := V{X: m.X - 40 + 40*float64((k-1)%3), Y: m.Y + 70}
+		lp = append(lp, lifePlan{home: h, homeFace: V{Y: 1}, phase: float64((k-1)/2) * 53,
+			wash:     []V{{X: cc.X - 88, Y: cc.Y - 55}, {X: cc.X - 88, Y: cc.Y + 50}, {X: cc.X, Y: cc.Y + 128}},
+			washFace: []V{{X: 1}, {X: 1}, {Y: -1}},
+			toSeat:   []V{{X: h.X, Y: laneY}, {X: spot.X, Y: laneY}, spot}, seatFace: V{Y: -1}})
+		ln = append(ln, k)
 	}
-	return ds
+	for i := 0; i+1 < len(lp); i++ { // (deux voisins : 1 et 2, 3 et 4…)
+		if (ln[i]-1)/2 == (ln[i+1]-1)/2 {
+			pairUp(&lp[i], &lp[i+1], laneY, true)
+			i++
+		}
+	}
+	slot = lifeSlot(lp)
+	for i := range lp {
+		lp[i].walkSlot = slot
+		cops[ln[i]] = lp[i].at(g.t)
+	}
+	return
 }
 
 // drawPoliceCarTop : une voiture de police vue de dessus (garée, l'avant en haut ; down : vers le bas).
@@ -440,4 +510,96 @@ func speechBubble(dst *ebiten.Image, x, y float64, txt string, col uint32) {
 	roundRect(dst, x-w/2-2, y-20, w+4, 42, 14, rgba(0x000000, 0.25))
 	roundRect(dst, x-w/2, y-18, w, 38, 13, rgb(0xffffff))
 	say(dst, txt, x, y+1, 18, true, 0, rgb(col))
+}
+
+// chiefLife : le commissaire prend aussi son café, de temps en temps (jamais pendant un
+// interrogatoire : il reste à son bureau).
+func (g *game) chiefLife() lifeState {
+	off, hall := sim.PolOffice(), sim.PolHall()
+	h := V{X: off.C().X + 130, Y: off.Y + off.H - 50}
+	if !g.sim.HasChief() || g.sim.Interrogation() != nil {
+		return lifeState{pos: h, act: actHome}
+	}
+	seats, faces := breakSeats(sim.PolPause())
+	j := len(seats) - 1
+	corMid := sim.PolCorridorY() + sim.PolCorH/2
+	pl := lifePlan{home: h, homeFace: V{Y: 1}, homeT: 260, phase: 140, seated: true, seatFace: faces[j],
+		toSeat: []V{{X: off.C().X, Y: off.Y + off.H - 20}, {X: off.C().X, Y: hall.Y + 60}, {X: hall.X + hall.W - 30, Y: corMid},
+			{X: sim.PolPause().X + 70, Y: corMid}, seats[j]}}
+	pl.walkSlot = lifeSlot([]lifePlan{pl})
+	return pl.at(g.t)
+}
+
+// escortDrawables : le fourgon de la prison vient chercher un voleur interrogé (7/12) : il s'arrête
+// devant le commissariat, un surveillant va le chercher dans sa cellule, l'escorte jusqu'au fourgon,
+// qui repart. Tout se déduit du temps écoulé depuis le départ du fourgon (rien de sauvegardé en plus).
+func (g *game) escortDrawables(dst *ebiten.Image, ds []drawable) []drawable {
+	t := g.t
+	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
+	els, cells := g.sim.Escorts()
+	for i, el := range els {
+		n := cells[i]
+		arrive, atCell, out, inVan, gone := sim.EscortTimes(n)
+		if el < sim.EscortDepart || el >= gone {
+			continue
+		}
+		// le fourgon : il arrive par la gauche, s'arrête devant la porte, repart vers la droite
+		van := sim.EscortVan()
+		x := van.X
+		switch {
+		case el < arrive:
+			f := 1 - (el-sim.EscortDepart)/sim.EscortDrive
+			x -= 1800 * f * f
+		case el > inVan+1:
+			f := (el - inVan - 1) / sim.EscortDrive
+			x += 1800 * f * f
+		}
+		vy := van.Y
+		add(x, vy+20, func() { drawPrisonVanSide(dst, x, vy, 1) })
+		// le voleur : dans sa cellule jusqu'à ce que le surveillant ouvre
+		L := 0.0
+		ps := sim.EscortPath(n)
+		for k := 1; k < len(ps); k++ {
+			L += ps[k].Sub(ps[k-1]).Len()
+		}
+		rb := &sim.Robber{Pos: sim.CustodySpot(n), Face: V{Y: 1}, Look: 31 * n}
+		if el >= out {
+			d := math.Min(L, (el-out)*sim.EscortSpeed)
+			rb.Pos, rb.Face = sim.EscortAt(n, d)
+			rb.Moving, rb.WalkT = d < L, el*6
+		}
+		if el < inVan {
+			r := *rb
+			add(r.Pos.X, r.Pos.Y, func() { drawRobber(dst, &r, t) })
+		}
+		// le surveillant
+		if el < arrive || el >= inVan {
+			continue
+		}
+		var pos, face V
+		moving := true
+		lead := 70.0 // (il marche devant le voleur)
+		switch {
+		case el < arrive+1: // il descend du fourgon
+			pos, face = sim.EscortAt(n, L)
+			face, moving = V{Y: -1}, false
+		case el < atCell: // vers la cellule
+			d := math.Max(lead, L-(el-arrive-1)*sim.EscortSpeed)
+			pos, face = sim.EscortAt(n, d)
+			face = face.Mul(-1)
+		case el < out: // il ouvre la cellule
+			pos, _ = sim.EscortAt(n, lead)
+			face, moving = sim.CustodySpot(n).Sub(pos), false
+			if l := face.Len(); l > 0 {
+				face = face.Mul(1 / l)
+			}
+		default: // vers le fourgon, devant le voleur
+			d := math.Min(L, (el-out)*sim.EscortSpeed+lead)
+			pos, face = sim.EscortAt(n, d)
+			moving = d < L
+		}
+		lk := guardLook(70 + n)
+		add(pos.X, pos.Y, func() { drawPerson(dst, pos, face, el*6, moving, lk, nil) })
+	}
+	return ds
 }
