@@ -2139,3 +2139,30 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   l'ont jamais vue). La psy occupée et rien d'autre de libre, le détenu perdait son besoin le plus rare. Son choix :
   toujours +10 et la promenade dans la cour, mais le besoin n'est plus perdu : il le retente au tour suivant (askNeed).
   Aide et anglais mis à jour ; test TestPrisonPsyOccupee.
+
+## Lot du 7 décembre : ferme, murs, exotique, salon, rhum
+
+- Ferme : les points d'école primaire de vitesse sont séparés : « Champs » (pts_agro : maïs, blé, fleurs), « Serre »
+  (pts_serre, les maraîchers) et « Verger » (pts_verger, les arboriculteurs) ; speedOf0. Une partie d'avant : la serre
+  et le verger reçoivent autant de points que les champs (migr.agro3), ils ne perdent pas de vitesse.
+- Murs franchissables par le joueur (crêperie, pizzeria, salon, école) : Station.Wall (nom « Mur ») ; le joueur passe
+  au travers (moveFor / solidFor avec player) ; employés et clients passent toujours par les portes.
+- Ferme exotique (sa correction : seul le citron accélère) : citronnier 14 → 9. Les champs de canne, de vanille et de
+  cannelle gagnent deux rangées vers le haut (5 au lieu de 3 : canne 18 → 30 cases, vanille et cannelle 9 → 15) ; les
+  nouvelles cases viennent après les anciennes dans Slots, les sauvegardes gardent leurs plants.
+- Prison : les prisonniers étaient tous des femmes (lookFrom donne une femme sous 1013, et leurs numéros allaient de
+  600 à 800 environ) ; prisonerLook et guardLook alternent maintenant hommes et femmes.
+- Salon : 5 coiffeurs par zone au plus (SalStaffCap ; une sauvegarde qui en a plus est ramenée à 5 et l'argent des
+  coiffeurs en trop rendu : salClampStaff). Les points primaire (marche, gestes, robot, bacs, postes) sont séparés par
+  zone (clés pts_xxx_hommes…, une colonne par zone à l'école ; salSplitPts recopie les anciens points dans chaque
+  zone, migr.salpts). Avec le robot, un coiffeur qui allait nettoyer laisse tomber (plus du tout de ménage).
+- Le rhum (ses choix : la canne arrive en bateau de la ferme exotique ; le rhum a son étal au domaine, le sirop non) :
+  - produits SiropCanne (140) et Rhum (1 050), au rayon « Boissons » du supermarché (DrinksSold) ; rhum dans
+    DomaineSold (8 étals, espacés de 350 ; le compost poussé à droite) ;
+  - ferme exotique : « Réserve de canne » (à droite du champ de canne, visible avec le domaine, 175 000 avant
+    coefficient) que les ouvriers du sucre remplissent, son drone, et un quai du bateau vers le domaine ;
+  - domaine (demande : au-dessus des autres) : la palette de canne en haut de la réserve, le pressoir à canne et
+    l'alambic à rhum en haut de la distillerie (k = −2, −1) ; quais et réserves de jus remontés de 300 (DomTop −730) ;
+    réserve « sirop de canne » à gauche des jus ; deux ouvriers de plus pour la distillerie ; l'alambic peut brûler.
+  - prix : extension exotique et domaine (les anciens prix ne bougent pas, TestPaliers) ; badge « Rhum des îles ».
+  - capture : CAPRHUM=1 (sim/shots_rhum.go).

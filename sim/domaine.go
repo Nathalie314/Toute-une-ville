@@ -27,12 +27,12 @@ const domainePrice = 32000000 // (remplacé par la courbe des prix : PlacePrice(
 // Géométrie du domaine.
 const (
 	DomW        = 4900.0
-	DomTop      = -430.0 // on monte jusqu'aux champs
+	DomTop      = -730.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum ; -430 avant)
 	DomFieldY   = -170.0 // haut des champs (300 de haut)
 	DomStoreY   = 250.0  // stockage du raisin, jus de raisin
 	DomHopY     = 190.0  // haut du champ de houblon (plus bas que la vigne)
 	DomJusX     = 3660.0 // les réserves de jus, à gauche du quai du supermarché
-	DomJusY     = -300.0
+	DomJusY     = -600.0 // (7/12 : -300 avant)
 	DomPathY    = 520.0  // le chemin (60 de haut)
 	DomRowY     = 640.0  // les fabriques (vins, bière)
 	DomColX     = 3650.0 // la distillerie (colonne)
@@ -41,14 +41,14 @@ const (
 	DomPalX     = 4210.0 // les palettes de la réserve
 	DomRoadX    = 4520.0 // la route des camions (verticale)
 	DomRoadW    = 160.0
-	DomDockY0   = -300.0 // les quais (supermarché, crêperie, zoo), au nord de la réserve
+	DomDockY0   = -600.0 // les quais (supermarché, crêperie, zoo), au nord de la réserve (7/12 : -300 avant)
 	DomDockStep = 170.0  // (des quais hauts : on lit « QUAI DU CAMION → … » au-dessus du quai)
 )
 
 var domaineZones = []*ShopZone{
 	{ID: "vigne", Name: "Vigne", X0: 1250, X1: 2900, RestY: 980, Costs: []float64{6000, 18000, 45000, 110000}},
 	{ID: "houblon", Name: "Houblon", X0: 300, X1: 1200, RestY: 980, Costs: []float64{30000, 80000}},
-	{ID: "distillerie", Name: "Distillerie", X0: 3450, X1: 4150, RestY: 980, Costs: []float64{50000, 120000, 260000, 520000, 1000000}},
+	{ID: "distillerie", Name: "Distillerie", X0: 3450, X1: 4150, RestY: 980, Costs: []float64{50000, 120000, 260000, 520000, 1000000, 1800000, 3200000}}, // (7/12 : +2 avec le rhum)
 }
 
 func newDomaine(g *Game) *Place {
@@ -128,12 +128,16 @@ func newDomaine(g *Game) *Place {
 	colMachine("alcool_poire", "Alambic : alcool de poire", AlcoolPoire, []Item{Poire}, 2, 7)
 	colMachine("cidre", "Cidrerie", Cidre, []Item{JusPomme}, 3, 6)
 	colMachine("jus_pomme", "Pressoir à pommes", JusPomme, []Item{Pomme}, 4, 3)
+	// --- le rhum (7/12, demande) : en haut de la distillerie, au-dessus du whisky : le pressoir à
+	// canne (sirop), puis l'alambic à rhum, en face de la palette de canne (en haut de la réserve)
+	colMachine("pressoir_canne", "Pressoir à canne", SiropCanne, []Item{Canne}, -2, 3)
+	colMachine("rhum", "Alambic à rhum", Rhum, []Item{SiropCanne}, -1, 9)
 	// --- la réserve (palettes, contre la route des camions), chacune s'achète
 	for _, pl := range []struct {
 		it  Item
 		k   float64
 		unl string
-	}{{Ble, 0, "pal_ble"}, {PommeDeTerre, 1, "pal_pdt"}, {Poire, 2, "pal_poire"}, {Pomme, 3.5, "pal_pomme"}} {
+	}{{Canne, -1, "pal_canne"}, {Ble, 0, "pal_ble"}, {PommeDeTerre, 1, "pal_pdt"}, {Poire, 2, "pal_poire"}, {Pomme, 3.5, "pal_pomme"}} { // (la canne : le bateau de la ferme exotique, au-dessus des autres)
 		y := DomColY0 + 30 + pl.k*DomColStep
 		s := &Station{ID: "palette_" + itoa(int(pl.it)), Name: "Palette : " + Items[pl.it].Name, Kind: Pallet, Item: pl.it, PileMax: 40, Unlock: pl.unl}
 		s.Body = Rect{DomPalX + 120, y, 160, 90}
@@ -141,10 +145,10 @@ func newDomaine(g *Game) *Place {
 		p.Stations = append(p.Stations, s)
 	}
 	// --- la boutique : la caisse, les étals ; puis les réserves de jus (sans clients)
-	shelfTeam := map[Item]string{VinBlanc: "vigne", VinRouge: "vigne", Biere: "houblon", Cidre: "distillerie", AlcoolPoire: "distillerie", Vodka: "distillerie", Whisky: "distillerie"}
-	shelfUnl := map[Item]string{VinBlanc: "vin_blanc", VinRouge: "vin_rouge", Biere: "biere", Cidre: "cidre", AlcoolPoire: "alcool_poire", Vodka: "vodka", Whisky: "whisky"}
+	shelfTeam := map[Item]string{VinBlanc: "vigne", VinRouge: "vigne", Biere: "houblon", Cidre: "distillerie", AlcoolPoire: "distillerie", Vodka: "distillerie", Whisky: "distillerie", Rhum: "distillerie"}
+	shelfUnl := map[Item]string{VinBlanc: "vin_blanc", VinRouge: "vin_rouge", Biere: "biere", Cidre: "cidre", AlcoolPoire: "alcool_poire", Vodka: "vodka", Whisky: "whisky", Rhum: "rhum"}
 	for i, it := range DomaineSold {
-		x := 450 + float64(i)*370 // (étals écartés sur toute la boutique : un lieu aéré)
+		x := 450 + float64(i)*350 // (étals écartés sur toute la boutique : un lieu aéré ; 370 avant le rhum)
 		s := &Station{ID: "etal_" + itoa(int(it)), Name: "Étal : " + Items[it].Name, Kind: Shelf, Item: it, StockMax: 12, Unlock: shelfUnl[it], Team: shelfTeam[it]}
 		s.Body = Rect{x, shelfY, 170, shelfH}
 		s.Zone = Rect{x - 10, shelfY - 95, 190, 92}
@@ -156,8 +160,13 @@ func newDomaine(g *Game) *Place {
 	for i, j := range []struct {
 		id, name, team, unl string
 		it                  Item
-	}{{"stock_jus_raisin", "Réserve : jus de raisin", "vigne", "jus_raisin", JusRaisin}, {"stock_jus_pomme", "Réserve : jus de pomme", "distillerie", "jus_pomme", JusPomme}} {
-		s := store(j.id, j.name, j.team, j.it, DomJusX+float64(i)*260, DomJusY, true, j.unl)
+	}{{"stock_jus_raisin", "Réserve : jus de raisin", "vigne", "jus_raisin", JusRaisin}, {"stock_jus_pomme", "Réserve : jus de pomme", "distillerie", "jus_pomme", JusPomme},
+		{"stock_sirop", "Réserve : sirop de canne", "distillerie", "pressoir_canne", SiropCanne}} {
+		x := DomJusX + float64(i)*260
+		if i == 2 { // (7/12 : le sirop, à gauche des jus : à droite, il y a les quais)
+			x = DomJusX - 260
+		}
+		s := store(j.id, j.name, j.team, j.it, x, DomJusY, true, j.unl)
 		s.PadOff = 40
 	}
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
@@ -167,8 +176,8 @@ func newDomaine(g *Game) *Place {
 	reg.QueueHead = V{285, shelfY + shelfH + 40}
 	p.Stations = append(p.Stations, reg)
 	trash := &Station{ID: "poubelle", Name: "Compost", Kind: Trash}
-	trash.Body = Rect{3080, shelfY - 10, 84, 76}
-	trash.Zone = Rect{3060, shelfY - 100, 124, 180}
+	trash.Body = Rect{3240, shelfY - 10, 84, 76} // (7/12 : poussé à droite par l'étal du rhum)
+	trash.Zone = Rect{3220, shelfY - 100, 124, 180}
 	p.Stations = append(p.Stations, trash)
 	// --- les quais, au nord de la réserve, contre la route verticale (la crêperie
 	// et le zoo n'existent pas encore : leurs quais restent invisibles)
@@ -221,10 +230,14 @@ func newDomaine(g *Game) *Place {
 	unlock("vodka", "Distillerie de vodka", 100000, "Les pommes de terre deviennent de la vodka.", "", "")
 	unlock("pal_ble", "Palette de blé", 110000, "Le camion de ma ferme apporte du blé (son silo à blé).", "ferme:silo", "Il faut le silo à blé (ma ferme)")
 	p.Unlocks[len(p.Unlocks)-1].Secret = true // (rien d'écrit tant qu'on ne peut pas l'acheter)
-	unlock("whisky", "Distillerie de whisky", 125000, "Le blé devient du whisky : le plus cher du domaine.", "", "")
+	unlock("whisky", "Distillerie de whisky", 125000, "Le blé devient du whisky.", "", "")
+	unlock("pal_canne", "Palette de canne à sucre", 140000, "Le bateau de la ferme exotique apporte de la canne à sucre (sa réserve de canne).", "exotique:stock_canne", "Il faut la réserve de canne (ferme exotique)")
+	p.Unlocks[len(p.Unlocks)-1].Secret = true
+	unlock("pressoir_canne", "Pressoir à canne", 150000, "La canne devient du sirop de sucre de canne (le supermarché le vend au rayon « Boissons »).", "", "")
+	unlock("rhum", "Alambic à rhum", 170000, "Le sirop de canne devient du rhum : le plus cher du domaine.", "", "")
 	// chaque machine de la distillerie attend sa palette (et le cidre, le pressoir)
 	for _, u := range p.Unlocks {
-		need := map[string]string{"jus_pomme": "pal_pomme", "cidre": "jus_pomme", "alcool_poire": "pal_poire", "vodka": "pal_pdt", "whisky": "pal_ble"}[u.ID]
+		need := map[string]string{"jus_pomme": "pal_pomme", "cidre": "jus_pomme", "alcool_poire": "pal_poire", "vodka": "pal_pdt", "whisky": "pal_ble", "pressoir_canne": "pal_canne", "rhum": "pressoir_canne"}[u.ID]
 		if need != "" {
 			u.Requires = func() bool { return p.builtOrUnlocked(need) }
 		}

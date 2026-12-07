@@ -76,6 +76,10 @@ var extension = map[string]float64{
 	"port": 8097000.0 / 7477000,
 	// les huit scooters (5/12, étape 3 de la pizzeria) : 569 000 de plus, les autres prix ne bougent pas
 	"pizzeria": 2200000.0 / 1631000,
+	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
+	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
+	"exotique": 1390000.0 / 1215000,
+	"domaine":  1311000.0 / 851000,
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).

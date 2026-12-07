@@ -887,6 +887,10 @@ func (p *Place) PointKinds() []PointKind {
 	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
+	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
+		add("pts_serre", "ouvrier", "Maraîchers", "Serre", "Les légumes de la serre poussent plus vite (+1 % par point).", pctVal)
+		add("pts_verger", "ouvrier", "Arboriculteurs", "Verger", "Les arbres du verger poussent plus vite (+1 % par point).", pctVal)
+	}
 	if p.ID == "huilerie" { // (les arbres à part : oliviers, noisetiers, noyers)
 		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres", "Les oliviers, noisetiers et noyers poussent plus vite (+1 % par point).", pctVal)
 	}

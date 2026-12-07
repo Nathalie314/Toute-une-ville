@@ -100,6 +100,7 @@ const (
 	SalShelfMax = 6      // objets par étagère
 	salRefill   = 20.0   // secondes pour qu'un objet apparaisse sur son étagère (fournisseurs)
 	SalSeats    = 5      // bacs, postes : au plus
+	SalStaffCap = 5      // coiffeurs par zone : au plus (7/12, demande ; 11 avant)
 	SalWaitN    = 8      // chaises de la salle d'attente
 	SalStep     = 30.0   // durée d'une étape (shampoing, coupe) au départ
 	SalPatience = 180.0  // attente au-delà de laquelle un client s'en va
@@ -534,12 +535,12 @@ func newSalon(g *Game) *Place {
 			Requires: func() bool { u := p.unlock(firstStand); return zoneOpen() && u != nil && u.Done },
 			Hint:     "Un robot rond qui nettoie les postes de coiffure après chaque coupe, à la place des coiffeurs."})
 		sz.Robot = &SalRobot{Pos: SalRobotDock(z), Face: V{0, 1}}
-		// les employés : autant que de bacs et de postes, plus un pour la caisse
+		// les employés : autant que de bacs et de postes, plus un pour la caisse (5 au plus)
 		var hc []float64
-		for l := 0; l < 2*SalSeats+1; l++ {
+		for l := 0; l < SalStaffCap; l++ {
 			hc = append(hc, salHireCost*math.Pow(1.35, float64(l))*zd.Cost)
 		}
-		p.ups = append(p.ups, &Upgrade{Key: k(teamKey(zd.ID)), Name: "Coiffeur", Max: 2*SalSeats + 1, Costs: hc, Now: true,
+		p.ups = append(p.ups, &Upgrade{Key: k(teamKey(zd.ID)), Name: "Coiffeur", Max: SalStaffCap, Costs: hc, Now: true,
 			Desc: func(l int) string {
 				return "Ils encaissent, lavent et coupent les cheveux, puis nettoient le poste. Embauchés : " + itoa(l) + "."
 			}})
@@ -627,12 +628,37 @@ func salBuilt(ss [SalSeats]*SalSeat) int {
 	return n
 }
 
-// SalStaffMax : les employés permis dans la zone (bacs + postes + 1 pour la caisse).
+// salClampStaff : (au chargement) plus de 5 coiffeurs par zone ; ceux en trop sont remboursés.
+func (g *Game) salClampStaff() {
+	p := g.Place("salon")
+	if p == nil {
+		return
+	}
+	for _, zd := range SalZones {
+		k := p.key(teamKey(zd.ID))
+		n := g.Levels[k]
+		if n <= SalStaffCap {
+			continue
+		}
+		cost := salHireCost * zd.Cost
+		for _, u := range p.ups {
+			if u.Key == k {
+				cost = u.Cost(SalStaffCap-1) / math.Pow(1.35, float64(SalStaffCap-1)) // (le prix de base, après les paliers)
+			}
+		}
+		for l := SalStaffCap; l < n; l++ {
+			g.Money += cost * math.Pow(1.35, float64(l))
+		}
+		g.Levels[k] = SalStaffCap
+	}
+}
+
+// SalStaffMax : les employés permis dans la zone (bacs + postes + 1 pour la caisse ; 5 au plus).
 func (p *Place) SalStaffMax(z int) int {
 	if !p.SalZoneOpen(z) {
 		return 0
 	}
-	return p.SalBacs(z) + p.SalStands(z) + 1
+	return min(SalStaffCap, p.SalBacs(z)+p.SalStands(z)+1)
 }
 
 // SalKnows : la zone sait-elle faire la coupe n° c ? (la première est offerte avec la zone)
@@ -683,13 +709,16 @@ func (p *Place) SalTipRate(z int) float64 {
 
 // ---------------------------------------------------------------- vitesses (points d'école)
 
-func (p *Place) salWalk() float64 { return 200 * (1 + p.ptsF("pts_ent_vit")) }
-func (p *Place) SalStepT(cut bool) float64 {
-	f := 1 + p.ptsF("pts_geste") // (les gestes des employés)
+// salPts : les points d'école primaire d'une zone (7/12, demande : chaque zone a les siens).
+func (p *Place) salPts(z int, key string) float64 { return p.ptsF(key + "_" + SalZones[z].ID) }
+
+func (p *Place) salWalk(z int) float64 { return 200 * (1 + p.salPts(z, "pts_ent_vit")) }
+func (p *Place) SalStepT(z int, cut bool) float64 {
+	f := 1 + p.salPts(z, "pts_geste") // (les gestes des employés)
 	if cut {
-		f *= 1 + p.ptsF("pts_poste_vit") // (de meilleurs postes de coiffure)
+		f *= 1 + p.salPts(z, "pts_poste_vit") // (de meilleurs postes de coiffure)
 	} else {
-		f *= 1 + p.ptsF("pts_bac_vit") // (de meilleurs bacs)
+		f *= 1 + p.salPts(z, "pts_bac_vit") // (de meilleurs bacs)
 	}
 	return SalStep / f
 }
@@ -697,8 +726,26 @@ func (p *Place) SalStepT(cut bool) float64 {
 // SalCleanT : le nettoyage d'un poste (coiffeur ou robot) au départ.
 const SalCleanT = 20.0
 
-func (p *Place) salCleanT() float64 { return SalCleanT / (1 + p.ptsF("pts_geste")) }
-func (p *Place) salPayT() float64   { return 5 / (1 + p.ptsF("pts_geste")) }
+func (p *Place) salCleanT(z int) float64 { return SalCleanT / (1 + p.salPts(z, "pts_geste")) }
+func (p *Place) salPayT(z int) float64   { return 5 / (1 + p.salPts(z, "pts_geste")) }
+
+// salPtsKeys : les points primaire de chaque zone (avant le 7/12 : les mêmes pour tout le salon).
+var salPtsKeys = []string{"pts_ent_vit", "pts_geste", "pts_robot_vit", "pts_bac_vit", "pts_poste_vit"}
+
+// salSplitPts : (au chargement, une fois) les points d'avant valent pour chaque zone.
+func (g *Game) salSplitPts() {
+	if g.Levels["migr.salpts"] > 0 {
+		return
+	}
+	g.Levels["migr.salpts"] = 1
+	for _, k := range salPtsKeys {
+		if n := g.Levels["salon."+k]; n > 0 {
+			for _, zd := range SalZones {
+				g.Levels["salon."+k+"_"+zd.ID] = n
+			}
+		}
+	}
+}
 
 // ---------------------------------------------------------------- mise à jour
 
@@ -851,7 +898,7 @@ func (p *Place) salShelfIdx(z int, sh *Station) int {
 // salRobotStep : le robot va nettoyer le poste sale le plus proche, puis retourne à sa base.
 func (p *Place) salRobotStep(z int, dt float64) {
 	r := p.Salon.Zones[z].Robot
-	speed := 160 * (1 + p.ptsF("pts_robot_vit"))
+	speed := 160 * (1 + p.salPts(z, "pts_robot_vit"))
 	r.Moving = false
 	for len(r.path) > 0 {
 		v := r.path[0].Sub(r.Pos)
@@ -874,7 +921,7 @@ func (p *Place) salRobotStep(z int, dt float64) {
 		}
 		r.Cleaning = true
 		r.t += dt
-		if r.t >= SalCleanT/(1+p.ptsF("pts_robot_vit")) {
+		if r.t >= SalCleanT/(1+p.salPts(z, "pts_robot_vit")) {
 			s.Dirty, r.t, r.seat, r.Cleaning = false, 0, nil, false
 		}
 		return
@@ -1027,7 +1074,7 @@ func SalCmdCut(coupe int) (z, c int) { return (coupe - 1) / 10, (coupe - 1) % 10
 func (p *Place) salSyncStaff(z int) {
 	g := p.g
 	sz := p.Salon.Zones[z]
-	n := min(g.Levels[p.key(teamKey(SalZones[z].ID))], 2*SalSeats+1)
+	n := min(g.Levels[p.key(teamKey(SalZones[z].ID))], SalStaffCap)
 	for len(sz.Staff) < n {
 		i := len(sz.Staff)
 		a := &Agent{Kind: WorkerAgent, Pos: SalRestAt(z, i), Face: V{0, 1}, Look: 6000 + z*100 + i*53, Team: SalZones[z].ID}
@@ -1461,6 +1508,9 @@ func (p *Place) salPay(c *SalClient) {
 func (p *Place) salWorkerStep(w *SalWorker, dt float64) {
 	sz := p.Salon.Zones[w.Z]
 	a := w.A
+	if w.Task == 4 && p.SalRobot(w.Z) { // (7/12 : avec le robot, les coiffeurs ne nettoient plus du tout)
+		p.salDrop(w)
+	}
 	if w.Task == 0 {
 		p.salPick(w)
 		if w.Task == 0 {
@@ -1497,7 +1547,7 @@ func (p *Place) salWorkerStep(w *SalWorker, dt float64) {
 		}
 		a.Face = sh.Body.C().Sub(a.Pos).Norm()
 		w.t += dt
-		if w.t < 0.6/(1+p.ptsF("pts_geste")) {
+		if w.t < 0.6/(1+p.salPts(w.Z, "pts_geste")) {
 			return
 		}
 		w.t = 0
@@ -1526,7 +1576,7 @@ func (p *Place) salWorkerStep(w *SalWorker, dt float64) {
 			return
 		}
 		w.t += dt
-		if w.t >= p.salPayT() {
+		if w.t >= p.salPayT(w.Z) {
 			w.t = 0
 			p.salPay(c)
 		}
@@ -1551,7 +1601,7 @@ func (p *Place) salWorkerStep(w *SalWorker, dt float64) {
 		s := w.seat
 		a.Face = s.SeatAt().Sub(a.Pos).Norm()
 		s.CleanT += dt
-		if s.CleanT >= p.salCleanT() {
+		if s.CleanT >= p.salCleanT(w.Z) {
 			s.CleanT = 0
 			s.Dirty = false
 			p.salDrop(w)
@@ -1571,7 +1621,7 @@ func (p *Place) salMove(w *SalWorker, dt float64) bool {
 			w.path = w.path[1:]
 			continue
 		}
-		step := p.salWalk() * dt
+		step := p.salWalk(w.Z) * dt
 		if step >= v.Len() {
 			a.Pos = to
 			w.path = w.path[1:]
@@ -1741,7 +1791,7 @@ func (p *Place) salTake(w *SalWorker, it Item) bool { return w.A.remove(it) }
 // salActStep : l'action avance ; à la fin, réussie ou ratée.
 func (p *Place) salActStep(c *SalClient, dt float64) {
 	a := c.Act
-	stepT := p.SalStepT(a.Cut)
+	stepT := p.SalStepT(c.Z, a.Cut)
 	if a.K < len(a.Steps) {
 		a.T += dt
 		if a.T >= stepT {
@@ -1820,7 +1870,7 @@ func (p *Place) salPlayer(pl *Agent, dt float64) {
 			}
 			if c := p.salFront(z); c != nil && !busy {
 				p.Salon.payT[z] += dt
-				if p.Salon.payT[z] >= p.salPayT() {
+				if p.Salon.payT[z] >= p.salPayT(z) {
 					p.Salon.payT[z] = 0
 					p.salPay(c)
 				}
@@ -1900,11 +1950,19 @@ func salCrossXs() []float64 {
 
 // salPointKinds : les points d'école du salon.
 func (p *Place) salPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
-	add("pts_ent_vit", "ouvrier", "Entraînement", "Vitesse de marche", "Les coiffeurs marchent plus vite (+1 % par point).", pctVal)
-	add("pts_geste", "ouvrier", "Entraînement", "Gestes", "Les coiffeurs font chaque étape plus vite : shampoing, coupe, nettoyage, caisse (+1 % par point).", pctVal)
-	add("pts_robot_vit", "ouvrier", "Matériel", "Robots de nettoyage", "Les robots roulent et nettoient plus vite (+1 % par point).", pctVal)
-	add("pts_bac_vit", "ouvrier", "Matériel", "Bacs à shampoing", "De meilleurs bacs : les shampoings vont plus vite (+1 % par point).", pctVal)
-	add("pts_poste_vit", "ouvrier", "Matériel", "Postes de coiffure", "De meilleurs ciseaux, tondeuses et sèche-cheveux : les coupes vont plus vite (+1 % par point).", pctVal)
+	// primaire : chaque zone a ses points (7/12, demande) ; une colonne par zone
+	prim := []struct{ key, name, desc string }{
+		{"pts_ent_vit", "Vitesse de marche", "Les coiffeurs marchent plus vite (+1 % par point)."},
+		{"pts_geste", "Gestes", "Les coiffeurs font chaque étape plus vite : shampoing, coupe, nettoyage, caisse (+1 % par point)."},
+		{"pts_robot_vit", "Robot de nettoyage", "Le robot roule et nettoie plus vite (+1 % par point)."},
+		{"pts_bac_vit", "Bacs à shampoing", "De meilleurs bacs : les shampoings vont plus vite (+1 % par point)."},
+		{"pts_poste_vit", "Postes de coiffure", "De meilleurs ciseaux, tondeuses et sèche-cheveux : les coupes vont plus vite (+1 % par point)."},
+	}
+	for _, k := range prim {
+		for _, zd := range SalZones {
+			add(k.key+"_"+zd.ID, "ouvrier", zd.Name, k.name, k.desc, pctVal)
+		}
+	}
 	add("pts_fournisseur", "comptable", "Fournisseurs", "Meilleurs fournisseurs", "Les objets apparaissent plus vite sur les étagères (+1 % par point).", pctVal)
 	add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du salon durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
 	add("pts_pourboire", "comptable", "Clients", "Pourboires", "Les clients contents laissent plus (+1 % par point).", pctVal)

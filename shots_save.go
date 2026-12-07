@@ -73,6 +73,9 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPZOO") != "" { // CAPZOO=1 : un zoo tout équipé
 			g.sim.ZooShowcase()
 		}
+		if os.Getenv("CAPRHUM") != "" { // CAPRHUM=1 : la réserve de canne, la palette, le pressoir et l'alambic à rhum
+			g.sim.CapRhum()
+		}
 		if os.Getenv("CAPAQUA") != "" { // CAPAQUA=1 : un centre aquatique tout équipé
 			g.sim.AquaShowcase()
 		}
