@@ -2207,3 +2207,5 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   en temps (chiefLife, commanderLife, wardenLife ; leur fauteuil reste vide pendant ce temps). Le commissaire jamais
   pendant un interrogatoire, le commandant jamais pendant un incendie. Le commandant passe par le hall puis le long
   du mur gauche du garage (les camions sont au milieu) ; le directeur descend entre la psy et l'assistant social.
+- Elle : « L'aide n'a pas besoin de le mentionner. C'est juste une jolie animation. » : les phrases de l'aide sur la
+  salle de pause et sur le lieutenant sans patrouille sont retirées (aide des lieux, tutoriel du commissariat, en.txt).
