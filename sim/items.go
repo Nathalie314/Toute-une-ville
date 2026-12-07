@@ -579,7 +579,7 @@ func CookedPizza(it Item) (Item, bool) {
 }
 
 // PizzaDesserts : les desserts de la pizzeria (de la pâtisserie : un gâteau = PizzaParts parts, au frigo).
-var PizzaDesserts = []Item{TartePommes, RizLait, Clafoutis, Gateau, Eclair, TarteCitron, Fraisier}
+var PizzaDesserts = PatisserieSold // (tous les desserts de la pâtisserie, donut et cannelé compris)
 
 // PizzaParts : un gâteau de la pâtisserie, livré à la pizzeria, donne 8 parts.
 const PizzaParts = 8

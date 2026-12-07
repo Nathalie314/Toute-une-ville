@@ -190,7 +190,21 @@ type Creperie struct {
 	Scooters []*Scooter   // pizzeria : les scooters de livraison
 	claims   map[Item]int // plats déjà promis à un serveur
 	cfg      *restoCfg    // ce qui distingue ce restaurant (la crêperie, la pizzeria)
+	DX       float64      // la salle plus large d'autant (mur de droite, terrasse ; pizzeria : PizzaDX)
 }
+
+// RestoDX : de combien la salle de ce restaurant est plus large que celle de la crêperie.
+func (p *Place) RestoDX() float64 {
+	if p.Crep == nil {
+		return 0
+	}
+	return p.Crep.DX
+}
+
+// RestoBX1, RestoTerX0, RestoTerX1 : le mur de droite et la terrasse de ce restaurant.
+func (p *Place) RestoBX1() float64   { return CrepBX1 + p.RestoDX() }
+func (p *Place) RestoTerX0() float64 { return CrepTerX0 + p.RestoDX() }
+func (p *Place) RestoTerX1() float64 { return CrepTerX1 + p.RestoDX() }
 
 // restoCfg : un restaurant (la crêperie, puis la pizzeria, 4/12 : même salle, mêmes serveurs).
 type restoCfg struct {
@@ -262,6 +276,10 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 	p.Top = CrepTop
 	p.Rep = 0
 	p.Crep = &Creperie{claims: map[Item]int{}, cfg: cfg}
+	if pizza {
+		p.Crep.DX = PizzaDX
+	}
+	bx1 := p.RestoBX1()
 	// pas de caisse, pas de vitrine pour le plat de base, pas de drones, pas de quai
 	var keep []*Station
 	for _, s := range p.Stations {
@@ -359,14 +377,14 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		wall("milieu"+itoa(n), Rect{x, CrepWallY, s.Body.X - x, CrepWallH})
 		x = s.Body.X + s.Body.W
 	}
-	wall("milieu_fin", Rect{x, CrepWallY, CrepBX1 - x, CrepWallH})
+	wall("milieu_fin", Rect{x, CrepWallY, bx1 - x, CrepWallH})
 	wall("milieu_debut", Rect{CrepBX0, CrepWallY, 430 - CrepBX0, CrepWallH})
 	wall("gauche", Rect{CrepBX0 - 30, CrepKY0, 30, CrepBotY - CrepKY0})
-	wall("droite_haut", Rect{CrepBX1, CrepKY0, 30, CrepTerDY - 90 - CrepKY0})
-	wall("droite_bas", Rect{CrepBX1, CrepTerDY + 90, 30, CrepBotY - CrepTerDY - 90})
-	wall("haut", Rect{CrepBX0 - 30, CrepKY0 - 30, CrepBX1 - CrepBX0 + 60, 30})
+	wall("droite_haut", Rect{bx1, CrepKY0, 30, CrepTerDY - 90 - CrepKY0})
+	wall("droite_bas", Rect{bx1, CrepTerDY + 90, 30, CrepBotY - CrepTerDY - 90})
+	wall("haut", Rect{CrepBX0 - 30, CrepKY0 - 30, bx1 - CrepBX0 + 60, 30})
 	wall("bas_g", Rect{CrepBX0 - 30, CrepBotY, CrepDoorX - 90 - CrepBX0 + 30, 26})
-	wall("bas_d", Rect{CrepDoorX + 90, CrepBotY, CrepBX1 + 30 - CrepDoorX - 90, 26})
+	wall("bas_d", Rect{CrepDoorX + 90, CrepBotY, bx1 + 30 - CrepDoorX - 90, 26})
 
 	// (la caisse des commandes, des crêpes nature pour la cantine et le parc, est dans la zone du
 	// joueur, comme partout)
@@ -377,11 +395,14 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 	}
 	if pizza {
 		// les frigos des desserts (de la pâtisserie), en salle contre le mur, à droite du comptoir
+		// (7/12 : neuf desserts avec le donut et le cannelé : la salle s'élargit de PizzaDX pour
+		// qu'ils gardent leur taille, un lieu aéré)
+		fw := 160.0
 		for i, it := range PizzaDesserts {
 			x := 2120 + float64(i)*190
 			fr := &Station{ID: "palette_" + itoa(int(it)), Name: "Frigo : " + Items[it].Name, Kind: Pallet, Item: it, PileMax: 40, Built: true}
-			fr.Body = Rect{x, CrepWallY + CrepWallH, 160, 80}
-			fr.Zone = Rect{x - 5, CrepWallY + CrepWallH + 90, 170, 90}
+			fr.Body = Rect{x, CrepWallY + CrepWallH, fw, 80}
+			fr.Zone = Rect{x - 5, CrepWallY + CrepWallH + 90, fw + 10, 90}
 			p.Stations = append(p.Stations, fr)
 		}
 	} else {
@@ -444,7 +465,7 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		_ = r
 	}
 	// la terrasse (dehors, plus loin : les serveurs passent par la porte de droite)
-	terU := &Unlock{ID: "terrasse", Name: "Terrasse", Cost: crepTerraceCost, Zone: Rect{(CrepTerX0+CrepTerX1)/2 - 90, 820, 180, 130},
+	terU := &Unlock{ID: "terrasse", Name: "Terrasse", Cost: crepTerraceCost, Zone: Rect{(p.RestoTerX0()+p.RestoTerX1())/2 - 90, 820, 180, 130},
 		Hint: "Une terrasse, dehors : des tables de 2 et de 4 à acheter (aucune n'est offerte).", Requires: done("table_12"), Secret: true}
 	p.Unlocks = append(p.Unlocks, terU)
 	for k := 0; k < 8; k++ {
@@ -452,9 +473,9 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		if k >= 4 {
 			seats = 4
 		}
-		x := 4020.0
+		x := 4020.0 + p.RestoDX()
 		if k%2 == 1 {
-			x = 4740
+			x = 4740 + p.RestoDX()
 		}
 		y := 440 + float64(k/2)*290
 		req := done("terrasse")
@@ -837,13 +858,16 @@ func (p *Place) crepSpawn() {
 var (
 	crepDoorOut = V{CrepDoorX, CrepBotY + 50}
 	crepDoorIn  = V{CrepDoorX, CrepBotY - 60}
-	crepTerOut  = V{CrepBX1 + 110, CrepTerDY}
-	crepTerIn   = V{CrepBX1 - 90, CrepTerDY}
-	crepTerGate = V{CrepTerX0 - 60, CrepBotY - 40}
 )
 
+// les portes de la terrasse (selon la largeur de la salle)
+func (p *Place) crepTerOut() V  { return V{p.RestoBX1() + 110, CrepTerDY} }
+func (p *Place) crepTerIn() V   { return V{p.RestoBX1() - 90, CrepTerDY} }
+func (p *Place) crepTerGate() V { return V{p.RestoTerX0() - 60, CrepBotY - 40} }
+
 // tableRoute : de la porte des clients jusqu'à la chaise (salle ou terrasse).
-func crepRouteIn(t *CrepTable, seat V) []V {
+func (p *Place) crepRouteIn(t *CrepTable, seat V) []V {
+	crepTerGate := p.crepTerGate()
 	aisle := t.ServeAt().Y + 40
 	if t.Terrace {
 		return []V{{crepTerGate.X, crepDoorOut.Y}, crepTerGate, {crepTerGate.X, aisle}, {seat.X, aisle}, seat}
@@ -852,16 +876,17 @@ func crepRouteIn(t *CrepTable, seat V) []V {
 }
 
 // crepWalk : d'un point de la salle à un autre (par la porte de la terrasse si besoin).
-func crepWalk(from, to V) []V {
-	inTer := func(q V) bool { return q.X > CrepBX1 }
+func (p *Place) crepWalk(from, to V) []V {
+	crepTerOut, crepTerIn := p.crepTerOut(), p.crepTerIn()
+	inTer := func(q V) bool { return q.X > p.RestoBX1() }
 	out := func(q V) bool { return q.Y > CrepBotY } // (le trottoir : les scooters de la pizzeria)
 	switch {
 	case out(from) && out(to):
 		return []V{to}
 	case out(to):
-		return append(crepWalk(from, crepDoorIn), crepDoorOut, to)
+		return append(p.crepWalk(from, crepDoorIn), crepDoorOut, to)
 	case out(from):
-		return append([]V{crepDoorOut, crepDoorIn}, crepWalk(crepDoorIn, to)...)
+		return append([]V{crepDoorOut, crepDoorIn}, p.crepWalk(crepDoorIn, to)...)
 	}
 	switch {
 	case inTer(from) && !inTer(to):
@@ -942,7 +967,7 @@ func (p *Place) stepCrepGroup(cg *CrepGroup, dt float64) {
 			cg.Table = t
 			cg.State, cg.T = cgToTable, 0
 			for i, m := range cg.Members {
-				m.path = crepRouteIn(t, t.Seat(i))
+				m.path = p.crepRouteIn(t, t.Seat(i))
 			}
 			return
 		}
@@ -1095,7 +1120,8 @@ func (p *Place) crepLeave(cg *CrepGroup) {
 			t := cg.Table
 			aisle := t.ServeAt().Y + 40
 			if t.Terrace {
-				path = []V{{m.Pos.X, aisle}, {crepTerGate.X, aisle}, crepTerGate, {crepTerGate.X, crepDoorOut.Y}, crepDoorOut}
+				tg := p.crepTerGate()
+				path = []V{{m.Pos.X, aisle}, {tg.X, aisle}, tg, {tg.X, crepDoorOut.Y}, crepDoorOut}
 			} else {
 				path = []V{{m.Pos.X, aisle}, {crepDoorIn.X, aisle}, crepDoorIn, crepDoorOut}
 			}
@@ -1170,7 +1196,7 @@ func (p *Place) stepWaiter(w *waiter, dt float64) {
 		if w.task == 0 {
 			rest := p.crepWaiterRest(indexOf(cp.Waiters, w))
 			if a.Pos.Dist(rest) > 4 && len(w.path) == 0 {
-				w.path = crepWalk(a.Pos, rest)
+				w.path = p.crepWalk(a.Pos, rest)
 			}
 			move()
 			return
@@ -1202,9 +1228,9 @@ func (p *Place) stepWaiter(w *waiter, dt float64) {
 				a.Carry = append(a.Carry, st.it)
 			}
 			if len(w.stops) > 0 {
-				w.path = crepWalk(a.Pos, crepStopAt(w.stops[0].from))
+				w.path = p.crepWalk(a.Pos, crepStopAt(w.stops[0].from))
 			} else {
-				w.path = crepWalk(a.Pos, t.ServeAt())
+				w.path = p.crepWalk(a.Pos, t.ServeAt())
 			}
 			return
 		}
@@ -1230,9 +1256,9 @@ func (p *Place) stepWaiter(w *waiter, dt float64) {
 				a.Carry = append(a.Carry, st.it)
 			}
 			if len(w.stops) > 0 {
-				w.path = crepWalk(a.Pos, crepStopAt(w.stops[0].from))
+				w.path = p.crepWalk(a.Pos, crepStopAt(w.stops[0].from))
 			} else {
-				w.path = crepWalk(a.Pos, w.sc.ServeAt())
+				w.path = p.crepWalk(a.Pos, w.sc.ServeAt())
 			}
 			return
 		}
@@ -1399,7 +1425,7 @@ func (p *Place) waiterPick(w *waiter) {
 		if len(stops) > 0 {
 			sort.SliceStable(stops, func(i, j int) bool { return stops[i].from.Body.X < stops[j].from.Body.X })
 			w.task, w.sc, w.stops = 4, sc, stops
-			w.path = crepWalk(a.Pos, crepStopAt(stops[0].from))
+			w.path = p.crepWalk(a.Pos, crepStopAt(stops[0].from))
 			return
 		}
 	}
@@ -1421,7 +1447,7 @@ func (p *Place) waiterPick(w *waiter) {
 		}
 		sort.SliceStable(stops, func(i, j int) bool { return stops[i].from.Body.X < stops[j].from.Body.X })
 		w.task, w.table, w.stops = 2, t, stops
-		w.path = crepWalk(a.Pos, crepStopAt(stops[0].from))
+		w.path = p.crepWalk(a.Pos, crepStopAt(stops[0].from))
 		return
 	}
 	// la commande
@@ -1429,7 +1455,7 @@ func (p *Place) waiterPick(w *waiter) {
 		if cg.State == cgSeated && cg.Table != nil && cg.Table.claim == nil {
 			w.task, w.table = 1, cg.Table
 			cg.Table.claim = a
-			w.path = crepWalk(a.Pos, cg.Table.ServeAt())
+			w.path = p.crepWalk(a.Pos, cg.Table.ServeAt())
 			return
 		}
 	}
@@ -1438,7 +1464,7 @@ func (p *Place) waiterPick(w *waiter) {
 		if t.St.Built && t.Dirty && t.Group == nil && t.claim == nil {
 			w.task, w.table = 3, t
 			t.claim = a
-			w.path = crepWalk(a.Pos, t.ServeAt())
+			w.path = p.crepWalk(a.Pos, t.ServeAt())
 			return
 		}
 	}

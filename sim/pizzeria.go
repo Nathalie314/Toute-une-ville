@@ -29,8 +29,12 @@ var pizzaSpec = workshopSpec{
 	id: "pizzeria", name: "La pizzeria", price: 1, seed: 97,
 	inputs: PizzaInputs, recipes: pizzaRecipes,
 	staff: "Commis", staffCosts: []float64{15000, 35000, 80000, 180000, 400000, 850000, 1800000, 3800000}, upBase: 20000, // (un par poste, et un pour le four)
-	sign: "Comptoir", bio: "Au feu de bois", w: CrepW, perRow: 5, docks: []string{},
+	sign: "Comptoir", bio: "Au feu de bois", w: CrepW + PizzaDX, perRow: 5, docks: []string{},
 }
+
+// PizzaDX : la salle de la pizzeria, plus large que celle de la crêperie (7/12 : neuf frigos de
+// desserts avec le donut et le cannelé ; tout ce qui est à droite, four et terrasse, se décale).
+const PizzaDX = 400.0
 
 var pizzaCfg = &restoCfg{recipes: pizzaRecipes, base: PatePizza, mains: Pizzas, fridge: PizzaDesserts}
 
@@ -171,9 +175,9 @@ func (s *Station) ovenPut(it Item) {
 // addOven : le four et son amélioration (à la création de la pizzeria).
 func addOven(p *Place) {
 	s := &Station{ID: "four", Name: "Four", Kind: Oven, Built: true, BufMax: OvenCap(0)}
-	s.Body = Rect{3000, -620, 400, 270}
-	s.Zone = Rect{3000, -330, 190, 90}
-	s.OutZone = Rect{3210, -330, 190, 90}
+	s.Body = Rect{3000 + PizzaDX, -620, 400, 270}
+	s.Zone = Rect{3000 + PizzaDX, -330, 190, 90}
+	s.OutZone = Rect{3210 + PizzaDX, -330, 190, 90}
 	p.Stations = append(p.Stations, s)
 	// les chefs posent des pizzas crues (le four les cuit)
 	for i, r := range pizzaRecipes {
@@ -182,13 +186,13 @@ func addOven(p *Place) {
 		}
 	}
 	if tr := p.Station("poubelle"); tr != nil { // (le compost descend sous le four)
-		tr.Body = Rect{3360, -60, 70, 70}
-		tr.Zone = Rect{3340, -100, 110, 150}
+		tr.Body = Rect{3360 + PizzaDX, -60, 70, 70}
+		tr.Zone = Rect{3340 + PizzaDX, -100, 110, 150}
 	}
 	p.Inside, p.RestSpot = V{2900, 20}, V{2900, 20}
 	p.ups = append(p.ups, &Upgrade{Key: p.key("four"), Name: "Four plus grand", Max: 8, Base: 15000, Mult: 2.1,
 		Desc: func(l int) string { return "Le four cuit " + itoa(OvenCap(l)) + " pizzas à la fois." }})
-	p.Spots = append(p.Spots, &Spot{ID: "four", Label: "Four plus grand", Zone: Rect{3060, -210, 140, 124},
+	p.Spots = append(p.Spots, &Spot{ID: "four", Label: "Four plus grand", Zone: Rect{3060 + PizzaDX, -210, 140, 124},
 		Done: func(l int) string { return "Le four cuit " + itoa(OvenCap(l)) + " pizzas à la fois !" }})
 }
 
