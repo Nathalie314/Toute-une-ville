@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"sort"
 	"strings"
 
 	"ville/tr"
@@ -800,6 +801,64 @@ type PointKind struct {
 	Desc  string
 	Val   func(n int) string // effet actuel, en clair
 	Max   int                // points au plus (0 : sans limite)
+	Icon  string             // ce que les points font aller plus vite (pointIcon) : le dessin et la couleur de la carte
+}
+
+// PointIcons : les sortes de cartes, dans l'ordre où elles sont rangées (7/12, demande : « je dois tout le
+// temps chercher si j'accélère les gens, les drones ou les camions »).
+var PointIcons = []string{"gens", "cuisine", "machine", "plante", "animal", "drone", "vehicule", "bateau",
+	"caisse", "clients", "argent", "commande", "ecole"}
+
+// pointIcon : la sorte d'une carte, d'après sa clé (et son nom pour les cadeaux des commandes).
+func (p *Place) pointIcon(key, name string) string {
+	has := func(ps ...string) bool {
+		for _, s := range ps {
+			if strings.HasPrefix(key, s) {
+				return true
+			}
+		}
+		return false
+	}
+	switch {
+	case name == "Cadeaux" || has("pts_logist", "pts_fournisseur"):
+		return "commande"
+	case has("pts_ent_", "pts_mains", "pts_serv_vit", "pts_tablette", "pts_nettoyage", "pts_zoo_marche", "pts_zoo_bras",
+		"pts_geste", "pts_embarq", "pts_repar"):
+		return "gens"
+	case has("pts_chef_", "pts_four_vit"):
+		return "cuisine"
+	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_"):
+		return "machine"
+	case has("pts_agro", "pts_serre", "pts_verger", "pts_arbres"):
+		return "plante"
+	case has("pts_soin", "pts_faim_"):
+		return "animal"
+	case has("pts_dr_"):
+		return "drone"
+	case has("pts_cam_") && p.ID == "exotique", has("pts_bat_"):
+		return "bateau"
+	case has("pts_cam_", "pts_scoot_", "pts_zoo_voiture", "pts_zoo_soute"):
+		return "vehicule"
+	case has("pts_caisse"):
+		return "caisse"
+	case has("pts_reclame", "pts_bonheur", "pts_fidele", "pts_trott", "pts_caddie"):
+		return "clients"
+	case has("pts_panier", "pts_comptable", "pts_pourboire", "pts_assurance"):
+		return "argent"
+	case has("pts_formation", "pts_pedagogie", "pts_prevention"):
+		return "ecole"
+	}
+	return ""
+}
+
+// iconRank : la place d'une sorte dans le rangement (les cartes sans sorte à la fin).
+func iconRank(s string) int {
+	for i, x := range PointIcons {
+		if x == s {
+			return i
+		}
+	}
+	return len(PointIcons)
 }
 
 // TypeOfLevel : type de point d'un niveau (onglet).
@@ -834,11 +893,18 @@ func (p *Place) hasStaff() bool {
 // hasOrders : lieux où l'on livre des commandes.
 func (p *Place) hasOrders() bool { return p.Station("commande") != nil }
 
-// PointKinds : les usages possibles des points dans un lieu, tous onglets confondus.
+// PointKinds : les usages possibles des points dans un lieu, tous onglets confondus, rangés par sorte
+// (les gens, puis la cuisine, les machines… : PointIcons ; au salon, les zones restent en colonnes).
 func (p *Place) PointKinds() []PointKind {
+	ks := p.pointKinds()
+	sort.SliceStable(ks, func(a, b int) bool { return iconRank(ks[a].Icon) < iconRank(ks[b].Icon) })
+	return ks
+}
+
+func (p *Place) pointKinds() []PointKind {
 	var ks []PointKind
 	add := func(key, t, grp, name, desc string, val func(int) string) {
-		k := PointKind{Key: key, Type: t, Group: grp, Name: name, Desc: desc, Val: val}
+		k := PointKind{Key: key, Type: t, Group: grp, Name: name, Desc: desc, Val: val, Icon: p.pointIcon(key, name)}
 		if strings.HasSuffix(key, "_rent") {
 			k.Max = RentMax // (rentabilité : 450 points au plus, 90 %)
 		}

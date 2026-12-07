@@ -157,9 +157,8 @@ func (g *game) salZoneFloor(dst *ebiten.Image, p *sim.Place, z int, t float64) {
 		roundRect(dst, zx+40, 960, 520, 400, 24, rgba(th.accent, 0.16))
 		say(dst, "SALLE D'ATTENTE", zx+300, 1390, 18, true, 0, rgba(th.accent, 0.8))
 		say(dst, "SHAMPOING", zx+60, sim.SalSinkY-40, 18, true, -1, rgba(th.accent, 0.7))
-		// le paillasson de la porte des clients, celui de la porte du personnel (en haut à droite)
+		// le paillasson de la porte des clients
 		roundRect(dst, sim.SalDoorX(z)-90, bot-8, 180, 42, 10, rgb(0x6e4322))
-		roundRect(dst, zx+1395, top-34, 90, 40, 8, rgb(0x6e4322))
 	}
 	// l'enseigne de la zone : son nom et ses étoiles (au-dessus des cases des formations)
 	sy := sim.SalSignY

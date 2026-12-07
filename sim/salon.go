@@ -455,9 +455,8 @@ func newSalon(g *Game) *Place {
 	wall("droite", Rect{x1, SalTop - 30, 30, SalBot - SalTop + 56})
 	for z := range SalZones {
 		zx := SalZoneX(z)
-		// le haut (la porte du personnel et du joueur, au-dessus de l'allée de service)
-		wall("haut_"+itoa(z), Rect{zx - 30, SalTop - 30, 1390 + 30, 30})
-		wall("haut2_"+itoa(z), Rect{zx + 1490, SalTop - 30, SalGap + 10, 30})
+		// le haut (plus de porte : le joueur traverse les murs, 7/12)
+		wall("haut_"+itoa(z), Rect{zx - 30, SalTop - 30, SalZW + SalGap + 30, 30})
 		// le bas (la porte des clients)
 		wall("bas_"+itoa(z), Rect{zx - 30, SalBot, 630, 26})
 		wall("bas2_"+itoa(z), Rect{zx + 800, SalBot, SalZW - 800 + SalGap, 26})
