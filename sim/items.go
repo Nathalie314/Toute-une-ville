@@ -245,6 +245,9 @@ const (
 	Perles
 	Paillettes
 	ViandeZoo // morceau de viande (zoo : une carcasse de bœuf en donne 50)
+	// le domaine (7/12) : le rhum, fait avec la canne à sucre de la ferme exotique
+	SiropCanne
+	Rhum
 	NItems
 )
 
@@ -478,6 +481,8 @@ var Items = [NItems]ItemInfo{
 	AlcoolPoire: {"Alcool de poire", 650},
 	Vodka:       {"Vodka", 750},
 	Whisky:      {"Whisky", 1000},
+	SiropCanne:  {"Sirop de sucre de canne", 140},
+	Rhum:        {"Rhum", 1050},
 	PainMie:     {"Pain de mie", 32},
 	// (la pâtisserie, 12e lieu : plus cher que le domaine, pour que la courbe des prix tienne)
 	TartePommes: {"Tarte aux pommes", 1100},
@@ -489,8 +494,8 @@ var Items = [NItems]ItemInfo{
 
 // DomaineSold : ce que vend le domaine sur place (le raisin et les jus ne partent
 // qu'en camion : supermarché, zoo) ; DrinksSold : l'espace « Boissons » du supermarché.
-var DomaineSold = []Item{VinBlanc, VinRouge, Biere, Cidre, AlcoolPoire, Vodka, Whisky}
-var DrinksSold = []Item{JusRaisin, JusPomme, VinBlanc, VinRouge, Biere, Cidre, AlcoolPoire, Vodka, Whisky}
+var DomaineSold = []Item{VinBlanc, VinRouge, Biere, Cidre, AlcoolPoire, Vodka, Whisky, Rhum}
+var DrinksSold = []Item{JusRaisin, JusPomme, VinBlanc, VinRouge, Biere, Cidre, AlcoolPoire, Vodka, Whisky, SiropCanne, Rhum}
 
 // Legumes, Fruits : la serre et le verger (une colonne chacun), et leurs graines.
 var Legumes = []Item{Carotte, Tomate, Courgette, Poireau, Chou, PommeDeTerre, Concombre}

@@ -82,7 +82,11 @@ func newExotic(g *Game) *Place {
 	for i, it := range ExoFruits {
 		id := exoColumnIDs[i]
 		x := 440 + float64(i)*170
-		s := &Station{ID: id, Name: names[i], Kind: Field, Item: it, Time: 9 + float64(i), Unlock: id, Column: true, Team: "fruits"}
+		t := 9 + float64(i)
+		if id == "citronnier" {
+			t = 9 // (7/12, demande : plus de citrons ; 14 avant)
+		}
+		s := &Station{ID: id, Name: names[i], Kind: Field, Item: it, Time: t, Unlock: id, Column: true, Team: "fruits"}
 		bottom := fieldY + 60 + 2*90
 		s.Body = Rect{x + 10, bottom - float64(ColumnMax-1)*90 - 60, 130, float64(ColumnMax-1)*90 + 120}
 		s.Zone = s.Body
@@ -104,10 +108,18 @@ func newExotic(g *Game) *Place {
 		p.Station("etal_" + itoa(int(Ananas))).Unlock = ""
 	}
 	// --- sucre
-	field("canne", "Canne à sucre", "sucre", Canne, 2160, 6, 6, "canne")
+	field("canne", "Canne à sucre", "sucre", Canne, 2160, 4, 6, "canne") // (7/12, demande : pousse plus vite ; 6 avant)
 	machine("raffinerie", "Raffinerie", "sucre", SucreMorceaux, []Item{Canne}, 2160, 3, "raffinerie")
 	ms := machine("moulin_sucre", "Moulin à sucre", "sucre", SucrePoudre, []Item{SucreMorceaux}, 2560, 2.5, "moulin_sucre")
 	ms.Shared = true // la chocolaterie (espace cacao) s'y sert aussi
+	// la réserve de canne (7/12 : le rhum du domaine) : à droite du champ, invisible tant que le
+	// domaine n'est pas acheté ; les ouvriers du sucre y rangent de la canne, un drone l'emporte au bateau
+	rc := &Station{ID: "stock_canne", Name: "Réserve de canne", Kind: Shelf, Item: Canne, StockMax: 30, Unlock: "stock_canne", NoSale: true, Team: "sucre"}
+	rc.Body = Rect{2740, 250, 200, shelfH}
+	rc.Zone = Rect{2730, 250 + shelfH + 6, 220, 92}
+	rc.Spot = V{2840, 250 + shelfH + 38}
+	rc.PadOff = 170
+	p.Stations = append(p.Stations, rc)
 	shelf("sucre", SucreMorceaux, 2170, 220, "raffinerie", false)
 	shelf("sucre", SucrePoudre, 2570, 220, "moulin_sucre", false)
 	// --- cacao
@@ -125,8 +137,8 @@ func newExotic(g *Game) *Place {
 	shelf("riz", Riz, 4710, 360, "riz", false)
 	// --- épices : vanille, cannelle, thé (le thé en dernier : son séchoir dessous, à
 	// droite ; l'embauche des épices au milieu, sous les cannelliers)
-	field("vanille", "Vanille", "epices", Vanille, 5450, 12, 3, "vanille")
-	field("cannelle", "Cannelliers", "epices", Cannelle, 5830, 11, 3, "cannelle")
+	field("vanille", "Vanille", "epices", Vanille, 5450, 7, 3, "vanille")          // (7/12, demande : pousse plus vite ; 12 avant)
+	field("cannelle", "Cannelliers", "epices", Cannelle, 5830, 6.5, 3, "cannelle") // (7/12 : 11 avant)
 	field("the", "Théiers", "epices", FeuillesThe, 6210, 7, 3, "the")
 	field("poivre", "Poivriers", "epices", BaiesPoivre, 6590, 10, 3, "poivre") // (lianes sur tuteurs, grappes vertes puis rouges)
 	machine("sechoir", "Séchoir à thé", "epices", The, []Item{FeuillesThe}, 6220, 3.5, "sechoir")
@@ -154,6 +166,7 @@ func newExotic(g *Game) *Place {
 	p.riverDock("quai_creperie", "creperie", 3410)
 	p.riverDock("quai_pizzeria", "pizzeria", 3760) // (l'ananas)
 	p.riverDock("quai_zoo", "zoo", 4110)           // (le café et le thé des stands du zoo)
+	p.riverDock("quai_domaine", "domaine", 4460)   // (7/12 : la canne à sucre du rhum)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
@@ -198,6 +211,15 @@ func newExotic(g *Game) *Place {
 	unlock("sechoir", "Séchoir à thé", 120000, "Les feuilles séchées deviennent des boîtes de thé.")
 	unlock("poivre", "Poivriers", 140000, "Les baies de poivre partent au séchoir.")
 	unlock("sechoir_poivre", "Séchoir à poivre", 160000, "Les baies séchées deviennent du poivre (le supermarché le vend à l'Épicerie).")
+	unlock("stock_canne", "Réserve de canne", 175000, "Les ouvriers du sucre y rangent de la canne ; un drone la porte au bateau du domaine (le rhum).")
+	{
+		// (7/12) comme le silo à blé de ma ferme : dès que le domaine est acheté, sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := rc.Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
+		u.Locked, u.Secret = "Il faut le domaine", true
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true

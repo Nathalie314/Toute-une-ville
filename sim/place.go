@@ -102,6 +102,10 @@ type Station struct {
 
 func (s *Station) Solid() bool { return s.Kind != Field }
 
+// Wall : un mur (crêperie, pizzeria, salon, école) : le joueur passe au travers (7/12, demande :
+// ses déplacements restent fluides) ; les employés et les clients, eux, passent par les portes.
+func (s *Station) Wall() bool { return s.Name == "Mur" }
+
 // PickZone : sous un étal, à côté de la place du client : là, le joueur arrêté reprend
 // les produits que la commande en cours demande.
 func (s *Station) PickZone() Rect { return Rect{s.Spot.X + 30, s.Spot.Y - 18, 64, 60} }
@@ -1143,7 +1147,10 @@ func (p *Place) complete(u *Unlock) {
 
 // ---------------------------------------------------------------- déplacement
 
-func (p *Place) solidAt(q V, r float64) bool {
+func (p *Place) solidAt(q V, r float64) bool { return p.solidFor(q, r, false) }
+
+// solidFor : player : le joueur, qui traverse les murs.
+func (p *Place) solidFor(q V, r float64, player bool) bool {
 	if q.X < p.MinX()+20 || q.Y < p.Top+20 || q.X > p.MaxX()-20 || q.Y > p.H-20 {
 		return true
 	}
@@ -1153,6 +1160,9 @@ func (p *Place) solidAt(q V, r float64) bool {
 	ix := p.solidIndex()
 	k := solidKey(q)
 	for _, s := range ix.st[k] {
+		if player && s.Wall() {
+			continue
+		}
 		if s.Body.Grow(r).Has(q) {
 			return true
 		}
@@ -1243,25 +1253,29 @@ func (p *Place) solidAtSlow(q V, r float64) bool {
 }
 
 // moveAgent déplace dans la direction voulue en glissant le long des murs.
-func (p *Place) moveAgent(pos *V, dir V, dist float64) bool {
+func (p *Place) moveAgent(pos *V, dir V, dist float64) bool { return p.moveFor(pos, dir, dist, false) }
+
+// moveFor : player : le joueur (il traverse les murs).
+func (p *Place) moveFor(pos *V, dir V, dist float64, player bool) bool {
 	if dir.Len() < 1e-6 || dist <= 0 {
 		return false
 	}
 	d := dir.Norm().Mul(dist)
 	const r = 16.0
-	if p.solidAt(*pos, r) {
+	solidAt := func(q V, r float64) bool { return p.solidFor(q, r, player) }
+	if solidAt(*pos, r) {
 		// coincé dans un bâtiment qui vient d'apparaître : on en sort librement
 		*pos = pos.Add(d)
 		return true
 	}
 	moved := false
 	nx := V{pos.X + d.X, pos.Y}
-	if !p.solidAt(nx, r) {
+	if !solidAt(nx, r) {
 		*pos = nx
 		moved = true
 	}
 	ny := V{pos.X, pos.Y + d.Y}
-	if !p.solidAt(ny, r) {
+	if !solidAt(ny, r) {
 		*pos = ny
 		moved = true
 	}
@@ -1289,7 +1303,7 @@ func (g *Game) MovePlayer(dir V, dt float64) {
 	ramp := 0.25 + 0.75*math.Min(1, pl.holdT/0.45)
 	pl.Face = dir.Norm()
 	was := pl.Pos
-	p.moveAgent(&pl.Pos, dir, p.agentSpeed(pl)*ramp*math.Min(1, dir.Len())*dt)
+	p.moveFor(&pl.Pos, dir, p.agentSpeed(pl)*ramp*math.Min(1, dir.Len())*dt, true)
 	if p.robbed() && p.Yard.W > 0 && !p.Yard.Has(pl.Pos) { // (pendant un vol, on ne sort pas de sa zone)
 		x, y := V{pl.Pos.X, was.Y}, V{was.X, pl.Pos.Y} // (on glisse le long du bord)
 		switch {
@@ -1698,6 +1712,10 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 	switch {
 	case s.Kind == Field && p.ID == "huilerie" && s.Column:
 		return 1 + p.ptsF("pts_arbres"), 0 // (l'huilerie : les arbres ont leurs propres points)
+	case s.Kind == Field && p.ID == "ferme" && s.Column && s.Serre: // (7/12, demande : la serre et le verger ont leurs propres points)
+		return 1 + p.ptsF("pts_serre"), 0
+	case s.Kind == Field && p.ID == "ferme" && s.Column:
+		return 1 + p.ptsF("pts_verger"), 0
 	case s.Kind == Field:
 		return 1 + p.ptsF("pts_agro"), 0
 	// (plus de niveaux : +3 % par point de soigneur, de mécanicien ou de chef)

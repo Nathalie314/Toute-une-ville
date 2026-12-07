@@ -472,7 +472,8 @@ func init() {
 	// le domaine
 	B(placeBadges("domaine", "domaine", "Bienvenue au domaine", "Grand cru", "Domaine au complet", "Domaine étoilé", 1000, IconFruit)...)
 	B(madeBadge("domaine_vin", "domaine", "Vendanges", "Faire 100 bouteilles de vin rouge.", VinRouge, 100, IconFruit),
-		madeBadge("domaine_cidre", "domaine", "Cidre bouché", "Faire 100 bouteilles de cidre.", Cidre, 100, IconFruit))
+		madeBadge("domaine_cidre", "domaine", "Cidre bouché", "Faire 100 bouteilles de cidre.", Cidre, 100, IconFruit),
+		madeBadge("domaine_rhum", "domaine", "Rhum des îles", "Faire 100 bouteilles de rhum.", Rhum, 100, IconFruit))
 	// la crêperie (pas d'étoiles : pas de badge de réputation)
 	crep := func(g *Game) *Place { return g.Place("creperie") }
 	B(placeBadges("creperie", "crêperie", "À table !", "Toute la carte", "Brigade au complet", "", 0, IconCake)...)

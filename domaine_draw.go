@@ -25,7 +25,7 @@ func (g *game) domaineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	// le chemin sous les champs, et les allées vers la boutique et la distillerie
 	roundRect(dst, 300, sim.DomPathY, sim.DomColX-460, 70, 35, path)
 	roundRect(dst, 1180, sim.DomPathY, 140, 560, 50, path)
-	roundRect(dst, sim.DomColX-560, sim.DomColY0-40, 160, 1080, 60, path)
+	roundRect(dst, sim.DomColX-560, sim.DomColY0-40-2*sim.DomColStep, 160, 1080+2*sim.DomColStep, 60, path) // (jusqu'au rhum, en haut)
 	// les espaces : leur nom sur le chemin
 	for _, z := range sim.TeamZones(p.ID) {
 		a := 0.85
@@ -34,8 +34,8 @@ func (g *game) domaineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 		cx := (z.X0 + z.X1) / 2
 		if z.ID == "distillerie" {
-			roundRect(dst, sim.DomColX-560, sim.DomColY0-80, 220, 30, 10, rgba(0x6a2a4a, a))
-			say(dst, "DISTILLERIE", sim.DomColX-450, sim.DomColY0-65, 17, true, 0, rgba(0xffffff, a))
+			roundRect(dst, sim.DomColX-560, sim.DomColY0-80-2*sim.DomColStep, 220, 30, 10, rgba(0x6a2a4a, a))
+			say(dst, "DISTILLERIE", sim.DomColX-450, sim.DomColY0-65-2*sim.DomColStep, 17, true, 0, rgba(0xffffff, a))
 			continue
 		}
 		roundRect(dst, cx-90, sim.DomPathY+20, 180, 30, 10, rgba(0x6a2a4a, a))
@@ -48,8 +48,9 @@ func (g *game) domaineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		line(dst, x, 1042, x, 1498, 1.5, rgba(0x8a5a3a, 0.35))
 	}
 	// la réserve : une dalle grise contre la route
-	roundRect(dst, sim.DomPalX-30, sim.DomColY0, 340, 4.8*sim.DomColStep+60, 20, rgba(0xb9b3a8, 0.9))
-	say(dst, "RÉSERVE (camions de ma ferme)", sim.DomPalX+140, sim.DomColY0-18, 16, true, 0, rgba(0x4a4a4a, 0.85))
+	r0 := sim.DomColY0 - sim.DomColStep // (la palette de canne, en haut : le bateau de la ferme exotique)
+	roundRect(dst, sim.DomPalX-30, r0, 340, 5.8*sim.DomColStep+60, 20, rgba(0xb9b3a8, 0.9))
+	say(dst, "RÉSERVE (camions et bateau)", sim.DomPalX+140, r0-16, 16, true, 0, rgba(0x4a4a4a, 0.85))
 	// les quais, au nord de la réserve
 	roundRect(dst, sim.DomPalX-30, sim.DomDockY0-100, 340, 3*sim.DomDockStep+40, 20, rgba(0xb9b3a8, 0.6))
 	// les réserves de jus, à gauche du quai du supermarché (une dalle qui le rejoint)
@@ -124,7 +125,7 @@ func (g *game) backTruckV(dst *ebiten.Image, p *sim.Place) {
 		f := (e - 2) / 2.5
 		drawTruckTop(dst, x, stop-2400*f*f, false)
 	}
-	sayOutlined(dst, "Prochaine livraison ("+strings.ToLower(from)+") : "+itoa(int(best))+" s", sim.DomPalX-20, sim.DomColY0-52, 18, -1, rgb(0xffffff), rgb(0x2b2b2b))
+	sayOutlined(dst, "Prochaine livraison ("+strings.ToLower(from)+") : "+itoa(int(best))+" s", sim.DomPalX-20, sim.DomColY0-sim.DomColStep-62, 18, -1, rgb(0xffffff), rgb(0x2b2b2b))
 }
 
 // drawDockV : un quai du domaine, son camion garé sur la route verticale.
@@ -227,7 +228,7 @@ func drawDomaineMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 				circle(dst, b.X+200, b.Y+10-ph*60, 8+ph*10, rgba(0xeeeeee, 0.6*(1-ph)))
 			}
 		}
-	case "whisky", "vodka", "alcool_poire":
+	case "whisky", "vodka", "alcool_poire", "rhum":
 		// un alambic de cuivre : la chaudière, le chapiteau, le col de cygne, le serpentin
 		ellipse(dst, b.X+80, b.Y+b.H-40, 62, 36, rgb(0xc77a3a))
 		ellipse(dst, b.X+80, b.Y+b.H-60, 44, 20, rgb(0xe09a5a))
@@ -255,6 +256,9 @@ func drawDomaineMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 		fruit := sim.Raisin
 		if s.ID == "jus_pomme" {
 			fruit = sim.Pomme
+		}
+		if s.ID == "pressoir_canne" { // (7/12 : des tiges de canne à sucre)
+			fruit = sim.Canne
 		}
 		roundRect(dst, b.X+30, b.Y+60, b.W-60, b.H-70, 14, rgb(0x8a5a33))
 		for k := 0; k < 5; k++ {
@@ -405,6 +409,21 @@ func drawItemDomaine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		ellipse(dst, x, y+r*0.25, r*0.16, r*0.22, rgb(0xc9d24a)) // la poire dans la bouteille
 	case sim.Vodka:
 		drawBottle(dst, x, y, r, 0xeef6fb, 0x2b6cd6, 0xc0c0c0)
+	case sim.SiropCanne:
+		// une petite bouteille ronde de sirop doré, bouchon blanc, un brin de canne sur l'étiquette
+		roundRect(dst, x-r*0.36, y-r*0.25, r*0.72, r*1.15, r*0.3, rgb(0xd9a03a))
+		rect(dst, x-r*0.11, y-r*0.7, r*0.22, r*0.48, rgb(0xd9a03a))
+		rect(dst, x-r*0.14, y-r*0.88, r*0.28, r*0.2, rgb(0xf4f4ee))
+		roundRect(dst, x-r*0.28, y+r*0.1, r*0.56, r*0.42, r*0.06, rgb(0xfff6e0))
+		line(dst, x-r*0.12, y+r*0.48, x+r*0.12, y+r*0.14, r*0.07, rgb(0x6aa83f))
+		line(dst, x-r*0.2, y-r*0.15, x-r*0.2, y+r*0.75, r*0.06, rgba(0xffffff, 0.35))
+	case sim.Rhum:
+		// une bouteille de rhum ambré foncé, étiquette crème avec un palmier
+		drawBottle(dst, x, y, r, 0x7a3a12, 0xf3ead8, 0x2b2b2b)
+		line(dst, x, y+r*0.42, x+r*0.03, y+r*0.14, r*0.05, rgb(0x6e4322))
+		for k := -1; k <= 1; k++ {
+			line(dst, x+r*0.03, y+r*0.14, x+r*0.03+float64(k)*r*0.16, y+r*0.2, r*0.05, rgb(0x3f8a3a))
+		}
 	case sim.Whisky:
 		// une bouteille carrée, ambrée
 		roundRect(dst, x-r*0.4, y-r*0.3, r*0.8, r*1.2, r*0.06, rgb(0xb5651d))

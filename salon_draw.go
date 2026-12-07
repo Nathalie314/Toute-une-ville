@@ -495,7 +495,7 @@ func (g *game) drawSalBubble(dst *ebiten.Image, p *sim.Place, c *sim.SalClient, 
 		roundRect(dst, x-w/2, y-58, w, 70, 14, rgba(0xffffff, 0.95))
 		say(dst, step, x, y-40, 18, true, 0, rgb(0x2b2b33))
 		roundRect(dst, x-w/2+12, y-24, w-24, 10, 5, rgba(0x000000, 0.2))
-		roundRect(dst, x-w/2+12, y-24, (w-24)*a.Prog(p.SalStepT(a.Cut)), 10, 5, rgb(salThemes[c.Z].accent))
+		roundRect(dst, x-w/2+12, y-24, (w-24)*a.Prog(p.SalStepT(c.Z, a.Cut)), 10, 5, rgb(salThemes[c.Z].accent))
 		say(dst, tr.F("Réussite : {n} %", "n", itoa(int(math.Round(a.Chance*100)))), x, y-2, 15, false, 0, rgb(0x4a4a4a))
 		return
 	}

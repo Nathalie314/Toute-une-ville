@@ -38,7 +38,7 @@ func placeHelp(id string) []string {
 		return []string{
 			"La ferme exotique fait pousser ananas, bananes, noix de coco, mangues, avocats, citrons, oranges, canne à sucre, cacao, café, riz, vanille, thé, cannelle et poivre, et en fait du sucre, du chocolat, du café, du thé et du poivre séché.",
 			"Tous ses produits partent au supermarché.",
-			"Son sucre en poudre et son chocolat partent à la boulangerie.",
+			"Son sucre en poudre et son chocolat partent à la boulangerie ; sa canne à sucre part au domaine (le rhum), depuis sa réserve de canne.",
 			"Ses mangues, ses ananas, ses noix de coco, sa vanille, son café moulu et son chocolat partent chez le glacier.",
 			"Son riz, sa vanille, son chocolat et son café moulu partent à la pâtisserie.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
@@ -85,9 +85,9 @@ func placeHelp(id string) []string {
 		}
 	case "domaine":
 		return []string{
-			"Le domaine cultive la vigne et le houblon, et fait des jus, des vins, de la bière, du cidre et des alcools.",
-			"Il reçoit le blé, les pommes, les poires et les pommes de terre de la ferme.",
-			"Son raisin et ses jus partent au supermarché ; ses vins, sa bière, son cidre et ses alcools se vendent sur place et partent aussi au supermarché.",
+			"Le domaine cultive la vigne et le houblon, et fait des jus, des vins, de la bière, du cidre, du sirop de canne et des alcools (dont le rhum).",
+			"Il reçoit le blé, les pommes, les poires et les pommes de terre de la ferme, et la canne à sucre de la ferme exotique (en bateau).",
+			"Son raisin, ses jus et son sirop de canne partent au supermarché ; ses vins, sa bière, son cidre et ses alcools se vendent sur place et partent aussi au supermarché.",
 			"Chaque espace a ses ouvriers.",
 			cmd,
 			"L'alcool est dangereux pour la santé : à consommer avec modération.",
@@ -152,7 +152,7 @@ func placeHelp(id string) []string {
 	case "salon":
 		return []string{
 			"Le salon de coiffure a quatre zones, de gauche à droite : hommes, femmes, garçons et filles. Seule la zone des hommes est ouverte à l'achat du salon, et vide : les autres s'achètent, vides elles aussi. Les enfants viennent avec un parent qui les suit, debout.",
-			"Chaque zone a jusqu'à 5 bacs à shampoing et 5 postes de coiffure (achetés un par un), une caisse et une salle d'attente. Ses coiffeurs font tout : caisse, shampoing, coupe et ménage ; on peut en embaucher un de plus que de bacs et de postes réunis.",
+			"Chaque zone a jusqu'à 5 bacs à shampoing et 5 postes de coiffure (achetés un par un), une caisse et une salle d'attente. Ses coiffeurs font tout : caisse, shampoing, coupe et ménage ; on peut en embaucher un de plus que de bacs et de postes réunis, 5 au plus par zone.",
 			"Au bac, le shampoing se fait en étapes de 30 secondes : mouiller, shampoing, rincer, démêler (cheveux longs, avec l'après-shampoing), rincer, masser (sérum). Une étape dont l'objet manque est sautée.",
 			"Au poste, la coupe : une discussion, les gestes de la coupe (un à trois objets), une discussion, puis le poste doit être nettoyé avant le client suivant.",
 			"Chaque client veut une coupe (sa bulle ; en rouge si elle n'est pas apprise) : on fait la plus proche parmi celles apprises. Réussie, la zone gagne une étoile ; ratée, elle en perd une. Les étoiles (0 à 5) décident du nombre de clients à la fois : 1, 2, 3, 5, 7 ou 10.",
@@ -162,9 +162,9 @@ func placeHelp(id string) []string {
 			"Le client paie à la caisse selon le niveau de sa coupe, réussie ou non (un shampoing seul rapporte un peu). S'il a eu la coupe voulue et qu'elle est réussie, il laisse un pourboire au poste, que toi seul peux ramasser. Les enfants paient moins mais donnent plus.",
 			"Qui attend trop longtemps (sa barre de patience) repart sans rien payer, sans toucher aux étoiles.",
 			"Le salon n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
-			"Le robot de nettoyage (un par zone, sa base à droite des postes) nettoie les postes après chaque coupe : les coiffeurs n'ont plus à le faire.",
+			"Le robot de nettoyage (un par zone, sa base à droite des postes) nettoie les postes après chaque coupe : les coiffeurs de sa zone ne font plus du tout le ménage.",
 			"Commandes, chacune son tour : la photo de classe (des élèves de l'école, chez les garçons et les filles) et le mariage (le marié et ses témoins chez les hommes, la mariée et ses demoiselles d'honneur chez les femmes). Leurs clients ont une bulle dorée ; chacun compte s'il a la coupe voulue, réussie. Ratée : une étoile de moins dans chaque zone (la photo de classe : la pénalité de l'école).",
-			"Points d'école : primaire pour la marche et les gestes des coiffeurs, les bacs, les postes et les robots ; collège pour les cadeaux des commandes ; lycée pour les fournisseurs, les pourboires et les ventes.",
+			"Points d'école : primaire, zone par zone, pour la marche et les gestes des coiffeurs, les bacs, les postes et le robot ; collège pour les cadeaux des commandes ; lycée pour les fournisseurs, les pourboires et les ventes.",
 		}
 	case "patisserie":
 		return []string{

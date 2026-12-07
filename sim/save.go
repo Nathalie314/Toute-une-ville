@@ -190,6 +190,8 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 			g.Levels["parc.trott"] = ParcTrottMax / 10
 		}
 	}
+	g.salClampStaff() // (7/12 : 5 coiffeurs par zone au plus)
+	g.salSplitPts()   // (7/12 : les points primaire du salon, zone par zone)
 	// la serre et le verger n'ont plus qu'une équipe chacun : les ouvriers d'une
 	// colonne (anciennes sauvegardes) rejoignent l'équipe de la serre ou du verger
 	for i, id := range ColumnIDs {
@@ -283,6 +285,13 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	g.Order = s.Commande
 	if s.Favoris != nil {
 		g.Fav = s.Favoris
+	}
+	if g.Levels["migr.agro3"] == 0 { // (7/12 : à la ferme, la serre et le verger ont leurs propres points ;
+		// ils gardent la vitesse que leur donnaient les points des champs)
+		if n := g.Levels["ferme.pts_agro"]; n > 0 {
+			g.Levels["ferme.pts_serre"], g.Levels["ferme.pts_verger"] = n, n
+		}
+		g.Levels["migr.agro3"] = 1
 	}
 	if g.Levels["migr.fav2"] == 0 { // (30/11 : les favoris renumérotés dans l'ordre de la carte, sans l'école)
 		g.Fav = DefaultFav()
