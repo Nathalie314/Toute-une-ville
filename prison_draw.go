@@ -164,12 +164,15 @@ func (g *game) prisonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	// la direction, la psy, l'assistant social : des bureaux vus de dessus (office_draw.go)
 	d := sim.PrisDirector()
 	dx, dy := d.C().X-60, d.Y+130
+	boss := g.wardenLife()
+	if gs.HasWarden() && boss.act != actHome { // (le directeur en pause café)
+		add(boss.pos.X, boss.pos.Y, func() { drawLifer(dst, boss, wardenLook(), t, 92, false) })
+	}
 	add(dx, dy+200, func() {
 		o := officeDesk{kind: offDirecteur, cx: dx, top: dy, guests: 2, t: t}
 		o.w, o.h = officeSize(o.kind)
-		if gs.HasWarden() {
-			lk := chiefLook()
-			lk.vest, lk.shirt = 0x4a4a4a, 0x6a6a6a
+		if gs.HasWarden() && boss.act == actHome {
+			lk := wardenLook()
 			o.sitter = &lk
 		}
 		drawOffice(dst, o)
@@ -1287,4 +1290,30 @@ func counselBusy(p *sim.Place, i int) bool {
 		}
 	}
 	return false
+}
+
+// wardenLook : le directeur de la prison (costume gris).
+func wardenLook() look {
+	lk := chiefLook()
+	lk.vest, lk.shirt = 0x4a4a4a, 0x6a6a6a
+	return lk
+}
+
+// wardenLife : le directeur prend aussi son café, de temps en temps : il descend entre la psy et
+// l'assistant social, puis suit le grand couloir jusqu'à la salle de pause.
+func (g *game) wardenLife() lifeState {
+	d := sim.PrisDirector()
+	h := V{X: d.C().X + 150, Y: d.Y + d.H - 50}
+	if !g.sim.HasWarden() {
+		return lifeState{pos: h, act: actHome}
+	}
+	pause := sim.PrisPause()
+	seats, faces := breakSeats(pause)
+	j := len(seats) - 2
+	gx := sim.PrisPsy().X + sim.PrisPsy().W + 10 // (le passage entre la psy et l'assistant social)
+	mainMid := sim.PrisMainY() + sim.PrisMainH/2
+	pl := lifePlan{home: h, homeFace: V{Y: 1}, homeT: 260, phase: 200, seated: true, seatFace: faces[j],
+		toSeat: []V{{X: gx, Y: d.Y + d.H - 10}, {X: gx, Y: mainMid}, {X: pause.X + 60, Y: mainMid}, {X: pause.X + 60, Y: pause.Y + 110}, seats[j]}}
+	pl.walkSlot = lifeSlot([]lifePlan{pl})
+	return pl.at(g.t)
 }

@@ -93,19 +93,22 @@ func (g *game) caserneDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 	gs := g.sim
 	t := g.t
 	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
-	// le commandant
+	// le commandant (un café de temps en temps, sauf pendant un incendie)
+	boss := g.commanderLife(away0(gs))
 	c := sim.CasChief()
 	dx, dy := c.C().X-60, c.Y+120
 	add(dx, dy+200, func() {
 		o := officeDesk{kind: offCommandant, cx: dx, top: dy, guests: 2, t: t}
 		o.w, o.h = officeSize(o.kind)
-		if gs.HasCommander() {
-			lk := firemanLook(1)
-			lk.shirt, lk.vest = 0x1c2a44, fireRed
+		if gs.HasCommander() && boss.act == actHome {
+			lk := commanderLook()
 			o.sitter = &lk
 		}
 		drawOffice(dst, o)
 	})
+	if gs.HasCommander() && boss.act != actHome { // (le commandant en pause café)
+		add(boss.pos.X, boss.pos.Y, func() { drawLifer(dst, boss, commanderLook(), t, 91, false) })
+	}
 	add(dx+230, c.Y+90, func() { emergencySign(dst, dx+230, c.Y+20, "18", fireRed) }) // (le numéro des pompiers)
 	// les bureaux de prévention : un ordinateur, un téléphone, une imprimante ; leur chargé
 	for n := 1; n <= sim.CasOffN; n++ {
@@ -535,4 +538,33 @@ func emergencySign(dst *ebiten.Image, x, y float64, num string, col uint32) {
 	roundRect(dst, x-46, y, 92, 64, 12, rgb(0xffffff))
 	roundRect(dst, x-40, y+6, 80, 52, 9, rgb(col))
 	say(dst, num, x, y+33, 38, true, 0, rgb(0xffffff))
+}
+
+// commanderLook : le commandant (veste bleu marine, gilet rouge, casque).
+func commanderLook() look {
+	lk := firemanLook(1)
+	lk.shirt, lk.vest = 0x1c2a44, fireRed
+	return lk
+}
+
+// away0 : un incendie est en cours (les pompiers sont partis).
+func away0(gs *sim.Game) bool { return gs.Theft != nil && gs.Theft.Fire }
+
+// commanderLife : le commandant prend aussi son café, de temps en temps (jamais pendant un incendie).
+// Il passe par le hall, puis le long du mur gauche du garage (les camions sont au milieu), et l'allée.
+func (g *game) commanderLife(fire bool) lifeState {
+	c, h0, gar := sim.CasChief(), sim.CasHall(), sim.CasGarage()
+	h := V{X: c.C().X + 150, Y: c.Y + c.H - 50}
+	if !g.sim.HasCommander() || fire {
+		return lifeState{pos: h, act: actHome}
+	}
+	seats, faces := breakSeats(sim.CasPause())
+	j := len(seats) - 1
+	corMid := sim.CasCorridorY() + sim.CasCorH/2
+	lane := sim.CasLaneY()
+	pl := lifePlan{home: h, homeFace: V{Y: 1}, homeT: 260, phase: 170, seated: true, seatFace: faces[j],
+		toSeat: []V{{X: c.C().X, Y: c.Y + c.H - 20}, {X: c.C().X, Y: h0.Y + 60}, {X: h0.X + h0.W - 30, Y: corMid},
+			{X: gar.X + 30, Y: corMid}, {X: gar.X + 30, Y: lane}, {X: sim.CasPause().X + 70, Y: lane}, seats[j]}}
+	pl.walkSlot = lifeSlot([]lifePlan{pl})
+	return pl.at(g.t)
 }

@@ -2203,3 +2203,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   lance à l'arrière) ; côté (cabine arrondie, coffre à volets, bandes blanche et jaune, échelle en treillis,
   gyrophares, roues dans leurs passages, lance à eau qui arrose le lieu en feu). Espacés de 290 devant un incendie.
 - Aide des trois lieux et en.txt : la salle de pause ; le lieutenant sans patrouille ne « erre » plus.
+- Suite (sa question : « et le commissaire, le commandant et le directeur ? ») : eux aussi prennent un café de temps
+  en temps (chiefLife, commanderLife, wardenLife ; leur fauteuil reste vide pendant ce temps). Le commissaire jamais
+  pendant un interrogatoire, le commandant jamais pendant un incendie. Le commandant passe par le hall puis le long
+  du mur gauche du garage (les camions sont au milieu) ; le directeur descend entre la psy et l'assistant social.

@@ -167,12 +167,16 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
 	breakFurniture(dst, sim.PolPause(), t, add)
 	caps, cops := g.policeLife(p)
+	chief := g.chiefLife()
+	if g.sim.HasChief() && chief.act != actHome { // (le commissaire en pause café)
+		add(chief.pos.X, chief.pos.Y, func() { drawLifer(dst, chief, chiefLook(), t, 90, false) })
+	}
 	// le bureau du commissaire, au fond de la pièce (sa case est à droite)
 	dx, dy := off.C().X-40, off.Y+120
 	ds = append(ds, drawable{x: dx, y: dy + 200, fn: func() {
 		o := officeDesk{kind: offCommissaire, cx: dx, top: dy, guests: 2, t: t}
 		o.w, o.h = officeSize(o.kind)
-		if g.sim.HasChief() {
+		if g.sim.HasChief() && chief.act == actHome {
 			lk := chiefLook()
 			o.sitter = &lk
 		}
@@ -505,4 +509,22 @@ func speechBubble(dst *ebiten.Image, x, y float64, txt string, col uint32) {
 	roundRect(dst, x-w/2-2, y-20, w+4, 42, 14, rgba(0x000000, 0.25))
 	roundRect(dst, x-w/2, y-18, w, 38, 13, rgb(0xffffff))
 	say(dst, txt, x, y+1, 18, true, 0, rgb(col))
+}
+
+// chiefLife : le commissaire prend aussi son café, de temps en temps (jamais pendant un
+// interrogatoire : il reste à son bureau).
+func (g *game) chiefLife() lifeState {
+	off, hall := sim.PolOffice(), sim.PolHall()
+	h := V{X: off.C().X + 130, Y: off.Y + off.H - 50}
+	if !g.sim.HasChief() || g.sim.Interrogation() != nil {
+		return lifeState{pos: h, act: actHome}
+	}
+	seats, faces := breakSeats(sim.PolPause())
+	j := len(seats) - 1
+	corMid := sim.PolCorridorY() + sim.PolCorH/2
+	pl := lifePlan{home: h, homeFace: V{Y: 1}, homeT: 260, phase: 140, seated: true, seatFace: faces[j],
+		toSeat: []V{{X: off.C().X, Y: off.Y + off.H - 20}, {X: off.C().X, Y: hall.Y + 60}, {X: hall.X + hall.W - 30, Y: corMid},
+			{X: sim.PolPause().X + 70, Y: corMid}, seats[j]}}
+	pl.walkSlot = lifeSlot([]lifePlan{pl})
+	return pl.at(g.t)
 }

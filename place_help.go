@@ -184,7 +184,7 @@ func placeHelp(id string) []string {
 			"À gauche du bâtiment, les bureaux des capitaines : chacun coûte le prix d'un lieu de la carte (le 3e, puis le 6e, le 7e, le 10e…). Le capitaine se forme sur la case de son bureau, avec des points du lycée (50, puis 100, 200, 400… : deux fois plus à chaque bureau).",
 			"La case « Vidéosurveillance » du hall ouvre le menu des capitaines : chacun surveille un lieu. Quand des voleurs y attaquent, il a une chance de les repérer (1 %, puis +1 % tous les 10 points du primaire placés dans son bureau) : ils volent quand même, mais sont arrêtés en partant.",
 			"Les voleurs arrêtés vont en garde à vue (à droite du bâtiment ; un par cellule, 10 cellules au plus) pendant 30 minutes de jeu : pendant ce temps, ils n'attaquent plus. Sans cellule libre, ils restent libres. Un par un, chacun passe dans le bureau du commissaire pour son interrogatoire (environ 2 minutes, aller et retour compris), puis revient dans sa cellule.",
-			"La salle de pause (offerte, au bout du couloir) : de temps en temps, un capitaine y prend un café ; la vidéosurveillance continue sans lui.",
+			"La salle de pause (offerte, au bout du couloir) : de temps en temps, un capitaine ou le commissaire y prend un café (jamais pendant un interrogatoire) ; la vidéosurveillance continue sans eux.",
 		}
 	case "caserne":
 		return []string{
@@ -195,7 +195,7 @@ func placeHelp(id string) []string {
 			"Commandes de la caserne, selon les rangs (commandant, chargés de prévention, conducteurs des camions) : à la boulangerie (brioche, pains au chocolat, croissants), à la crèmerie (fromage de brebis, fromages de chèvre, yaourts), à la pâtisserie (fraisier, tartes au citron meringuées, gâteaux au chocolat) et à la crêperie (deux crêpes nature par pompier). Livrée : les PPI arrivent 2 fois plus vite ; ratée : 2 fois moins vite.",
 			"L'assurance incendie (points du lycée, dans chaque lieu qui peut brûler) : racheter ce qui a brûlé coûte 1 % de moins par point, jusqu'à −90 %. Elle compte même si tu places les points après l'incendie.",
 			"L'action (à droite) : jusqu'à 5 camions, chacun avec son pompier (points du collège). Pendant un incendie, chaque camion sauve 1 élément (+1 tous les 1 000 points du primaire, case « Camions » du hall) : la caissière, puis les employés, puis le reste du plus cher au moins cher, améliorations comprises : machines, les drones de chaque étal, la vitrine, l'entrepôt (sauvés, ils gardent tous leurs niveaux).",
-			"La salle de pause (offerte, à droite du garage) : en attendant un incendie, les pompiers y prennent un café, bavardent entre eux ou lavent leur camion.",
+			"La salle de pause (offerte, à droite du garage) : en attendant un incendie, les pompiers y prennent un café, bavardent entre eux ou lavent leur camion ; le commandant y passe aussi de temps en temps.",
 		}
 	case "prison":
 		return []string{
@@ -206,7 +206,7 @@ func placeHelp(id string) []string {
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
 			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant, sans perdre ce besoin : il le retentera 10 minutes plus tard (la psy occupée, il y retournera). À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
 			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (200 points d'université chacun) comptent au niveau 10.",
-			"La salle de pause du personnel (offerte, au bout de la rangée du bas) : les surveillants y prennent un café (les cellules restent gardées), la psy et l'assistant social aussi quand personne ne les attend. Au garage, les chauffeurs des fourgons lavent leur fourgon, bavardent ou vont au distributeur.",
+			"La salle de pause du personnel (offerte, au bout de la rangée du bas) : les surveillants et le directeur y prennent un café (les cellules restent gardées), la psy et l'assistant social aussi quand personne ne les attend. Au garage, les chauffeurs des fourgons lavent leur fourgon, bavardent ou vont au distributeur.",
 		}
 	case "huilerie":
 		return []string{
