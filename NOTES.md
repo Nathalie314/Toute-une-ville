@@ -2231,3 +2231,17 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   domaine, au-dessus des trois autres (DomTop -900).
 - Commissariat : les lieutenants veulent des donuts (des éclairs au café avant). Badge « La pause des policiers »
   (100 donuts). Aide, en.txt, README FR/EN.
+
+## Lot du 7 décembre (suite) : le fourgon vient chercher le voleur au commissariat
+
+- Elle : le voleur interrogé « retourne dans sa cellule et disparaît soudain » ; « Le camion pénitentiaire arrive. Un
+  garde va chercher le prisonnier, l'escorte jusqu'au camion et le camion repart. Là, c'est un peu abrupt. »
+- Van.From (sauvegardé : VanSave.Depuis, omitempty ; une vieille sauvegarde n'a pas d'escorte) : la cellule de garde à
+  vue du voleur (takeCustody la rend). Le voyage du fourgon (PrisVanTrip, 2 min) ne change pas : après ses 12 s de
+  départ de la prison (EscortDepart), il arrive devant le commissariat (7 s, EscortVan : sur la route, devant la porte),
+  un surveillant (guardLook) descend, marche jusqu'à la cellule (EscortPath : allée, porte, hall à droite de l'accueil,
+  couloir), ouvre (3 s), revient devant le voleur, ils montent, le fourgon repart vers la droite (EscortTimes).
+- La cellule reste prise tant que le voleur n'en est pas sorti (escortHolds, dans freeCell). Tout le reste est du
+  dessin (escortDrawables, police_draw.go), déduit du temps écoulé.
+- Domaine (ses demandes) : l'alambic à rhum et le pressoir à canne échangent leurs places (le pressoir en face de la
+  palette de canne, l'alambic au-dessus) ; la dalle grise des réserves de jus s'étend à gauche sous la réserve de sirop.

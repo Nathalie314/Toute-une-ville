@@ -128,10 +128,11 @@ func newDomaine(g *Game) *Place {
 	colMachine("alcool_poire", "Alambic : alcool de poire", AlcoolPoire, []Item{Poire}, 2, 7)
 	colMachine("cidre", "Cidrerie", Cidre, []Item{JusPomme}, 3, 6)
 	colMachine("jus_pomme", "Pressoir à pommes", JusPomme, []Item{Pomme}, 4, 3)
-	// --- le rhum (7/12, demande) : en haut de la distillerie, au-dessus du whisky : le pressoir à
-	// canne (sirop), puis l'alambic à rhum, en face de la palette de canne (en haut de la réserve)
-	colMachine("pressoir_canne", "Pressoir à canne", SiropCanne, []Item{Canne}, -2, 3)
-	colMachine("rhum", "Alambic à rhum", Rhum, []Item{SiropCanne}, -1, 9)
+	// --- le rhum (7/12, demande) : en haut de la distillerie, au-dessus du whisky : l'alambic à rhum,
+	// puis le pressoir à canne (sirop), en face de la palette de canne (en haut de la réserve ; 7/12,
+	// demande : les deux places échangées)
+	colMachine("rhum", "Alambic à rhum", Rhum, []Item{SiropCanne}, -2, 9)
+	colMachine("pressoir_canne", "Pressoir à canne", SiropCanne, []Item{Canne}, -1, 3)
 	// --- la réserve (palettes, contre la route des camions), chacune s'achète
 	for _, pl := range []struct {
 		it  Item

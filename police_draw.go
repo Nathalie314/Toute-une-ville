@@ -301,6 +301,7 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			rect(dst, r.X, by-4, r.W, 8, rgb(0x3a3f47))
 		}})
 	}
+	ds = g.escortDrawables(dst, ds)
 	// les voitures garées (achetées, pas en patrouille)
 	for k := 1; k <= sim.PolCars(); k++ {
 		if !g.sim.PolCarOwned(k) || g.sim.PolOnPatrol(k) {
@@ -527,4 +528,78 @@ func (g *game) chiefLife() lifeState {
 			{X: sim.PolPause().X + 70, Y: corMid}, seats[j]}}
 	pl.walkSlot = lifeSlot([]lifePlan{pl})
 	return pl.at(g.t)
+}
+
+// escortDrawables : le fourgon de la prison vient chercher un voleur interrogé (7/12) : il s'arrête
+// devant le commissariat, un surveillant va le chercher dans sa cellule, l'escorte jusqu'au fourgon,
+// qui repart. Tout se déduit du temps écoulé depuis le départ du fourgon (rien de sauvegardé en plus).
+func (g *game) escortDrawables(dst *ebiten.Image, ds []drawable) []drawable {
+	t := g.t
+	add := func(x, y float64, fn func()) { ds = append(ds, drawable{x: x, y: y, fn: fn}) }
+	els, cells := g.sim.Escorts()
+	for i, el := range els {
+		n := cells[i]
+		arrive, atCell, out, inVan, gone := sim.EscortTimes(n)
+		if el < sim.EscortDepart || el >= gone {
+			continue
+		}
+		// le fourgon : il arrive par la gauche, s'arrête devant la porte, repart vers la droite
+		van := sim.EscortVan()
+		x := van.X
+		switch {
+		case el < arrive:
+			f := 1 - (el-sim.EscortDepart)/sim.EscortDrive
+			x -= 1800 * f * f
+		case el > inVan+1:
+			f := (el - inVan - 1) / sim.EscortDrive
+			x += 1800 * f * f
+		}
+		vy := van.Y
+		add(x, vy+20, func() { drawPrisonVanSide(dst, x, vy, 1) })
+		// le voleur : dans sa cellule jusqu'à ce que le surveillant ouvre
+		L := 0.0
+		ps := sim.EscortPath(n)
+		for k := 1; k < len(ps); k++ {
+			L += ps[k].Sub(ps[k-1]).Len()
+		}
+		rb := &sim.Robber{Pos: sim.CustodySpot(n), Face: V{Y: 1}, Look: 31 * n}
+		if el >= out {
+			d := math.Min(L, (el-out)*sim.EscortSpeed)
+			rb.Pos, rb.Face = sim.EscortAt(n, d)
+			rb.Moving, rb.WalkT = d < L, el*6
+		}
+		if el < inVan {
+			r := *rb
+			add(r.Pos.X, r.Pos.Y, func() { drawRobber(dst, &r, t) })
+		}
+		// le surveillant
+		if el < arrive || el >= inVan {
+			continue
+		}
+		var pos, face V
+		moving := true
+		lead := 70.0 // (il marche devant le voleur)
+		switch {
+		case el < arrive+1: // il descend du fourgon
+			pos, face = sim.EscortAt(n, L)
+			face, moving = V{Y: -1}, false
+		case el < atCell: // vers la cellule
+			d := math.Max(lead, L-(el-arrive-1)*sim.EscortSpeed)
+			pos, face = sim.EscortAt(n, d)
+			face = face.Mul(-1)
+		case el < out: // il ouvre la cellule
+			pos, _ = sim.EscortAt(n, lead)
+			face, moving = sim.CustodySpot(n).Sub(pos), false
+			if l := face.Len(); l > 0 {
+				face = face.Mul(1 / l)
+			}
+		default: // vers le fourgon, devant le voleur
+			d := math.Min(L, (el-out)*sim.EscortSpeed+lead)
+			pos, face = sim.EscortAt(n, d)
+			moving = d < L
+		}
+		lk := guardLook(70 + n)
+		add(pos.X, pos.Y, func() { drawPerson(dst, pos, face, el*6, moving, lk, nil) })
+	}
+	return ds
 }

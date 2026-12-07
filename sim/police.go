@@ -630,7 +630,7 @@ func (g *Game) CellRoom() int { return max(0, g.PolCellsOwned()*PolCellCap-g.InC
 // freeCell : une cellule achetée et vide (0 : aucune).
 func (g *Game) freeCell() int {
 	for n := 1; n <= PolCellN; n++ {
-		if g.Levels["commissariat.cellule_"+itoa(n)] > 0 && g.CustodyIn(n) == nil {
+		if g.Levels["commissariat.cellule_"+itoa(n)] > 0 && g.CustodyIn(n) == nil && !g.escortHolds(n) {
 			return n
 		}
 	}
@@ -788,6 +788,66 @@ func InterroPos(n int, t float64) (pos, face V, moving, talking bool) {
 		d -= l
 	}
 	return ps[len(ps)-1], V{0, -1}, false, false
+}
+
+// L'escorte (7/12, demande : « là, c'est un peu abrupt ») : le fourgon de la prison s'arrête devant
+// le commissariat ; un surveillant va chercher le voleur dans sa cellule, l'escorte jusqu'au fourgon,
+// qui repart. Tout se compte depuis le départ du fourgon de la prison (PrisVanTrip ; le voyage,
+// sinon, ne se voit pas). La cellule reste occupée jusqu'à ce que le voleur en sorte.
+const (
+	EscortDepart = 12.0  // le fourgon quitte la prison (dessiné là-bas)
+	EscortDrive  = 7.0   // il arrive devant le commissariat (et repart)
+	EscortOpen   = 3.0   // le surveillant ouvre la cellule
+	EscortSpeed  = 190.0 // la marche du surveillant
+)
+
+// EscortVan : où le fourgon s'arrête, sur la route devant la porte.
+func EscortVan() V { return V{PolDoor().X, RoadY + 60} }
+
+// EscortPath : du fourgon à la cellule (par l'allée, la porte, le hall à droite de l'accueil, le couloir).
+func EscortPath(n int) []V {
+	d, sp := PolDoor(), CustodySpot(n)
+	h := PolHall()
+	cy := PolCorridorY() + PolCorH/2
+	side := h.C().X + 230 // (entre le comptoir d'accueil et la plante)
+	return []V{{d.X, RoadY - 10}, {d.X, d.Y}, {d.X, h.Y + h.H - 20}, {side, h.Y + h.H - 20}, {side, cy}, {sp.X, cy}, sp}
+}
+
+// EscortTimes : depuis le départ de la prison, l'arrivée du fourgon, le surveillant à la cellule,
+// sa sortie avec le voleur, leur montée dans le fourgon, le fourgon reparti.
+func EscortTimes(n int) (arrive, atCell, out, inVan, gone float64) {
+	walk := pathLen(EscortPath(n)) / EscortSpeed
+	arrive = EscortDepart + EscortDrive
+	atCell = arrive + 1 + walk
+	out = atCell + EscortOpen
+	inVan = out + walk
+	gone = inVan + 1 + EscortDrive
+	return
+}
+
+// escortHolds : la cellule n attend-elle encore le surveillant (son voleur n'en est pas sorti) ?
+func (g *Game) escortHolds(n int) bool {
+	els, cells := g.Escorts()
+	for i, c := range cells {
+		if _, _, out, _, _ := EscortTimes(c); c == n && els[i] < out {
+			return true
+		}
+	}
+	return false
+}
+
+// EscortAt : le long du chemin (de la cellule au fourgon : d = 0 à la cellule), la position et la direction.
+func EscortAt(n int, d float64) (pos, face V) {
+	ps := EscortPath(n)
+	for i := len(ps) - 1; i > 0; i-- {
+		seg := ps[i-1].Sub(ps[i])
+		l := seg.Len()
+		if d <= l && l > 0 {
+			return ps[i].Add(seg.Mul(d / l)), seg.Mul(1 / l)
+		}
+		d -= l
+	}
+	return ps[0], V{0, 1}
 }
 
 // GardeSave : la garde à vue, dans la sauvegarde.

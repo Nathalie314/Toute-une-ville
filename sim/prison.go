@@ -89,6 +89,7 @@ type Van struct {
 	T     float64
 	Carry bool // il ramène un voleur
 	Cell  int  // la cellule qui l'attend
+	From  int  // la cellule de garde à vue d'où il vient (l'escorte, au commissariat ; 0 : aucune)
 }
 
 // Prisoner : un détenu.
@@ -619,18 +620,35 @@ func (p *Place) cellFree(n int) bool {
 	return true
 }
 
-// takeCustody : un voleur interrogé quitte la garde à vue (le fourgon l'emmène).
-func (g *Game) takeCustody() bool {
+// takeCustody : un voleur interrogé quitte la garde à vue (le fourgon l'emmène) ; sa cellule
+// (0 : aucune ; -1 : personne à emmener).
+func (g *Game) takeCustody() int {
 	for i, c := range g.Custody {
 		if c.N > 0 && c.Asked && c.Ask == 0 {
 			c.N--
 			if c.N == 0 {
 				g.Custody = append(g.Custody[:i], g.Custody[i+1:]...)
 			}
-			return true
+			return c.Cell
 		}
 	}
-	return false
+	return -1
+}
+
+// Escorts : les fourgons qui viennent chercher un voleur au commissariat (de leur départ de la
+// prison : le temps écoulé, et la cellule de garde à vue).
+func (g *Game) Escorts() (els []float64, cells []int) {
+	p := g.Place("prison")
+	if p == nil || p.Pris == nil {
+		return
+	}
+	for k, v := range p.Pris.Vans {
+		if v.T > 0 && v.Carry && v.From > 0 && g.prisLv("fourgon_"+itoa(k+1)) > 0 {
+			els = append(els, PrisVanTrip-v.T)
+			cells = append(cells, v.From)
+		}
+	}
+	return
 }
 
 func (p *Place) stepPrison(dt float64, active bool) {
@@ -668,10 +686,13 @@ func (p *Place) stepPrison(dt float64, active bool) {
 			continue
 		}
 		for n := 1; n <= PrisCellN; n++ {
-			if p.cellFree(n) && g.takeCustody() {
-				v.T, v.Carry, v.Cell = PrisVanTrip, true, n
-				break
+			if !p.cellFree(n) {
+				continue
 			}
+			if from := g.takeCustody(); from >= 0 {
+				v.T, v.Carry, v.Cell, v.From = PrisVanTrip, true, n, from
+			}
+			break
 		}
 	}
 	// les prisonniers
@@ -855,6 +876,7 @@ type VanSave struct {
 	N, Cellule int
 	Reste      float64
 	Charge     bool
+	Depuis     int `json:",omitempty"` // (la cellule de garde à vue : l'escorte au commissariat)
 }
 
 func (g *Game) prisonSave() *PrisonSave {
@@ -874,7 +896,7 @@ func (g *Game) prisonSave() *PrisonSave {
 	}
 	for k, v := range p.Pris.Vans {
 		if v.T > 0 {
-			s.Fourgons = append(s.Fourgons, VanSave{N: k + 1, Cellule: v.Cell, Reste: v.T, Charge: v.Carry})
+			s.Fourgons = append(s.Fourgons, VanSave{N: k + 1, Cellule: v.Cell, Reste: v.T, Charge: v.Carry, Depuis: v.From})
 		}
 	}
 	if len(s.Detenus) == 0 && len(s.Fourgons) == 0 {
@@ -902,7 +924,7 @@ func (g *Game) prisonRestore(s *PrisonSave) {
 	}
 	for _, v := range s.Fourgons {
 		if v.N >= 1 && v.N <= PrisVanN {
-			p.Pris.Vans[v.N-1] = Van{T: v.Reste, Carry: v.Charge, Cell: v.Cellule}
+			p.Pris.Vans[v.N-1] = Van{T: v.Reste, Carry: v.Charge, Cell: v.Cellule, From: v.Depuis}
 		}
 	}
 }
