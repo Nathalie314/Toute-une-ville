@@ -2346,3 +2346,14 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - drawCamel (zoo_sketch_draw.go) : longues pattes aux genoux noueux et pieds larges, cou qui descend puis remonte, tête
   en avant au petit sourire ; dromadaire sable clair à une bosse ; chameau orangé à deux bosses (le haut plus foncé),
   houppe sur la tête, touffe au bout de la queue.
+
+## 8 décembre — Zoo : plus de réputation ; panthère noire redessinée
+
+- Elle a demandé à quoi servait la réputation du zoo : elle ne pouvait que baisser (voitures refusées faute de parking,
+  commande ratée — qui ne la touchait d'ailleurs pas), rien ne la faisait monter, et le badge « Zoo étoilé » était
+  impossible. Sa décision : « On retire la réputation vu qu'elle ne sert à rien ».
+- Place.NoRep inclut le zoo (pas d'étoiles en haut de l'écran) ; zooPull garde le rythme des 3 étoiles de départ (×1,5,
+  plus la réclame) ; plus de perte pour les voitures refusées. Badge « Zoo étoilé » retiré (placeBadges : nom d'étoiles
+  vide = pas de badge d'étoiles).
+- drawPanther (zoo_sketch_draw.go), d'après son image : gris très sombre, haut sur pattes, petite tête levée aux yeux
+  ambrés, longue queue fine en crosse, pattes lointaines plus sombres, quelques traits de muscles.

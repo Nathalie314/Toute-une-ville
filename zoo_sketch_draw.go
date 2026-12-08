@@ -914,3 +914,71 @@ func drawCamel(dst *ebiten.Image, x, y, f, s, walk, t float64, bactrian bool) {
 	k.flatEll(V{X: 54, Y: -93}, 1, 0.7, 0.3, ink)                    // le naseau
 	k.flatCap(V{X: 50, Y: -88.5}, V{X: 55, Y: -89.5}, 0.5, 0.5, ink) // la bouche (un sourire)
 }
+
+// ---------------------------------------------------------------- la panthère noire
+
+// drawPanther : d'après son image : un grand félin gris très sombre, haut sur pattes, la tête
+// petite et levée, les yeux ambrés, la longue queue fine qui descend puis remonte en crosse ; les
+// pattes du côté lointain plus sombres, quelques traits pour les muscles.
+func drawPanther(dst *ebiten.Image, x, y, f, s, walk, t float64) {
+	ink := rgb(0x18181c)
+	fur, far := rgb(0x4a4a52), rgb(0x34343b)
+	line := rgb(0x2a2a30)
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.2}
+	ellipse(dst, x, y+2, 36*s, 5.5*s, rgba(0x000000, 0.2))
+	sw := math.Sin(walk*9) * 7
+	legs := []skLeg{
+		{V{X: -17, Y: -36}, V{X: -23, Y: -17}, V{X: -18, Y: -4}, 6, 3.4, 3},
+		{V{X: 19, Y: -34}, V{X: 21, Y: -17}, V{X: 22, Y: -4}, 5, 3.4, 3},
+		{V{X: -21, Y: -36}, V{X: -27, Y: -17}, V{X: -22, Y: -4}, 6.5, 3.6, 3.2},
+		{V{X: 15, Y: -34}, V{X: 16, Y: -17}, V{X: 16, Y: -4}, 5.5, 3.6, 3.2},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	paw := func(l skLeg, c color.Color) { k.ell(l.foot.Add(V{X: 1.6, Y: 1.2}), 4.4, 2.5, 0, c) }
+	toes := func(l skLeg) {
+		for _, dx := range []float64{0.8, 2.6} {
+			k.flatCap(l.foot.Add(V{X: dx, Y: 0.2}), l.foot.Add(V{X: dx, Y: 3}), 0.3, 0.3, ink)
+		}
+	}
+	for _, l := range legs[:2] {
+		k.leg(l, far)
+		paw(l, far)
+		k.group()
+		toes(l)
+	}
+	// la longue queue fine : elle descend, s'allonge, puis remonte en crosse (et bouge un peu)
+	wv := math.Sin(t*1.4) * 1.5
+	tail := []V{{X: -28, Y: -42}, {X: -36, Y: -32}, {X: -44, Y: -26}, {X: -54, Y: -24 + wv*0.5}, {X: -62, Y: -25 + wv}, {X: -65, Y: -30 + wv}}
+	for i := 0; i+1 < len(tail); i++ {
+		k.capsule(tail[i], tail[i+1], 3-float64(i)*0.2, 2.8-float64(i)*0.2, fur)
+	}
+	k.group()
+	body := []skBlob{{V{X: -2, Y: -41}, 26, 11}, {V{X: 14, Y: -42}, 11, 13}, {V{X: -19, Y: -41}, 11, 11.5}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, fur)
+	}
+	for _, l := range legs[2:] {
+		k.leg(l, fur)
+		paw(l, fur)
+	}
+	k.capsule(V{X: 16, Y: -46}, V{X: 26, Y: -56}, 9, 7, fur)   // le cou, levé
+	k.ell(V{X: 26, Y: -65}, 2.4, 2.8, -0.2, fur)               // l'oreille
+	k.ell(V{X: 30, Y: -59}, 7, 6.3, 0, fur)                    // la tête
+	k.capsule(V{X: 33, Y: -57}, V{X: 38, Y: -55}, 4, 3.4, fur) // le museau
+	k.group()
+	for _, l := range legs[2:] {
+		toes(l)
+	}
+	// les muscles (quelques traits), l'œil ambré, la truffe, la bouche, les moustaches
+	for _, m := range [][2]V{{{X: 8, Y: -48}, {X: 10, Y: -38}}, {{X: 14, Y: -44}, {X: 13, Y: -36}}, {{X: -12, Y: -46}, {X: -8, Y: -36}}, {{X: 20, Y: -52}, {X: 24, Y: -50}}} {
+		k.flatCap(m[0], m[1], 0.35, 0.3, line)
+	}
+	k.flatEll(V{X: 26, Y: -65}, 1.1, 1.4, -0.2, line)
+	k.flatEll(V{X: 32.5, Y: -61}, 1.5, 1.1, -0.15, rgb(0xf0a020))
+	k.flatEll(V{X: 32.8, Y: -61}, 0.45, 0.9, 0, ink)
+	k.flatEll(V{X: 38.4, Y: -56.5}, 1, 0.8, 0, ink)
+	k.flatCap(V{X: 34.5, Y: -53.2}, V{X: 37.5, Y: -53.8}, 0.3, 0.3, ink)
+	k.flatCap(V{X: 33, Y: -55.5}, V{X: 35, Y: -55}, 0.25, 0.25, line)
+}

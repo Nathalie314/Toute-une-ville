@@ -2686,7 +2686,6 @@ Le zoo = The zoo
 Bienvenue au zoo = Welcome to the zoo
 Tout le zoo = The whole zoo
 Soigneurs au complet = Full keeper team
-Zoo étoilé = Star zoo
 Heureux événement = Happy event
 Voir naître un bébé au zoo. = See a baby born at the zoo.
 L'arche de Noé = Noah's Ark

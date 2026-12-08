@@ -698,6 +698,8 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 		drawRhino(dst, x, y, f, s, walk)
 	case "przewalski":
 		drawPrzewalski(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "panthere_noire":
+		drawPanther(dst, x, y, f, s, walk, t+float64(a.ID))
 	case "dromadaire", "chameau":
 		drawCamel(dst, x, y, f, s, walk, t+float64(a.ID), sp.ID == "chameau")
 	case "panthere_neiges":
