@@ -134,30 +134,66 @@ const (
 	zooBuildW, zooBuildH = 620.0, 380.0
 	zooBotSlotY          = ZooPathB + ZooPathW + 120 + zooBuildH/2 // (sous l'allée du bas)
 	zooTopSlotY          = ZooPathT - 80 - zooBuildH/2             // (au-dessus de l'allée du haut)
-	zooSideLX            = ZooRingL + ZooPathW + 700               // (la bande de gauche)
-	zooSideRX            = ZooRingR - 700                          // (celle de droite)
+	// les bandes de côté (entre le grand tour et les zones de restauration), un jardin au-dessus
+	// du passage, un au-dessous
+	zooSideL0, zooSideL1 = ZooRingL + ZooPathW + 280, ZooFoodLX - 60
+	zooSideR0, zooSideR1 = ZooFoodRX + ZooFoodW + 60, ZooRingR - 280
+	zooSideLX            = (zooSideL0 + zooSideL1) / 2
+	zooSideRX            = (zooSideR0 + zooSideR1) / 2
+	zooSideHiY0          = ZooPathT + ZooPathW + 140 // (le jardin du haut)
+	zooSideHiY1          = ZooPassY - 140
+	zooSideLoY0          = ZooPassY + ZooPathW + 60 // (celui du bas)
+	zooSideLoY1          = ZooPathB - 60
+	zooBotY0             = ZooPathB + ZooPathW + 60 // (les jardins sous l'allée du bas)
+	zooBotY1             = roadY - 120
+	zooBotW              = 1800.0
 )
 
-// zooSlots : les places, dans l'ordre des bâtiments (les premiers, les moins chers, près de l'entrée).
+// zooSlots : les places, dans l'ordre des bâtiments (les premiers, les moins chers, près de
+// l'entrée). Le 8/12, chacun reçoit son jardin à thème (ZooBuildZone) : deux par côté au lieu de
+// trois, trois entre les enclos du haut, et un tout en bas à droite.
 var zooSlots = []zooSlot{
-	{V{ZooAvX - 2900, zooBotSlotY}, 'U'},
-	{V{ZooAvX + 2900, zooBotSlotY}, 'U'},
-	{V{zooSideLX, -950}, 'L'},
-	{V{zooSideRX, -950}, 'R'},
-	{V{zooSideLX, -2750}, 'L'},
-	{V{zooSideRX, -2750}, 'R'},
-	{V{zooSideLX, -3450}, 'L'},
-	{V{zooSideRX, -3450}, 'R'},
-	{V{zooGapX(1), zooTopSlotY}, 'D'},
-	{V{zooGapX(3), zooTopSlotY}, 'D'},
-	{V{ZooAvX - 5000, zooBotSlotY}, 'U'},
-	{V{ZooAvX + 5000, zooBotSlotY}, 'U'},
+	{V{ZooAvX - 2900, zooBotSlotY}, 'U'},                 // grotte
+	{V{ZooAvX + 2900, zooBotSlotY}, 'U'},                 // insectarium
+	{V{zooSideLX, (zooSideLoY0 + zooSideLoY1) / 2}, 'L'}, // fossiles
+	{V{zooSideRX, (zooSideLoY0 + zooSideLoY1) / 2}, 'R'}, // volière
+	{V{zooSideLX, (zooSideHiY0 + zooSideHiY1) / 2}, 'L'}, // tortues
+	{V{zooSideRX, (zooSideHiY0 + zooSideHiY1) / 2}, 'R'}, // requins
+	{V{zooGapX(1), zooTopSlotY}, 'D'},                    // vivarium
+	{V{zooGapX(3), zooTopSlotY}, 'D'},                    // papillons
+	{V{zooGapX(2), zooTopSlotY}, 'D'},                    // pandas
+	{V{ZooAvX - 5000, zooBotSlotY}, 'U'},                 // nocturama
+	{V{ZooAvX + 5000, zooBotSlotY}, 'U'},                 // ferme
+	{V{ZooW - 200 - zooBotW/2 - 300, zooBotSlotY}, 'U'},  // otaries
 }
 
 // ZooBuildRect : la place du bâtiment unique n° i.
 func ZooBuildRect(i int) Rect {
 	c := zooSlots[i].C
 	return Rect{c.X - zooBuildW/2, c.Y - zooBuildH/2, zooBuildW, zooBuildH}
+}
+
+// ZooBuildZone : tout le jardin du bâtiment unique n° i (le bâtiment et son décor à thème).
+func ZooBuildZone(i int) Rect {
+	c := zooSlots[i].C
+	switch zooSlots[i].Side {
+	case 'L':
+		y0, y1 := zooSideLoY0, zooSideLoY1
+		if c.Y < ZooPassY {
+			y0, y1 = zooSideHiY0, zooSideHiY1
+		}
+		return Rect{zooSideL0, y0, zooSideL1 - zooSideL0, y1 - y0}
+	case 'R':
+		y0, y1 := zooSideLoY0, zooSideLoY1
+		if c.Y < ZooPassY {
+			y0, y1 = zooSideHiY0, zooSideHiY1
+		}
+		return Rect{zooSideR0, y0, zooSideR1 - zooSideR0, y1 - y0}
+	case 'D':
+		w := ZooTopStep - 2600 - 120
+		return Rect{c.X - w/2, ZooTop + 200, w, ZooPathT - 60 - (ZooTop + 200)}
+	}
+	return Rect{c.X - zooBotW/2, zooBotY0, zooBotW, zooBotY1 - zooBotY0}
 }
 
 // ZooBuildSide : de quel côté est sa porte (l'allée) : 'L', 'R', 'U' ou 'D'.

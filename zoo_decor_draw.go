@@ -358,6 +358,15 @@ func (g *game) zooDecorDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable,
 			ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { drawZooLectern(dst, at, b, k) }})
 		}
 	}
+	for i := range sim.ZooBuilds { // les jardins des bâtiments uniques
+		z := sim.ZooBuildZone(i)
+		if !p.ZooBuildBuilt(i) || !in(z.C(), math.Max(z.W, z.H)/2+300) {
+			continue
+		}
+		for _, pr := range zooGardenProps(dst, i, t) {
+			ds = append(ds, drawable{x: pr.at.X, y: pr.at.Y, fn: pr.fn})
+		}
+	}
 	if at := zooMapAt(); in(at, 500) {
 		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { drawZooMap(dst, p, at, t) }})
 	}

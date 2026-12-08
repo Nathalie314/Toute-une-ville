@@ -2324,3 +2324,19 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   lampadaires et bacs de fleurs le long de l'avenue.
 - Les passages rejoignent maintenant l'avenue (il restait un petit trou d'herbe depuis le retrait de la place).
 - Purement du dessin : rien ne change dans la simulation ni dans la sauvegarde.
+
+## 8 décembre — Zoo : un jardin à thème autour de chaque bâtiment unique
+
+- Demande : « agrandir la zone qui leur est réservée pour prendre tout ce qui les entoure » ; pour le musée des fossiles,
+  des squelettes de dinosaures dans la terre (son image : silhouettes brunes, os crème) ; pour le parc aux tortues, son
+  image (bassin en haricot bordé de sable, rochers gris, buissons à baies orange, fougères, grosses tortues sombres).
+- sim.ZooBuildZone(i) : le jardin de chaque bâtiment (sans effet sur la simulation ; les arbres du décor l'évitent).
+  Pour leur faire de la place, les emplacements changent : deux bâtiments par côté (au lieu de trois), trois entre les
+  enclos du haut (le 3e au-dessus de l'avenue), et les otaries tout en bas à droite.
+- zoo_gardens_draw.go : grotte (rochers, stalagmites, bassin sombre, arbre mort aux chauves-souris), insectarium
+  (massifs, hôtel à insectes, ruches, coccinelle géante, papillons), fossiles (quatre fosses de fouilles : T-rex,
+  diplodocus, stégosaure, ankylosaure/tricératops, cordes, tente, brouettes, pelles), volière (mare aux flamants,
+  perchoirs à perroquets, vasques, oiseaux), tortues, requins (bassin aux ailerons, bouées, ancre), vivarium (cactus,
+  lézards, serpent), papillons (massifs, arche fleurie, banc, papillons), pandas (bambous, mare et pont rouge, lanternes,
+  pandas), nocturama (lampes-lunes, hiboux, champignons lumineux, lucioles), ferme (enclos des chèvres, poules, foin,
+  potager de citrouilles), otaries (grand bassin, îlot, otaries au ballon, gradins). Pas encore acheté : pelouse en pointillés.

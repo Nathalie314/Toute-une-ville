@@ -51,6 +51,12 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			zooPaving(dst, b, tl, br, 40+i)
 		}
 	}
+	// les jardins des bâtiments uniques
+	for i := range sim.ZooBuilds {
+		if vis(sim.ZooBuildZone(i).Grow(40)) {
+			zooGardenGround(dst, p, i, g.t)
+		}
+	}
 	// les zones de restauration : de grandes places pavées (le passage les traverse)
 	for side := 0; side < 2; side++ {
 		c := sim.ZooCourtRect(side).Grow(60)
