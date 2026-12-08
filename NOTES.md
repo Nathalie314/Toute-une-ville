@@ -2340,3 +2340,9 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   lézards, serpent), papillons (massifs, arche fleurie, banc, papillons), pandas (bambous, mare et pont rouge, lanternes,
   pandas), nocturama (lampes-lunes, hiboux, champignons lumineux, lucioles), ferme (enclos des chèvres, poules, foin,
   potager de citrouilles), otaries (grand bassin, îlot, otaries au ballon, gradins). Pas encore acheté : pelouse en pointillés.
+
+## 8 décembre — Zoo : dromadaire et chameau redessinés (ses images)
+
+- drawCamel (zoo_sketch_draw.go) : longues pattes aux genoux noueux et pieds larges, cou qui descend puis remonte, tête
+  en avant au petit sourire ; dromadaire sable clair à une bosse ; chameau orangé à deux bosses (le haut plus foncé),
+  houppe sur la tête, touffe au bout de la queue.

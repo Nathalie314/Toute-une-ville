@@ -827,3 +827,90 @@ func drawSnowLeopard(dst *ebiten.Image, x, y, f, s, walk, t float64, id int) {
 	k.flatEll(V{X: 36.2, Y: -40.5}, 1.1, 0.8, 0, rgb(0xc98a8a)) // la truffe rose
 	k.flatCap(V{X: 34, Y: -37.2}, V{X: 36, Y: -37.6}, 0.35, 0.35, ink)
 }
+
+// ---------------------------------------------------------------- le dromadaire et le chameau
+
+// drawCamel : d'après ses images : de longues pattes aux genoux noueux, un long cou qui descend
+// puis remonte, la tête en avant ; une bosse (dromadaire, sable clair) ou deux (chameau, orangé,
+// le haut des bosses plus foncé, une houppe sur la tête et au bout de la queue).
+func drawCamel(dst *ebiten.Image, x, y, f, s, walk, t float64, bactrian bool) {
+	ink := rgb(0x2e2216)
+	coat, far := rgb(0xe0bf86), rgb(0xc4a46e)
+	dark, pad := rgb(0xb08a52), rgb(0x5e4a32)
+	if bactrian {
+		coat, far = rgb(0xeea24a), rgb(0xcf8a3a)
+		dark, pad = rgb(0xc9772c), rgb(0x8a4a22)
+	}
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.3}
+	ellipse(dst, x, y+2, 36*s, 6*s, rgba(0x000000, 0.18))
+	sw := math.Sin(walk*7) * 8
+	r0 := 6.0
+	if bactrian {
+		r0 = 7
+	}
+	legs := []skLeg{
+		{V{X: -20, Y: -56}, V{X: -25, Y: -28}, V{X: -21, Y: -4}, r0, 2.8, 2.3},
+		{V{X: 20, Y: -54}, V{X: 21, Y: -28}, V{X: 22, Y: -4}, r0 - 0.5, 2.8, 2.3},
+		{V{X: -15, Y: -56}, V{X: -19, Y: -28}, V{X: -15, Y: -4}, r0 + 0.5, 3, 2.5},
+		{V{X: 15, Y: -54}, V{X: 15, Y: -28}, V{X: 16, Y: -4}, r0, 3, 2.5},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	foot := func(l skLeg, c color.Color) { // (le genou noueux, le pied large et plat)
+		k.ell(l.knee, 3.4, 3.6, 0, c)
+		k.ell(l.foot.Add(V{X: 1.5, Y: -1}), 5, 2.6, 0, pad)
+	}
+	for _, l := range legs[:2] {
+		k.leg(l, far)
+		foot(l, far)
+		k.group()
+	}
+	// la queue (et sa touffe)
+	sway := math.Sin(t*1.5) * 1.5
+	k.capsule(V{X: -30, Y: -66}, V{X: -33 + sway, Y: -44}, 1.5, 1.2, coat)
+	tuft := dark
+	if bactrian {
+		tuft = rgb(0xa0521e)
+	}
+	k.ell(V{X: -33 + sway, Y: -40}, 2.6, 5, 0.15, tuft)
+	k.group()
+	body := []skBlob{{V{X: 0, Y: -62}, 27, 13}, {V{X: -16, Y: -63}, 14, 13}, {V{X: 15, Y: -61}, 13, 14}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, coat)
+	}
+	var humps []skBlob
+	if bactrian {
+		humps = []skBlob{{V{X: -14, Y: -73}, 10, 13}, {V{X: 10, Y: -73}, 10, 13}}
+	} else {
+		humps = []skBlob{{V{X: -4, Y: -71}, 23, 14}}
+	}
+	for _, h := range humps {
+		k.ell(h.c, h.rx, h.ry, 0, coat)
+	}
+	for _, l := range legs[2:] {
+		k.leg(l, coat)
+		foot(l, coat)
+	}
+	// le cou : il part en avant, descend un peu, puis remonte vers la tête
+	n0, n1, n2 := V{X: 22, Y: -68}, V{X: 38, Y: -58}, V{X: 45, Y: -88}
+	k.capsule(n0, n1, 9, 6, coat)
+	k.capsule(n1.Add(V{X: -1, Y: 1}), n1.Add(V{X: 2, Y: -6}), 6.2, 6, coat)
+	k.capsule(n1.Add(V{X: 2, Y: -6}), n2, 6, 5, coat)
+	headA, headB := V{X: 44, Y: -92}, V{X: 59, Y: -89}
+	k.capsule(headA, headB, 6, 4.2, coat)
+	k.ell(V{X: 41, Y: -97}, 2.2, 3, -0.3, coat) // l'oreille
+	k.group()
+	if bactrian { // le haut des bosses plus foncé, la houppe sur la tête, la crinière sous le cou
+		for _, h := range humps {
+			k.flatEll(h.c.Add(V{X: 0, Y: -6.5}), h.rx*0.72, h.ry*0.38, 0, dark)
+		}
+		k.ell(V{X: 44, Y: -99}, 4, 2.6, -0.4, rgb(0xa0521e))
+		k.group()
+	}
+	k.flatEll(V{X: 0, Y: -52}, 20, 3, 0, dark) // l'ombre du ventre
+	k.flatEll(V{X: 44, Y: -96}, 1.6, 1.5, 0, ink)
+	k.flatEll(V{X: 44.5, Y: -96.5}, 0.5, 0.5, 0, rgb(0xffffff))
+	k.flatEll(V{X: 54, Y: -93}, 1, 0.7, 0.3, ink)                    // le naseau
+	k.flatCap(V{X: 50, Y: -88.5}, V{X: 55, Y: -89.5}, 0.5, 0.5, ink) // la bouche (un sourire)
+}
