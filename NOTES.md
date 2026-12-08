@@ -2312,3 +2312,15 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   son côté (porte vers l'allée la plus proche, petit chemin pavé dessiné selon ce côté).
 - Les clôtures du zoo sont des « murs » (Station.Wall) : le joueur passe au travers, les visiteurs non.
 - Sauvegardes : les animaux hors de leur nouvel enclos y réapparaissent, les visiteurs sont replacés sur les allées.
+
+## 8 décembre — Zoo : le décor (d'après son image d'inspiration)
+
+- Demande : « pour les sols, les barrières, les panneaux, la carte, bref, les petits éléments pour agrémenter le zoo ».
+- zoo_decor_draw.go : clôtures blanches à lisse rose (vues de face en haut et en bas, de dessus sur les côtés ; les
+  bassins gardent leur vitre) ; des dalles claires sur toutes les allées ; un panneau fléché à chaque croisement
+  (il montre, dans chaque direction, l'enclos ouvert le plus proche, la restauration ou la sortie) ; un pupitre
+  d'information devant chaque enclos ouvert ; le grand « Plan du zoo » à gauche de l'avenue, sous l'allée du bas (les
+  enclos achetés de la couleur de leur paysage, les bâtiments uniques en rouge, un point rouge « vous êtes ici ») ;
+  lampadaires et bacs de fleurs le long de l'avenue.
+- Les passages rejoignent maintenant l'avenue (il restait un petit trou d'herbe depuis le retrait de la place).
+- Purement du dessin : rien ne change dans la simulation ni dans la sauvegarde.

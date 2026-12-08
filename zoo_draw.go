@@ -36,14 +36,19 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		{X: 200, Y: sim.ZooPathB, W: sim.ZooW - 400, H: pw},
 		{X: sim.ZooRingL, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
 		{X: sim.ZooRingR, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
-		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooCourtL - sim.ZooRingL + 40, H: pw},
-		{X: sim.ZooCourtR - 40, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooCourtR + 40 + pw, H: pw},
+		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooAvX - sim.ZooRingL, H: pw},
+		{X: sim.ZooAvX, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooAvX + pw, H: pw},
 		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathT, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathT},
 		{X: sim.ZooStoreX + 100, Y: sim.ZooPathB, W: sim.ZooStoreW - 200, H: sim.ZooLoadY + 40 - sim.ZooPathB},
 	}
 	for i, b := range bands {
 		if vis(b.Grow(60)) {
 			sandBand(dst, b.X, b.Y, b.W, b.H, 40+i)
+		}
+	}
+	for i, b := range bands { // (les dalles par-dessus, pour qu'aucune bosse ne les recouvre)
+		if vis(b.Grow(60)) {
+			zooPaving(dst, b, tl, br, 40+i)
 		}
 	}
 	// les zones de restauration : de grandes places pavées (le passage les traverse)
@@ -163,22 +168,12 @@ func zooBiome(dst *ebiten.Image, e *sim.ZooEnc, tl, br V) {
 			ellipse(dst, mx-30, my-14, 60, 14, rgba(0xffffff, 0.3))
 		}
 	}
-	// la clôture : poteaux et lisses de bois (une vitre autour des bassins)
+	// la clôture : blanche à lisse rose (une vitre autour des bassins)
 	if e.K.Biome == "eau" {
 		strokeRect(dst, r.X, r.Y, r.W, r.H, 10, rgba(0xbfe6ff, 0.9))
 		strokeRect(dst, r.X+3, r.Y+3, r.W-6, r.H-6, 3, rgba(0xffffff, 0.9))
 	} else {
-		wood, dark := rgb(0x8a5a33), rgb(0x5e3b1e)
-		strokeRect(dst, r.X, r.Y, r.W, r.H, 5, wood)
-		strokeRect(dst, r.X+8, r.Y+8, r.W-16, r.H-16, 3, rgba(0x8a5a33, 0.6))
-		for x := r.X; x <= r.X+r.W; x += 80 {
-			rect(dst, x-5, r.Y-5, 10, 14, dark)
-			rect(dst, x-5, r.Y+r.H-9, 10, 14, dark)
-		}
-		for y := r.Y; y <= r.Y+r.H; y += 80 {
-			rect(dst, r.X-5, y-5, 14, 10, dark)
-			rect(dst, r.X+r.W-9, y-5, 14, 10, dark)
-		}
+		zooFence(dst, r)
 	}
 }
 
@@ -244,6 +239,7 @@ func (g *game) zooDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl, 
 			}})
 		}
 	}
+	ds = g.zooDecorDrawables(dst, p, ds, in)
 	return g.zooVisitDrawables(dst, p, ds, in)
 }
 

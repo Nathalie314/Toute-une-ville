@@ -2876,3 +2876,6 @@ Lait, farine, rhum, sucre, beurre, œufs et vanille. = Milk, flour, rum, sugar, 
 le rhum (domaine) = rum (estate)
 La pause des policiers = The cops' break
 Faire 100 donuts. = Make 100 donuts.
+Plan du zoo = Zoo map
+Restauration = Food court
+Sortie = Exit
