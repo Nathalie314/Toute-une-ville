@@ -2282,3 +2282,20 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   (shelvesTo100) : 22 niveaux au lieu de 6, de 12 à 100 produits par vitrine. Les 6 premiers niveaux gardent leur prix
   (66 700 € à 4,29 M€) ; chacun des suivants coûte 1,6 fois le précédent (6,87 M€ … 7,89 milliards). Le coefficient du
   lieu ne bouge pas (il ne dépend que des déblocages).
+
+## Zoo : animaux redessinés d'après ses images — 8 décembre
+
+- Elle a envoyé des images (zèbre, girafe, rhinocéros, éléphant, loup, bison, cerf, faon) : ces sept espèces ont maintenant
+  chacune leur dessin (zoo_sketch_draw.go), « au trait » comme ses modèles : des pièces simples (ellipses inclinées,
+  membres effilés en deux parties avec genou, triangles), toutes cernées d'un contour sombre. Le contour de toutes les
+  pièces d'un groupe est dessiné avant leur couleur : elles se fondent sans trait entre elles (pattes du fond, queue,
+  corps-cou-tête, cornes/bois/défenses, oreille de l'éléphant par-dessus la tête).
+- Zèbre : rayures du corps couchées vers la croupe, en travers du cou, de la tête et des pattes ; crinière rayée,
+  museau noir. Girafe : taches sur une grille bousculée (la même pour un animal), crinière le long du cou, ossicônes,
+  longue queue à mèche. Rhinocéros : deux cornes, plis de la peau, trois doigts. Éléphant : grande oreille, trompe qui se
+  balance, défenses (mâle adulte), ongles. Loup : dos sombre, ventre clair, collerette, queue touffue qui remue.
+  Bison : bosse laineuse, tête basse et barbe, petites cornes. Cerf : bois en lyre (mâle adulte), gorge claire ;
+  le faon a des taches claires sur le dos.
+- Les pattes balancent quand ils marchent ; les autres espèces gardent l'ancien dessin (drawBeast) en attendant ses images.
+- Captures : CAPSTUDIO=zebre,girafe (avec CAPAT) dessine ces espèces en grand sur fond clair (mâle, femelle qui marche,
+  petit) ; CAPBETE=zebre centre la photo sur un animal de l'espèce.

@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/hajimehoshi/ebiten/v2"
+	"math"
 	"os"
 	"strconv"
 	"strings"
@@ -271,6 +273,15 @@ func newSaveShots(dir, file string) *saveShots {
 							fy, _ := strconv.ParseFloat(f[1], 64)
 							g.sim.Player.Face = sim.V{X: fx, Y: fy}
 						}
+						if id := os.Getenv("CAPBETE"); id != "" && p.Zoo != nil { // CAPBETE=zebre : centré sur un animal de cette espèce
+							for _, e := range p.Zoo.Encs {
+								for _, an := range e.Animals {
+									if sim.ZooSpecs[an.Sp].ID == id && an.Adult() {
+										g.sim.Player.Pos = an.Pos.Add(sim.V{X: 300, Y: -40})
+									}
+								}
+							}
+						}
 						for i := 0; i < 60; i++ {
 							g.updateCamera(p, 1)
 						}
@@ -332,4 +343,31 @@ func (s *saveShots) update(g *game) error {
 		g.capName = s.dir + "/" + n + ".png"
 	}
 	return nil
+}
+
+// capStudio (CAPSTUDIO=zebre,girafe) : les animaux du zoo en grand sur fond clair (captures) :
+// par espèce, le mâle vers la droite, la femelle vers la gauche en marchant, un petit.
+var capStudio = os.Getenv("CAPSTUDIO")
+
+func (g *game) drawStudio(dst *ebiten.Image) {
+	rect(dst, 0, 0, scr.VW, 1080, rgb(0xf4f1e8))
+	ids := strings.Split(capStudio, ",")
+	for r, id := range ids {
+		sp := sim.ZooSpecByID(id)
+		y := 1080*float64(r+1)/float64(len(ids)) - 60
+		for c, a := range []*sim.ZooAnimal{
+			{Sp: sp, Male: true, Grow: sim.ZooGrowN, Face: V{X: 1}},
+			{Sp: sp, Male: false, Grow: sim.ZooGrowN, Face: V{X: -1}, Moving: true, WalkT: 0.12},
+			{Sp: sp, Male: true, Grow: 0, Face: V{X: 1}},
+		} {
+			x := scr.VW * (0.2 + 0.3*float64(c))
+			a.Pos = V{X: x, Y: y}
+			k := 4.2 / float64(len(ids))
+			k /= math.Max(1, sim.ZooSpecs[sp].Size*0.85) // (les grands animaux un peu moins zoomés)
+			if id == "girafe" {
+				k *= 0.6
+			}
+			scaled(x, y, k, func() { drawZooAnimal(dst, a, 0) })
+		}
+	}
 }

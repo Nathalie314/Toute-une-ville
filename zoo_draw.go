@@ -699,6 +699,20 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 		drawPenguin(dst, x, y, f, s, walk, t, a.ID)
 	case "dauphin", "orque":
 		drawCetacean(dst, x, y, f, s, t+float64(a.ID), sp.ID == "orque", a.Male)
+	case "zebre":
+		drawZebra(dst, x, y, f, s, walk)
+	case "girafe":
+		drawGiraffe(dst, x, y, f, s, walk, a.ID)
+	case "rhinoceros":
+		drawRhino(dst, x, y, f, s, walk)
+	case "bison":
+		drawBison(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "cerf":
+		drawDeer(dst, x, y, f, s, walk, a.Male && a.Adult(), !a.Adult())
+	case "loup":
+		drawWolf(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "elephant":
+		drawElephant(dst, x, y, f, s, walk, t+float64(a.ID), a.Male && a.Adult())
 	default:
 		b := zooBeasts[sp.ID]
 		// le mâle et la femelle
