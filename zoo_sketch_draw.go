@@ -743,3 +743,87 @@ func drawPrzewalski(dst *ebiten.Image, x, y, f, s, walk, t float64) {
 		k.flatCap(p, p.Add(V{X: -2.2, Y: -1.4}), 0.8, 0.3, rgb(0x6a5236))
 	}
 }
+
+// ---------------------------------------------------------------- la panthère des neiges
+
+func drawSnowLeopard(dst *ebiten.Image, x, y, f, s, walk, t float64, id int) {
+	ink := rgb(0x3a3a3c)
+	fur, far := rgb(0xece9e0), rgb(0xcfcbc0)
+	spot, inner, light := rgb(0x55555a), rgb(0xd6d1c4), rgb(0xfaf8f2)
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.1}
+	ellipse(dst, x, y+2, 34*s, 5.5*s, rgba(0x000000, 0.18))
+	sw := math.Sin(walk*9) * 6
+	legs := []skLeg{
+		{V{X: -12, Y: -27}, V{X: -17, Y: -13}, V{X: -13, Y: -4}, 5.5, 3.3, 3.1},
+		{V{X: 18, Y: -25}, V{X: 19, Y: -12}, V{X: 20, Y: -4}, 4.6, 3.3, 3.1},
+		{V{X: -16, Y: -27}, V{X: -21, Y: -13}, V{X: -17, Y: -4}, 6, 3.5, 3.3},
+		{V{X: 14, Y: -25}, V{X: 15, Y: -12}, V{X: 16, Y: -4}, 5, 3.5, 3.3},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	paw := func(l skLeg, c color.Color) { k.ell(l.foot.Add(V{X: 1.4, Y: 1.4}), 4.2, 2.4, 0, c) }
+	legSpots := func(l skLeg) {
+		for _, tt := range []float64{0.35, 0.7} {
+			k.flatEll(lerpV(l.hip, l.knee, tt), 1.3, 1.1, 0, spot)
+		}
+		k.flatEll(lerpV(l.knee, l.foot, 0.4), 1, 0.9, 0, spot)
+	}
+	for _, l := range legs[:2] {
+		k.leg(l, far)
+		paw(l, far)
+		k.group()
+		legSpots(l)
+	}
+	// la très longue queue épaisse, qui traîne puis remonte au bout (et ondule un peu)
+	wv := math.Sin(t*1.6) * 1.5
+	tail := []V{{X: -24, Y: -34}, {X: -34, Y: -24}, {X: -41, Y: -12}, {X: -47 + wv*0.5, Y: -7}, {X: -51 + wv, Y: -13}}
+	for i := 0; i+1 < len(tail); i++ {
+		k.capsule(tail[i], tail[i+1], 4.2+float64(i)*0.15, 4.4+float64(i)*0.15, fur)
+	}
+	k.group()
+	for i := 0; i+1 < len(tail); i++ { // ses anneaux
+		k.flatEll(lerpV(tail[i], tail[i+1], 0.5), 2, 1.6, 0, spot)
+	}
+	k.flatEll(tail[len(tail)-1], 2.4, 2.4, 0, spot)
+	body := []skBlob{{V{X: -1, Y: -30}, 23, 10}, {V{X: 13, Y: -30}, 10, 11.5}, {V{X: -15, Y: -31}, 10, 11}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, fur)
+	}
+	for _, l := range legs[2:] {
+		k.leg(l, fur)
+		paw(l, fur)
+	}
+	k.capsule(V{X: 16, Y: -33}, V{X: 23, Y: -40}, 8, 7, fur) // le cou
+	k.ell(V{X: 22.5, Y: -48.5}, 2.6, 2.6, 0, fur)            // les oreilles rondes
+	k.ell(V{X: 27.5, Y: -49.5}, 2.6, 2.6, 0, fur)
+	k.ell(V{X: 27, Y: -42}, 7.5, 7, 0, fur) // la tête
+	k.ell(V{X: 33, Y: -39}, 3.8, 3.2, 0, light)
+	k.group()
+	// les rosettes (des anneaux sombres), le ventre clair, les taches de la tête, le visage
+	k.flatEll(V{X: 0, Y: -23}, 16, 2.6, 0, light)
+	for gy := -38.0; gy <= -24; gy += 6 {
+		for gx := -24.0; gx <= 20; gx += 6.5 {
+			j := int(gx*5 + gy*11)
+			p := V{X: gx + (hash2(j, id, 1)-0.5)*2.5 + math.Mod(-gy, 12)*0.27, Y: gy + (hash2(j, id, 2)-0.5)*2}
+			if !skInside(body, p, 3) {
+				continue
+			}
+			rx := 2.4 + hash2(j, id, 3)*0.6
+			k.flatEll(p, rx, rx*0.8, 0, spot)
+			k.flatEll(p, rx*0.55, rx*0.42, 0, inner)
+		}
+	}
+	for _, l := range legs[2:] {
+		legSpots(l)
+	}
+	for _, p := range []V{{X: 23, Y: -44}, {X: 25, Y: -46}, {X: 24, Y: -40}, {X: 20, Y: -37}, {X: 19, Y: -42}} {
+		k.flatEll(p, 0.9, 0.8, 0, spot)
+	}
+	k.flatEll(V{X: 22.5, Y: -48.5}, 1.2, 1.2, 0, rgb(0xc8beb0))
+	k.flatEll(V{X: 27.5, Y: -49.5}, 1.2, 1.2, 0, rgb(0xc8beb0))
+	k.flatEll(V{X: 30.5, Y: -44}, 1.4, 1, 0.1, rgb(0x9fb8b0)) // l'œil pâle
+	k.flatEll(V{X: 30.8, Y: -44}, 0.5, 0.8, 0, ink)
+	k.flatEll(V{X: 36.2, Y: -40.5}, 1.1, 0.8, 0, rgb(0xc98a8a)) // la truffe rose
+	k.flatCap(V{X: 34, Y: -37.2}, V{X: 36, Y: -37.6}, 0.35, 0.35, ink)
+}
