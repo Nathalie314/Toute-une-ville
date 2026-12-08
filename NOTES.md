@@ -2275,3 +2275,10 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   croissants dans la liste). Seules les caisses gardent leur ordre (« Ouvre d'abord la caisse d'avant ») : elles sont
   alignées et se remplissent de gauche à droite.
 - Captures : CAPFACE=x,y oriente le joueur (avec CAPAT).
+
+## Boulangerie : vitrines jusqu'à 100 produits — 8 décembre
+
+- Sa demande : plus de niveaux à acheter pour les vitrines de la boulangerie. Comme la crèmerie et les étals de la ferme
+  (shelvesTo100) : 22 niveaux au lieu de 6, de 12 à 100 produits par vitrine. Les 6 premiers niveaux gardent leur prix
+  (66 700 € à 4,29 M€) ; chacun des suivants coûte 1,6 fois le précédent (6,87 M€ … 7,89 milliards). Le coefficient du
+  lieu ne bouge pas (il ne dépend que des déblocages).
