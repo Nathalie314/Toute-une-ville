@@ -689,7 +689,7 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 	case "manchot":
 		drawPenguin(dst, x, y, f, s, walk, t, a.ID)
 	case "dauphin", "orque":
-		drawCetacean(dst, x, y, f, s, t+float64(a.ID), sp.ID == "orque", a.Male)
+		drawWhale(dst, x, y, f, s, t+float64(a.ID), sp.ID == "orque", a.Male && a.Adult())
 	case "zebre":
 		drawZebra(dst, x, y, f, s, walk)
 	case "girafe":
@@ -698,6 +698,8 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 		drawRhino(dst, x, y, f, s, walk)
 	case "przewalski":
 		drawPrzewalski(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "lion":
+		drawLion(dst, x, y, f, s, walk, t+float64(a.ID), a.Male && a.Adult())
 	case "panthere_noire":
 		drawPanther(dst, x, y, f, s, walk, t+float64(a.ID))
 	case "dromadaire", "chameau":
@@ -945,42 +947,6 @@ func drawPenguin(dst *ebiten.Image, x, y, f, s, walk, t float64, id int) {
 	line(dst, cx-f*12*s, y-36*s, cx-f*17*s, y-14*s, 5*s, rgb(0x1e2430))
 	ellipse(dst, cx-6*s, y, 5*s, 2.5*s, rgb(0xe08a2a))
 	ellipse(dst, cx+6*s, y, 5*s, 2.5*s, rgb(0xe08a2a))
-}
-
-// drawCetacean : un dauphin (ou une orque) qui nage, et saute de temps en temps.
-func drawCetacean(dst *ebiten.Image, x, y, f, s, t float64, orca, male bool) {
-	body, belly := uint32(0x7f97ad), uint32(0xd8e2ea)
-	if orca {
-		body, belly = 0x14161c, 0xfafafa
-	}
-	jump := math.Max(0, math.Sin(t*0.35)) // (de temps en temps, il bondit hors de l'eau)
-	jump = math.Max(0, jump-0.85) / 0.15
-	lift := math.Sin(jump*math.Pi) * 50 * s
-	ang := math.Cos(jump*math.Pi) * 0.5 * jump
-	if lift > 1 {
-		ellipse(dst, x, y+4, 30*s, 8*s, rgba(0xffffff, 0.5))
-	} else {
-		ellipse(dst, x, y+4, 46*s, 9*s, rgba(0xffffff, 0.35)) // (le sillage, à la surface)
-	}
-	cy := y - lift
-	R := func(dx, dy float64) V { // le corps tourne un peu pendant le saut
-		c, sn := math.Cos(-ang*f), math.Sin(-ang*f)
-		return V{X: x + f*(dx*c-dy*sn*f)*s, Y: cy + (dx*sn*f+dy*c)*s}
-	}
-	poly := func(pts []V, c uint32) { polygon(dst, pts, rgb(c)) }
-	poly([]V{R(-38, 0), R(-20, -10), R(10, -12), R(30, -6), R(42, -1), R(30, 4), R(0, 9), R(-30, 4)}, body)
-	poly([]V{R(-10, 4), R(20, 2), R(36, 0), R(20, 7), R(-6, 8)}, belly)
-	fin := 16.0
-	if orca && male {
-		fin = 30
-	}
-	poly([]V{R(-6, -10), R(4, -10-fin), R(10, -11)}, body)
-	poly([]V{R(-38, 0), R(-50, -10), R(-44, 0), R(-50, 9)}, body)
-	if orca {
-		ellipse(dst, R(22, -4).X, R(22, -4).Y, 6*s, 3*s, rgb(0xfafafa)) // (la tache blanche derrière l'œil)
-	}
-	c := R(30, -4)
-	circle(dst, c.X, c.Y, 1.8*s, rgb(0x111111))
 }
 
 // ---------------------------------------------------------------- la voiturette

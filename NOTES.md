@@ -2365,3 +2365,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   repos 84 % du temps ; 2 auges + 1 soigneur → 18 % de repos, aucun animal affamé.
 - ZooTroughMax 20 → 4, ZooKeeperMax 20 → 3 ; auges bien écartées le long de la clôture, voiturettes aussi.
   Sauvegardes : niveaux plus hauts bornés au chargement (sim/save.go). TestPaliers passe toujours.
+
+## 8 décembre — Zoo : lion, lionne, orque et dauphin redessinés (ses images)
+
+- drawLion : lion doré à grande crinière brune (mèches), museau crème, touffe brune de la queue ; lionne orangée,
+  poitrail et museau crème, oreilles roses, truffe rouge, grands yeux.
+- drawWhale (remplace drawCetacean) : corps arqué, queue à deux lobes, nageoire du dos courbée (bien plus haute chez
+  l'orque mâle), nageoires pectorales ; dauphin gris-bleu au ventre clair, rostre, œil brillant et sourire ; orque
+  noire, tache derrière l'œil, gorge et tache du flanc blanches. Ils bondissent toujours (sketch.rot : une rotation).
