@@ -42,10 +42,10 @@ var ZooCornerDefs = []struct {
 	X             float64
 	Top           bool
 }{
-	{"crepes", "Stand de crêpes", "creperie", 3100, true},
-	{"pizzas", "Stand de pizzas", "pizzeria", 15900, true},
-	{"glaces", "Stand de glaces", "glacier", 3100, false},
-	{"patisseries", "Stand de pâtisseries", "patisserie", 15900, false},
+	{"crepes", "Stand de crêpes", "creperie", zooGapX(0), true},
+	{"pizzas", "Stand de pizzas", "pizzeria", zooGapX(4), true},
+	{"glaces", "Stand de glaces", "glacier", zooGapX(0), false},
+	{"patisseries", "Stand de pâtisseries", "patisserie", zooGapX(4), false},
 }
 
 // zooCornerItems : ce que vend un stand des coins (le visiteur en prend un au hasard).
@@ -118,27 +118,69 @@ const ZooBuildVisitors = 10
 // zooBuildInside : temps passé dans un bâtiment unique.
 const zooBuildInside = 8.0
 
-// ZooBuildRect : la place du bâtiment n° i : deux colonnes de part et d'autre de l'avenue, trois
-// rangées au-dessus du passage et trois en dessous ; les premiers près de l'entrée.
-func ZooBuildRect(i int) Rect {
-	right := i%2 == 1
-	k := i / 2   // 0 à 5 : du bas vers le haut
-	row := 5 - k // 0 (en haut) à 5 (en bas)
-	ys := []float64{-3750, -3250, -2750, -1650, -1150, -650}
-	x := ZooCourtL + 100.0
-	if right {
-		x = ZooCourtR - 100 - 620
-	}
-	return Rect{x, ys[row], 620, 380}
+// zooGapX : le milieu de l'espace n° i entre deux enclos du haut (0 à 4).
+func zooGapX(i int) float64 { return 200 + 2600 + float64(i)*ZooTopStep + (ZooTopStep-2600)/2 }
+
+// Les bâtiments uniques, dispersés le long du trajet des visiteurs (8/12, demande : avant, tous au
+// centre) : sous l'allée du bas, de part et d'autre de l'entrée ; dans les bandes le long des
+// allées de côté (trois de chaque côté) ; entre les enclos du haut. La place du centre est retirée. Side : où est l'allée
+// (la porte) : 'L' à gauche, 'R' à droite, 'U' au-dessus, 'D' en dessous.
+type zooSlot struct {
+	C    V // le centre du bâtiment
+	Side byte
 }
 
-// ZooBuildDoor : où entre le visiteur (au bord de l'avenue).
+const (
+	zooBuildW, zooBuildH = 620.0, 380.0
+	zooBotSlotY          = ZooPathB + ZooPathW + 120 + zooBuildH/2 // (sous l'allée du bas)
+	zooTopSlotY          = ZooPathT - 80 - zooBuildH/2             // (au-dessus de l'allée du haut)
+	zooSideLX            = ZooRingL + ZooPathW + 700               // (la bande de gauche)
+	zooSideRX            = ZooRingR - 700                          // (celle de droite)
+)
+
+// zooSlots : les places, dans l'ordre des bâtiments (les premiers, les moins chers, près de l'entrée).
+var zooSlots = []zooSlot{
+	{V{ZooAvX - 2900, zooBotSlotY}, 'U'},
+	{V{ZooAvX + 2900, zooBotSlotY}, 'U'},
+	{V{zooSideLX, -950}, 'L'},
+	{V{zooSideRX, -950}, 'R'},
+	{V{zooSideLX, -2750}, 'L'},
+	{V{zooSideRX, -2750}, 'R'},
+	{V{zooSideLX, -3450}, 'L'},
+	{V{zooSideRX, -3450}, 'R'},
+	{V{zooGapX(1), zooTopSlotY}, 'D'},
+	{V{zooGapX(3), zooTopSlotY}, 'D'},
+	{V{ZooAvX - 5000, zooBotSlotY}, 'U'},
+	{V{ZooAvX + 5000, zooBotSlotY}, 'U'},
+}
+
+// ZooBuildRect : la place du bâtiment unique n° i.
+func ZooBuildRect(i int) Rect {
+	c := zooSlots[i].C
+	return Rect{c.X - zooBuildW/2, c.Y - zooBuildH/2, zooBuildW, zooBuildH}
+}
+
+// ZooBuildSide : de quel côté est sa porte (l'allée) : 'L', 'R', 'U' ou 'D'.
+func ZooBuildSide(i int) byte { return zooSlots[i].Side }
+
+// ZooBuildDoor : où entre le visiteur (au bord de l'allée, devant la porte).
 func ZooBuildDoor(i int) V {
 	r := ZooBuildRect(i)
-	if i%2 == 1 {
+	switch zooSlots[i].Side {
+	case 'L':
+		if r.X < ZooAvX {
+			return V{ZooRingL + ZooPathW - 40, r.Y + r.H/2 + 60}
+		}
 		return V{ZooAvX + ZooPathW/2 - 40, r.Y + r.H/2 + 60}
+	case 'R':
+		if r.X > ZooAvX {
+			return V{ZooRingR + 40, r.Y + r.H/2 + 60}
+		}
+		return V{ZooAvX - ZooPathW/2 + 40, r.Y + r.H/2 + 60}
+	case 'U':
+		return V{r.C().X, ZooPathB + ZooPathW - 40}
 	}
-	return V{ZooAvX - ZooPathW/2 + 40, r.Y + r.H/2 + 60}
+	return V{r.C().X, ZooPathT + 40}
 }
 
 func (p *Place) newZooBuilds() {

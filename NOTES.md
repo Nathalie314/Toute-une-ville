@@ -2301,3 +2301,14 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - Les pattes balancent quand ils marchent ; les autres espèces gardent l'ancien dessin (drawBeast) en attendant ses images.
 - Captures : CAPSTUDIO=zebre,girafe (avec CAPAT) dessine ces espèces en grand sur fond clair (mâle, femelle qui marche,
   petit) ; CAPBETE=zebre centre la photo sur un animal de l'espèce.
+
+## 8 décembre — Zoo : bâtiments uniques dispersés, centre retiré, enclos ouverts au joueur
+
+- Demande : « les lieux uniques dispersés un peu partout sur le trajet des visiteurs, et pas tous regroupés au centre » ;
+  « le joueur et sa voiturette puissent entrer dans les enclos » ; puis « retire la zone centrale qui ne sert plus à rien ».
+- Choix (« Écarter les enclos ») : le zoo s'élargit (ZooW 19 200 → 20 200) ; la grande place centrale disparaît, il ne
+  reste que l'avenue (ZooCourtL/R 9 700–10 500). Les 12 bâtiments ont chacun leur emplacement (zooSlots, sim/zoo_extra.go) :
+  4 sous l'allée du bas, 6 dans des bandes de pelouse le long des allées de côté, 2 entre les enclos du haut. Chacun a
+  son côté (porte vers l'allée la plus proche, petit chemin pavé dessiné selon ce côté).
+- Les clôtures du zoo sont des « murs » (Station.Wall) : le joueur passe au travers, les visiteurs non.
+- Sauvegardes : les animaux hors de leur nouvel enclos y réapparaissent, les visiteurs sont replacés sur les allées.

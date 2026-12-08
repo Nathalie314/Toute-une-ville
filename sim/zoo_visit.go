@@ -29,8 +29,8 @@ const (
 	ZooRegY      = 1200.0 // les cabines des caisses
 	ZooRegGap    = 190.0
 	ZooRegMax    = 10
-	ZooPlazaY    = 760.0 // haut de la place de l'entrée
-	zooBusX0     = 4300.0
+	ZooPlazaY    = 760.0                           // haut de la place de l'entrée
+	zooBusX0     = ZooAvX - 5300                   // (à gauche du parking)
 	ZooTablesMax = 10                              // par zone
 	zooSeats     = 4                               // places par table
 	zooStandMax  = 20                              // articles sur un stand

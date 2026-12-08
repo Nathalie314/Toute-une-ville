@@ -30,7 +30,7 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		return r.X < br.X && r.X+r.W > tl.X && r.Y < br.Y && r.Y+r.H > tl.Y
 	}
 	pw := sim.ZooPathW
-	// les allées : le grand tour, les passages, l'avenue, le chemin de l'entrepôt
+	// les allées : le grand tour, les passages, l'avenue (de l'allée du haut à l'entrée), le chemin de l'entrepôt
 	bands := []sim.Rect{
 		{X: 200, Y: sim.ZooPathT, W: sim.ZooW - 400, H: pw},
 		{X: 200, Y: sim.ZooPathB, W: sim.ZooW - 400, H: pw},
@@ -38,23 +38,12 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		{X: sim.ZooRingR, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
 		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooCourtL - sim.ZooRingL + 40, H: pw},
 		{X: sim.ZooCourtR - 40, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooCourtR + 40 + pw, H: pw},
-		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathB, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathB},
+		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathT, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathT},
 		{X: sim.ZooStoreX + 100, Y: sim.ZooPathB, W: sim.ZooStoreW - 200, H: sim.ZooLoadY + 40 - sim.ZooPathB},
 	}
 	for i, b := range bands {
 		if vis(b.Grow(60)) {
 			sandBand(dst, b.X, b.Y, b.W, b.H, 40+i)
-		}
-	}
-	// le centre (la future restauration) : une grande place pavée
-	court := sim.Rect{X: sim.ZooCourtL, Y: sim.ZooPathT + pw - 20, W: sim.ZooCourtR - sim.ZooCourtL, H: sim.ZooPathB - sim.ZooPathT - pw + 40}
-	if vis(court) {
-		roundRect(dst, court.X, court.Y, court.W, court.H, 60, rgb(0xcfbf9c))
-		roundRect(dst, court.X+12, court.Y+12, court.W-24, court.H-24, 52, rgb(0xe8dcc0))
-		for y := court.Y + 80; y < court.Y+court.H-60; y += 120 {
-			for x := court.X + 80; x < court.X+court.W-60; x += 120 {
-				circle(dst, x, y, 6, rgba(0xb8a682, 0.6))
-			}
 		}
 	}
 	// les zones de restauration : de grandes places pavées (le passage les traverse)
