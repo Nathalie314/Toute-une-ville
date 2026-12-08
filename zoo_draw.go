@@ -30,15 +30,15 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		return r.X < br.X && r.X+r.W > tl.X && r.Y < br.Y && r.Y+r.H > tl.Y
 	}
 	pw := sim.ZooPathW
-	// les allées : le grand tour, les passages, l'avenue, le chemin de l'entrepôt
+	// les allées : le grand tour, les passages, l'avenue (de l'allée du haut à l'entrée), le chemin de l'entrepôt
 	bands := []sim.Rect{
 		{X: 200, Y: sim.ZooPathT, W: sim.ZooW - 400, H: pw},
 		{X: 200, Y: sim.ZooPathB, W: sim.ZooW - 400, H: pw},
 		{X: sim.ZooRingL, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
 		{X: sim.ZooRingR, Y: sim.ZooPathT, W: pw, H: sim.ZooPathB - sim.ZooPathT + pw},
-		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooCourtL - sim.ZooRingL + 40, H: pw},
-		{X: sim.ZooCourtR - 40, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooCourtR + 40 + pw, H: pw},
-		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathB, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathB},
+		{X: sim.ZooRingL, Y: sim.ZooPassY, W: sim.ZooAvX - sim.ZooRingL, H: pw},
+		{X: sim.ZooAvX, Y: sim.ZooPassY, W: sim.ZooRingR - sim.ZooAvX + pw, H: pw},
+		{X: sim.ZooAvX - pw/2, Y: sim.ZooPathT, W: pw, H: sim.ZooPlazaY + 40 - sim.ZooPathT},
 		{X: sim.ZooStoreX + 100, Y: sim.ZooPathB, W: sim.ZooStoreW - 200, H: sim.ZooLoadY + 40 - sim.ZooPathB},
 	}
 	for i, b := range bands {
@@ -46,15 +46,15 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			sandBand(dst, b.X, b.Y, b.W, b.H, 40+i)
 		}
 	}
-	// le centre (la future restauration) : une grande place pavée
-	court := sim.Rect{X: sim.ZooCourtL, Y: sim.ZooPathT + pw - 20, W: sim.ZooCourtR - sim.ZooCourtL, H: sim.ZooPathB - sim.ZooPathT - pw + 40}
-	if vis(court) {
-		roundRect(dst, court.X, court.Y, court.W, court.H, 60, rgb(0xcfbf9c))
-		roundRect(dst, court.X+12, court.Y+12, court.W-24, court.H-24, 52, rgb(0xe8dcc0))
-		for y := court.Y + 80; y < court.Y+court.H-60; y += 120 {
-			for x := court.X + 80; x < court.X+court.W-60; x += 120 {
-				circle(dst, x, y, 6, rgba(0xb8a682, 0.6))
-			}
+	for i, b := range bands { // (les dalles par-dessus, pour qu'aucune bosse ne les recouvre)
+		if vis(b.Grow(60)) {
+			zooPaving(dst, b, tl, br, 40+i)
+		}
+	}
+	// les jardins des bâtiments uniques
+	for i := range sim.ZooBuilds {
+		if vis(sim.ZooBuildZone(i).Grow(40)) {
+			zooGardenGround(dst, p, i, g.t)
 		}
 	}
 	// les zones de restauration : de grandes places pavées (le passage les traverse)
@@ -174,22 +174,12 @@ func zooBiome(dst *ebiten.Image, e *sim.ZooEnc, tl, br V) {
 			ellipse(dst, mx-30, my-14, 60, 14, rgba(0xffffff, 0.3))
 		}
 	}
-	// la clôture : poteaux et lisses de bois (une vitre autour des bassins)
+	// la clôture : blanche à lisse rose (une vitre autour des bassins)
 	if e.K.Biome == "eau" {
 		strokeRect(dst, r.X, r.Y, r.W, r.H, 10, rgba(0xbfe6ff, 0.9))
 		strokeRect(dst, r.X+3, r.Y+3, r.W-6, r.H-6, 3, rgba(0xffffff, 0.9))
 	} else {
-		wood, dark := rgb(0x8a5a33), rgb(0x5e3b1e)
-		strokeRect(dst, r.X, r.Y, r.W, r.H, 5, wood)
-		strokeRect(dst, r.X+8, r.Y+8, r.W-16, r.H-16, 3, rgba(0x8a5a33, 0.6))
-		for x := r.X; x <= r.X+r.W; x += 80 {
-			rect(dst, x-5, r.Y-5, 10, 14, dark)
-			rect(dst, x-5, r.Y+r.H-9, 10, 14, dark)
-		}
-		for y := r.Y; y <= r.Y+r.H; y += 80 {
-			rect(dst, r.X-5, y-5, 14, 10, dark)
-			rect(dst, r.X+r.W-9, y-5, 14, 10, dark)
-		}
+		zooFence(dst, r)
 	}
 }
 
@@ -255,6 +245,7 @@ func (g *game) zooDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl, 
 			}})
 		}
 	}
+	ds = g.zooDecorDrawables(dst, p, ds, in)
 	return g.zooVisitDrawables(dst, p, ds, in)
 }
 
@@ -699,6 +690,26 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 		drawPenguin(dst, x, y, f, s, walk, t, a.ID)
 	case "dauphin", "orque":
 		drawCetacean(dst, x, y, f, s, t+float64(a.ID), sp.ID == "orque", a.Male)
+	case "zebre":
+		drawZebra(dst, x, y, f, s, walk)
+	case "girafe":
+		drawGiraffe(dst, x, y, f, s, walk, a.ID)
+	case "rhinoceros":
+		drawRhino(dst, x, y, f, s, walk)
+	case "przewalski":
+		drawPrzewalski(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "dromadaire", "chameau":
+		drawCamel(dst, x, y, f, s, walk, t+float64(a.ID), sp.ID == "chameau")
+	case "panthere_neiges":
+		drawSnowLeopard(dst, x, y, f, s, walk, t+float64(a.ID), a.ID)
+	case "bison":
+		drawBison(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "cerf":
+		drawDeer(dst, x, y, f, s, walk, a.Male && a.Adult(), !a.Adult())
+	case "loup":
+		drawWolf(dst, x, y, f, s, walk, t+float64(a.ID))
+	case "elephant":
+		drawElephant(dst, x, y, f, s, walk, t+float64(a.ID), a.Male && a.Adult())
 	default:
 		b := zooBeasts[sp.ID]
 		// le mâle et la femelle
@@ -976,6 +987,10 @@ func drawCetacean(dst *ebiten.Image, x, y, f, s, t float64, orca, male bool) {
 // rider : le conducteur, dessiné assis dedans.
 func drawGolfCart(dst *ebiten.Image, at, face V, col uint32, load int, rider func()) {
 	x, y := at.X, at.Y
+	if math.Abs(face.Y) > math.Abs(face.X)*1.2 { // elle monte ou descend : vue de face ou de dos
+		drawGolfCartV(dst, x, y, face.Y > 0, col, load, rider)
+		return
+	}
 	f := 1.0
 	if face.X < 0 {
 		f = -1
@@ -1001,6 +1016,57 @@ func drawGolfCart(dst *ebiten.Image, at, face V, col uint32, load int, rider fun
 	roundRect(dst, x-52, y-102, 104, 14, 6, rgb(0xf2f2f2))
 	line(dst, x+f*34, y-90, x+f*44, y-40, 3, rgba(0xbfe6ff, 0.8))
 	circle(dst, x+f*54, y-24, 5, rgb(0xfff2a8)) // (un phare)
+}
+
+// drawGolfCartV : la voiturette vue de face (elle descend, down) ou de dos (elle monte).
+func drawGolfCartV(dst *ebiten.Image, x, y float64, down bool, col uint32, load int, rider func()) {
+	ellipse(dst, x, y+6, 46, 14, rgba(0x000000, 0.2))
+	wheels := func(wy float64) {
+		for _, dx := range []float64{-34, 34} {
+			roundRect(dst, x+dx-8, wy-12, 16, 24, 6, rgb(0x222222))
+		}
+	}
+	soute := func(sy, h float64) { // la soute (et sa charge)
+		roundRect(dst, x-28, sy, 56, h, 4, rgb(0x8a8a8a))
+		if load > 0 {
+			roundRect(dst, x-22, sy-6, 44, 12, 4, rgb(0xe3c45a))
+		}
+	}
+	posts := func(py float64) {
+		for _, dx := range []float64{-34, 34} {
+			line(dst, x+dx, py, x+dx, y-108, 4, rgb(0x555555))
+		}
+	}
+	wheels(y - 46) // (les roues du fond)
+	if down {
+		soute(y-92, 28)
+	}
+	wheels(y - 4)
+	roundRect(dst, x-40, y-60, 80, 56, 10, rgb(col))
+	rect(dst, x-40, y-14, 80, 8, shade(col, 0.8))
+	posts(y - 56) // (les montants du fond : arrière de face, avant et pare-brise de dos)
+	if !down {
+		rect(dst, x-32, y-104, 64, 48, rgba(0xbfe6ff, 0.35))
+	}
+	if rider != nil {
+		scaled(x, y-28, 0.82, rider)
+	}
+	if down {
+		roundRect(dst, x-36, y-34, 72, 26, 6, shade(col, 0.85)) // (le tableau de bord, devant les jambes)
+		posts(y - 30)
+		rect(dst, x-32, y-100, 64, 66, rgba(0xbfe6ff, 0.22)) // (le pare-brise)
+		roundRect(dst, x-46, y-120, 92, 16, 6, rgb(0xf2f2f2))
+		for _, dx := range []float64{-26, 26} {
+			circle(dst, x+dx, y-14, 5, rgb(0xfff2a8)) // (les phares)
+		}
+		return
+	}
+	posts(y - 40)
+	roundRect(dst, x-46, y-120, 92, 16, 6, rgb(0xf2f2f2))
+	soute(y-44, 38) // (elle cache les jambes du conducteur)
+	for _, dx := range []float64{-32, 32} {
+		circle(dst, x+dx, y-12, 4, rgb(0xd83a3a)) // (les feux arrière)
+	}
 }
 
 // ---------------------------------------------------------------- l'icône

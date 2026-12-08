@@ -127,6 +127,9 @@ func (g *game) placeDecor(p *sim.Place) *decorCache {
 		for _, e := range p.Zoo.Encs {
 			block(e.K.R, 60)
 		}
+		for i := range sim.ZooBuilds { // (les jardins des bâtiments uniques, réservés)
+			block(sim.ZooBuildZone(i), 40)
+		}
 	}
 	if p.Parc != nil {
 		for _, r := range p.Parc.Rides {

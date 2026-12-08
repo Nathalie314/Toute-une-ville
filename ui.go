@@ -2048,7 +2048,7 @@ func placeDesc(id string) string {
 	case "boucherie":
 		txt = "La boucherie-charcuterie découpe la viande de la ferme d'élevage : poulets, canards, bœuf, veau, mouton, agneau, porc. Ses clients sont rares mais achètent cher, et elle remplit l'espace boucherie du supermarché. Chaque espace a ses bouchers."
 	case "zoo":
-		txt = "Le zoo : 14 enclos de la savane au grand froid, des animaux qui mangent, grandissent et font des bébés. Les soigneurs remplissent les auges avec le foin de la ferme, la viande de l'élevage et les sardines du port, livrés à l'entrepôt. Les visiteurs paient l'entrée et viennent voir tous les animaux ; ils mangent et boivent aux deux zones de restauration et aux stands des coins. Au centre, 12 bâtiments uniques attirent encore plus de monde. Au zoo, tu roules en voiturette de golf."
+		txt = "Le zoo : 14 enclos de la savane au grand froid, des animaux qui mangent, grandissent et font des bébés. Les soigneurs remplissent les auges avec le foin de la ferme, la viande de l'élevage et les sardines du port, livrés à l'entrepôt. Les visiteurs paient l'entrée et viennent voir tous les animaux ; ils mangent et boivent aux deux zones de restauration et aux stands des coins. Le long des allées, 12 bâtiments uniques attirent encore plus de monde. Au zoo, tu roules en voiturette de golf."
 	case "salon":
 		txt = "Le salon de coiffure : quatre zones (hommes, femmes, garçons, filles), chacune avec ses bacs à shampoing, ses postes de coiffure, sa caisse et ses coiffeurs. Chaque client veut une coupe précise : réussie, la zone gagne une étoile ; ratée, elle en perd une. Plus d'étoiles, plus de clients. Il n'est ouvert que quand tu joues."
 	case "pizzeria":

@@ -104,7 +104,8 @@ func (s *Station) Solid() bool { return s.Kind != Field }
 
 // Wall : un mur (crêperie, pizzeria, salon, école) : le joueur passe au travers (7/12, demande :
 // ses déplacements restent fluides) ; les employés et les clients, eux, passent par les portes.
-func (s *Station) Wall() bool { return s.Name == "Mur" }
+// Les clôtures du zoo aussi (8/12, demande : le joueur entre en voiturette dans les enclos).
+func (s *Station) Wall() bool { return s.Name == "Mur" || s.Name == "Clôture" }
 
 // PickZone : sous un étal, à côté de la place du client : là, le joueur arrêté reprend
 // les produits que la commande en cours demande.
@@ -1110,7 +1111,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {

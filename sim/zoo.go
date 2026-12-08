@@ -29,20 +29,20 @@ import (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	ZooW      = 19200.0
+	ZooW      = 20200.0 // (19 200 avant le 8/12 : des bandes pour les bâtiments uniques le long des allées de côté, plus de place au centre)
 	ZooTop    = -6500.0
 	ZooPathW  = 400.0
 	ZooRingL  = 2400.0  // allée de gauche (bord gauche)
-	ZooRingR  = 16400.0 // allée de droite (bord gauche)
+	ZooRingR  = 17400.0 // allée de droite (bord gauche)
 	ZooPathT  = -4300.0 // allée du haut (bord haut)
 	ZooPathB  = -100.0  // allée du bas (bord haut)
 	ZooPassY  = -2200.0 // les passages vers le centre (bord haut)
-	ZooCourtL = 8500.0  // le centre (les futurs bâtiments uniques)
-	ZooCourtR = 10700.0
-	ZooAvX    = 9600.0 // l'avenue de l'entrée (milieu)
+	ZooCourtL = 9700.0  // le centre : juste l'avenue (et ses bords ; la grande place est retirée le 8/12)
+	ZooCourtR = 10500.0
+	ZooAvX    = 10100.0 // l'avenue de l'entrée (milieu)
 	// les deux zones de restauration (entre le grand tour et les enclos du milieu)
-	ZooFoodLX = 3000.0
-	ZooFoodRX = 13800.0
+	ZooFoodLX = 4200.0
+	ZooFoodRX = 13600.0
 	ZooFoodW  = 2400.0
 	ZooMargin = 200.0 // entre la clôture et l'allée (le chemin des soigneurs)
 	// l'entrepôt (en bas à gauche, sous l'allée)
@@ -52,6 +52,10 @@ const (
 	ZooStoreH = 640.0
 	ZooLoadY  = 470.0 // devant l'entrepôt : les palettes, où l'on charge
 )
+
+// ZooTopStep : d'un enclos du haut au suivant (six enclos de 2 600 répartis sur la largeur : entre
+// eux, la place d'un stand de coin ou d'un bâtiment unique).
+const ZooTopStep = (ZooW - 400 - 2600) / 5
 
 // ZooPathC : le milieu de l'allée du haut, du bas, de gauche, de droite, des passages.
 const (
@@ -108,11 +112,11 @@ var ZooSpecs []ZooSpecies
 
 // ZooEncs : les enclos, du moins cher au plus cher.
 var ZooEncs = func() []*ZooEncKind {
-	top := func(i int) Rect { return Rect{200 + float64(i)*3200, -6300, 2600, 1800} }
+	top := func(i int) Rect { return Rect{200 + float64(i)*ZooTopStep, -6300, 2600, 1800} }
 	left := func(i int) Rect { return Rect{200, -3700 + float64(i)*1800, 2000, 1600} }
-	right := func(i int) Rect { return Rect{17000, -3700 + float64(i)*1800, 2000, 1600} }
-	inL := func(i int) Rect { return Rect{5600, -3700 + float64(i)*2000, 2700, 1500} }
-	inR := func(i int) Rect { return Rect{10900, -3700 + float64(i)*2000, 2700, 1500} }
+	right := func(i int) Rect { return Rect{ZooRingR + ZooPathW + 200, -3700 + float64(i)*1800, 2000, 1600} }
+	inL := func(i int) Rect { return Rect{ZooCourtL - 2900, -3700 + float64(i)*2000, 2700, 1500} }
+	inR := func(i int) Rect { return Rect{ZooCourtR + 200, -3700 + float64(i)*2000, 2700, 1500} }
 	// (enclos du milieu : leur allée est en haut pour la première rangée, en bas pour la seconde ;
 	// sur les côtés, ce sont les zones de restauration)
 	inF := func(i int) int { return []int{0, 2}[i] }
@@ -382,7 +386,7 @@ func newZoo(g *Game) *Place {
 	p.newZooCorners()
 	p.newZooBuilds()
 	p.setupYard(-620)
-	p.Start = V{p.Yard.X + p.Yard.W/2, 450}
+	p.Start = V{p.Yard.X + 150, 520} // (sous l'hélico, comme ailleurs, mais un peu plus bas : la voiturette est haute ; pas sur un téléporteur)
 	return p
 }
 

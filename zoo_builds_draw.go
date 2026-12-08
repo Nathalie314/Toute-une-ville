@@ -90,19 +90,27 @@ func pad2(n int) string {
 	return itoa(n)
 }
 
-// drawZooBuild : le bâtiment unique n° i (sa porte donne sur l'avenue).
+// drawZooBuild : le bâtiment unique n° i (un chemin pavé le relie à l'allée).
 func drawZooBuild(dst *ebiten.Image, i int, t float64) {
 	r := sim.ZooBuildRect(i)
-	right := i%2 == 1 // (colonne de droite : la porte à gauche)
+	side := sim.ZooBuildSide(i)
+	right := side == 'L' // (l'allée à gauche : l'entrée de ce côté)
 	door := sim.ZooBuildDoor(i)
 	cx, cy := r.C().X, r.C().Y
-	ellipse(dst, cx+14, r.Y+r.H-6, r.W*0.52, 34, rgba(0x000000, 0.16))
-	// le chemin pavé jusqu'à la porte
-	dx := r.X + r.W
-	if right {
-		dx = r.X
+	// le chemin pavé jusqu'à l'allée
+	switch side {
+	case 'L', 'R':
+		dx := r.X + r.W
+		if right {
+			dx = r.X
+		}
+		rect(dst, math.Min(dx, door.X), door.Y-70, math.Abs(door.X-dx), 60, rgb(0xd9c9a8))
+	case 'U':
+		rect(dst, cx-30, door.Y, 60, r.Y+40-door.Y, rgb(0xd9c9a8))
+	default:
+		rect(dst, cx-30, r.Y+r.H-40, 60, door.Y-(r.Y+r.H-40), rgb(0xd9c9a8))
 	}
-	rect(dst, math.Min(dx, door.X), door.Y-70, math.Abs(door.X-dx), 60, rgb(0xd9c9a8))
+	ellipse(dst, cx+14, r.Y+r.H-6, r.W*0.52, 34, rgba(0x000000, 0.16))
 	id := sim.ZooBuilds[i].ID
 	switch id {
 	case "grotte": // un rocher, l'entrée sombre, des chauves-souris

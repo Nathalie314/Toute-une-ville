@@ -475,6 +475,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 	case panelCaserne:
 		g.drawCasernePanel(dst)
 	}
+	if capStudio != "" {
+		g.drawStudio(dst)
+	}
 	g.drawTuto(dst)
 	g.drawHand(dst)
 	g.wheelAcc = 0 // (un cran de molette ne sert qu'une fois)

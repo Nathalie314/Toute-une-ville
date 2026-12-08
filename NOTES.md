@@ -2263,3 +2263,86 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   joints clairs), la gueule sombre avec la lueur du feu, trois couches de flammes qui dansent (rouge, orange, jaune),
   la sole grise où cuisent les pizzas (leur jauge dessous), un socle de deux rangs de briques. Plus de dôme ni de
   cheminée ; pas d'ombre carrée sous le four (stationShadow), il a la sienne.
+
+## Zoo : arrivée, voiturette de face et de dos, achats dans le désordre — 8 décembre
+
+- Le joueur arrivait au zoo au milieu de sa zone, sur un téléporteur : s'il ne bougeait pas, il partait ailleurs. Il arrive
+  maintenant sous l'hélico, comme dans les autres lieux (un peu plus bas : la voiturette est haute).
+- La voiturette (joueur et soigneurs) n'avait qu'une vue de profil : elle a maintenant une vue de face (elle descend :
+  phares, tableau de bord, conducteur de face) et de dos (elle monte : soute, feux rouges, conducteur de dos).
+- Sa demande : « le joueur peut acheter ce qu'il veut, dans l'ordre qu'il veut ». Au zoo, tous les achats sont visibles
+  (avant : les deux prochains seulement) et les bâtiments uniques ne s'enchaînent plus (prix inchangés, toujours
+  croissants dans la liste). Seules les caisses gardent leur ordre (« Ouvre d'abord la caisse d'avant ») : elles sont
+  alignées et se remplissent de gauche à droite.
+- Captures : CAPFACE=x,y oriente le joueur (avec CAPAT).
+
+## Boulangerie : vitrines jusqu'à 100 produits — 8 décembre
+
+- Sa demande : plus de niveaux à acheter pour les vitrines de la boulangerie. Comme la crèmerie et les étals de la ferme
+  (shelvesTo100) : 22 niveaux au lieu de 6, de 12 à 100 produits par vitrine. Les 6 premiers niveaux gardent leur prix
+  (66 700 € à 4,29 M€) ; chacun des suivants coûte 1,6 fois le précédent (6,87 M€ … 7,89 milliards). Le coefficient du
+  lieu ne bouge pas (il ne dépend que des déblocages).
+
+## Zoo : animaux redessinés d'après ses images — 8 décembre
+
+- Elle a envoyé des images (zèbre, girafe, rhinocéros, éléphant, loup, bison, cerf, faon, cheval de Przewalski, panthère des neiges) : ces neuf espèces ont maintenant
+  chacune leur dessin (zoo_sketch_draw.go), « au trait » comme ses modèles : des pièces simples (ellipses inclinées,
+  membres effilés en deux parties avec genou, triangles), toutes cernées d'un contour sombre. Le contour de toutes les
+  pièces d'un groupe est dessiné avant leur couleur : elles se fondent sans trait entre elles (pattes du fond, queue,
+  corps-cou-tête, cornes/bois/défenses, oreille de l'éléphant par-dessus la tête).
+- Zèbre : rayures du corps couchées vers la croupe, en travers du cou, de la tête et des pattes ; crinière rayée,
+  museau noir. Girafe : taches sur une grille bousculée (la même pour un animal), crinière le long du cou, ossicônes,
+  longue queue à mèche. Rhinocéros : deux cornes, plis de la peau, trois doigts. Éléphant : grande oreille, trompe qui se
+  balance, défenses (mâle adulte), ongles. Loup : dos sombre, ventre clair, collerette, queue touffue qui remue.
+  Bison : bosse laineuse, tête basse et barbe, petites cornes. Cerf : bois en lyre (mâle adulte), gorge claire ;
+  le faon a des taches claires sur le dos. Przewalski : robe beige, museau clair, crinière dressée, bas des pattes noir,
+  raie sur le dos, longue queue sombre. Panthère des neiges : pelage blanc-gris, rosettes (anneaux sombres), très longue
+  queue épaisse annelée qui remonte au bout, grosses pattes, oreilles rondes, œil pâle, truffe rose.
+- Les pattes balancent quand ils marchent ; les autres espèces gardent l'ancien dessin (drawBeast) en attendant ses images.
+- Captures : CAPSTUDIO=zebre,girafe (avec CAPAT) dessine ces espèces en grand sur fond clair (mâle, femelle qui marche,
+  petit) ; CAPBETE=zebre centre la photo sur un animal de l'espèce.
+
+## 8 décembre — Zoo : bâtiments uniques dispersés, centre retiré, enclos ouverts au joueur
+
+- Demande : « les lieux uniques dispersés un peu partout sur le trajet des visiteurs, et pas tous regroupés au centre » ;
+  « le joueur et sa voiturette puissent entrer dans les enclos » ; puis « retire la zone centrale qui ne sert plus à rien ».
+- Choix (« Écarter les enclos ») : le zoo s'élargit (ZooW 19 200 → 20 200) ; la grande place centrale disparaît, il ne
+  reste que l'avenue (ZooCourtL/R 9 700–10 500). Les 12 bâtiments ont chacun leur emplacement (zooSlots, sim/zoo_extra.go) :
+  4 sous l'allée du bas, 6 dans des bandes de pelouse le long des allées de côté, 2 entre les enclos du haut. Chacun a
+  son côté (porte vers l'allée la plus proche, petit chemin pavé dessiné selon ce côté).
+- Les clôtures du zoo sont des « murs » (Station.Wall) : le joueur passe au travers, les visiteurs non.
+- Sauvegardes : les animaux hors de leur nouvel enclos y réapparaissent, les visiteurs sont replacés sur les allées.
+
+## 8 décembre — Zoo : le décor (d'après son image d'inspiration)
+
+- Demande : « pour les sols, les barrières, les panneaux, la carte, bref, les petits éléments pour agrémenter le zoo ».
+- zoo_decor_draw.go : clôtures blanches à lisse rose (vues de face en haut et en bas, de dessus sur les côtés ; les
+  bassins gardent leur vitre) ; des dalles claires sur toutes les allées ; un panneau fléché à chaque croisement
+  (il montre, dans chaque direction, l'enclos ouvert le plus proche, la restauration ou la sortie) ; un pupitre
+  d'information devant chaque enclos ouvert ; le grand « Plan du zoo » à gauche de l'avenue, sous l'allée du bas (les
+  enclos achetés de la couleur de leur paysage, les bâtiments uniques en rouge, un point rouge « vous êtes ici ») ;
+  lampadaires et bacs de fleurs le long de l'avenue.
+- Les passages rejoignent maintenant l'avenue (il restait un petit trou d'herbe depuis le retrait de la place).
+- Purement du dessin : rien ne change dans la simulation ni dans la sauvegarde.
+
+## 8 décembre — Zoo : un jardin à thème autour de chaque bâtiment unique
+
+- Demande : « agrandir la zone qui leur est réservée pour prendre tout ce qui les entoure » ; pour le musée des fossiles,
+  des squelettes de dinosaures dans la terre (son image : silhouettes brunes, os crème) ; pour le parc aux tortues, son
+  image (bassin en haricot bordé de sable, rochers gris, buissons à baies orange, fougères, grosses tortues sombres).
+- sim.ZooBuildZone(i) : le jardin de chaque bâtiment (sans effet sur la simulation ; les arbres du décor l'évitent).
+  Pour leur faire de la place, les emplacements changent : deux bâtiments par côté (au lieu de trois), trois entre les
+  enclos du haut (le 3e au-dessus de l'avenue), et les otaries tout en bas à droite.
+- zoo_gardens_draw.go : grotte (rochers, stalagmites, bassin sombre, arbre mort aux chauves-souris), insectarium
+  (massifs, hôtel à insectes, ruches, coccinelle géante, papillons), fossiles (quatre fosses de fouilles : T-rex,
+  diplodocus, stégosaure, ankylosaure/tricératops, cordes, tente, brouettes, pelles), volière (mare aux flamants,
+  perchoirs à perroquets, vasques, oiseaux), tortues, requins (bassin aux ailerons, bouées, ancre), vivarium (cactus,
+  lézards, serpent), papillons (massifs, arche fleurie, banc, papillons), pandas (bambous, mare et pont rouge, lanternes,
+  pandas), nocturama (lampes-lunes, hiboux, champignons lumineux, lucioles), ferme (enclos des chèvres, poules, foin,
+  potager de citrouilles), otaries (grand bassin, îlot, otaries au ballon, gradins). Pas encore acheté : pelouse en pointillés.
+
+## 8 décembre — Zoo : dromadaire et chameau redessinés (ses images)
+
+- drawCamel (zoo_sketch_draw.go) : longues pattes aux genoux noueux et pieds larges, cou qui descend puis remonte, tête
+  en avant au petit sourire ; dromadaire sable clair à une bosse ; chameau orangé à deux bosses (le haut plus foncé),
+  houppe sur la tête, touffe au bout de la queue.
