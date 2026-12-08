@@ -680,3 +680,66 @@ func drawDeer(dst *ebiten.Image, x, y, f, s, walk float64, antlers, fawn bool) {
 	k.flatEll(V{X: 35.5, Y: -73.5}, 1.3, 1.1, 0, ink)
 	k.flatEll(V{X: 31, Y: -73}, 3, 1.4, 0.4, rgb(0xe0a070))
 }
+
+// ---------------------------------------------------------------- le cheval de Przewalski
+
+func drawPrzewalski(dst *ebiten.Image, x, y, f, s, walk, t float64) {
+	ink := rgb(0x2e2216)
+	coat, far := rgb(0xcfa86e), rgb(0xae8a56)
+	pale, dark, belly := rgb(0xf0e2c8), rgb(0x3a2a1c), rgb(0xe6d2ae)
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.3}
+	ellipse(dst, x, y+2, 36*s, 6*s, rgba(0x000000, 0.18))
+	sw := math.Sin(walk*9) * 7
+	legs := []skLeg{
+		{V{X: -20, Y: -40}, V{X: -25, Y: -18}, V{X: -22, Y: -4}, 7, 3.6, 3},
+		{V{X: 22, Y: -38}, V{X: 23, Y: -17}, V{X: 23, Y: -4}, 6.5, 3.5, 3},
+		{V{X: -16, Y: -40}, V{X: -21, Y: -18}, V{X: -18, Y: -4}, 7.5, 3.8, 3.2},
+		{V{X: 18, Y: -38}, V{X: 18, Y: -17}, V{X: 18, Y: -4}, 7, 3.7, 3.2},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	twoTone := func(l skLeg, top color.Color) { // (le bas des pattes noir)
+		k.capsule(l.hip, l.knee, l.r0, l.r1, top)
+		k.capsule(l.knee.Add(V{X: 0, Y: 2}), l.foot, l.r1*0.95, l.r2, dark)
+	}
+	for _, l := range legs[:2] {
+		twoTone(l, far)
+		k.hoof(l, 5.5, 2.5, ink)
+		k.group()
+	}
+	// la longue queue sombre (qui bouge un peu)
+	sway := math.Sin(t*1.7) * 1.2
+	k.capsule(V{X: -31, Y: -50}, V{X: -35, Y: -33}, 2, 2.8, dark)
+	k.capsule(V{X: -35, Y: -33}, V{X: -35 + sway, Y: -15}, 2.8, 3.3, dark)
+	k.group()
+	body := []skBlob{{V{X: 0, Y: -44}, 27, 15}, {V{X: -19, Y: -46}, 14, 15}, {V{X: 18, Y: -43}, 13, 15}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, coat)
+	}
+	for _, l := range legs[2:] {
+		twoTone(l, coat)
+		k.hoof(l, 5.8, 2.5, ink)
+	}
+	neckA, neckB := V{X: 21, Y: -50}, V{X: 31, Y: -70}
+	headA, headB := V{X: 31, Y: -72}, V{X: 47, Y: -56}
+	k.capsule(neckA, neckB, 11, 7.8, coat)
+	k.capsule(headA, headB, 7.6, 5.4, coat)
+	k.tri([]V{{X: 28, Y: -76}, {X: 27, Y: -86}, {X: 32.5, Y: -78}}, coat) // l'oreille
+	for _, l := range legs[2:] {
+		k.hoof(l, 5.8, 2.5, ink)
+	}
+	k.group()
+	// le ventre et le museau clairs, la raie du dos, l'œil, le naseau
+	k.flatEll(V{X: -1, Y: -34}, 20, 4, 0, belly)
+	k.flatCap(V{X: -26, Y: -57}, V{X: 14, Y: -56}, 0.9, 0.9, rgb(0x8a6a44))
+	k.flatCap(V{X: 41, Y: -61}, V{X: 47, Y: -56}, 5, 4.6, pale)
+	k.flatEll(V{X: 46, Y: -58}, 1, 0.8, 0, ink)
+	k.flatEll(V{X: 36, Y: -69}, 1.5, 0.9, 0.3, ink)
+	k.capsule(V{X: 17, Y: -59}, V{X: 28.5, Y: -80}, 3.4, 2.8, dark) // la crinière dressée, sur le haut du cou
+	k.group()
+	for i := 0.0; i < 6; i++ { // ses mèches
+		p := lerpV(V{X: 16, Y: -60}, V{X: 27.5, Y: -81}, i/5)
+		k.flatCap(p, p.Add(V{X: -2.2, Y: -1.4}), 0.8, 0.3, rgb(0x6a5236))
+	}
+}

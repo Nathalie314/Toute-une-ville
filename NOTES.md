@@ -2285,7 +2285,7 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 
 ## Zoo : animaux redessinés d'après ses images — 8 décembre
 
-- Elle a envoyé des images (zèbre, girafe, rhinocéros, éléphant, loup, bison, cerf, faon) : ces sept espèces ont maintenant
+- Elle a envoyé des images (zèbre, girafe, rhinocéros, éléphant, loup, bison, cerf, faon, cheval de Przewalski) : ces huit espèces ont maintenant
   chacune leur dessin (zoo_sketch_draw.go), « au trait » comme ses modèles : des pièces simples (ellipses inclinées,
   membres effilés en deux parties avec genou, triangles), toutes cernées d'un contour sombre. Le contour de toutes les
   pièces d'un groupe est dessiné avant leur couleur : elles se fondent sans trait entre elles (pattes du fond, queue,
@@ -2295,7 +2295,8 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   longue queue à mèche. Rhinocéros : deux cornes, plis de la peau, trois doigts. Éléphant : grande oreille, trompe qui se
   balance, défenses (mâle adulte), ongles. Loup : dos sombre, ventre clair, collerette, queue touffue qui remue.
   Bison : bosse laineuse, tête basse et barbe, petites cornes. Cerf : bois en lyre (mâle adulte), gorge claire ;
-  le faon a des taches claires sur le dos.
+  le faon a des taches claires sur le dos. Przewalski : robe beige, museau clair, crinière dressée, bas des pattes noir,
+  raie sur le dos, longue queue sombre.
 - Les pattes balancent quand ils marchent ; les autres espèces gardent l'ancien dessin (drawBeast) en attendant ses images.
 - Captures : CAPSTUDIO=zebre,girafe (avec CAPAT) dessine ces espèces en grand sur fond clair (mâle, femelle qui marche,
   petit) ; CAPBETE=zebre centre la photo sur un animal de l'espèce.

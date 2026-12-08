@@ -705,6 +705,8 @@ func drawZooAnimal(dst *ebiten.Image, a *sim.ZooAnimal, t float64) {
 		drawGiraffe(dst, x, y, f, s, walk, a.ID)
 	case "rhinoceros":
 		drawRhino(dst, x, y, f, s, walk)
+	case "przewalski":
+		drawPrzewalski(dst, x, y, f, s, walk, t+float64(a.ID))
 	case "bison":
 		drawBison(dst, x, y, f, s, walk, t+float64(a.ID))
 	case "cerf":
