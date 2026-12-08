@@ -180,8 +180,8 @@ const ZooSpecMax = 10
 
 // ZooTroughMax, ZooKeeperMax : par enclos.
 const (
-	ZooTroughMax = 20
-	ZooKeeperMax = 20
+	ZooTroughMax = 4  // (20 et 20 avant le 8/12 : « beaucoup trop, la plupart du temps ils ne font rien » ;
+	ZooKeeperMax = 3  // mesuré : 2 auges et 1 soigneur suffisent à un enclos plein, sans points d'école)
 	ZooTroughCap = 10 // portions dans une auge
 )
 
@@ -411,7 +411,7 @@ func zooFrontAt(ek *ZooEncKind, n int, off float64) V {
 	if vert {
 		l = r.H
 	}
-	step := math.Min(72, (l-240)/float64(ZooTroughMax-1))
+	step := math.Min(300, (l-240)/float64(ZooTroughMax-1)) // (peu d'auges : bien écartées)
 	s := (l-step*float64(ZooTroughMax-1))/2 + float64(n)*step
 	switch ek.Front {
 	case 0:
@@ -447,7 +447,7 @@ func ZooParkAt(ek *ZooEncKind, n int) V {
 	if ek.Front == 1 || ek.Front == 3 {
 		l = r.H
 	}
-	step := math.Min(85, (l-120)/float64(ZooKeeperMax))
+	step := math.Min(160, (l-120)/float64(ZooKeeperMax))
 	k := float64((n+1)/2) * step
 	if n%2 == 1 {
 		k = -k

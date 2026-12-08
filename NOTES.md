@@ -2357,3 +2357,11 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   vide = pas de badge d'étoiles).
 - drawPanther (zoo_sketch_draw.go), d'après son image : gris très sombre, haut sur pattes, petite tête levée aux yeux
   ambrés, longue queue fine en crosse, pattes lointaines plus sombres, quelques traits de muscles.
+
+## 8 décembre — Zoo : beaucoup moins d'auges et de soigneurs
+
+- Retour : « Il y a beaucoup trop d'auges et de soigneurs. La plupart du temps, ils ne font rien. »
+- Mesuré (zoo complet, 10 animaux par espèce, sans points d'école) : 20 auges + 20 soigneurs par enclos → soigneurs au
+  repos 84 % du temps ; 2 auges + 1 soigneur → 18 % de repos, aucun animal affamé.
+- ZooTroughMax 20 → 4, ZooKeeperMax 20 → 3 ; auges bien écartées le long de la clôture, voiturettes aussi.
+  Sauvegardes : niveaux plus hauts bornés au chargement (sim/save.go). TestPaliers passe toujours.
