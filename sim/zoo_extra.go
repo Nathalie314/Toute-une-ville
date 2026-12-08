@@ -95,8 +95,8 @@ func (p *Place) ZooCornerPrice(it Item) float64 { return math.Round(p.ZooFoodPri
 
 // ---------------------------------------------------------------- les bâtiments uniques
 
-// ZooBuilds : les bâtiments uniques, dans l'ordre d'achat (les six de la conceptrice, puis les six
-// qu'elle a choisis parmi les propositions).
+// ZooBuilds : les bâtiments uniques, par prix croissant (on les achète dans l'ordre qu'on veut) :
+// les six de la conceptrice, puis les six qu'elle a choisis parmi les propositions.
 var ZooBuilds = []struct{ ID, Name string }{
 	{"grotte", "Grotte aux chauves-souris"},
 	{"insectarium", "Insectarium"},
@@ -148,13 +148,8 @@ func (p *Place) newZooBuilds() {
 		r := ZooBuildRect(i)
 		st := &Station{ID: id, Name: b.Name, Kind: Trash, Unlock: id, Body: r, Zone: Rect{-9000, -9000, 0, 0}}
 		p.Stations = append(p.Stations, st)
-		u := &Unlock{ID: id, Name: b.Name, Cost: math.Round(cost), Zone: r, Secret: true,
+		u := &Unlock{ID: id, Name: b.Name, Cost: math.Round(cost), Zone: r,
 			Hint: "Un bâtiment unique : 10 visiteurs de plus au zoo. Ils y entrent un moment pendant leur visite."}
-		if i > 0 {
-			prev := "zb_" + ZooBuilds[i-1].ID
-			u.Requires = func() bool { s := p.Station(prev); return s != nil && s.Built }
-			u.Locked = "Achète d'abord le bâtiment d'avant"
-		}
 		p.Unlocks = append(p.Unlocks, u)
 		cost *= 1.32
 	}

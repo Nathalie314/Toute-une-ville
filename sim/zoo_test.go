@@ -232,8 +232,8 @@ func TestZooEtape3(t *testing.T) {
 	g.Levels[p.key("animal_antilope")] = 8
 	g.Levels[p.key("caissiere1")] = 1
 	g.Levels[p.key("parking")] = 5
-	if p.unlock("zb_insectarium").Requires() {
-		t.Fatal("le 2e bâtiment unique ne s'achète qu'après le 1er")
+	if !p.Visible(p.unlock("zb_otaries")) || !p.Visible(p.unlock("zcoin_glaces")) {
+		t.Fatal("au zoo, tout s'achète dans l'ordre qu'on veut")
 	}
 	before := p.ZooTarget()
 	p.complete(p.unlock("zb_grotte"))

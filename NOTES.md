@@ -2263,3 +2263,15 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
   joints clairs), la gueule sombre avec la lueur du feu, trois couches de flammes qui dansent (rouge, orange, jaune),
   la sole grise où cuisent les pizzas (leur jauge dessous), un socle de deux rangs de briques. Plus de dôme ni de
   cheminée ; pas d'ombre carrée sous le four (stationShadow), il a la sienne.
+
+## Zoo : arrivée, voiturette de face et de dos, achats dans le désordre — 8 décembre
+
+- Le joueur arrivait au zoo au milieu de sa zone, sur un téléporteur : s'il ne bougeait pas, il partait ailleurs. Il arrive
+  maintenant sous l'hélico, comme dans les autres lieux (un peu plus bas : la voiturette est haute).
+- La voiturette (joueur et soigneurs) n'avait qu'une vue de profil : elle a maintenant une vue de face (elle descend :
+  phares, tableau de bord, conducteur de face) et de dos (elle monte : soute, feux rouges, conducteur de dos).
+- Sa demande : « le joueur peut acheter ce qu'il veut, dans l'ordre qu'il veut ». Au zoo, tous les achats sont visibles
+  (avant : les deux prochains seulement) et les bâtiments uniques ne s'enchaînent plus (prix inchangés, toujours
+  croissants dans la liste). Seules les caisses gardent leur ordre (« Ouvre d'abord la caisse d'avant ») : elles sont
+  alignées et se remplissent de gauche à droite.
+- Captures : CAPFACE=x,y oriente le joueur (avec CAPAT).

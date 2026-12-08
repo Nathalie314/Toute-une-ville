@@ -2657,7 +2657,6 @@ Nocturama = Nocturnal House
 Ferme pédagogique = Petting Farm
 Bassin des otaries = Sea Lion Pool
 Un bâtiment unique : 10 visiteurs de plus au zoo. Ils y entrent un moment pendant leur visite. = A unique building: 10 more visitors at the zoo. They step inside for a while during their visit.
-Achète d'abord le bâtiment d'avant = Buy the previous building first
 le zoo = the zoo
 au zoo = at the zoo
 herbivores = herbivores
@@ -2701,7 +2700,7 @@ Vendre 1 000 articles aux stands des coins du zoo. = Sell 1,000 items at the zoo
 Garde-manger = Pantry
 Livrer 10 commandes du zoo. = Deliver 10 zoo orders.
 Aux quatre coins du grand tour, des stands de crêpes, de pizzas, de glaces et de pâtisseries : plus chers, mais tout près. Ils ont toujours à manger. Un visiteur affamé y va s'il est plus près que la zone de restauration, et repart en mangeant, sans s'asseoir. = At the four corners of the main loop, crepe, pizza, ice cream and pastry stands: pricier, but close by. They never run out of food. A hungry visitor goes there if it's closer than the food court, and walks on eating, without sitting down.
-Au centre, 12 bâtiments uniques (grotte aux chauves-souris, insectarium, musée des fossiles…), chers, achetés l'un après l'autre : chacun fait venir 10 visiteurs de plus, qui y entrent un moment pendant leur visite. = In the middle, 12 unique buildings (bat cave, insectarium, fossil museum…), expensive and bought one after another: each brings 10 more visitors, who step inside for a while during their visit.
+Au centre, 12 bâtiments uniques (grotte aux chauves-souris, insectarium, musée des fossiles…), chers, achetés dans l'ordre que tu veux : chacun fait venir 10 visiteurs de plus, qui y entrent un moment pendant leur visite. = In the middle, 12 unique buildings (bat cave, insectarium, fossil museum…), expensive, bought in any order you like: each brings 10 more visitors, who step inside for a while during their visit.
 Le zoo ne reçoit pas de commandes, il en passe : du foin à la ferme, des carcasses à l'élevage, des sardines au port (livrées, la joie des animaux de ce régime monte), ou de quoi nourrir ses visiteurs (livrée, un autocar de visiteurs arrive ; deux en express). Ratée : les stands correspondants ferment 5 minutes, ou les animaux perdent un peu de joie. = The zoo doesn't receive orders, it places them: hay at the farm, carcasses at the livestock farm, sardines at the harbor (once delivered, the animals on that diet get happier), or food for its visitors (once delivered, a coach full of visitors arrives; two for an express delivery). If it fails: the matching stands close for 5 minutes, or the animals lose a little happiness.
 Points d'école : primaire pour la faim apaisée (un enclos chacun), la sélection génétique, les soigneurs, les voiturettes et les caisses ; collège pour les stands et la réclame ; lycée pour les gains. = School points: elementary for hunger eased (one per enclosure), genetic selection, keepers, carts and registers; middle school for stands and advertising; high school for earnings.
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -265,6 +266,11 @@ func newSaveShots(dir, file string) *saveShots {
 						}
 						g.zoom = envF("CAPZOOM", 0.55)
 						g.sim.Player.Pos = sim.V{X: x, Y: y}
+						if f := strings.Split(os.Getenv("CAPFACE"), ","); len(f) == 2 { // CAPFACE=x,y : vers où le joueur regarde
+							fx, _ := strconv.ParseFloat(f[0], 64)
+							fy, _ := strconv.ParseFloat(f[1], 64)
+							g.sim.Player.Face = sim.V{X: fx, Y: fy}
+						}
 						for i := 0; i < 60; i++ {
 							g.updateCamera(p, 1)
 						}

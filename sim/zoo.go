@@ -382,7 +382,7 @@ func newZoo(g *Game) *Place {
 	p.newZooCorners()
 	p.newZooBuilds()
 	p.setupYard(-620)
-	p.Start = V{p.Yard.X + p.Yard.W/2, 450}
+	p.Start = V{p.Yard.X + 150, 520} // (sous l'hélico, comme ailleurs, mais un peu plus bas : la voiturette est haute ; pas sur un téléporteur)
 	return p
 }
 
