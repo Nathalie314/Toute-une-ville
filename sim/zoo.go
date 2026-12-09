@@ -717,8 +717,15 @@ func (p *Place) zooBuy() {
 // zooNextMale : le sexe d'un animal acheté : celui qui manque à son espèce (bébés compris) ;
 // à égalité, l'inverse du dernier arrivé.
 func (p *Place) zooNextMale(sp int) bool {
-	m, f := 0, 0
-	var last *ZooAnimal
+	m, f, last := p.zooSexes(sp)
+	if m != f {
+		return m < f
+	}
+	return last == nil || !last.Male
+}
+
+// zooSexes : mâles et femelles d'une espèce (bébés compris), et le dernier arrivé.
+func (p *Place) zooSexes(sp int) (m, f int, last *ZooAnimal) {
 	for _, a := range p.Zoo.Encs[ZooSpecs[sp].Enc].Animals {
 		if a.Sp != sp {
 			continue
@@ -732,10 +739,7 @@ func (p *Place) zooNextMale(sp int) bool {
 			last = a
 		}
 	}
-	if m != f {
-		return m < f
-	}
-	return last == nil || !last.Male
+	return
 }
 
 // zooSpawn : un animal arrive (acheté : adulte ; né : bébé).
@@ -948,7 +952,7 @@ func (p *Place) zooMate(e *ZooEnc) {
 			a.Joy, b.Joy = 0, 0
 			a.State, b.State = zaWander, zaWander
 			a.Love, b.Love = 4, 4
-			baby := p.zooSpawn(e, a.Sp, p.rand() < 0.5, 0)
+			baby := p.zooSpawn(e, a.Sp, p.zooNextMale(a.Sp), 0) // (le sexe qui manque, pas au hasard)
 			baby.Pos = a.Pos.Add(b.Pos).Mul(0.5)
 			baby.target = baby.Pos
 			baby.Native = true

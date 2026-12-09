@@ -2463,3 +2463,27 @@ Université (« par enclos, je ne veux pas que ça soit trop facile »). Chaque 
 faut à un adulte pour avoir envie d'un petit : 50 repas sans vétérinaire, 25 à 50 points, 5 à 90 points
 (-90 % au plus, ZooJoyNeed). La jauge de bonheur de la fiche d'un animal se remplit en conséquence. Test :
 TestZooAchats.
+
+## 9/12 — Zoo : les bébés naissent du sexe qui manque
+
+Demande : une femelle antilope en fin de vie, cinq mâles (trois achetés, deux nés au zoo), plus moyen d'avoir
+des petits. Le sexe d'un bébé n'est plus tiré au hasard : comme pour un achat, c'est celui qui manque à son
+espèce (bébés compris ; à égalité, l'inverse du dernier arrivé — zooNextMale, zooSexes). L'achat reste bloqué
+à 6 animaux (« si les sexes des bébés s'équilibrent, le problème disparaîtra de lui-même »). Test : TestZooSexes.
+
+## 9/12 — Palais des Douceurs, étape 2 : les dessins pastel
+
+Tout est dans palais_machines_draw.go (rien ne change dans la simulation).
+- **Machines** : un comptoir carrelé de la couleur de l'espace sous un auvent rayé festonné ; le nom de la
+  machine est peint sur l'auvent. À droite, sous une cloche de verre, ce qu'elle fabrique.
+  - *Confitures* : un grand chaudron de cuivre, la confiture qui bout (bulles, vapeur, flammes) et la cuillère
+    en bois qui tourne quand la machine travaille.
+  - *Bonbons* : une machine à boule de verre pleine de bonbons, avec sa manivelle ; la barbe à papa a sa cuve
+    où le nuage rose tourne ; caramels, nougat et pommes d'amour cuisent dans un chaudron.
+  - *Chocolats* : une table en marbre, le bol de chocolat qu'on tempère et une petite fontaine à chocolat.
+  - *Pâtes de fruits* : un chaudron et le cadre de bois où la pâte sèche, découpée en cubes sucrés ; le chaudron
+    à pectine a sa cagette de pommes.
+- **Vitrines** : des comptoirs vitrés sur un socle pastel (deux étages de douceurs, festons, prix).
+- **Caisses** : roses et blanches, avec un pot de sucettes.
+- **Décor** : des fanions sous la vitre des ateliers ; le long du mur du bas, à gauche des caisses, des sucettes
+  géantes en pot, des distributeurs de bonbons, des cupcakes géants et des arches en sucre d'orge.

@@ -61,6 +61,8 @@ func (g *game) palaisGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		tile(zx0, zx1, wy+14, fy, 0xffffff, c[0])
 		rect(dst, zx0, 430-L, zx1-zx0, 10, rgba(col, 0.55))
 		say(dst, z.Name, (zx0+zx1)/2, 160-L, 22, true, 0, rgba(col, 0.8))
+		palaisBunting(dst, zx0+30, (zx0+zx1)/2-170, wy+18) // (des fanions, de part et d'autre du panneau)
+		palaisBunting(dst, (zx0+zx1)/2+170, zx1-30, wy+18)
 		// panneau suspendu au-dessus des vitrines
 		roundRect(dst, (zx0+zx1)/2-150, wy+22, 300, 40, 10, rgb(col))
 		sayFit(dst, z.Name, (zx0+zx1)/2, wy+42, 20, true, 0, 288, rgb(0xffffff))
@@ -203,7 +205,7 @@ var palaisItemCol = map[sim.Item]uint32{
 var palaisTouch = map[sim.Item]uint32{sim.TabMangue: 0xf7a830, sim.TabOrange: 0xf39a2b, sim.TabSel: 0xffffff, sim.TabNoisette: 0xc9934a,
 	sim.BouchPoire: 0xd9c25a, sim.BouchWhisky: 0xc98a2a, sim.BouchRhum: 0x8a3a1a, sim.BouchVodka: 0xdfeaf2, sim.RocherCoco: 0xffffff, sim.Mendiants: 0xc9934a}
 
-// drawItemPalais : les produits du Palais des Douceurs (des icônes simples ; les vrais dessins : étape 2).
+// drawItemPalais : les produits du Palais des Douceurs.
 func drawItemPalais(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 	col, ok := palaisItemCol[it]
 	if !ok {

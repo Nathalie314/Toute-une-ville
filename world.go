@@ -273,6 +273,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Cas != nil {
 		ds = g.caserneDrawables(dst, p, ds)
 	}
+	if p.ID == "palais" {
+		ds = g.palaisDrawables(dst, p, ds, tl, br)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -966,6 +969,10 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	case "accueil":
 		g.drawSchoolDesk(dst, b)
 	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12": // (les 12 caisses du supermarché)
+		if p.ID == "palais" {
+			drawPalaisRegister(dst, b)
+			break
+		}
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.55, 14, rgba(0x000000, 0.18))
 		roundRect(dst, b.X, b.Y, b.W, b.H, 10, rgb(0x8a5a33))
 		roundRect(dst, b.X, b.Y, b.W, 22, 8, rgb(0xb07d4a))
@@ -1029,12 +1036,18 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 			drawWorkshopMachine(dst, s, g.t)
 		}
 	}
-	if s.Kind == sim.Machine || s.Kind == sim.Animal {
+	if s.Kind == sim.Machine && p.ID == "palais" {
+		sign(dst, b.C().X, b.Y-12, s.Name) // (peint sur l'auvent)
+	} else if s.Kind == sim.Machine || s.Kind == sim.Animal {
 		sign(dst, b.C().X, b.Y+48, s.Name) // (plus de niveaux : seuls les points de l'école les accélèrent)
 	}
 }
 
 func (g *game) drawShelf(dst *ebiten.Image, s *sim.Station) {
+	if s.PlaceID() == "palais" {
+		g.drawPalaisVitrine(dst, s)
+		return
+	}
 	if s.NoSale {
 		drawStorageRack(dst, s, g.t)
 		return
@@ -2445,9 +2458,9 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	if s.PlaceID() == "patisserie" {
 		wall, roof = 0xfff0f5, 0xe0567f // rose bonbon
 	}
-	if s.PlaceID() == "palais" { // pastel, selon l'espace (les vrais dessins : étape 2)
-		wall, roof = map[string][2]uint32{"confitures": {0xfff1f5, 0xf49ac1}, "bonbons": {0xf6f0ff, 0xb59cf0},
-			"chocolats": {0xfff8ee, 0xc99a74}, "pates": {0xefFbf6, 0x7fd4b0}}[s.Team][0], map[string]uint32{"confitures": 0xf49ac1, "bonbons": 0xb59cf0, "chocolats": 0xc99a74, "pates": 0x7fd4b0}[s.Team]
+	if s.PlaceID() == "palais" { // chaudrons, machines à bonbons, tables de chocolatier (palais_machines_draw.go)
+		drawPalaisMachine(dst, s, t)
+		return
 	}
 	if s.PlaceID() == "glacier" {
 		wall, roof = 0xf0d6a8, 0x9a5a3a // (toutes les fabriques de glace pareilles)

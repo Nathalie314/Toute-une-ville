@@ -411,3 +411,26 @@ func TestZooAchats(t *testing.T) {
 		t.Fatalf("petits %d, nés au zoo %d", kids, native)
 	}
 }
+
+// TestZooSexes : les bébés naissent du sexe qui manque (une femelle et cinq mâles : une femelle).
+func TestZooSexes(t *testing.T) {
+	g := NewGame()
+	p := g.Place("zoo")
+	p.Owned = true
+	e := p.Zoo.Encs[0]
+	p.complete(p.unlock("enclos_savane"))
+	g.Step(1.0 / 30)
+	e.Animals = nil
+	for i := 0; i < 5; i++ {
+		p.zooSpawn(e, 0, true, ZooGrowN)
+	}
+	f := p.zooSpawn(e, 0, false, ZooGrowN)
+	a := e.Animals[0]
+	a.Joy, f.Joy = ZooJoyN, ZooJoyN
+	a.State = zaToMate
+	f.Pos = a.Pos
+	p.zooMate(e)
+	if m, fe, _ := p.zooSexes(0); m != 5 || fe != 2 {
+		t.Fatalf("le bébé : %d mâles, %d femelles", m, fe)
+	}
+}
