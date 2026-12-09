@@ -131,6 +131,11 @@ func (g *game) placeDecor(p *sim.Place) *decorCache {
 			block(sim.ZooBuildZone(i), 40)
 		}
 	}
+	if p.Aq != nil { // (9/12, signalé : des arbres sur le toboggan extérieur, acheté après) toutes les zones, même pas achetées
+		for _, k := range sim.AqKinds {
+			block(k.R, 60)
+		}
+	}
 	if p.Parc != nil {
 		for _, r := range p.Parc.Rides {
 			block(r.Plot, 30)
