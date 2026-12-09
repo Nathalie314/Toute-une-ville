@@ -308,3 +308,89 @@ func TestZooEtape3(t *testing.T) {
 		t.Fatalf("%d « faim apaisée » pour %d enclos", n, len(ZooEncs))
 	}
 }
+
+// TestZooAchats : 6 animaux achetés au plus par espèce (les suivants naissent) ; des durées de vie
+// différentes ; les nouvelles de l'enclos, les petits et l'origine survivent à la sauvegarde.
+func TestZooAchats(t *testing.T) {
+	g := NewGame()
+	p := g.Place("zoo")
+	p.Owned = true
+	e := p.Zoo.Encs[0]
+	p.complete(p.unlock("enclos_savane"))
+	g.Step(1.0 / 30) // (le couple offert : 2 zèbres)
+	var sp *Spot
+	for _, s := range p.Spots {
+		if s.ID == "animal_zebre" {
+			sp = s
+		}
+	}
+	for i := 0; i < 10; i++ {
+		u := p.SpotUpgrade(sp)
+		if g.Levels[u.Key] >= u.Max {
+			break
+		}
+		g.Levels[u.Key]++
+		g.Step(1.0 / 30)
+	}
+	if p.ZooCount(0) != ZooBuyMax {
+		t.Fatalf("zèbres achetés : %d (au plus %d)", p.ZooCount(0), ZooBuyMax)
+	}
+	spans := map[float64]bool{}
+	for _, a := range e.Animals {
+		spans[a.Span] = true
+		if a.Span < ZooLife-ZooLifeVar || a.Span > ZooLife+ZooLifeVar || a.Life > a.Span {
+			t.Fatalf("durée de vie %v", a.Span)
+		}
+	}
+	if len(spans) < 3 {
+		t.Fatal("les durées de vie devraient varier")
+	}
+	if len(e.News) != ZooBuyMax || e.News[0].K != ZooNewsBought || e.News[len(e.News)-1].K != ZooNewsGift {
+		t.Fatalf("nouvelles : %+v", e.News)
+	}
+	// un couple aux jauges pleines, côte à côte : un bébé, né au zoo ; ses parents ont un petit
+	a, b := e.Animals[0], e.Animals[1]
+	a.Joy, b.Joy = ZooJoyN, ZooJoyN
+	a.State, b.State = zaToMate, zaToMate
+	b.Pos = a.Pos
+	p.zooMate(e)
+	if p.ZooCount(0) != ZooBuyMax+1 || !e.Animals[len(e.Animals)-1].Native || a.Kids != 1 || b.Kids != 1 || e.News[0].K != ZooNewsBorn {
+		t.Fatal("la naissance")
+	}
+	// une mort de faim
+	c := e.Animals[2]
+	c.Life = 1
+	for _, tr := range e.Troughs {
+		tr.Food = 0
+	}
+	p.zooHungry(e, c)
+	g.Step(1.0 / 30)
+	if e.News[0].K != ZooNewsHunger {
+		t.Fatalf("mort de faim : %+v", e.News[0])
+	}
+	// la sauvegarde
+	js, _ := json.Marshal(g.Snapshot(0))
+	var s Save
+	if err := json.Unmarshal(js, &s); err != nil {
+		t.Fatal(err)
+	}
+	g2 := NewGame()
+	g2.Restore(&s, 0)
+	e2 := g2.Place("zoo").Zoo.Encs[0]
+	if len(e2.News) != len(e.News) || e2.News[0].K != ZooNewsHunger {
+		t.Fatal("les nouvelles ne sont pas sauvegardées")
+	}
+	kids, native := 0, 0
+	for _, x := range e2.Animals {
+		kids += x.Kids
+		if x.Native {
+			native++
+		}
+		if x.Span < x.Life || x.Span < ZooLife-ZooLifeVar {
+			t.Fatalf("durée de vie restaurée %v", x.Span)
+		}
+	}
+	if kids != 2 || native != 1 {
+		t.Fatalf("petits %d, nés au zoo %d", kids, native)
+	}
+}

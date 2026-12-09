@@ -123,10 +123,11 @@ func placeHelp(id string) []string {
 	case "zoo":
 		return []string{
 			"Le zoo a 14 enclos, dans 7 milieux : savane, prairie, montagne, désert, grand froid, Amazonie et deux bassins (dauphins, orques). Chaque enclos s'achète, et arrive avec un couple de sa première espèce et une auge pleine.",
-			"Les animaux s'achètent un par un, jusqu'à 10 par espèce (bébés compris) ; chacun coûte un quart de plus que le précédent. L'animal acheté est du sexe qui manque (à égalité, l'inverse du dernier arrivé).",
+			"Les animaux s'achètent un par un, jusqu'à 6 par espèce ; chacun coûte un quart de plus que le précédent. L'animal acheté est du sexe qui manque (à égalité, l'inverse du dernier arrivé). Au-delà, jusqu'à 10 par espèce (bébés compris), ils doivent naître au zoo.",
 			"Les herbivores mangent du foin (la ferme), les carnivores de la viande (l'élevage : une carcasse de bœuf donne 50 morceaux à l'entrepôt), les manchots et les cétacés des sardines (le port). Tout arrive en camion à l'entrepôt, en bas à gauche.",
 			"Chaque animal mange une fois par minute, à une auge libre (un seul animal à la fois). Un bébé devient adulte après 10 repas. Après 50 repas, la jauge de joie d'un adulte est pleine : deux adultes joyeux de même espèce et de sexe opposé qui se croisent font un bébé.",
-			"Si toutes les auges de l'enclos sont vides, l'animal manque son repas et perd 5 minutes de vie (il vit 4 heures). Le zoo se met en pause quand tu ne joues pas.",
+			"Si toutes les auges de l'enclos sont vides, l'animal manque son repas et perd 5 minutes de vie (il vit environ 4 heures, à 10 minutes près : chacun a la sienne). Le zoo se met en pause quand tu ne joues pas.",
+			"Arrête-toi devant le pupitre d'un enclos : ses dernières nouvelles (naissances, arrivées, morts) et la fiche de chaque animal (sexe, âge, faim, bonheur, petits).",
 			"Les soigneurs (pas plus que d'auges dans leur enclos) vont à l'entrepôt en voiturette électrique, chargent la nourriture et remplissent les auges. Toi, tu roules en voiturette de golf : prends de la nourriture à l'entrepôt et approche-toi d'une auge pour la remplir.",
 			"Les visiteurs : il en vient autant qu'il y a d'animaux, en voiture (le parking s'agrandit) ou en autocar. Ils paient l'entrée aux caisses (une caissière, ou toi derrière la cabine) ; son prix monte avec le nombre d'enclos, d'espèces et d'animaux.",
 			"Un visiteur note les animaux présents à son arrivée et va voir le plus proche, puis le suivant… Il repart quand il les a tous vus (sauf ceux qui sont morts entre-temps).",

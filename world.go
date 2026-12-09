@@ -1831,6 +1831,19 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		say(dst, "H", c.X, c.Y, 22, true, 0, rgb(0xffe066))
 		return
 	}
+	if l >= u.Max && p.Zoo != nil && strings.HasPrefix(sp.ID, "animal_") {
+		// (6 achetés : les suivants naissent au zoo, jusqu'à 10)
+		si := sim.ZooSpecByID(sp.ID[7:])
+		roundRect(dst, r.X, r.Y, r.W, r.H, 14, rgba(0x000000, 0.2))
+		zooSpotIcon(dst, sp, r.C().X, r.Y+30)
+		sayFit(dst, tr.F("{nom} {n}/{max}", "nom", tr.T(sp.Label), "n", itoa(p.ZooCount(si)), "max", itoa(sim.ZooSpecMax)), r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+		note := "Les suivants naîtront ici"
+		if p.ZooCount(si) >= sim.ZooSpecMax {
+			note = "Complet"
+		}
+		sayFit(dst, note, r.C().X, r.Y+r.H-16, 16, true, 0, r.W-8, rgb(0xffe066))
+		return
+	}
 	if l >= u.Max {
 		if !strings.HasPrefix(sp.ID, "caissiere") && sp.ID != "secretaire" {
 			roundRect(dst, r.X+25, r.Y+30, r.W-50, r.H-60, 12, rgba(0x000000, 0.15))

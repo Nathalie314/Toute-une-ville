@@ -630,6 +630,7 @@ func (g *game) drawHUD(dst *ebiten.Image) {
 	g.policeHUD(dst)
 	g.prisonHUD(dst)
 	g.caserneHUD(dst)
+	g.zooHUD()
 
 	// alerte : clients en attente sans caissière
 	p := g.sim.Cur

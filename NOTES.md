@@ -2373,3 +2373,17 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - drawWhale (remplace drawCetacean) : corps arqué, queue à deux lobes, nageoire du dos courbée (bien plus haute chez
   l'orque mâle), nageoires pectorales ; dauphin gris-bleu au ventre clair, rostre, œil brillant et sourire ; orque
   noire, tache derrière l'œil, gorge et tache du flanc blanches. Ils bondissent toujours (sketch.rot : une rotation).
+
+## 9/12 — Zoo : 6 animaux achetés au plus, vies différentes, le pupitre des enclos
+
+Un testeur avait acheté les 10 animaux de chaque espèce d'un coup : la limite (10, bébés compris) bloquait
+toute naissance, et tous ayant la même durée de vie, ils sont morts ensemble. Ses propositions :
+- **6 achetés au plus** par espèce (vivants, `ZooBuyMax`) ; de 7 à 10, il faut des naissances. La case
+  pleine affiche « Les suivants naîtront ici » (puis « Complet » à 10) au lieu de MAX.
+- **Durée de vie tirée à l'arrivée** : 4 h ± 10 min (`Span`, sauvegardée `V` ; vieilles sauvegardes : 4 h).
+- **Le pupitre** devant chaque enclos (s'arrêter dessus, comme le kiosque) ouvre une fenêtre à deux onglets :
+  *Nouvelles* (les 10 dernières : naissances, achats, couple offert, morts de vieillesse ou de faim avec
+  le nombre de petits ; sauvegardées par enclos, `Nouvelles`) et *Animaux* (espèce par espèce : sexe,
+  né au zoo ou venu d'ailleurs, âge en 5 cases avec un mot — jeune adulte, force de l'âge, vieux jours,
+  fin de vie —, faim, bonheur en 10 cases ou croissance pour un bébé, nombre de petits, « envie d'un petit »).
+- Nouveaux champs de sauvegarde à zéro par défaut ; SaveVersion inchangée. Test : TestZooAchats.
