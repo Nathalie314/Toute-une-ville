@@ -357,6 +357,23 @@ func TestZooAchats(t *testing.T) {
 	if p.ZooCount(0) != ZooBuyMax+1 || !e.Animals[len(e.Animals)-1].Native || a.Kids != 1 || b.Kids != 1 || e.News[0].K != ZooNewsBorn {
 		t.Fatal("la naissance")
 	}
+	// le vétérinaire (points d'université de l'enclos) : 90 points, 5 repas suffisent
+	if zooJoyNeedAt(0) != ZooJoyN || zooJoyNeedAt(90) != 5 || zooJoyNeedAt(500) != 5 {
+		t.Fatalf("vétérinaire : %d, %d, %d repas", zooJoyNeedAt(0), zooJoyNeedAt(90), zooJoyNeedAt(500))
+	}
+	g.Levels[p.key("pts_veto_"+e.K.ID)] = 90
+	a.Joy, b.Joy = 4, 5
+	a.State, b.State = zaToMate, zaToMate
+	p.zooMate(e)
+	if p.ZooCount(0) != ZooBuyMax+1 {
+		t.Fatal("4 repas : pas encore de petit")
+	}
+	a.Joy = 5
+	p.zooMate(e)
+	if p.ZooCount(0) != ZooBuyMax+2 {
+		t.Fatal("vétérinaire : 5 repas devraient suffire")
+	}
+	g.Levels[p.key("pts_veto_"+e.K.ID)] = 0
 	// une mort de faim
 	c := e.Animals[2]
 	c.Life = 1
@@ -390,7 +407,7 @@ func TestZooAchats(t *testing.T) {
 			t.Fatalf("durée de vie restaurée %v", x.Span)
 		}
 	}
-	if kids != 2 || native != 1 {
+	if kids != 4 || native != 2 { // (deux naissances : la première, puis celle du vétérinaire)
 		t.Fatalf("petits %d, nés au zoo %d", kids, native)
 	}
 }

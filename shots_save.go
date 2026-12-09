@@ -256,6 +256,9 @@ func newSaveShots(dir, file string) *saveShots {
 					g.goPlace(p)
 					g.openPanel(panelPoints)
 					g.ptsTab, g.ptsPlace = 0, p.ID
+					if v, err := strconv.Atoi(os.Getenv("CAPPOINTS")); err == nil && v > 1 { // CAPPOINTS=4 : l'onglet Université
+						g.ptsTab = v - 1
+					}
 					return p.ID + "_points"
 				}, func(g *game) string { g.closePanel(); return "" })
 			}

@@ -617,6 +617,28 @@ func (p *Place) zooNeeds(it Item) bool {
 // (points « faim apaisée », 1 % par point, 90 % au plus).
 func (p *Place) zooCalm(e *ZooEnc) float64 { return math.Min(0.9, p.ptsF("pts_faim_"+e.K.ID)) }
 
+// ZooJoyNeed : repas d'adulte qu'il faut pour avoir envie d'un petit (ZooJoyN ; points d'université
+// « Vétérinaire » de l'enclos : -1 % par point, -90 % au plus ; 9/12, demande).
+func (p *Place) ZooJoyNeed(e *ZooEnc) int {
+	return zooJoyNeedAt(p.g.Levels[p.key("pts_veto_"+e.K.ID)])
+}
+
+func zooJoyNeedAt(pts int) int {
+	return max(1, int(math.Round(ZooJoyN*(1-math.Min(0.9, float64(pts)/100)))))
+}
+
+// ZooEncOf : l'enclos d'un animal.
+func (p *Place) ZooEncOf(a *ZooAnimal) *ZooEnc {
+	for _, e := range p.Zoo.Encs {
+		for _, b := range e.Animals {
+			if b == a {
+				return e
+			}
+		}
+	}
+	return nil
+}
+
 // zooKeeperSpeed, zooCartSpeed, zooCartCap, zooCarry : les soigneurs (points de l'école).
 func (p *Place) zooKeeperSpeed() float64 { return 170 * (1 + p.ptsF("pts_zoo_marche")) }
 func (p *Place) zooCartSpeed() float64   { return 520 * (1 + p.ptsF("pts_zoo_voiture")) }
@@ -821,7 +843,7 @@ func (p *Place) zooAnimalStep(e *ZooEnc, a *ZooAnimal, dt float64) {
 	// une jauge pleine : il cherche un partenaire
 	if a.State == zaWander || a.State == zaToMate {
 		a.State = zaWander
-		if a.Adult() && a.Joy >= ZooJoyN && p.ZooCount(a.Sp) < ZooSpecMax {
+		if a.Adult() && a.Joy >= p.ZooJoyNeed(e) && p.ZooCount(a.Sp) < ZooSpecMax {
 			if m := p.zooPartner(e, a); m != nil {
 				a.State = zaToMate
 				p.zooMove(a, m.Pos, speed, dt)
@@ -899,7 +921,7 @@ func (p *Place) zooPartner(e *ZooEnc, a *ZooAnimal) *ZooAnimal {
 	var best *ZooAnimal
 	bd := math.Inf(1)
 	for _, b := range e.Animals {
-		if b == a || b.Sp != a.Sp || b.Male == a.Male || !b.Adult() || b.Joy < ZooJoyN || b.State == zaEat || b.State == zaToTrough {
+		if b == a || b.Sp != a.Sp || b.Male == a.Male || !b.Adult() || b.Joy < p.ZooJoyNeed(e) || b.State == zaEat || b.State == zaToTrough {
 			continue
 		}
 		if d := b.Pos.Dist(a.Pos); d < bd {
@@ -912,11 +934,12 @@ func (p *Place) zooPartner(e *ZooEnc, a *ZooAnimal) *ZooAnimal {
 // zooMate : deux animaux qui se croisent, jauges pleines : un bébé (instantané).
 func (p *Place) zooMate(e *ZooEnc) {
 	for _, a := range e.Animals {
-		if a.State != zaToMate || a.Joy < ZooJoyN {
+		need := p.ZooJoyNeed(e)
+		if a.State != zaToMate || a.Joy < need {
 			continue
 		}
 		for _, b := range e.Animals {
-			if b == a || b.Sp != a.Sp || b.Male == a.Male || !b.Adult() || b.Joy < ZooJoyN {
+			if b == a || b.Sp != a.Sp || b.Male == a.Male || !b.Adult() || b.Joy < need {
 				continue
 			}
 			if a.Pos.Dist(b.Pos) > 60+30*ZooSpecs[a.Sp].Size || p.ZooCount(a.Sp) >= ZooSpecMax {

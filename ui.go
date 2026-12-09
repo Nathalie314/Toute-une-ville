@@ -2565,11 +2565,18 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			}
 			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
 			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)
-			compact := sc < 0.85
+			long := k.Desc
+			if strings.HasSuffix(k.Key, "_rent") {
+				long = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
+			}
+			compact := sc < 0.85 || len(wrap(long, 14*fs, cw-50, false)) > 1 // (une phrase sur deux lignes : la place pour elle)
 			nameY, valY, valW, ptY := ky+46*sc, ky+76*sc, cw-200, ky+20*sc
 			bx0, bw, by0, bh := kx+cw-15-2*84, 76.0, ky+62*sc, 34*sc
 			if compact {
-				nameY, valY, valW, ptY = ky+41, ky+59, cw-110, ky+59
+				mid := ch - 30 - 36 // (entre les boutons et les deux lignes du bas)
+				nameY = ky + math.Max(41, 30+mid*0.3)
+				valY = ky + math.Max(59, 30+mid*0.8)
+				valW, ptY = cw-110, valY
 				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
 			}
 			gx0 := kx + 38 + 15*fs + 8

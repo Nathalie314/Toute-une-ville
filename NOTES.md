@@ -2455,3 +2455,11 @@ Retour sur l'étape 1 (« ça ne me convient pas ») : le palais suit maintenant
   droite. Phrases du zoo raccourcies (faim apaisée, marche, portions, voiturettes).
 - Palais : le titre « EMPLOYÉS PAR ESPACE » de la zone du joueur s'affichait au milieu des ateliers (zone
   du joueur à l'horizontale) : il n'est peint que s'il tombe dans la zone.
+
+## 9/12 — Zoo : le vétérinaire (points d'université, par enclos)
+
+Pour que les animaux aient des petits plus vite : une carte « Vétérinaire » par enclos, dans l'onglet
+Université (« par enclos, je ne veux pas que ça soit trop facile »). Chaque point retire 1 % des repas qu'il
+faut à un adulte pour avoir envie d'un petit : 50 repas sans vétérinaire, 25 à 50 points, 5 à 90 points
+(-90 % au plus, ZooJoyNeed). La jauge de bonheur de la fiche d'un animal se remplit en conséquence. Test :
+TestZooAchats.

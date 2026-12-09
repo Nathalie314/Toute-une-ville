@@ -938,7 +938,7 @@ func (p *Place) pointKinds() []PointKind {
 		for i := range ks {
 			for _, c := range capped {
 				if ks[i].Key == c {
-					ks[i].Max = 90 // (faim apaisée : 90 % au plus)
+					ks[i].Max = 90 // (faim apaisée, vétérinaire : 90 % au plus)
 				}
 			}
 		}
