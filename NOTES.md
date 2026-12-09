@@ -2521,3 +2521,36 @@ Signalé : les clients du massage « lévitent dans les airs entre l'entrée et 
 chose, assis, pour le sauna et le hammam, et pour les transats. Maintenant ils marchent jusqu'à leur place
 exacte et ne s'allongent ou ne s'assoient qu'une fois arrivés ; dans l'eau (jacuzzi, bassins), ils entrent en
 marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client allongé ou assis se déplace.
+
+## Fenêtre d'achat et décor du zoo
+
+- Acheter le Palais des Douceurs montrait le texte du supermarché : placeDesc (ui.go) n'avait pas de cas « palais ».
+  Ajout des textes du palais, du port, de la crêperie et du centre aquatique (même défaut). Un texte trop long
+  s'écrit maintenant plus petit, pour ne jamais toucher le prix (le zoo et la pizzeria débordaient).
+- Zoo, décor des enclos (d'après ses modèles) :
+  - savane : baobabs (tronc en bouteille) et acacias redessinés (tronc évasé, branches en éventail, couronne plate) ;
+  - rochers : six formes (pierre taillée, bloc troué, dalle fendue, allongé, plat, empilés), ocre au désert ;
+  - désert : arbres-dragons, arbres parasols, agaves, aiguilles de grès ;
+  - forêt amazonienne : 30 décors sur tout l'enclos (sauf devant l'allée), arbres ronds, grands palmiers,
+    palétuviers, arbres festonnés : une forêt humide et très verte ;
+  - les décors ne se chevauchent plus (nouveau tirage si trop près d'un autre).
+
+## Zoo : plus de « Sélection génétique »
+
+- Elle faisait presque la même chose que « Faim apaisée » (économiser la nourriture des auges) : elle l'a fait
+  enlever du zoo. Les points déjà placés retournent aux points ouvrier au chargement. La règle de CLAUDE.md
+  (« tout lieu où des animaux mangent reçoit Sélection génétique ») a maintenant cette exception.
+
+## Centre aquatique : escaliers du toboggan extérieur, décor, files
+
+- Toboggan extérieur : les visiteurs montaient tout droit par les glissades. Ils font maintenant le tour du
+  bassin, montent par l'escalier de leur côté (gauche pour les glissades 1-2, droite pour les autres), puis
+  glissent ; en partant, ils redescendent par l'escalier (aqToboOutWay, aqToboOutDown). Vérifié : plus
+  personne à pied sur les glissades.
+- Arbres, buissons et cailloux sur les glissades, les escaliers et le bassin : le décor était calculé avant
+  l'achat de la zone et ne changeait pas (les zones ne sont pas des stations). Toutes les zones sont
+  maintenant réservées d'avance, comme les enclos du zoo.
+- Immense file au toboggan intérieur : chaque activité était tirée au hasard, sans tenir compte de ce que
+  la zone peut accueillir (une seule piste, une personne toutes les 10 s). Les activités sont maintenant
+  tirées selon le monde que chaque zone accueille par minute (aqFlow ; le toboggan extérieur compte moins,
+  à cause de la montée). Simulation de 30 min : plus de file nulle part, un peu plus de visiteurs servis.

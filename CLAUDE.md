@@ -16,7 +16,8 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
 - Employés par espace = nombre de ressources exploitables (champs, machines, bâtiments d'animaux, parcs).
   Au supermarché : un magasinier par rayon.
 - Une caisse sans caissière garde ses clients, qui attendent puis repartent fâchés : voulu, ne pas « corriger ».
-- Tout futur lieu où des animaux mangent reçoit le point d'école « Sélection génétique » (pts_soin_rent).
+- Tout futur lieu où des animaux mangent reçoit le point d'école « Sélection génétique » (pts_soin_rent),
+  sauf le zoo (elle l'a fait enlever : « Faim apaisée » y joue déjà ce rôle).
 - Un lieu avec beaucoup de marchandises demande plus de points de mécaniciens (camions) : voulu.
 - Le jeu doit rester « aéré » : de la place entre les machines, les rayons, les zones.
 - Chaque nouveau lieu reçoit ses badges (sim/badges.go : placeBadges + 2 ou 3 badges propres à ce qu'il fabrique) et sa

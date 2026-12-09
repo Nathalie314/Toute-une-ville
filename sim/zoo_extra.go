@@ -482,7 +482,6 @@ func (p *Place) zooPointKinds(add func(key, t, grp, name, desc string, val func(
 			func(n int) string { return tr.F("{n} repas", "n", itoa(zooJoyNeedAt(n))) })
 		capped = append(capped, key)
 	}
-	add("pts_soin_rent", "ouvrier", "Soigneurs", "Sélection génétique", "Chaque repas peut être gratuit : l'animal ne vide alors pas l'auge.", rentVal)
 	add("pts_zoo_marche", "ouvrier", "Soigneurs", "Vitesse de marche", "Soigneurs et employés des stands : +1 % de vitesse par point.", pctVal)
 	add("pts_zoo_bras", "ouvrier", "Soigneurs", "Quantité portée", "Portions portées aux auges : +1 tous les 5 points (4 au départ).",
 		func(n int) string { return tr.F("{n} portions", "n", itoa(4+n/5)) })

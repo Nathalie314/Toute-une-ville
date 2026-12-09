@@ -833,9 +833,7 @@ func (p *Place) zooAnimalStep(e *ZooEnc, a *ZooAnimal, dt float64) {
 		a.eatT -= dt
 		if a.eatT <= 0 {
 			if a.tr != nil {
-				if p.rand() >= RentSave(p.g.Levels[p.key("pts_soin_rent")]) { // (sélection génétique : parfois, le repas ne vide pas l'auge)
-					a.tr.Food--
-				}
+				a.tr.Food-- // (pas de « sélection génétique » au zoo : « faim apaisée » la remplace)
 				a.tr.user = nil
 			}
 			a.tr = nil

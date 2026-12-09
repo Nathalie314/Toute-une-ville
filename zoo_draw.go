@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"math"
 	"strings"
 
@@ -501,6 +502,7 @@ type zooProp struct {
 	at   V
 	kind string
 	k    float64
+	v    int // (la forme, pour les rochers)
 }
 
 var zooPropCache = map[int][]zooProp{}
@@ -510,25 +512,67 @@ func zooProps(e *sim.ZooEnc) []zooProp {
 	if ps, ok := zooPropCache[e.Idx]; ok {
 		return ps
 	}
-	r := e.K.R
 	kinds := map[string][]string{
-		"savane": {"acacia", "acacia", "rocher"}, "prairie": {"chene", "chene", "buisson"},
-		"montagne": {"pic", "pic", "sapin"}, "desert": {"palmier", "rocher", "cactus"},
-		"froid": {"sapin_neige", "glacon", "glacon"}, "amazonie": {"tropical", "tropical", "fougere"},
+		"savane": {"acacia", "baobab", "acacia", "rocher"}, "prairie": {"chene", "chene", "buisson"},
+		"montagne": {"pic", "pic", "sapin"}, "desert": {"palmier", "arbre_dragon", "rocher_d", "agave", "cactus", "parasol", "piton", "agave", "rocher_d"},
+		"froid": {"sapin_neige", "glacon", "glacon"}, "amazonie": {"tropical", "amaz_rond", "palmier_j", "fougere", "paletuvier", "amaz_etage"},
 		"eau": {"rocher_eau"},
 	}[e.K.Biome]
 	n := 7
-	if e.K.Biome == "amazonie" {
-		n = 12
+	if e.K.Biome == "amazonie" { // (une forêt humide : beaucoup d'arbres, partout sauf devant l'allée)
+		n = 30
 	}
 	if e.K.Biome == "eau" {
 		n = 3
 	}
+	if e.K.Biome == "desert" {
+		n = 9
+	}
 	var ps []zooProp
+	gapX, gapY := 230.0, 150.0
+	if e.K.Biome == "amazonie" {
+		gapX, gapY = 170, 110
+	}
 	for i := 0; i < n; i++ {
-		u, v := hash2(e.Idx, i, 11), hash2(e.Idx, i, 12)
-		// le fond de l'enclos (loin de l'allée)
 		var at V
+		for try := 0; try < 12; try++ { // (pas deux décors l'un sur l'autre : on retire au sort)
+			at = zooPropAt(e, i, try)
+			ok := true
+			for _, q := range ps {
+				if math.Abs(q.at.X-at.X) < gapX && math.Abs(q.at.Y-at.Y) < gapY {
+					ok = false
+				}
+			}
+			if ok {
+				break
+			}
+		}
+		ps = append(ps, zooProp{at: at, kind: kinds[i%len(kinds)], k: 0.8 + 0.5*hash2(e.Idx, i, 13), v: int(hash2(e.Idx, i, 14) * 6)})
+	}
+	zooPropCache[e.Idx] = ps
+	return ps
+}
+
+// zooPropAt : une place au fond de l'enclos (loin de l'allée) pour le décor i (try : autre tirage).
+func zooPropAt(e *sim.ZooEnc, i, try int) V {
+	r := e.K.R
+	{
+		u, v := hash2(e.Idx, i+100*try, 11), hash2(e.Idx, i+100*try, 12)
+		var at V
+		if e.K.Biome == "amazonie" { // tout l'enclos, moins une bande devant l'allée (les auges)
+			x0, y0, x1, y1 := r.X+100, r.Y+130, r.X+r.W-100, r.Y+r.H-60
+			switch e.K.Front {
+			case 0:
+				y0 += 300
+			case 1:
+				x1 -= 320
+			case 2:
+				y1 -= 300
+			default:
+				x0 += 320
+			}
+			return V{X: x0 + u*(x1-x0), Y: y0 + v*(y1-y0)}
+		}
 		switch e.K.Front {
 		case 0:
 			at = V{X: r.X + 120 + u*(r.W-240), Y: r.Y + r.H*0.55 + v*(r.H*0.4)}
@@ -542,22 +586,51 @@ func zooProps(e *sim.ZooEnc) []zooProp {
 		if e.K.Biome == "froid" && e.K.Diet == sim.ZooFish {
 			at.Y = r.Y + r.H*0.6 + v*r.H*0.3
 		}
-		ps = append(ps, zooProp{at: at, kind: kinds[i%len(kinds)], k: 0.8 + 0.5*hash2(e.Idx, i, 13)})
+		return at
 	}
-	zooPropCache[e.Idx] = ps
-	return ps
 }
 
 func drawZooProp(dst *ebiten.Image, pr zooProp, t float64) {
 	x, y, k := pr.at.X, pr.at.Y, pr.k
 	shadow := func(rx float64) { ellipse(dst, x+10, y+4, rx, rx*0.3, rgba(0x000000, 0.18)) }
 	switch pr.kind {
-	case "acacia": // tronc fin, couronne plate
-		shadow(90 * k)
-		line(dst, x, y, x-6*k, y-90*k, 10*k, rgb(0x6b4a2a))
-		line(dst, x-6*k, y-80*k, x+30*k, y-120*k, 6*k, rgb(0x6b4a2a))
-		ellipse(dst, x+6*k, y-128*k, 100*k, 26*k, rgb(0x6f8f3a))
-		ellipse(dst, x-10*k, y-136*k, 70*k, 18*k, rgb(0x86a648))
+	case "acacia": // tronc évasé au pied, branches en éventail, large couronne plate en nuage
+		shadow(110 * k)
+		wood := rgb(0x7a4e2c)
+		polygon(dst, []V{{X: x - 14*k, Y: y}, {X: x - 8*k, Y: y - 30*k}, {X: x - 7*k, Y: y - 70*k}, {X: x + 7*k, Y: y - 70*k}, {X: x + 8*k, Y: y - 30*k}, {X: x + 14*k, Y: y}}, wood)
+		for _, b := range [][4]float64{{-100, -140, -40, -100}, {-60, -158, -24, -112}, {-20, -168, -6, -120}, {20, -168, 6, -120}, {62, -158, 24, -112}, {104, -140, 40, -100}} {
+			line(dst, x, y-66*k, x+b[2]*k, y+b[3]*k, 6*k, wood)
+			line(dst, x+b[2]*k, y+b[3]*k, x+b[0]*k, y+b[1]*k, 4*k, wood)
+		}
+		dark, light := rgb(0x4a7a4a), rgb(0x5e9152)
+		for _, c := range [][4]float64{{-128, -142, 34, 14}, {128, -142, 34, 14}, {-84, -154, 52, 22}, {84, -154, 52, 22}, {-36, -170, 56, 26}, {30, -172, 58, 26}, {0, -150, 120, 20}} {
+			ellipse(dst, x+c[0]*k, y+c[1]*k, c[2]*k, c[3]*k, dark)
+		}
+		for _, c := range [][4]float64{{-80, -162, 36, 10}, {-30, -182, 40, 12}, {34, -182, 40, 12}, {84, -162, 34, 10}} {
+			ellipse(dst, x+c[0]*k, y+c[1]*k, c[2]*k, c[3]*k, light)
+		}
+	case "baobab": // tronc en bouteille, branches tordues, couronne plate et touffue
+		shadow(100 * k)
+		bark, barkL, barkD := rgb(0xa0612e), rgb(0xbe7c40), rgb(0x84502a)
+		polygon(dst, []V{{X: x - 34*k, Y: y}, {X: x - 32*k, Y: y - 30*k}, {X: x - 24*k, Y: y - 70*k}, {X: x - 14*k, Y: y - 110*k}, {X: x - 12*k, Y: y - 140*k}, {X: x - 20*k, Y: y - 156*k},
+			{X: x + 22*k, Y: y - 156*k}, {X: x + 14*k, Y: y - 140*k}, {X: x + 14*k, Y: y - 110*k}, {X: x + 24*k, Y: y - 70*k}, {X: x + 32*k, Y: y - 30*k}, {X: x + 36*k, Y: y}}, bark)
+		polygon(dst, []V{{X: x + 22*k, Y: y}, {X: x + 20*k, Y: y - 40*k}, {X: x + 12*k, Y: y - 80*k}, {X: x + 8*k, Y: y - 140*k}, {X: x + 14*k, Y: y - 140*k},
+			{X: x + 14*k, Y: y - 110*k}, {X: x + 24*k, Y: y - 70*k}, {X: x + 32*k, Y: y - 30*k}, {X: x + 36*k, Y: y}}, barkD)
+		for i := 0.0; i < 5; i++ { // les rayures claires de l'écorce
+			yy := y - (16+26*i)*k
+			wd := (26 - 3*i) * k
+			line(dst, x-wd, yy, x+wd*0.3, yy-8*k, 3*k, barkL)
+		}
+		for _, b := range [][4]float64{{-84, -184, -40, -172}, {-44, -206, -20, -184}, {0, -214, 0, -190}, {46, -206, 22, -184}, {88, -184, 44, -172}} {
+			line(dst, x, y-152*k, x+b[2]*k, y+b[3]*k, 8*k, bark)
+			line(dst, x+b[2]*k, y+b[3]*k, x+b[0]*k, y+b[1]*k, 5*k, bark)
+		}
+		for _, c := range [][3]float64{{-84, -194, 40}, {-42, -214, 42}, {2, -222, 42}, {46, -212, 42}, {88, -194, 38}} {
+			ellipse(dst, x+c[0]*k, y+c[1]*k, c[2]*k, 20*k, rgb(0x6aa52e))
+		}
+		for _, c := range [][3]float64{{-80, -202, 26}, {-38, -222, 28}, {6, -230, 28}, {50, -220, 28}, {90, -202, 24}} {
+			ellipse(dst, x+c[0]*k, y+c[1]*k, c[2]*k, 11*k, rgb(0x9fd24a))
+		}
 	case "chene", "tropical":
 		col, col2 := uint32(0x4f8f3a), uint32(0x6aab4a)
 		if pr.kind == "tropical" {
@@ -578,10 +651,8 @@ func drawZooProp(dst *ebiten.Image, pr zooProp, t float64) {
 		circle(dst, x-16*k, y-18*k, 24*k, rgb(col))
 		circle(dst, x+16*k, y-18*k, 24*k, rgb(col))
 		circle(dst, x, y-32*k, 26*k, rgb(shade32(col, 1.15)))
-	case "rocher", "rocher_eau":
-		shadow(56 * k)
-		ellipse(dst, x, y-20*k, 60*k, 36*k, rgb(0x8d8a80))
-		ellipse(dst, x-14*k, y-30*k, 30*k, 18*k, rgb(0xa8a59a))
+	case "rocher", "rocher_eau", "rocher_d":
+		drawZooRock(dst, x, y, k, pr.v, pr.kind != "rocher_eau", pr.kind == "rocher_d")
 	case "pic":
 		shadow(110 * k)
 		polygon(dst, []V{{X: x - 120*k, Y: y}, {X: x, Y: y - 200*k}, {X: x + 120*k, Y: y}}, rgb(0x7d837a))
@@ -616,6 +687,94 @@ func drawZooProp(dst *ebiten.Image, pr zooProp, t float64) {
 		rect(dst, x-26*k, y-32*k, 20*k, 10*k, rgb(0x4f8f4a))
 		roundRect(dst, x+16*k, y-70*k, 14*k, 30*k, 7*k, rgb(0x4f8f4a))
 		rect(dst, x+6*k, y-46*k, 16*k, 10*k, rgb(0x4f8f4a))
+	case "agave": // touffe de feuilles pointues
+		shadow(28 * k)
+		for i := -3.0; i <= 3; i++ {
+			a := -math.Pi/2 + i*0.32
+			c := rgb(0x3f8a3a)
+			if int(i)%2 == 0 {
+				c = rgb(0x5aa548)
+			}
+			polygon(dst, []V{{X: x - 5*k, Y: y}, {X: x + math.Cos(a)*46*k, Y: y + math.Sin(a)*46*k}, {X: x + 5*k, Y: y}}, c)
+		}
+	case "arbre_dragon": // tronc qui se divise en branches, chacune finie par une touffe ronde
+		shadow(70 * k)
+		wood, pad, padL := rgb(0x7a5230), rgb(0x5f7a2a), rgb(0x7f9a3a)
+		polygon(dst, []V{{X: x - 10*k, Y: y}, {X: x - 6*k, Y: y - 100*k}, {X: x + 6*k, Y: y - 100*k}, {X: x + 10*k, Y: y}}, wood)
+		for _, b := range [][2]float64{{-60, -150}, {-34, -180}, {0, -196}, {36, -178}, {62, -146}} {
+			line(dst, x, y-96*k, x+b[0]*0.5*k, y+(b[1]+20)*k, 6*k, wood)
+			line(dst, x+b[0]*0.5*k, y+(b[1]+20)*k, x+b[0]*k, y+b[1]*k, 5*k, wood)
+			ellipse(dst, x+b[0]*k, y+(b[1]-8)*k, 16*k, 20*k, pad)
+			ellipse(dst, x+(b[0]-4)*k, y+(b[1]-14)*k, 8*k, 10*k, padL)
+		}
+	case "parasol": // tronc courbé, couronne en champignon festonnée
+		shadow(80 * k)
+		wood := rgb(0x8a6a3a)
+		polygon(dst, []V{{X: x - 14*k, Y: y}, {X: x - 4*k, Y: y - 80*k}, {X: x - 14*k, Y: y - 150*k}, {X: x - 2*k, Y: y - 150*k}, {X: x + 8*k, Y: y - 80*k}, {X: x + 12*k, Y: y}}, wood)
+		line(dst, x-2*k, y-110*k, x+40*k, y-130*k, 5*k, wood)
+		ellipse(dst, x-8*k, y-170*k, 80*k, 32*k, rgb(0x8a8a2a))
+		for i := -3.0; i <= 3; i++ { // le bord festonné
+			circle(dst, x-8*k+i*22*k, y-150*k, 13*k, rgb(0x8a8a2a))
+		}
+		ellipse(dst, x-18*k, y-182*k, 50*k, 14*k, rgb(0xa8a83a))
+		ellipse(dst, x+44*k, y-138*k, 26*k, 14*k, rgb(0x8a8a2a))
+	case "piton": // aiguille de grès
+		shadow(60 * k)
+		polygon(dst, []V{{X: x - 50*k, Y: y}, {X: x - 30*k, Y: y - 80*k}, {X: x - 14*k, Y: y - 180*k}, {X: x + 4*k, Y: y - 200*k}, {X: x + 18*k, Y: y - 150*k}, {X: x + 30*k, Y: y - 70*k}, {X: x + 54*k, Y: y}}, rgb(0xc8955a))
+		polygon(dst, []V{{X: x + 4*k, Y: y - 200*k}, {X: x + 18*k, Y: y - 150*k}, {X: x + 30*k, Y: y - 70*k}, {X: x + 54*k, Y: y}, {X: x + 10*k, Y: y}, {X: x + 6*k, Y: y - 120*k}}, rgb(0xa8743e))
+		polygon(dst, []V{{X: x + 20*k, Y: y}, {X: x + 40*k, Y: y - 70*k}, {X: x + 56*k, Y: y - 90*k}, {X: x + 70*k, Y: y - 40*k}, {X: x + 80*k, Y: y}}, rgb(0xb8844a))
+	case "amaz_rond": // tronc tordu, couronne ronde et touffue
+		shadow(80 * k)
+		wood := rgb(0x6a4a2a)
+		polygon(dst, []V{{X: x - 8*k, Y: y}, {X: x - 20*k, Y: y - 60*k}, {X: x - 6*k, Y: y - 120*k}, {X: x + 6*k, Y: y - 120*k}, {X: x - 6*k, Y: y - 60*k}, {X: x + 8*k, Y: y}}, wood)
+		line(dst, x-8*k, y-90*k, x-40*k, y-130*k, 5*k, wood)
+		line(dst, x, y-110*k, x+34*k, y-140*k, 5*k, wood)
+		for _, c := range [][3]float64{{-50, -140, 36}, {50, -144, 36}, {-20, -170, 42}, {26, -172, 40}, {0, -146, 46}} {
+			circle(dst, x+c[0]*k, y+c[1]*k, c[2]*k, rgb(0x2f6a34))
+		}
+		for _, c := range [][3]float64{{-52, -150, 20}, {-20, -184, 22}, {28, -186, 20}, {52, -154, 18}} {
+			circle(dst, x+c[0]*k, y+c[1]*k, c[2]*k, rgb(0x4a8a44))
+		}
+	case "palmier_j": // grand palmier courbé, palmes qui retombent
+		shadow(60 * k)
+		for i := 0.0; i < 8; i++ { // le stipe annelé, courbé
+			t0, t1 := i/8, (i+1)/8
+			line(dst, x+30*k*t0*t0, y-180*k*t0, x+30*k*t1*t1, y-180*k*t1, 10*k, rgb(0x8a6a3a))
+			line(dst, x+30*k*t1*t1-5*k, y-180*k*t1, x+30*k*t1*t1+5*k, y-180*k*t1, 2*k, rgb(0x6a4a2a))
+		}
+		hx, hy := x+30*k, y-180*k
+		for i := 0.0; i < 7; i++ {
+			a := math.Pi + i*math.Pi/6
+			mx, my := hx+math.Cos(a)*44*k, hy+math.Sin(a)*30*k-6*k
+			line(dst, hx, hy, mx, my, 8*k, rgb(0x2f7a38))
+			line(dst, mx, my, mx+math.Cos(a)*30*k, my+26*k, 6*k, rgb(0x2f7a38))
+		}
+	case "paletuvier": // couronne plate sur des racines en arceaux
+		shadow(90 * k)
+		wood := rgb(0x4a3a2a)
+		for i := -3.0; i <= 3; i++ {
+			line(dst, x, y-50*k, x+i*20*k, y, 4*k, wood)
+		}
+		line(dst, x, y-50*k, x, y-110*k, 8*k, wood)
+		line(dst, x, y-90*k, x-30*k, y-120*k, 4*k, wood)
+		line(dst, x, y-90*k, x+30*k, y-120*k, 4*k, wood)
+		ellipse(dst, x, y-130*k, 90*k, 26*k, rgb(0x4f8a3a))
+		ellipse(dst, x+40*k, y-120*k, 50*k, 16*k, rgb(0x4f8a3a))
+		ellipse(dst, x-14*k, y-142*k, 60*k, 14*k, rgb(0x7aae4a))
+	case "amaz_etage": // couronne en nuages festonnés, tronc en fourche
+		shadow(80 * k)
+		wood := rgb(0x6a4a2a)
+		polygon(dst, []V{{X: x - 12*k, Y: y}, {X: x - 6*k, Y: y - 70*k}, {X: x + 6*k, Y: y - 70*k}, {X: x + 12*k, Y: y}}, wood)
+		line(dst, x, y-66*k, x-34*k, y-110*k, 6*k, wood)
+		line(dst, x, y-66*k, x+30*k, y-114*k, 6*k, wood)
+		line(dst, x, y-66*k, x, y-120*k, 5*k, wood)
+		for _, c := range [][4]float64{{-50, -118, 44, 24}, {44, -122, 44, 24}, {0, -142, 52, 28}} {
+			ellipse(dst, x+c[0]*k, y+c[1]*k, c[2]*k, c[3]*k, rgb(0x5f8f3a))
+			for j := -1.0; j <= 1; j++ { // le bord festonné
+				circle(dst, x+(c[0]+j*c[2]*0.6)*k, y+(c[1]+c[3]*0.7)*k, 10*k, rgb(0x5f8f3a))
+			}
+			ellipse(dst, x+(c[0]-6)*k, y+(c[1]-10)*k, c[2]*0.6*k, c[3]*0.4*k, rgb(0x86b04f))
+		}
 	}
 }
 
@@ -1186,4 +1345,86 @@ func (g *game) zooHint(p *sim.Place) (string, V, bool) {
 		return tr.F("Plus rien à l'entrepôt pour « {enclos} » : la nourriture arrive en camion de {lieu}, par son quai « → zoo ».", "enclos", tr.T(e.K.Name), "lieu", tr.T(from)), V{}, false
 	}
 	return "", V{}, false
+}
+
+// drawZooRock : six formes de rochers (pierre taillée, bloc troué, dalle fendue, rocher allongé,
+// pierre plate, rochers empilés), avec une face éclairée, un flanc sombre et des herbes au pied.
+func drawZooRock(dst *ebiten.Image, x, y, k float64, v int, grass, desert bool) {
+	mid, top, side, hole := rgb(0x9a968a), rgb(0xbdb9ad), rgb(0x76726a), rgb(0x5f5c55)
+	if desert { // (les grès ocre du désert)
+		mid, top, side, hole = rgb(0xa8743e), rgb(0xc48d52), rgb(0x7e5430), rgb(0x6a4426)
+	}
+	P := func(c color.Color, pts ...float64) {
+		vs := make([]V, 0, len(pts)/2)
+		for i := 0; i+1 < len(pts); i += 2 {
+			vs = append(vs, V{X: x + pts[i]*k, Y: y + pts[i+1]*k})
+		}
+		polygon(dst, vs, c)
+	}
+	crack := func(x1, y1, x2, y2 float64) { line(dst, x+x1*k, y+y1*k, x+x2*k, y+y2*k, 2*k, hole) }
+	w := 60.0
+	switch v {
+	case 0: // pierre taillée, penchée
+		w = 62
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(mid, -56, 0, -48, -22, 20, -78, 46, -70, 52, -10, 40, 0)
+		P(top, -48, -22, 20, -78, 34, -60, -30, -14)
+		P(side, 34, -60, 46, -70, 52, -10, 40, 0, 30, -4)
+		circle(dst, x+10*k, y-36*k, 3*k, hole)
+		circle(dst, x+18*k, y-28*k, 2*k, hole)
+	case 1: // gros bloc troué
+		w = 54
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(mid, -50, 0, -54, -40, -40, -70, 0, -76, 40, -70, 52, -40, 48, 0)
+		P(top, -54, -40, -40, -70, 0, -76, 40, -70, 30, -54, -36, -50)
+		P(side, 40, -70, 52, -40, 48, 0, 36, 0, 38, -50)
+		for _, h := range [][3]float64{{-26, -40, 5}, {-8, -54, 4}, {12, -34, 5}, {-30, -18, 3}, {22, -56, 3}, {4, -18, 4}} {
+			circle(dst, x+h[0]*k, y+h[1]*k, h[2]*k, hole)
+		}
+		crack(6, -76, 10, -50)
+	case 2: // dalle fendue
+		w = 58
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(mid, -54, 0, -58, -36, -40, -54, 40, -56, 54, -40, 50, 0)
+		P(top, -58, -36, -40, -54, 40, -56, 54, -40, 30, -32, -44, -30)
+		P(side, 30, -32, 54, -40, 50, 0, 26, 0)
+		crack(-20, -30, -14, -12)
+		crack(-14, -12, -22, 0)
+		crack(36, -30, 40, -10)
+		crack(-30, -46, 0, -42)
+	case 3: // rocher allongé
+		w = 76
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(mid, -72, 0, -66, -24, -20, -44, 40, -50, 70, -30, 74, 0)
+		P(top, -66, -24, -20, -44, 40, -50, 70, -30, 40, -22, -40, -14)
+		P(side, -72, 0, -40, -14, 40, -22, 70, -30, 74, 0)
+		crack(-30, -30, 10, -36)
+		crack(20, -40, 46, -36)
+	case 4: // pierre plate et large
+		w = 64
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(mid, -62, 0, -64, -20, -50, -40, 30, -44, 60, -30, 58, 0)
+		P(top, -64, -20, -50, -40, 30, -44, 60, -30, 20, -24, -40, -22)
+		P(side, -62, 0, -64, -20, -40, -22, 20, -24, 60, -30, 58, 0)
+		crack(-50, -12, 0, -10)
+		crack(-20, -34, 10, -30)
+	default: // deux rochers empilés
+		w = 56
+		ellipse(dst, x+6*k, y+2*k, w*k, 12*k, rgba(0x000000, 0.18))
+		P(side, -54, 0, -50, -22, 50, -26, 54, 0)
+		P(mid, -50, -22, -40, -32, 46, -36, 50, -26)
+		P(mid, -40, -30, -10, -76, 20, -86, 40, -60, 44, -34)
+		P(top, -40, -30, -10, -76, 20, -86, 6, -44)
+		P(side, 20, -86, 40, -60, 44, -34, 24, -36)
+		circle(dst, x+2*k, y-60*k, 4*k, hole)
+		circle(dst, x+12*k, y-68*k, 3*k, hole)
+	}
+	if !grass {
+		return
+	}
+	for _, sx := range []float64{-w - 4, w + 2} { // des herbes au pied
+		for j := 0.0; j < 3; j++ {
+			line(dst, x+sx*k, y, x+(sx+(j-1)*8)*k, y-(18+6*j)*k, 2.5*k, rgb(0x6f8f3a))
+		}
+	}
 }

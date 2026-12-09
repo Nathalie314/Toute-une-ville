@@ -2065,6 +2065,14 @@ func placeDesc(id string) string {
 		txt = "Le parc d'attractions ne consomme rien et ne livre rien : les visiteurs paient l'entrée (plus chère à chaque nouvelle attraction) et viennent pour les attractions, qui grandissent avec leur taille. Un employé (ou toi) fait monter et descendre les visiteurs ; l'attente fait baisser leur bonheur. Les stands (ballons, glaces, pop-corn…) n'ont besoin de personne : les visiteurs heureux qui passent devant y dépensent un peu. Au parc, tu roules en trottinette."
 	case "glacier":
 		txt = "Le glacier fait des sorbets (fraise, mangue, ananas) avec les fruits, puis des glaces : crème et œufs avec de la vanille, du café, de la noix de coco, du chocolat ou des poires. Les ingrédients arrivent en camion (ferme, crèmerie, ferme exotique)."
+	case "palais":
+		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures, bonbons, chocolats et pâtes de fruits. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
+	case "port":
+		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo et au Palais des Douceurs."
+	case "creperie":
+		txt = "La crêperie est un restaurant : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Les clients s'assoient à une table propre, des serveurs prennent les commandes et des commis aident les chefs. Ses ingrédients arrivent en camion de tes autres lieux. Elle n'est ouverte que quand tu joues."
+	case "aqua":
+		txt = "Le centre aquatique a 13 zones, toutes achetables dès le départ : bassins, toboggans, plongeoir, sauna, hammam, jacuzzi, massages, transats… Il ne consomme rien : les visiteurs paient l'entrée, se changent au vestiaire (il en faut au moins une cabine) et vont d'une zone à l'autre. Chaque zone s'agrandit."
 	}
 	return txt
 }
@@ -2078,8 +2086,14 @@ func (g *game) drawBuyPlace(dst *ebiten.Image) {
 	w, h := 940.0, 520.0
 	x, y := g.panelFrame(dst, tr.F("Acheter {lieu} ?", "lieu", lowerTr(p.Name)), w, h)
 	txt := placeDesc(p.ID)
-	for i, l := range wrap(txt, 26, w-120, false) {
-		say(dst, l, x+w/2, y+56+float64(i)*36, 26, false, 0, rgb(0x5a4a3a))
+	sz := 26.0 // (un texte long s'écrit plus petit : il ne doit pas toucher le prix)
+	ls := wrap(txt, sz, w-120, false)
+	for sz > 18 && float64(len(ls))*sz*1.38 > 190 {
+		sz -= 1
+		ls = wrap(txt, sz, w-120, false)
+	}
+	for i, l := range ls {
+		say(dst, l, x+w/2, y+56+float64(i)*sz*1.38, sz, false, 0, rgb(0x5a4a3a))
 	}
 	price := g.sim.PriceOf(p)
 	coin(dst, x+w/2-textWidth(money(price), 44, true)/2-34, y+270, 22)

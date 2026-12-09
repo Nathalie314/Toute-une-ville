@@ -919,9 +919,36 @@ func (p *Place) aqPlan(b *Bather) {
 		b.Plan[AqGrand] = aqBusLaps
 		return
 	}
-	for i := 0; i < 10; i++ {
-		b.Plan[av[p.rng.Intn(len(av))]]++
+	// (9/12, signalé : une immense file au toboggan intérieur, les autres zones presque vides) chaque
+	// zone est tirée selon le monde qu'elle accueille par minute (une piste « à tour de rôle » ne
+	// fait passer qu'une personne à la fois), pour que les files restent courtes partout
+	w := make([]float64, len(av))
+	sum := 0.0
+	for i, z := range av {
+		w[i] = p.aqFlow(z)
+		sum += w[i]
 	}
+	for i := 0; i < 10; i++ {
+		x := p.rng.Float64() * sum
+		k := 0
+		for k < len(av)-1 && x >= w[k] {
+			x -= w[k]
+			k++
+		}
+		b.Plan[av[k]]++
+	}
+}
+
+// aqFlow : le monde qu'une zone accueille (activités par minute).
+func (p *Place) aqFlow(z int) float64 {
+	n := float64(p.AqCap(z))
+	if AqKinds[z].Seq {
+		n = float64(p.AqLanes(z))
+	}
+	if z == AqToboOut {
+		n *= 0.4 // (on remonte par l'escalier, en faisant le tour du bassin : ça prend du temps)
+	}
+	return 60 * n / AqKinds[z].Act
 }
 
 // aqRoom : places libres dans une zone (ceux qui y sont, qui attendent, qui y vont comptent).
@@ -965,17 +992,21 @@ func (p *Place) aqNext(b *Bather) {
 			best, bs, bestFree = z, sc, free
 		}
 	}
+	var pre []V
+	if from == AqToboOut { // (il redescend par l'escalier et fait le tour du bassin)
+		pre = aqToboOutDown(b.Pos)
+	}
 	if best < 0 { // tout est fait : le casier, le vestiaire, la voiture
 		b.out = true
 		b.State = bToLocker
-		b.path = append(aqRoute(from, -1), aqLockerSpot(b.Look))
+		b.path = append(append(pre, aqRoute(from, -1)...), aqLockerSpot(b.Look))
 		b.Z = -1
 		return
 	}
 	b.Z = best
 	p.Aq.Zones[best].heading++
 	b.State = bToZone
-	b.path = aqRoute(from, best)
+	b.path = append(pre, aqRoute(from, best)...)
 }
 
 // aqEnter : il entre dans la zone, sur une des voies les moins pleines, prise au hasard (les
@@ -1332,6 +1363,15 @@ func (p *Place) aqInZone(b *Bather, dt float64) {
 			return
 		}
 		speed = 320 // il nage
+	}
+	if zn.I == AqToboOut && !fast { // (9/12, demande : on monte par un escalier, jamais par les glissades)
+		if w := aqToboOutWay(b.Pos, to, AqToboOutStairX(b.Lane)); w != to {
+			to = w
+			b.Pose = PoseWalk
+			if math.Abs(b.Pos.X-w.X) < 1 && w.Y < b.Pos.Y-1 {
+				b.Pose = PoseClimb
+			}
+		}
 	}
 	if b.approach(to, speed, dt) && fast {
 		b.Moving = false
@@ -1706,6 +1746,59 @@ func AqToboOutStairX(i int) float64 {
 	}
 	return AqToboOutX(4) + 280
 }
+
+// aqToboOutUp : en haut, sur la tour de départ (au-dessus des glissades).
+func aqToboOutUp(v V) bool { return v.Y < AqKinds[AqToboOut].R.Y+380 }
+
+// aqToboOutSide : le côté du bassin par lequel on passe pour aller à l'escalier sx.
+func aqToboOutSide(sx float64) float64 {
+	pl := AqToboOutPool()
+	if sx < pl.C().X {
+		return pl.X - 90
+	}
+	return pl.X + pl.W + 90
+}
+
+// aqToboOutWay : le prochain point de son chemin vers to : pour monter en haut, il fait le tour du
+// bassin, va au pied de l'escalier sx et le gravit (jamais par les glissades).
+func aqToboOutWay(pos, to V, sx float64) V {
+	if !aqToboOutUp(to) || aqToboOutUp(pos) {
+		return to
+	}
+	pl := AqToboOutPool()
+	foot := V{sx, pl.Y - 30}
+	top := V{sx, AqKinds[AqToboOut].R.Y + 200}
+	side := aqToboOutSide(sx)
+	switch {
+	case math.Abs(pos.X-sx) < 1 && pos.Y <= foot.Y+1: // au pied (ou sur les marches) : il monte
+		return top
+	case pos.Y <= foot.Y+1 || (pos.Y < pl.Y+pl.H && pos.X > pl.X && pos.X < pl.X+pl.W): // au bord, ou dans le bassin
+		return foot
+	case math.Abs(pos.X-side) < 1:
+		return V{side, foot.Y}
+	}
+	return V{side, pos.Y}
+}
+
+// aqToboOutDown : pour quitter la zone, il redescend par l'escalier le plus proche et contourne le bassin.
+func aqToboOutDown(pos V) []V {
+	sx := AqToboOutStairX(0)
+	if math.Abs(pos.X-AqToboOutStairX(4)) < math.Abs(pos.X-sx) {
+		sx = AqToboOutStairX(4)
+	}
+	pl := AqToboOutPool()
+	side := aqToboOutSide(sx)
+	door := AqZoneDoor(AqToboOut)
+	var out []V
+	if aqToboOutUp(pos) {
+		out = append(out, V{sx, AqKinds[AqToboOut].R.Y + 200}, V{sx, pl.Y - 30})
+	}
+	if pos.Y < pl.Y+pl.H+40 {
+		out = append(out, V{side, math.Min(pos.Y, pl.Y-30)})
+	}
+	return append(out, V{side, door.Y - 40})
+}
+
 func AqToboOutPath(i int, f float64) V {
 	r := AqKinds[AqToboOut].R
 	y0, y1 := r.Y+300, AqToboOutPool().Y+60
