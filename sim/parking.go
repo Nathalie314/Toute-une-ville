@@ -119,7 +119,7 @@ func (p *Place) arriveBy(c *Customer) bool {
 		kind = VTrot
 	}
 	var free []*PSpot
-	for _, s := range p.Parks {
+	for _, s := range p.Parks[:p.ParksBought()] { // (crêperie, palais : seulement les places achetées)
 		if !s.used && s.Bike == (kind != VCar) {
 			free = append(free, s)
 		}
@@ -419,6 +419,9 @@ func (p *Place) stepVehicles(dt float64) {
 func (p *Place) ParksBought() int {
 	if p.Crep != nil && p.g != nil {
 		return p.CrepParkN(p.g.Levels[p.key("parking")])
+	}
+	if p.ID == "palais" && p.g != nil {
+		return p.PalaisParks(p.g.Levels[p.key("parking")])
 	}
 	return len(p.Parks)
 }

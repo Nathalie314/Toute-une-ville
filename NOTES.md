@@ -2398,3 +2398,29 @@ toute naissance, et tous ayant la même durée de vie, ils sont morts ensemble. 
 - **Grand bassin** : les nageurs « bondissaient » de la porte jusqu'à leur voie (vitesse de nage 1 600).
   Ils marchent maintenant jusqu'au coin du bassin, longent le bord jusqu'à leur voie, puis nagent ; en
   partant, ils sortent par le bord le plus proche et contournent le bassin (aqGrandEdge).
+
+## 9/12 — Centre aquatique figé hors ligne
+
+Comme la pizzeria, le zoo ou la crêperie, le centre aquatique ne fait rien en ton absence : il se fige. Les
+baigneurs sont maintenant sauvegardés (aqua_fix.go, `Baigneurs`) : ceux qui nagent dans une voie, qui font la
+queue d'une zone, qui y vont ou qui sont aux casiers. Au retour, leur voiture est garée sur le parking et ils
+reprennent leur visite là où ils étaient. Vieilles sauvegardes : aucun baigneur, rien ne change. Test : TestAquaFige.
+
+## 9/12 — Le Palais des Douceurs, étape 1 (20e lieu, après le centre aquatique)
+
+Un lieu immense (grand comme le supermarché), couleurs pastel, en trois étapes. Étape 1 : la simulation.
+- **Quatre zones d'ateliers** derrière les vitrines, chacune avec sa palette par ingrédient, ses machines et ses
+  confiseurs (équipe par zone, teamUpgrades « Confiseur ») : *Confitures* (13 recettes, dont la confiture de lait),
+  *Bonbons* (11 : sucre d'orge, caramels, sucettes, pomme d'amour, barbe à papa, nougat, pralines…),
+  *Chocolats* (17 : tablettes, bouchées, Père Noël, œuf de Pâques, orangettes, truffes, mendiants, pâte à tartiner)
+  et *Pâtes de fruits* (12). La tablette framboise a été retirée comme demandé.
+- **Le chaudron de pectine** (pommes) produit sans arrêt ; les confiseurs portent la pectine aux chaudrons des
+  pâtes de fruits (fruit + sucre + pectine). Pas de pâte d'avocat.
+- Difficulté voulue : il faut du sucre, du citron et du chocolat (exotique), plus la ferme, la crèmerie, le port,
+  l'huilerie et le domaine : six fournisseurs ont un quai « palais ». Rien ne part au supermarché ni aux lieux d'avant.
+- **Clients** : parking qui s'agrandit (amélioration Parking +6), caddies (+5, 10 au départ : sans caddie libre,
+  personne n'arrive), achats dans une zone ou deux voisines, 4 caisses (les 3 dernières à acheter).
+- Cour du personnel sous la route, avec les améliorations. Prix : règle des paliers (coefficient 1,145e4 au test).
+- Commissariat : un 8e bureau surveille le palais.
+- À venir : étape 2 (dessins pastel des chaudrons, machines, tables, vitrines, décor) puis étape 3 (commandes,
+  voleurs, incendies, école, badges, README, équilibrage). Test : TestPalais.

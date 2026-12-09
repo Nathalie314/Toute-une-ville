@@ -30,6 +30,9 @@ func (p *Place) pallet(it Item) *Station {
 	if p.Zoo != nil && it == Boeuf { // (au zoo, la carcasse va sur la palette de viande : 50 morceaux)
 		it = ViandeZoo
 	}
+	if p.ID == "palais" {
+		return p.palaisPallet(it) // (chaque espace a ses palettes : la moins remplie d'abord)
+	}
 	for _, s := range p.byItem(it) {
 		if s.Kind == Pallet && s.Built {
 			return s

@@ -284,6 +284,9 @@ func (p *Place) ShowLocked(u *Unlock) bool {
 	if p.Crep != nil {
 		return p.crepPrevDone(u) // (un poste n'est montré verrouillé qu'une fois le précédent acheté)
 	}
+	if p.ID == "palais" {
+		return p.palaisVisible(u) || (p.Station(u.ID) != nil && p.Station(u.ID).Kind == Machine && p.firstInZone(u))
+	}
 	return p.ID != "boucherie" || p.firstInZone(u)
 }
 
@@ -667,6 +670,9 @@ func (p *Place) NoRep() bool {
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
 // (+1 tous les 10 % de marketing).
 func (p *Place) ShopMaxCust() int {
+	if p.ID == "palais" {
+		return 40 + p.g.Levels[p.key("pts_marketing")]/5 // (un très grand magasin ; les caddies et le parking limitent)
+	}
 	return 10 + p.g.Levels[p.key("pts_marketing")]/10
 }
 
@@ -1116,6 +1122,9 @@ func (p *Place) Visible(u *Unlock) bool {
 	}
 	if p.ID == "boucherie" {
 		return !u.Done && (u.Requires == nil || u.Requires()) && p.firstInZone(u)
+	}
+	if p.ID == "palais" {
+		return p.palaisVisible(u)
 	}
 	if u.Requires != nil && !u.Requires() {
 		return false // (montré verrouillé, avec la raison)

@@ -157,6 +157,7 @@ func newHuilerie(g *Game) *Place {
 	mid := HuilZoneX0 + (float64(len(HuilCultures)-1)*HuilZoneDX+HuilZoneW)/2
 	p.dock("quai", "super", mid-265)
 	p.dock("quai_pizzeria", "pizzeria", mid+35)
+	p.dock("quai_palais", "palais", mid+335) // (noisettes, noix, huile de tournesol du Palais des Douceurs)
 
 	// --- déblocages, dans l'ordre (rien n'est offert)
 	unlock := func(id, name string, cost float64, hint string) {

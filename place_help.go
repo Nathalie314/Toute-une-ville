@@ -139,13 +139,21 @@ func placeHelp(id string) []string {
 			"Points d'école : primaire pour la faim apaisée (un enclos chacun), la sélection génétique, les soigneurs, les voiturettes et les caisses ; collège pour les stands et la réclame ; lycée pour les gains.",
 			"Les voleurs peuvent vider les caisses du zoo. Les incendies, non : un zoo, ça ne brûle pas.",
 		}
+	case "palais":
+		return []string{
+			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits. Chaque espace a sa réserve (en haut), trois rangées de machines et ses vitrines (en bas).",
+			"Presque tout demande du sucre en poudre, du citron ou du chocolat (ferme exotique), avec des fruits de ma ferme et de la ferme exotique, du beurre et de la crème (crèmerie), du sel (port), des noisettes, des noix et de l'huile de tournesol (huilerie), des alcools (domaine). Les camions de ces lieux livrent les palettes des espaces qui en ont besoin.",
+			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
+			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
+			"Les clients arrivent en voiture, prennent un caddie devant la porte, font leurs courses dans un ou deux espaces, passent à une des quatre caisses du hall et rendent leur caddie. Sans caddie libre ou sans place sur le parking, personne ne vient : achète-en dans ta zone, sous la route.",
+		}
 	case "aqua":
 		return []string{
 			"Le centre aquatique a 13 zones, toutes achetables dès le départ : fosse de plongée, plongeoir, grand bassin, toboggan intérieur, parcours gonflable, petit bassin, sauna, hammam, jacuzzi, salon de massage, et dehors le toboggan extérieur, le bassin extérieur et les transats. Il faut d'abord une cabine de vestiaire (dans le hall) pour que quelqu'un entre.",
 			"Chaque zone s'agrandit : voies du grand bassin (deux nageurs chacune, un dans chaque sens), cabines du sauna et du hammam, bassins du jacuzzi, cabines et masseurs, éléments gonflables, jeux d'eau, glissades, plongeoir plus haut (de 1 à 10 m), moniteurs de plongée, bassin extérieur, transats. Les bassins avec un maître nageur restent fermés sans lui.",
 			"Les visiteurs (un tiers d'enfants) paient l'entrée à l'accueil (l'hôtesse, ou toi derrière le comptoir ; à côté d'elle, tu l'aides : deux fois plus vite). Son prix monte avec le nombre de zones ouvertes ; les enfants paient moitié.",
 			"Chacun se change dans une cabine du vestiaire, pose ses affaires au casier, puis tire 10 activités parmi les zones ouvertes de son âge (le petit bassin pour les enfants ; sauna, hammam, jacuzzi, massage, grand bassin, plongeoir, plongée et transats pour les adultes ; le reste pour tous). Il va à la zone la plus proche qui a de la place, sinon attend là où il y a le moins de monde.",
-			"Jamais plus de visiteurs que de places : la sécurité d'abord. Pas de marchandise, ni vol, ni incendie, ni réputation ; le centre aquatique ne rapporte rien en ton absence.",
+			"Jamais plus de visiteurs que de places : la sécurité d'abord. Pas de marchandise, ni vol, ni incendie, ni réputation ; le centre aquatique ne rapporte rien en ton absence : il est figé, et tu retrouves tes baigneurs là où ils étaient.",
 			"Une zone où il y a du monde peut tomber en panne : elle ferme jusqu'à sa réparation. Un réparateur (embauché dans le local du personnel, 5 au plus) part la réparer : 10 minutes, deux fois moins si tu te tiens à côté de lui. Sans réparateur, elle reste fermée.",
 			"Des cars viennent parfois (un événement, comme une commande) : les élèves de l'école avec leurs professeurs, les pompiers, les policiers ou les surveillants de la prison, si tu as ce lieu. Vingt nageurs pour le grand bassin seul, qui passent devant les autres, ne comptent pas dans le maximum et paient l'entrée. Grand bassin fermé : pas de car.",
 			"Points d'école : primaire pour les réparations et l'accueil ; lycée pour les gains.",

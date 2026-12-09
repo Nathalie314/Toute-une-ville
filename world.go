@@ -1206,6 +1206,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
+		case "palais":
+			lk.shirt, lk.apron = 0xf49ac1, 0xffffff
+			lk.hat = 6
 		}
 		return lk
 	}
@@ -1233,6 +1236,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "patisserie": // veste blanche, tablier rose, toque
 		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 		lk.apron, lk.stripe = 0xffc2d4, 0xffffff
+		lk.hat = 6
+	case "palais": // confiseur : blouse lilas, tablier rayé rose, charlotte
+		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
+		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
 	case "huilerie": // chemise vert olive, chapeau de paille
 		lk.shirt, lk.pants = 0x6a6a22, 0x5a4a3a
@@ -2119,7 +2126,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2322,6 +2329,8 @@ func placeShort(id string) string {
 		return "pâtisserie"
 	case "huilerie":
 		return "huilerie"
+	case "palais":
+		return "Palais des Douceurs"
 	}
 	return id
 }
@@ -2435,6 +2444,10 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	}
 	if s.PlaceID() == "patisserie" {
 		wall, roof = 0xfff0f5, 0xe0567f // rose bonbon
+	}
+	if s.PlaceID() == "palais" { // pastel, selon l'espace (les vrais dessins : étape 2)
+		wall, roof = map[string][2]uint32{"confitures": {0xfff1f5, 0xf49ac1}, "bonbons": {0xf6f0ff, 0xb59cf0},
+			"chocolats": {0xfff8ee, 0xc99a74}, "pates": {0xefFbf6, 0x7fd4b0}}[s.Team][0], map[string]uint32{"confitures": 0xf49ac1, "bonbons": 0xb59cf0, "chocolats": 0xc99a74, "pates": 0x7fd4b0}[s.Team]
 	}
 	if s.PlaceID() == "glacier" {
 		wall, roof = 0xf0d6a8, 0x9a5a3a // (toutes les fabriques de glace pareilles)

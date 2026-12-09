@@ -196,3 +196,46 @@ func TestAquaCars(t *testing.T) {
 		t.Fatal("un car alors que le grand bassin est en panne")
 	}
 }
+
+// TestAquaFige : jeu fermé, le centre est figé : on retrouve ses baigneurs là où ils étaient, et
+// ils continuent leur visite.
+func TestAquaFige(t *testing.T) {
+	g := NewGame()
+	p := aqOpenAll(g)
+	g.Cur = g.Place("ferme")
+	for i := 0; i < 30*600; i++ {
+		g.Step(1.0 / 30)
+	}
+	in := 0
+	pos := map[int]V{}
+	for _, b := range p.Aq.Bathers {
+		if b.Swim && b.Bus == 0 && !b.out && (b.State == bIn || b.State == bZoneQ) {
+			in++
+			pos[b.Look] = b.Pos
+		}
+	}
+	if in < 10 {
+		t.Fatalf("seulement %d baigneurs dans les zones", in)
+	}
+	s := g.Snapshot(1000)
+	g2 := NewGame()
+	g2.Restore(s, 1000+3600)
+	p2 := g2.Place("aqua")
+	got := 0
+	for _, b := range p2.Aq.Bathers {
+		if q, ok := pos[b.Look]; ok && b.Pos.Dist(q) < 1 {
+			got++
+		}
+	}
+	if got < in*9/10 {
+		t.Fatalf("%d baigneurs retrouvés à leur place sur %d", got, in)
+	}
+	served := p2.Served
+	g2.Cur = g2.Place("ferme")
+	for i := 0; i < 30*600; i++ {
+		g2.Step(1.0 / 30)
+	}
+	if p2.Served <= served || len(p2.Aq.Bathers) == 0 {
+		t.Fatalf("après le retour : %d servis (avant %d), %d baigneurs", p2.Served, served, len(p2.Aq.Bathers))
+	}
+}
