@@ -380,9 +380,11 @@ func placeBadges(id, short, open, all, full, star string, clients int, icon int)
 			Badge{ID: id + "_client", Place: id, Name: "Premier client", Desc: "Encaisser un client : " + short + ".", Icon: IconCoin,
 				Check: func(g *Game) bool { return p(g).Served >= 1 }},
 			Badge{ID: id + "_clients", Place: id, Name: "Bonne adresse", Desc: "Servir " + groupThousands(clients) + " clients : " + short + ".", Icon: IconHeart,
-				Check: func(g *Game) bool { return p(g).Served >= clients }},
-			Badge{ID: id + "_rep", Place: id, Name: star, Desc: "Atteindre 5 étoiles : " + short + ".", Icon: IconStar,
+				Check: func(g *Game) bool { return p(g).Served >= clients }})
+		if star != "" { // (sans nom : pas de réputation dans ce lieu, pas de badge d'étoiles)
+			bs = append(bs, Badge{ID: id + "_rep", Place: id, Name: star, Desc: "Atteindre 5 étoiles : " + short + ".", Icon: IconStar,
 				Check: func(g *Game) bool { q := p(g); return q.Owned && q.Rep >= 4.95 }})
+		}
 	}
 	return bs
 }
@@ -517,7 +519,7 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["salon.mariages"] >= 1 }})
 	// le zoo
 	zoo := func(g *Game) *Place { return g.Place("zoo") }
-	B(placeBadges("zoo", "zoo", "Bienvenue au zoo", "Tout le zoo", "Soigneurs au complet", "Zoo étoilé", 1000, IconHeart)...)
+	B(placeBadges("zoo", "zoo", "Bienvenue au zoo", "Tout le zoo", "Soigneurs au complet", "", 1000, IconHeart)...) // (pas de réputation au zoo depuis le 8/12 : pas de badge d'étoiles)
 	B(Badge{ID: "zoo_bebe", Place: "zoo", Name: "Heureux événement", Desc: "Voir naître un bébé au zoo.", Icon: IconHeart,
 		Check: func(g *Game) bool { return zoo(g).Zoo.Born >= 1 }},
 		Badge{ID: "zoo_arche", Place: "zoo", Name: "L'arche de Noé", Desc: "Avoir 100 animaux au zoo.", Icon: IconStar,

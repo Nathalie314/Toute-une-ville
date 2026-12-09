@@ -175,13 +175,43 @@ var ZooEncs = func() []*ZooEncKind {
 	return es
 }()
 
-// ZooSpecMax : animaux au plus par espèce (bébés compris).
-const ZooSpecMax = 10
+// ZooSpecMax : animaux au plus par espèce (bébés compris). ZooBuyMax : on en achète 6 au plus
+// (vivants) ; les suivants naissent au zoo (9/12, demande : un testeur avait acheté les 10
+// d'un coup, ses animaux n'ont jamais pu faire de petits et sont tous morts en même temps).
+const (
+	ZooSpecMax = 10
+	ZooBuyMax  = 6
+)
+
+// ZooLifeVar : la durée de vie varie d'un animal à l'autre (± 10 minutes), tirée à son arrivée.
+const ZooLifeVar = 600.0
+
+// ZooNewsMax : les nouvelles gardées par enclos (le pupitre devant l'enclos).
+const ZooNewsMax = 10
+
+// Les nouvelles d'un enclos.
+const (
+	ZooNewsBorn   = 1 // une naissance
+	ZooNewsBought = 2 // un achat
+	ZooNewsGift   = 3 // le couple offert avec l'enclos
+	ZooNewsOld    = 4 // mort de vieillesse
+	ZooNewsHunger = 5 // mort de faim
+)
+
+// ZooNews : une nouvelle (le plus récent en premier). Sp : l'espèce (son identifiant) ;
+// Kids : ses petits (à sa mort).
+type ZooNews struct {
+	Unix int64
+	K    int
+	Sp   string
+	M    bool `json:",omitempty"`
+	Kids int  `json:",omitempty"`
+}
 
 // ZooTroughMax, ZooKeeperMax : par enclos.
 const (
-	ZooTroughMax = 20
-	ZooKeeperMax = 20
+	ZooTroughMax = 4  // (20 et 20 avant le 8/12 : « beaucoup trop, la plupart du temps ils ne font rien » ;
+	ZooKeeperMax = 3  // mesuré : 2 auges et 1 soigneur suffisent à un enclos plein, sans points d'école)
 	ZooTroughCap = 10 // portions dans une auge
 )
 
@@ -214,6 +244,10 @@ type ZooAnimal struct {
 	Grow   int     // repas de bébé (ZooGrowN : adulte)
 	Joy    int     // jauge de bonheur (repas d'adulte, ZooJoyN au plus)
 	Life   float64 // secondes à vivre
+	Span   float64 // sa durée de vie (tirée à son arrivée)
+	Kids   int     // ses petits
+	Native bool    // né au zoo (sinon acheté, ou offert avec l'enclos)
+	starve bool    // il vient de perdre sa dernière vie faute de nourriture
 	EatT   float64 // avant d'avoir faim
 	Pos    V
 	Face   V
@@ -272,7 +306,34 @@ type ZooEnc struct {
 	Animals []*ZooAnimal
 	Keepers []*ZooKeeper
 	Born    int // bébés nés ici (badges)
+	News    []ZooNews
 }
+
+// zooNews : une nouvelle de l'enclos.
+func (e *ZooEnc) zooNews(k int, a *ZooAnimal) {
+	n := ZooNews{Unix: histNow(), K: k, Sp: ZooSpecs[a.Sp].ID, M: a.Male}
+	if k == ZooNewsOld || k == ZooNewsHunger {
+		n.Kids = a.Kids
+	}
+	e.News = append([]ZooNews{n}, e.News...)
+	if len(e.News) > ZooNewsMax {
+		e.News = e.News[:ZooNewsMax]
+	}
+}
+
+// ZooAge : l'âge d'un animal (0 : il arrive ; 1 : la fin de sa vie).
+func (a *ZooAnimal) ZooAge() float64 {
+	if a.Span <= 0 {
+		return 0
+	}
+	return math.Max(0, math.Min(1, 1-a.Life/a.Span))
+}
+
+// ZooHungry : il a faim (il va à l'auge, ou il attend qu'on la remplisse).
+func (a *ZooAnimal) ZooHungry() bool { return a.State == zaToTrough || a.Sad > 0 || a.EatT <= 0 }
+
+// ZooEating : il mange.
+func (a *ZooAnimal) ZooEating() bool { return a.State == zaEat }
 
 // Zoo : ce qui est propre au zoo.
 type Zoo struct {
@@ -411,7 +472,7 @@ func zooFrontAt(ek *ZooEncKind, n int, off float64) V {
 	if vert {
 		l = r.H
 	}
-	step := math.Min(72, (l-240)/float64(ZooTroughMax-1))
+	step := math.Min(300, (l-240)/float64(ZooTroughMax-1)) // (peu d'auges : bien écartées)
 	s := (l-step*float64(ZooTroughMax-1))/2 + float64(n)*step
 	switch ek.Front {
 	case 0:
@@ -447,7 +508,7 @@ func ZooParkAt(ek *ZooEncKind, n int) V {
 	if ek.Front == 1 || ek.Front == 3 {
 		l = r.H
 	}
-	step := math.Min(85, (l-120)/float64(ZooKeeperMax))
+	step := math.Min(160, (l-120)/float64(ZooKeeperMax))
 	k := float64((n+1)/2) * step
 	if n%2 == 1 {
 		k = -k
@@ -522,7 +583,7 @@ func (p *Place) zooSpotMax(sp *Spot, u *Upgrade) *Upgrade {
 		}
 		c.Costs = costs
 		c.Max = l + 1
-		if p.ZooCount(si) >= ZooSpecMax {
+		if p.ZooCount(si) >= ZooBuyMax {
 			c.Max = l
 		}
 	case len(sp.ID) > 10 && sp.ID[:10] == "soigneurs_":
@@ -588,6 +649,11 @@ func (p *Place) stepZoo(dt float64, active bool) {
 				continue
 			}
 			z.Dead++
+			if a.starve {
+				e.zooNews(ZooNewsHunger, a)
+			} else {
+				e.zooNews(ZooNewsOld, a)
+			}
 			if a.tr != nil && a.tr.user == a {
 				a.tr.user = nil
 			}
@@ -612,15 +678,15 @@ func (p *Place) zooBuy() {
 		if z.Bought[key] == 0 { // le couple offert avec l'enclos (et une auge pleine)
 			z.Bought[key] = 1
 			sp := e.K.Species[0]
-			p.zooSpawn(e, sp, true, ZooGrowN)
-			p.zooSpawn(e, sp, false, ZooGrowN)
+			e.zooNews(ZooNewsGift, p.zooSpawn(e, sp, true, ZooGrowN))
+			e.zooNews(ZooNewsGift, p.zooSpawn(e, sp, false, ZooGrowN))
 			e.Troughs[0].Food = ZooTroughCap
 		}
 		for _, sp := range e.K.Species {
 			id := ZooSpecs[sp].ID
 			for z.Bought[id] < p.g.Levels[p.key("animal_"+id)] {
 				z.Bought[id]++
-				p.zooSpawn(e, sp, p.zooNextMale(sp), ZooGrowN)
+				e.zooNews(ZooNewsBought, p.zooSpawn(e, sp, p.zooNextMale(sp), ZooGrowN))
 			}
 		}
 	}
@@ -655,7 +721,8 @@ func (p *Place) zooSpawn(e *ZooEnc, sp int, male bool, grow int) *ZooAnimal {
 	z := p.Zoo
 	z.nextID++
 	in := zooInside(e.K)
-	a := &ZooAnimal{Sp: sp, Male: male, Grow: grow, Life: ZooLife, EatT: ZooMealGap * p.rand(), ID: z.nextID,
+	span := ZooLife + (2*p.rand()-1)*ZooLifeVar
+	a := &ZooAnimal{Sp: sp, Male: male, Grow: grow, Life: span, Span: span, EatT: ZooMealGap * p.rand(), ID: z.nextID,
 		Pos: V{in.X + p.rand()*in.W, in.Y + p.rand()*in.H}, Face: V{1, 0}}
 	if p.rand() < 0.5 {
 		a.Face = V{-1, 0}
@@ -823,6 +890,7 @@ func (p *Place) zooHungry(e *ZooEnc, a *ZooAnimal) {
 	default:
 		a.Life -= ZooStarve
 		a.Sad = 4
+		a.starve = a.Life <= 0
 	}
 }
 
@@ -860,6 +928,10 @@ func (p *Place) zooMate(e *ZooEnc) {
 			baby := p.zooSpawn(e, a.Sp, p.rand() < 0.5, 0)
 			baby.Pos = a.Pos.Add(b.Pos).Mul(0.5)
 			baby.target = baby.Pos
+			baby.Native = true
+			a.Kids++
+			b.Kids++
+			e.zooNews(ZooNewsBorn, baby)
 			e.Born++
 			p.Zoo.Born++
 			p.g.emit(Event{Kind: EvZoo, Pos: baby.Pos, Amount: 1, Place: p.ID, Text: ZooSpecs[a.Sp].Name})
@@ -1207,6 +1279,8 @@ type ZooSave struct {
 	Morts   int              `json:",omitempty"`
 	// Visiteurs : ceux qui étaient en visite (le zoo est en pause jeu fermé)
 	Visiteurs []ZooVisitorSave `json:",omitempty"`
+	// Nouvelles : celles de chaque enclos (le pupitre)
+	Nouvelles map[string][]ZooNews `json:",omitempty"`
 }
 
 type ZooAnimalSave struct {
@@ -1214,6 +1288,9 @@ type ZooAnimalSave struct {
 	M       bool    `json:",omitempty"`
 	G, J    int     `json:",omitempty"`
 	L, X, Y float64 `json:",omitempty"`
+	V       float64 `json:",omitempty"` // sa durée de vie (0, sauvegardes d'avant le 9/12 : ZooLife)
+	K       int     `json:",omitempty"` // ses petits
+	N       bool    `json:",omitempty"` // né au zoo
 }
 
 func (p *Place) zooSave() *ZooSave {
@@ -1224,7 +1301,7 @@ func (p *Place) zooSave() *ZooSave {
 	}
 	for _, e := range z.Encs {
 		for _, a := range e.Animals {
-			s.Animaux = append(s.Animaux, ZooAnimalSave{E: e.Idx, S: a.Sp, M: a.Male, G: a.Grow, J: a.Joy, L: math.Round(a.Life), X: math.Round(a.Pos.X), Y: math.Round(a.Pos.Y)})
+			s.Animaux = append(s.Animaux, ZooAnimalSave{E: e.Idx, S: a.Sp, M: a.Male, G: a.Grow, J: a.Joy, L: math.Round(a.Life), V: math.Round(a.Span), K: a.Kids, N: a.Native, X: math.Round(a.Pos.X), Y: math.Round(a.Pos.Y)})
 		}
 		var f []int
 		for _, t := range e.Troughs[:p.ZooTroughs(e)] {
@@ -1241,6 +1318,12 @@ func (p *Place) zooSave() *ZooSave {
 		}
 		if p.ZooEncOpen(e) {
 			s.Auges[e.K.ID] = f
+		}
+		if len(e.News) > 0 {
+			if s.Nouvelles == nil {
+				s.Nouvelles = map[string][]ZooNews{}
+			}
+			s.Nouvelles[e.K.ID] = e.News
 		}
 	}
 	return s
@@ -1263,12 +1346,24 @@ func (p *Place) zooRestore(s *ZooSave) {
 		a := p.zooSpawn(e, as.S, as.M, min(ZooGrowN, max(0, as.G)))
 		a.Joy = min(ZooJoyN, max(0, as.J))
 		a.Life = math.Max(1, as.L)
+		a.Span = as.V
+		if a.Span <= 0 {
+			a.Span = ZooLife
+		}
+		a.Span = math.Max(a.Span, a.Life)
+		a.Kids, a.Native = max(0, as.K), as.N
 		in := zooInside(e.K)
 		if in.Has(V{as.X, as.Y}) {
 			a.Pos, a.target = V{as.X, as.Y}, V{as.X, as.Y}
 		}
 	}
 	for _, e := range z.Encs {
+		e.News = nil
+		for _, n := range s.Nouvelles[e.K.ID] {
+			if ZooSpecs[zooSpecIdx(n.Sp)].ID == n.Sp && len(e.News) < ZooNewsMax {
+				e.News = append(e.News, n)
+			}
+		}
 		for i, f := range s.Auges[e.K.ID] {
 			if i < len(e.Troughs) {
 				e.Troughs[i].Food = min(ZooTroughCap, max(0, f))

@@ -2346,3 +2346,55 @@ avec une sauvegarde existante (lieux, stations et niveaux absents : valeurs par 
 - drawCamel (zoo_sketch_draw.go) : longues pattes aux genoux noueux et pieds larges, cou qui descend puis remonte, tête
   en avant au petit sourire ; dromadaire sable clair à une bosse ; chameau orangé à deux bosses (le haut plus foncé),
   houppe sur la tête, touffe au bout de la queue.
+
+## 8 décembre — Zoo : plus de réputation ; panthère noire redessinée
+
+- Elle a demandé à quoi servait la réputation du zoo : elle ne pouvait que baisser (voitures refusées faute de parking,
+  commande ratée — qui ne la touchait d'ailleurs pas), rien ne la faisait monter, et le badge « Zoo étoilé » était
+  impossible. Sa décision : « On retire la réputation vu qu'elle ne sert à rien ».
+- Place.NoRep inclut le zoo (pas d'étoiles en haut de l'écran) ; zooPull garde le rythme des 3 étoiles de départ (×1,5,
+  plus la réclame) ; plus de perte pour les voitures refusées. Badge « Zoo étoilé » retiré (placeBadges : nom d'étoiles
+  vide = pas de badge d'étoiles).
+- drawPanther (zoo_sketch_draw.go), d'après son image : gris très sombre, haut sur pattes, petite tête levée aux yeux
+  ambrés, longue queue fine en crosse, pattes lointaines plus sombres, quelques traits de muscles.
+
+## 8 décembre — Zoo : beaucoup moins d'auges et de soigneurs
+
+- Retour : « Il y a beaucoup trop d'auges et de soigneurs. La plupart du temps, ils ne font rien. »
+- Mesuré (zoo complet, 10 animaux par espèce, sans points d'école) : 20 auges + 20 soigneurs par enclos → soigneurs au
+  repos 84 % du temps ; 2 auges + 1 soigneur → 18 % de repos, aucun animal affamé.
+- ZooTroughMax 20 → 4, ZooKeeperMax 20 → 3 ; auges bien écartées le long de la clôture, voiturettes aussi.
+  Sauvegardes : niveaux plus hauts bornés au chargement (sim/save.go). TestPaliers passe toujours.
+
+## 8 décembre — Zoo : lion, lionne, orque et dauphin redessinés (ses images)
+
+- drawLion : lion doré à grande crinière brune (mèches), museau crème, touffe brune de la queue ; lionne orangée,
+  poitrail et museau crème, oreilles roses, truffe rouge, grands yeux.
+- drawWhale (remplace drawCetacean) : corps arqué, queue à deux lobes, nageoire du dos courbée (bien plus haute chez
+  l'orque mâle), nageoires pectorales ; dauphin gris-bleu au ventre clair, rostre, œil brillant et sourire ; orque
+  noire, tache derrière l'œil, gorge et tache du flanc blanches. Ils bondissent toujours (sketch.rot : une rotation).
+
+## 9/12 — Zoo : 6 animaux achetés au plus, vies différentes, le pupitre des enclos
+
+Un testeur avait acheté les 10 animaux de chaque espèce d'un coup : la limite (10, bébés compris) bloquait
+toute naissance, et tous ayant la même durée de vie, ils sont morts ensemble. Ses propositions :
+- **6 achetés au plus** par espèce (vivants, `ZooBuyMax`) ; de 7 à 10, il faut des naissances. La case
+  pleine affiche « Les suivants naîtront ici » (puis « Complet » à 10) au lieu de MAX.
+- **Durée de vie tirée à l'arrivée** : 4 h ± 10 min (`Span`, sauvegardée `V` ; vieilles sauvegardes : 4 h).
+- **Le pupitre** devant chaque enclos (s'arrêter dessus, comme le kiosque) ouvre une fenêtre à deux onglets :
+  *Nouvelles* (les 10 dernières : naissances, achats, couple offert, morts de vieillesse ou de faim avec
+  le nombre de petits ; sauvegardées par enclos, `Nouvelles`) et *Animaux* (espèce par espèce : sexe,
+  né au zoo ou venu d'ailleurs, âge en 5 cases avec un mot — jeune adulte, force de l'âge, vieux jours,
+  fin de vie —, faim, bonheur en 10 cases ou croissance pour un bébé, nombre de petits, « envie d'un petit »).
+- Nouveaux champs de sauvegarde à zéro par défaut ; SaveVersion inchangée. Test : TestZooAchats.
+
+## 9/12 — Centre aquatique : le toboggan intérieur et le grand bassin plus réalistes
+
+- **Toboggan intérieur** : le tube tournait dans le sens des aiguilles d'une montre puis revenait en arrière à
+  travers la spirale pour plonger dans le bassin. Il quitte maintenant la spirale par la droite, dans le sens
+  du tube, et descend en courbe jusqu'au bassin (AqToboInPath ; 1 à 3 tours selon sa taille). L'échelle est
+  passée à gauche du bassin, côté tour : on arrive dans l'eau, on nage jusqu'à l'échelle, on sort par elle,
+  puis on retourne à l'escalier sans traverser le bassin.
+- **Grand bassin** : les nageurs « bondissaient » de la porte jusqu'à leur voie (vitesse de nage 1 600).
+  Ils marchent maintenant jusqu'au coin du bassin, longent le bord jusqu'à leur voie, puis nagent ; en
+  partant, ils sortent par le bord le plus proche et contournent le bassin (aqGrandEdge).

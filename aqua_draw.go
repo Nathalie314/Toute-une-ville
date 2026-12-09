@@ -311,7 +311,7 @@ func (g *game) aqZoneGround(dst *ebiten.Image, p *sim.Place, z int, tl, br V) {
 	case sim.AqToboIn:
 		pl := sim.AqToboInPool()
 		aqPool(dst, aqShapeRect(pl, 40), aqWater, seed, aqLook{aqCopeStone, aqFloorMosaic})
-		aqLadder(dst, V{X: pl.X + pl.W, Y: pl.Y + pl.H - 90}, V{X: -1})
+		aqLadder(dst, sim.AqToboInLadder(), V{X: 1})
 		size := min(4, p.AqLaneCap(z)/2)
 		lv := []int{0, 1, 2, 3, 4}[min(4, size)]
 		_ = lv

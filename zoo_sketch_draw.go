@@ -20,6 +20,7 @@ type sketch struct {
 	f, s    float64
 	ink     color.Color // le contour
 	o       float64     // son épaisseur (unités locales)
+	rot     float64     // une rotation (radians, nez vers le haut si < 0) : le saut des dauphins
 	pending []skPart
 }
 
@@ -29,7 +30,13 @@ type skPart struct {
 }
 
 // P : un point local, à l'écran.
-func (k *sketch) P(v V) V { return V{X: k.x + k.f*v.X*k.s, Y: k.y + v.Y*k.s} }
+func (k *sketch) P(v V) V {
+	if k.rot != 0 {
+		c, sn := math.Cos(k.rot), math.Sin(k.rot)
+		v = V{X: v.X*c - v.Y*sn, Y: v.X*sn + v.Y*c}
+	}
+	return V{X: k.x + k.f*v.X*k.s, Y: k.y + v.Y*k.s}
+}
 
 func (k *sketch) poly(local []V, c color.Color) {
 	pts := make([]V, len(local))
@@ -913,4 +920,235 @@ func drawCamel(dst *ebiten.Image, x, y, f, s, walk, t float64, bactrian bool) {
 	k.flatEll(V{X: 44.5, Y: -96.5}, 0.5, 0.5, 0, rgb(0xffffff))
 	k.flatEll(V{X: 54, Y: -93}, 1, 0.7, 0.3, ink)                    // le naseau
 	k.flatCap(V{X: 50, Y: -88.5}, V{X: 55, Y: -89.5}, 0.5, 0.5, ink) // la bouche (un sourire)
+}
+
+// ---------------------------------------------------------------- la panthère noire
+
+// drawPanther : d'après son image : un grand félin gris très sombre, haut sur pattes, la tête
+// petite et levée, les yeux ambrés, la longue queue fine qui descend puis remonte en crosse ; les
+// pattes du côté lointain plus sombres, quelques traits pour les muscles.
+func drawPanther(dst *ebiten.Image, x, y, f, s, walk, t float64) {
+	ink := rgb(0x18181c)
+	fur, far := rgb(0x4a4a52), rgb(0x34343b)
+	line := rgb(0x2a2a30)
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.2}
+	ellipse(dst, x, y+2, 36*s, 5.5*s, rgba(0x000000, 0.2))
+	sw := math.Sin(walk*9) * 7
+	legs := []skLeg{
+		{V{X: -17, Y: -36}, V{X: -23, Y: -17}, V{X: -18, Y: -4}, 6, 3.4, 3},
+		{V{X: 19, Y: -34}, V{X: 21, Y: -17}, V{X: 22, Y: -4}, 5, 3.4, 3},
+		{V{X: -21, Y: -36}, V{X: -27, Y: -17}, V{X: -22, Y: -4}, 6.5, 3.6, 3.2},
+		{V{X: 15, Y: -34}, V{X: 16, Y: -17}, V{X: 16, Y: -4}, 5.5, 3.6, 3.2},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	paw := func(l skLeg, c color.Color) { k.ell(l.foot.Add(V{X: 1.6, Y: 1.2}), 4.4, 2.5, 0, c) }
+	toes := func(l skLeg) {
+		for _, dx := range []float64{0.8, 2.6} {
+			k.flatCap(l.foot.Add(V{X: dx, Y: 0.2}), l.foot.Add(V{X: dx, Y: 3}), 0.3, 0.3, ink)
+		}
+	}
+	for _, l := range legs[:2] {
+		k.leg(l, far)
+		paw(l, far)
+		k.group()
+		toes(l)
+	}
+	// la longue queue fine : elle descend, s'allonge, puis remonte en crosse (et bouge un peu)
+	wv := math.Sin(t*1.4) * 1.5
+	tail := []V{{X: -28, Y: -42}, {X: -36, Y: -32}, {X: -44, Y: -26}, {X: -54, Y: -24 + wv*0.5}, {X: -62, Y: -25 + wv}, {X: -65, Y: -30 + wv}}
+	for i := 0; i+1 < len(tail); i++ {
+		k.capsule(tail[i], tail[i+1], 3-float64(i)*0.2, 2.8-float64(i)*0.2, fur)
+	}
+	k.group()
+	body := []skBlob{{V{X: -2, Y: -41}, 26, 11}, {V{X: 14, Y: -42}, 11, 13}, {V{X: -19, Y: -41}, 11, 11.5}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, fur)
+	}
+	for _, l := range legs[2:] {
+		k.leg(l, fur)
+		paw(l, fur)
+	}
+	k.capsule(V{X: 16, Y: -46}, V{X: 26, Y: -56}, 9, 7, fur)   // le cou, levé
+	k.ell(V{X: 26, Y: -65}, 2.4, 2.8, -0.2, fur)               // l'oreille
+	k.ell(V{X: 30, Y: -59}, 7, 6.3, 0, fur)                    // la tête
+	k.capsule(V{X: 33, Y: -57}, V{X: 38, Y: -55}, 4, 3.4, fur) // le museau
+	k.group()
+	for _, l := range legs[2:] {
+		toes(l)
+	}
+	// les muscles (quelques traits), l'œil ambré, la truffe, la bouche, les moustaches
+	for _, m := range [][2]V{{{X: 8, Y: -48}, {X: 10, Y: -38}}, {{X: 14, Y: -44}, {X: 13, Y: -36}}, {{X: -12, Y: -46}, {X: -8, Y: -36}}, {{X: 20, Y: -52}, {X: 24, Y: -50}}} {
+		k.flatCap(m[0], m[1], 0.35, 0.3, line)
+	}
+	k.flatEll(V{X: 26, Y: -65}, 1.1, 1.4, -0.2, line)
+	k.flatEll(V{X: 32.5, Y: -61}, 1.5, 1.1, -0.15, rgb(0xf0a020))
+	k.flatEll(V{X: 32.8, Y: -61}, 0.45, 0.9, 0, ink)
+	k.flatEll(V{X: 38.4, Y: -56.5}, 1, 0.8, 0, ink)
+	k.flatCap(V{X: 34.5, Y: -53.2}, V{X: 37.5, Y: -53.8}, 0.3, 0.3, ink)
+	k.flatCap(V{X: 33, Y: -55.5}, V{X: 35, Y: -55}, 0.25, 0.25, line)
+}
+
+// ---------------------------------------------------------------- le lion et la lionne
+
+// drawLion : d'après ses images. Le lion : doré, une grande crinière brune qui couvre la tête, le
+// cou et le poitrail, le museau crème, le ventre clair, la touffe brune au bout de la queue. La
+// lionne : orangée, le poitrail et le museau crème, les oreilles roses, la truffe rouge.
+func drawLion(dst *ebiten.Image, x, y, f, s, walk, t float64, male bool) {
+	ink := rgb(0x2a1a0e)
+	fur, far := rgb(0xf2c457), rgb(0xd9a33e)
+	cream, tuft := rgb(0xf8e6b4), rgb(0x8a4a1e)
+	if !male {
+		fur, far = rgb(0xf1a83c), rgb(0xd88a2a)
+	}
+	k := &sketch{dst: dst, x: x, y: y, f: f, s: s, ink: ink, o: 1.2}
+	ellipse(dst, x, y+2, 36*s, 6*s, rgba(0x000000, 0.18))
+	sw := math.Sin(walk*8) * 7
+	legs := []skLeg{
+		{V{X: -18, Y: -34}, V{X: -23, Y: -16}, V{X: -19, Y: -4}, 6.5, 3.8, 3.4},
+		{V{X: 19, Y: -32}, V{X: 20, Y: -16}, V{X: 21, Y: -4}, 5.8, 3.8, 3.4},
+		{V{X: -22, Y: -34}, V{X: -27, Y: -16}, V{X: -23, Y: -4}, 7, 4, 3.6},
+		{V{X: 15, Y: -32}, V{X: 15, Y: -16}, V{X: 16, Y: -4}, 6.2, 4, 3.6},
+	}
+	for i := range legs {
+		legs[i] = legs[i].swing(sw * []float64{1, -1, -1, 1}[i])
+	}
+	paw := func(l skLeg, c color.Color) { k.ell(l.foot.Add(V{X: 1.8, Y: 1.2}), 4.8, 2.7, 0, c) }
+	toes := func(l skLeg) {
+		for _, dx := range []float64{1, 3.2} {
+			k.flatCap(l.foot.Add(V{X: dx, Y: 0.4}), l.foot.Add(V{X: dx, Y: 3}), 0.3, 0.3, ink)
+		}
+	}
+	for _, l := range legs[:2] {
+		k.leg(l, far)
+		paw(l, far)
+		k.group()
+		toes(l)
+	}
+	// la queue : elle descend, puis se relève un peu ; la touffe brune au bout
+	wv := math.Sin(t*1.3) * 1.5
+	tail := []V{{X: -29, Y: -40}, {X: -37, Y: -30}, {X: -45, Y: -22}, {X: -55, Y: -19 + wv*0.5}}
+	for i := 0; i+1 < len(tail); i++ {
+		k.capsule(tail[i], tail[i+1], 2.4, 2.2, fur)
+	}
+	end := tail[len(tail)-1]
+	k.ell(end.Add(V{X: -3, Y: 0}), 5, 3.2, 0.3+wv*0.05, tuft)
+	k.group()
+	body := []skBlob{{V{X: -2, Y: -40}, 26, 11.5}, {V{X: 14, Y: -41}, 12, 13}, {V{X: -19, Y: -40}, 11, 11.5}}
+	for _, b := range body {
+		k.ell(b.c, b.rx, b.ry, 0, fur)
+	}
+	for _, l := range legs[2:] {
+		k.leg(l, fur)
+		paw(l, fur)
+	}
+	if male {
+		k.group()
+		// la crinière : une grande masse brune autour de la tête, du cou et du poitrail
+		mane := rgb(0xa5552a)
+		k.ell(V{X: 20, Y: -50}, 13, 17, 0.25, mane)
+		k.ell(V{X: 27, Y: -58}, 11, 12, 0, mane)
+		k.ell(V{X: 14, Y: -44}, 9, 12, 0.3, mane)
+		k.group()
+		for i := 0; i < 7; i++ { // ses mèches
+			a := -2.2 + float64(i)*0.55
+			c := V{X: 22, Y: -52}
+			p := c.Add(V{X: math.Cos(a) * 6, Y: math.Sin(a) * 8})
+			k.flatCap(p, p.Add(V{X: math.Cos(a) * 5, Y: math.Sin(a) * 6}), 0.6, 0.2, rgb(0x7a3a18))
+		}
+		k.ell(V{X: 28, Y: -66}, 2.6, 2.6, 0, fur) // l'oreille, dans la crinière
+		k.ell(V{X: 32, Y: -58}, 6.2, 6, 0, fur)   // la tête
+		k.capsule(V{X: 35, Y: -55}, V{X: 40, Y: -54}, 4.2, 3.6, fur)
+	} else {
+		k.capsule(V{X: 17, Y: -44}, V{X: 26, Y: -56}, 9, 7, fur) // le cou
+		k.ell(V{X: 24, Y: -70}, 3, 3.4, -0.2, fur)               // les oreilles
+		k.ell(V{X: 31, Y: -70}, 3, 3.4, 0.2, fur)
+		k.ell(V{X: 30, Y: -61}, 8, 7.5, 0, fur) // la tête
+		k.capsule(V{X: 34, Y: -57}, V{X: 39, Y: -55}, 4.6, 4, fur)
+	}
+	k.group()
+	for _, l := range legs[2:] {
+		toes(l)
+	}
+	// le ventre et le museau crème, les yeux, la truffe, la bouche
+	k.flatEll(V{X: -3, Y: -30.5}, 17, 2, 0, cream)
+	if male {
+		k.flatCap(V{X: 34, Y: -54}, V{X: 40, Y: -53.5}, 3, 2.6, cream)
+		k.flatEll(V{X: 34, Y: -60}, 1.2, 0.8, -0.2, ink)
+		k.flatEll(V{X: 28, Y: -66}, 1.2, 1.2, 0, rgb(0xd9903a))
+		k.flatEll(V{X: 40.5, Y: -56.5}, 1.1, 0.9, 0, rgb(0x3a2418))
+		k.flatCap(V{X: 36, Y: -51.5}, V{X: 39.5, Y: -52}, 0.3, 0.3, ink)
+	} else {
+		k.flatEll(V{X: 23, Y: -45}, 3.6, 6.5, 0.5, cream) // le poitrail
+		k.flatCap(V{X: 33, Y: -55}, V{X: 39, Y: -54}, 3.4, 3, cream)
+		k.flatEll(V{X: 24, Y: -70}, 1.5, 1.9, -0.2, rgb(0xc8607a))
+		k.flatEll(V{X: 31, Y: -70}, 1.5, 1.9, 0.2, rgb(0xc8607a))
+		k.flatEll(V{X: 34.5, Y: -62}, 1.7, 1.5, 0, rgb(0xffffff))
+		k.flatEll(V{X: 34.8, Y: -62}, 1, 1.1, 0, rgb(0x5a4a7a))
+		k.flatEll(V{X: 35, Y: -62.3}, 0.35, 0.35, 0, rgb(0xffffff))
+		k.flatEll(V{X: 39.5, Y: -57.5}, 1.5, 1.1, 0, rgb(0xb83a3a)) // la truffe rouge
+		k.flatCap(V{X: 34.5, Y: -52.5}, V{X: 39, Y: -53}, 0.3, 0.3, ink)
+	}
+}
+
+// ---------------------------------------------------------------- l'orque et le dauphin
+
+// drawWhale : d'après ses images (de profil, la tête à droite). Le dauphin : gris-bleu, le ventre
+// clair, le rostre, l'œil rond qui brille, le sourire. L'orque : noire, la tache blanche derrière
+// l'œil, la gorge et le ventre blancs, la tache blanche du flanc, la grande nageoire (plus haute
+// chez le mâle). Ils nagent à la surface et bondissent de temps en temps.
+func drawWhale(dst *ebiten.Image, x, y, f, s, t float64, orca, male bool) {
+	jump := math.Max(0, math.Sin(t*0.35)) // (de temps en temps, il bondit hors de l'eau)
+	jump = math.Max(0, jump-0.85) / 0.15
+	lift := math.Sin(jump*math.Pi) * 50 * s
+	if lift > 1 {
+		ellipse(dst, x, y+4, 30*s, 8*s, rgba(0xffffff, 0.5))
+	} else {
+		ellipse(dst, x, y+4, 46*s, 9*s, rgba(0xffffff, 0.35)) // (le sillage, à la surface)
+	}
+	ink := rgb(0x1a2028)
+	body, fin, belly := rgb(0x8aa6c2), rgb(0x7592b0), rgb(0xe3ecf3)
+	if orca {
+		ink = rgb(0x0a0b0e)
+		body, fin, belly = rgb(0x22252b), rgb(0x1a1c21), rgb(0xfafafa)
+	}
+	k := &sketch{dst: dst, x: x, y: y - lift, f: f, s: s * 0.95, ink: ink, o: 1.3}
+	k.rot = -math.Cos(jump*math.Pi) * 0.5 * jump
+	// la nageoire pectorale du côté lointain, puis le corps arqué, la queue et ses deux lobes
+	k.ell(V{X: 18, Y: -2}, 2.4, 5.5, 0.9, fin)
+	k.group()
+	k.ell(V{X: 4, Y: -13}, 24, 12, -0.04, body)
+	k.ell(V{X: 24, Y: -12}, 13, 10, 0.08, body)
+	k.capsule(V{X: -14, Y: -11}, V{X: -40, Y: -3}, 10, 3.2, body)
+	k.ell(V{X: -46, Y: -8}, 8, 3.2, -0.8, fin)
+	k.ell(V{X: -46, Y: 2}, 8, 3.2, 0.5, fin)
+	h := 13.0
+	if orca {
+		h = 17
+		if male {
+			h = 28
+		}
+	}
+	mid := V{X: -2 - h*0.08, Y: -22 - h*0.55} // la nageoire du dos, courbée vers l'arrière
+	k.capsule(V{X: 1, Y: -21}, mid, 7, 3.4, body)
+	k.capsule(mid, V{X: -5 - h*0.25, Y: -22 - h}, 3.4, 0.8, body)
+	if !orca {
+		k.capsule(V{X: 33, Y: -8}, V{X: 44, Y: -5}, 4.6, 2.8, body) // le rostre
+	}
+	k.ell(V{X: 13, Y: -1}, 2.8, 7, 0.9, fin) // la nageoire pectorale de devant
+	k.group()
+	if orca {
+		k.flatEll(V{X: 22, Y: -4.5}, 12, 3.6, -0.06, belly)                      // la gorge et le ventre
+		k.flatEll(V{X: -16, Y: -6}, 9, 3.4, -0.3, belly)                         // la tache du flanc
+		k.flatEll(V{X: 23, Y: -17}, 5.5, 2.4, -0.1, belly)                       // derrière l'œil
+		k.flatCap(V{X: 27, Y: -8}, V{X: 36, Y: -9.5}, 0.35, 0.35, rgb(0x55585e)) // la bouche
+		k.flatEll(V{X: 30, Y: -13}, 1, 1, 0, rgb(0x55585e))
+	} else {
+		k.flatEll(V{X: 20, Y: -4.5}, 15, 3.4, -0.04, belly)
+		k.flatCap(V{X: 34, Y: -5.5}, V{X: 43, Y: -4}, 1.6, 1, belly)
+		k.flatEll(V{X: 29, Y: -14}, 2.2, 2.2, 0, ink)
+		k.flatEll(V{X: 29.6, Y: -14.6}, 0.7, 0.7, 0, rgb(0xffffff))
+		k.flatCap(V{X: 32, Y: -8}, V{X: 38, Y: -9.5}, 0.4, 0.4, ink) // le sourire
+	}
 }

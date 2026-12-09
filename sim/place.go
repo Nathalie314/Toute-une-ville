@@ -659,9 +659,9 @@ func (p *Place) step(dt float64, active bool) {
 }
 
 // NoRep : pas de réputation ici (pas de clients : la ferme d'élevage ; un restaurant,
-// où la jauge de bonheur décide des pourboires : la crêperie).
+// où la jauge de bonheur décide des pourboires : la crêperie ; le zoo, où elle ne servait à rien).
 func (p *Place) NoRep() bool {
-	return p.Crep != nil || p.Salon != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
+	return p.Crep != nil || p.Salon != nil || p.Zoo != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
 }
 
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps

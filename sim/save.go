@@ -190,6 +190,15 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if g.Levels["parc.trott"] > ParcTrottMax/10 {
 			g.Levels["parc.trott"] = ParcTrottMax / 10
 		}
+		// zoo : 4 auges et 3 soigneurs par enclos au plus (20 et 20 avant le 8/12)
+		for k, n := range g.Levels {
+			if strings.HasPrefix(k, "zoo.auges_") && n > ZooTroughMax-1 {
+				g.Levels[k] = ZooTroughMax - 1
+			}
+			if strings.HasPrefix(k, "zoo.soigneurs_") && n > ZooKeeperMax {
+				g.Levels[k] = ZooKeeperMax
+			}
+		}
 	}
 	g.salClampStaff() // (7/12 : 5 coiffeurs par zone au plus)
 	g.salSplitPts()   // (7/12 : les points primaire du salon, zone par zone)

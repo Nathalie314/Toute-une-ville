@@ -73,8 +73,23 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPPATROL") != "" {
 			patrolAt = envF("CAPPATROL", 0.5)
 		}
-		if os.Getenv("CAPZOO") != "" { // CAPZOO=1 : un zoo tout équipé
+		if v := os.Getenv("CAPZOO"); v != "" { // CAPZOO=1 : un zoo tout équipé (2 : et le pupitre d'un enclos)
 			g.sim.ZooShowcase()
+			if v == "2" {
+				e := g.sim.Place("zoo").Zoo.Encs[0]
+				now := time.Now().Unix()
+				e.News = append([]sim.ZooNews{{Unix: now - 20, K: sim.ZooNewsBorn, Sp: "zebre"}, {Unix: now - 400, K: sim.ZooNewsOld, Sp: "girafe", M: true, Kids: 3},
+					{Unix: now - 900, K: sim.ZooNewsHunger, Sp: "antilope"}}, e.News...)
+				if len(e.News) > sim.ZooNewsMax {
+					e.News = e.News[:sim.ZooNewsMax]
+				}
+				s.queue = append(s.queue, func(g *game) string {
+					g.goPlace(g.sim.Place("zoo"))
+					g.zooEnc, g.zooTab, g.zooSp = 0, 0, 0
+					g.openPanel(panelZooInfo)
+					return "zoo_nouvelles"
+				}, func(g *game) string { g.zooTab = 1; return "zoo_animaux" }, func(g *game) string { g.zooSp = 2; return "zoo_girafes" }, func(g *game) string { g.closePanel(); return "" })
+			}
 		}
 		if os.Getenv("CAPRHUM") != "" { // CAPRHUM=1 : la réserve de canne, la palette, le pressoir et l'alambic à rhum
 			g.sim.CapRhum()

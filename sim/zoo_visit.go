@@ -330,8 +330,9 @@ func (p *Place) ZooFoodPrice(it Item) float64 {
 	return math.Round(zooFeeBase * 0.5 * math.Sqrt(Items[it].Price/30) * (1 + p.ptsF("pts_panier")) * p.SellMult * p.g.priceMult(p))
 }
 
-// zooPull : l'attrait du zoo (réputation) : les voitures arrivent d'autant plus vite.
-func (p *Place) zooPull() float64 { return (1 + (p.Rep-1)/4) * (1 + p.ptsF("pts_reclame")) }
+// zooPull : l'attrait du zoo : les voitures arrivent d'autant plus vite avec la réclame. (Le zoo
+// n'a plus de réputation depuis le 8/12 : on garde le rythme de ses 3 étoiles de départ, ×1,5.)
+func (p *Place) zooPull() float64 { return 1.5 * (1 + p.ptsF("pts_reclame")) }
 
 // zooCourtNeeds : une zone de restauration prend-elle ce produit en camion ?
 func (p *Place) zooCourtNeeds(it Item) bool {
@@ -531,7 +532,6 @@ func (p *Place) zooSpawnCar() {
 		if p.ParcParkTotal() < ParcParkMax {
 			z.Refused++
 			p.g.Stats.Missed++
-			p.reputation(-0.01)
 			p.g.emit(Event{Kind: EvAngry, Pos: V{p.ParcAccessX(), roadY + 200}})
 		}
 		return

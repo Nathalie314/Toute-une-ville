@@ -253,6 +253,7 @@ type Bather struct {
 	cab       int
 	out       bool // il a fini : il se rhabille
 	waitT     float64
+	inWater   bool // grand bassin : il est arrivé au bord, il nage jusqu'à sa voie
 }
 
 // AqLane : une voie (une cabine, un jeu, une glissade…) et ceux qui l'occupent.
@@ -1002,6 +1003,7 @@ func (p *Place) aqEnter(b *Bather, zn *AqZone) bool {
 	b.Lane = bi
 	b.State = bIn
 	b.T = 0
+	b.inWater = false
 	return true
 }
 
@@ -1023,6 +1025,10 @@ func (p *Place) aqLeaveZone(b *Bather, zn *AqZone) {
 	b.Depth, b.OK, b.Suit = 0, false, 0
 	b.Pos = p.aqExitPos(zn.I, b)
 	p.aqNext(b)
+	if zn.I == AqGrand && b.inWater { // il sort par le bord le plus proche, puis contourne le bassin
+		edge, corner := aqGrandEdge(b.Pos)
+		b.path = append([]V{edge, corner}, b.path...)
+	}
 }
 
 // aqExitPos : où il ressort d'une zone (la tenue de plongée enlevée, au bord du bassin…).
@@ -1302,12 +1308,36 @@ func (p *Place) aqInZone(b *Bather, dt float64) {
 	if fast {
 		speed = 1600
 	}
+	if zn.I == AqGrand { // (9/12, demande : ils bondissaient de la porte jusque dans l'eau)
+		if b.T == 0 && !b.inWater { // (il fait le tour du bassin par le bas, puis remonte le long du bord)
+			edge, corner := aqGrandEdge(to)
+			b.Pose = PoseWalk
+			if math.Abs(b.Pos.X-edge.X) > 5 {
+				b.approach(corner, p.aqWalkSpeed(b), dt)
+			} else if b.approach(edge, p.aqWalkSpeed(b), dt) {
+				b.inWater = true
+			}
+			return
+		}
+		speed = 320 // il nage
+	}
 	if b.approach(to, speed, dt) && fast {
 		b.Moving = false
 	}
 	if b.Pose != PoseWalk && b.Pose != PoseClimb {
 		b.Moving = false
 	}
+}
+
+// aqGrandEdge : le bord du grand bassin le plus proche de cette place (dehors, à sa hauteur), et
+// le coin du bas de ce côté (on contourne le bassin, on ne marche pas sur l'eau).
+func aqGrandEdge(at V) (edge, corner V) {
+	pl := AqGrandPool()
+	x := pl.X - 70
+	if at.X > pl.C().X {
+		x = pl.X + pl.W + 70
+	}
+	return V{x, at.Y}, V{x, pl.Y + pl.H + 70}
 }
 
 // aqSeqStart : où se tient celui dont c'est le tour (en haut du toboggan, au bout du plongeoir…).
@@ -1330,13 +1360,21 @@ func (p *Place) aqSeqPos(b *Bather, z, lane, idx int, ph float64) V {
 			set(PoseStand, 0)
 			return AqToboStair(idx)
 		}
+		lad := AqToboInLadder()
 		switch {
-		case ph < 0.55:
-			set(PoseSlide, ph/0.55)
-			return AqToboInPath(ph/0.55, p.aqLv("taille_toboin"))
-		case ph < 0.68:
-			set(PoseBath, (ph-0.55)/0.13)
-			return AqToboInPool().C().Add(V{0, 40})
+		case ph < 0.5:
+			set(PoseSlide, ph/0.5)
+			return AqToboInPath(ph/0.5, p.aqLv("taille_toboin"))
+		case ph < 0.6:
+			set(PoseBath, (ph-0.5)/0.1)
+			return AqToboInSplash().Add(V{0, 30})
+		case ph < 0.8: // il nage jusqu'à l'échelle
+			f := (ph - 0.6) / 0.2
+			set(PoseSwim, f)
+			return AqToboInSplash().Add(V{0, 30}).Lerp(lad.Add(V{60, 0}), f)
+		case ph < 0.88: // il sort par l'échelle
+			set(PoseClimb, (ph-0.8)/0.08)
+			return lad.Add(V{60, 0}).Lerp(lad.Add(V{-70, 0}), (ph-0.8)/0.08)
 		}
 		set(PoseWalk, 0)
 		return AqToboStair(p.AqLaneCap(z) - 1).Add(V{60, 70})
@@ -1609,24 +1647,41 @@ func AqToboStair(k int) V {
 func AqToboInHub() V { return V{8000, -2100} }
 
 // AqToboInPath : le tube du toboggan (f de 0 à 1), qui fait plus de tours quand il grandit.
+// Il monte de la tour, tourne dans le sens des aiguilles d'une montre et quitte la spirale par
+// la droite, déjà lancé vers le bassin (9/12, demande : il revenait en arrière à travers la
+// spirale pour atterrir dans le bassin).
 func AqToboInPath(f float64, size int) V {
 	start := AqToboTower().Add(V{40, -120})
 	c := AqToboInHub()
-	turns := 1.0 + 0.5*float64(size)
-	end := AqToboInPool().C().Add(V{-120, -80})
+	const a0 = math.Pi * 0.8                                 // l'entrée dans la spirale (en bas à gauche)
+	sweep := (1.9-0.8)*math.Pi + 2*math.Pi*float64(1+size/2) // la sortie : en haut à droite
+	ell := func(ang, rad float64) V { return c.Add(V{math.Cos(ang) * rad, math.Sin(ang) * rad * 0.75}) }
 	switch {
-	case f < 0.12:
-		return start.Lerp(V{c.X - 330, c.Y + 200}, f/0.12)
-	case f < 0.85:
-		g := (f - 0.12) / 0.73
-		ang := math.Pi*0.8 + g*turns*2*math.Pi
-		rad := 330 - g*90
-		return c.Add(V{math.Cos(ang) * rad, math.Sin(ang) * rad * 0.75})
+	case f < 0.1:
+		return start.Lerp(ell(a0, 330), f/0.1)
+	case f < 0.82:
+		g := (f - 0.1) / 0.72
+		return ell(a0+g*sweep, 330-g*90)
 	}
-	g := (f - 0.85) / 0.15
-	ang := math.Pi*0.8 + turns*2*math.Pi
-	from := c.Add(V{math.Cos(ang) * 240, math.Sin(ang) * 240 * 0.75})
-	return from.Lerp(end, g)
+	// la sortie : une courbe qui part dans le sens du tube et plonge dans le bassin
+	g := (f - 0.82) / 0.18
+	ae := a0 + sweep
+	p0 := ell(ae, 240)
+	tan := V{-math.Sin(ae), math.Cos(ae) * 0.75}.Norm()
+	p1 := p0.Add(tan.Mul(420))
+	p2 := AqToboInSplash()
+	return p0.Lerp(p1, g).Lerp(p1.Lerp(p2, g), g)
+}
+
+// AqToboInSplash : où l'on arrive dans le bassin de réception ; AqToboInLadder : l'échelle pour
+// en sortir (à gauche, côté tour : on remonte l'escalier sans faire le tour du bassin).
+func AqToboInSplash() V {
+	pl := AqToboInPool()
+	return V{pl.X + pl.W*0.62, pl.Y + 120}
+}
+func AqToboInLadder() V {
+	pl := AqToboInPool()
+	return V{pl.X, pl.Y + pl.H - 90}
 }
 
 // le toboggan extérieur (sa photo) : jusqu'à cinq glissades droites, côte à côte en arc-en-ciel,
