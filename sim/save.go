@@ -174,6 +174,11 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	g.Money = s.Money
 	if s.Levels != nil {
 		g.Levels = s.Levels
+		// zoo : plus de « sélection génétique » (elle doublait « faim apaisée ») : les points retournent aux points ouvrier
+		if n := g.Levels["zoo.pts_soin_rent"]; n > 0 {
+			g.Levels["pts.ouvrier"] += n
+		}
+		delete(g.Levels, "zoo.pts_soin_rent")
 		// rentabilité : 450 points au plus ; ce qui dépasse retourne aux points ouvrier
 		for k, n := range g.Levels {
 			if strings.HasSuffix(k, ".pts_mac_rent") || strings.HasSuffix(k, ".pts_soin_rent") || strings.HasSuffix(k, ".pts_chef_rent") {

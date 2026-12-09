@@ -2534,3 +2534,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   - forêt amazonienne : 30 décors sur tout l'enclos (sauf devant l'allée), arbres ronds, grands palmiers,
     palétuviers, arbres festonnés : une forêt humide et très verte ;
   - les décors ne se chevauchent plus (nouveau tirage si trop près d'un autre).
+
+## Zoo : plus de « Sélection génétique »
+
+- Elle faisait presque la même chose que « Faim apaisée » (économiser la nourriture des auges) : elle l'a fait
+  enlever du zoo. Les points déjà placés retournent aux points ouvrier au chargement. La règle de CLAUDE.md
+  (« tout lieu où des animaux mangent reçoit Sélection génétique ») a maintenant cette exception.
