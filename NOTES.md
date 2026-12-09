@@ -2387,3 +2387,14 @@ toute naissance, et tous ayant la même durée de vie, ils sont morts ensemble. 
   né au zoo ou venu d'ailleurs, âge en 5 cases avec un mot — jeune adulte, force de l'âge, vieux jours,
   fin de vie —, faim, bonheur en 10 cases ou croissance pour un bébé, nombre de petits, « envie d'un petit »).
 - Nouveaux champs de sauvegarde à zéro par défaut ; SaveVersion inchangée. Test : TestZooAchats.
+
+## 9/12 — Centre aquatique : le toboggan intérieur et le grand bassin plus réalistes
+
+- **Toboggan intérieur** : le tube tournait dans le sens des aiguilles d'une montre puis revenait en arrière à
+  travers la spirale pour plonger dans le bassin. Il quitte maintenant la spirale par la droite, dans le sens
+  du tube, et descend en courbe jusqu'au bassin (AqToboInPath ; 1 à 3 tours selon sa taille). L'échelle est
+  passée à gauche du bassin, côté tour : on arrive dans l'eau, on nage jusqu'à l'échelle, on sort par elle,
+  puis on retourne à l'escalier sans traverser le bassin.
+- **Grand bassin** : les nageurs « bondissaient » de la porte jusqu'à leur voie (vitesse de nage 1 600).
+  Ils marchent maintenant jusqu'au coin du bassin, longent le bord jusqu'à leur voie, puis nagent ; en
+  partant, ils sortent par le bord le plus proche et contournent le bassin (aqGrandEdge).
