@@ -146,6 +146,9 @@ func placeHelp(id string) []string {
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
 			"Les clients se garent sur le parking (à droite), prennent un caddie dans sa colonne, font leurs courses dans un ou deux espaces, passent à une des huit caisses et rendent leur caddie. Sans caddie libre ou sans place sur le parking, personne ne vient : achète-en (cases dans la colonne des caddies et au-dessus du parking).",
+			"Commandes (leur caisse est dans la colonne des caddies) : des habitants, la fête de l'école (une douceur par personne, selon sa classe), le commissariat, la caserne et la prison (chacun selon son rang), et le stand de barbe à papa du parc d'attractions.",
+			"Toutes les machines peuvent prendre feu : un incendie au palais peut tout détruire. Les voleurs peuvent vider ses caisses.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits).",
 		}
 	case "aqua":
 		return []string{

@@ -1748,6 +1748,8 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 			k = "sal"
 		}
 		return 1 + 3*p.ptsF("pts_chef_"+k+"_vit"), RentSave(g.Levels[p.key("pts_chef_"+k+"_rent")])
+	case p.ID == "palais" && s.Kind == Machine: // (les points de l'espace de la machine)
+		return 1 + 3*p.ptsF("pts_"+s.Team+"_vit"), RentSave(g.Levels[p.key("pts_"+s.Team+"_rent")])
 	case p.cooks() && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_chef_vit"), RentSave(g.Levels[p.key("pts_chef_rent")])
 	}

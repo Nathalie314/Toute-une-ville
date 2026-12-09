@@ -544,6 +544,25 @@ func init() {
 			Check: func(g *Game) bool {
 				return g.Levels["aqua.car_1"] >= 1 && g.Levels["aqua.car_2"] >= 1 && g.Levels["aqua.car_3"] >= 1 && g.Levels["aqua.car_4"] >= 1
 			}})
+	// le Palais des Douceurs
+	pb := placeBadges("palais", "Palais des Douceurs", "Douceurs royales", "Tout le palais", "Confiseurs au complet", "Palais étoilé", 1000, IconCake)
+	for i := range pb {
+		if pb[i].ID == "palais_clients" {
+			pb[i].Name = "Palais plein" // (demande)
+		}
+	}
+	B(pb...)
+	B(madeBadge("palais_barbe", "palais", "Nuage rose", "Faire 1 000 barbes à papa.", BarbePapa, 1000, IconCake),
+		madeBadge("palais_noel", "palais", "Chocolatier", "Faire 500 Pères Noël en chocolat.", PereNoel, 500, IconCake),
+		Badge{ID: "palais_confitures", Place: "palais", Name: "Confiturier", Desc: "Faire au moins une fois chacune des 13 confitures du palais.", Icon: IconFruit,
+			Check: func(g *Game) bool {
+				for it := MarmCitron; it <= ConfLait; it++ { // (les 13 confitures se suivent)
+					if g.Stats.Made[Items[it].Name] < 1 {
+						return false
+					}
+				}
+				return true
+			}})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

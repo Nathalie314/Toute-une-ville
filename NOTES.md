@@ -2487,3 +2487,29 @@ Tout est dans palais_machines_draw.go (rien ne change dans la simulation).
 - **Caisses** : roses et blanches, avec un pot de sucettes.
 - **Décor** : des fanions sous la vitre des ateliers ; le long du mur du bas, à gauche des caisses, des sucettes
   géantes en pot, des distributeurs de bonbons, des cupcakes géants et des arches en sucre d'orge.
+
+## 9/12 — Palais des Douceurs, étape 3 : commandes, incendies, points, badges
+
+Décisions (questions posées avant de coder) :
+- **Commandes** (caisse des commandes dans la colonne des caddies, au-dessus des caddies rangés) :
+  - des particuliers (2 ou 3 douceurs que le palais vend déjà, comme à la pâtisserie) ;
+  - **la fête de l'école** (`WhoFete`, même cadeau et même malus que la cantine) : une douceur par
+    personne selon sa classe — sucettes à la cerise (primaire), bonbons à la fraise (collège), pâtes de
+    fruits à la fraise (lycée), truffes (université), tablettes de chocolat noir (adultes) ;
+  - le commissariat : truffes (commissaire), pralines (capitaines), caramels mous (lieutenants), sucres
+    d'orge (voleurs en garde à vue) ; la caserne : mendiants (commandant), orangettes (prévention),
+    rochers coco (pompiers) ; la prison : sucres d'orge (détenus), nougat (personnel), truffes (directeur) ;
+  - le parc d'attractions, s'il a son stand de barbe à papa : 50 barbes à papa et 30 pommes d'amour
+    (sa commande de sucre à la ferme exotique reste).
+- **Incendies** : toutes les machines sont des zones chaudes (« toutes les machines », demande) : le
+  palais brûle souvent et peut tout perdre ; l'assurance incendie (lycée) apparaît. Les voleurs y
+  venaient déjà.
+- **Points du primaire par espace** : « Confitures / Bonbons / Chocolats / Pâtes de fruits : vitesse »
+  (+3 % par point) et « … : rentabilité » (fabrications gratuites, 450 points au plus) ; chaque machine
+  suit les points de son espace (speedOf0).
+- **Badges** : les badges du lieu (Douceurs royales, Tout le palais, Confiseurs au complet, Premier client,
+  « Palais plein » pour 1 000 clients, Palais étoilé) et trois badges propres : Nuage rose (1 000 barbes à
+  papa), Chocolatier (500 Pères Noël), Confiturier (les 13 confitures au moins une fois).
+- Aide, README (FR/EN), anglais. Test : TestPalaisEtape3.
+- Au passage : la ligne anglaise « 5 points = 1 % de fabrications gratuites… » contenait un « = » non
+  échappé : les cartes « rentabilité » restaient en français en anglais. Corrigé (`\=`).

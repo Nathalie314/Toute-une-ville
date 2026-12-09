@@ -825,7 +825,7 @@ func (p *Place) pointIcon(key, name string) string {
 	case has("pts_ent_", "pts_mains", "pts_serv_vit", "pts_tablette", "pts_nettoyage", "pts_zoo_marche", "pts_zoo_bras",
 		"pts_geste", "pts_embarq", "pts_repar"):
 		return "gens"
-	case has("pts_chef_", "pts_four_vit"):
+	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_"):
 		return "cuisine"
 	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_"):
 		return "machine"
@@ -1032,6 +1032,13 @@ func (p *Place) pointKinds() []PointKind {
 	if p.ID == "ferme" {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Moulins… vont plus vite (+3 % par point ; ils consomment autant).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "palais" { // (par espace, comme les zones du salon : demande)
+		for _, z := range palaisZones {
+			n := palaisPtsNames[z.ID]
+			add("pts_"+z.ID+"_vit", "ouvrier", "Confiseurs", n[0], "Les machines de cet espace vont plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+			add("pts_"+z.ID+"_rent", "ouvrier", "Confiseurs", n[1], "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+		}
 	}
 	if p.cooks() {
 		add("pts_chef_vit", "ouvrier", "Chefs", "Machines : vitesse", "Les machines cuisinent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })

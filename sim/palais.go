@@ -214,6 +214,14 @@ func palaisInputs(z *palaisZone) []Item {
 	return out
 }
 
+// palaisPtsNames : les cartes des points du primaire, par espace (vitesse, rentabilité).
+var palaisPtsNames = map[string][2]string{
+	"confitures": {"Confitures : vitesse", "Confitures : rentabilité"},
+	"bonbons":    {"Bonbons : vitesse", "Bonbons : rentabilité"},
+	"chocolats":  {"Chocolats : vitesse", "Chocolats : rentabilité"},
+	"pates":      {"Pâtes de fruits : vitesse", "Pâtes de fruits : rentabilité"},
+}
+
 // PalaisGateX : l'entrée (le sas, sous les caddies).
 func PalaisGateX() float64 { return PalaisCartX + 150 }
 
@@ -415,6 +423,12 @@ func newPalais(g *Game) *Place {
 			s.Zone = Rect{p.Yard.X + 20 + float64(i)*135, p.Yard.Y + 30, 130, 124}
 		}
 	}
+	// la caisse des commandes, dans la colonne des caddies (au-dessus des caddies rangés)
+	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
+	cmd.Body = Rect{PalaisCartX + 60, 760, 180, 60}
+	cmd.Zone = Rect{PalaisCartX + 40, 850, 220, 100}
+	cmd.place = p.ID
+	p.Stations = append(p.Stations, cmd)
 	spot("caddies", "Caddies +5", Rect{PalaisCartX + 80, 430, 140, 124}, "", func(l int) string { return itoa(PalaisCarts(l)) + " caddies !" })
 	spot("parking", "Parking +6", Rect{PalaisAccessX - 70 + 140 + 10, -200, 140, 124}, "", func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking !" })
 	return p

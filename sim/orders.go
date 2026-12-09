@@ -149,12 +149,12 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	switch id { // les particuliers : dans les lieux qui vendent et prennent des commandes
 	case "ferme":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.farmOrder})
-	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie":
+	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie", "palais":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
 	}
 	if owned("ecole") { // la cantine de l'école
 		switch id {
-		case "boulangerie", "cremerie", "glacier", "creperie":
+		case "boulangerie", "cremerie", "glacier", "creperie", "palais": // (au palais : la fête de l'école)
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
 		}
 	}
@@ -452,6 +452,10 @@ func (g *Game) shopOrder(at string) *Order {
 // schoolTime : la cantine laisse plus de temps (beaucoup de pains).
 const schoolTime = 600.0
 
+// WhoFete : la fête de fin d'année de l'école (ses commandes au Palais des Douceurs : une douceur
+// par personne, selon sa classe ; même cadeau que la cantine).
+const WhoFete = "la fête de l'école"
+
 // schoolOrder : la cantine de l'école commande, dans cet atelier (boulangerie,
 // crèmerie ou glacier), un produit pour chaque personne présente à l'école.
 func (g *Game) schoolOrder(at string) *Order {
@@ -464,6 +468,7 @@ func (g *Game) schoolOrder(at string) *Order {
 		"boulangerie": {Pain, Brioche, Croissant, PainChoco, PainMele},
 		"cremerie":    {Lait, FromageBlanc, Yaourt, Fromage, Beurre},
 		"glacier":     {SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe},
+		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir}, // (la fête de l'école : des douceurs)
 	}[at]
 	sc := g.Place("ecole")
 	n := map[Item]int{}
@@ -484,6 +489,9 @@ func (g *Game) schoolOrder(at string) *Order {
 		n[adult]++ // la secrétaire
 	}
 	o := &Order{Who: "la cantine de l'école", At: at, Left: schoolTime, Total: schoolTime, Fast: 120}
+	if at == "palais" {
+		o.Who = WhoFete
+	}
 	value := 0.0
 	for _, it := range menu {
 		if n[it] > 0 {
@@ -555,6 +563,9 @@ func (g *Game) parcOrder() *Order {
 			ls = append(ls, OrderLine{It: it, N: 10})
 		}
 		cmds = append(cmds, cmd{"pizzeria", ls})
+	}
+	if p := g.Place("palais"); p != nil && p.Owned && stand("barbe") { // (le stand de barbe à papa : des douceurs du palais)
+		cmds = append(cmds, cmd{"palais", []OrderLine{{It: BarbePapa, N: 50}, {It: PommeAmour, N: 30}}})
 	}
 	if len(cmds) == 0 {
 		return nil // (pas encore de stand : le parc ne commande rien)

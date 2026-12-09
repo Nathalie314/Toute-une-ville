@@ -73,3 +73,58 @@ func TestPalais(t *testing.T) {
 		t.Fatalf("%d vitrines vides sur %d", empty, len(PalaisSold))
 	}
 }
+
+// TestPalaisEtape3 : commandes (particuliers, fête de l'école, commissariat, caserne, prison, parc),
+// incendies (toutes les machines), points du primaire par espace, badges.
+func TestPalaisEtape3(t *testing.T) {
+	g := NewGame()
+	p := g.Place("palais")
+	p.Owned = true
+	for _, u := range p.Unlocks {
+		p.complete(u)
+	}
+	if !p.hasOrders() {
+		t.Fatal("pas de caisse des commandes")
+	}
+	if o := g.shopOrder("palais"); o == nil || o.At != "palais" {
+		t.Fatal("pas de commande de particulier")
+	}
+	sc := g.Place("ecole")
+	sc.Owned = true
+	g.Levels[sc.key("secretaire")] = 1
+	if o := g.schoolOrder("palais"); o == nil || o.Who != WhoFete || giftOf(o.Who) != "ecole" || o.Lines[0].It != TabNoir {
+		t.Fatalf("fête de l'école : %+v", o)
+	}
+	if g.HotZones("palais") < 50 {
+		t.Fatalf("zones chaudes : %d", g.HotZones("palais"))
+	}
+	// points du primaire : chaque espace les siens
+	keys := map[string]bool{}
+	for _, k := range p.PointKinds() {
+		keys[k.Key] = true
+	}
+	for _, z := range palaisZones {
+		if !keys["pts_"+z.ID+"_vit"] || !keys["pts_"+z.ID+"_rent"] {
+			t.Fatalf("points de %s absents", z.ID)
+		}
+	}
+	conf, choc := p.Station("conf_fraise"), p.Station("tab_noir")
+	g.Levels[p.key("pts_confitures_vit")] = 10
+	g.Levels[p.key("pts_confitures_rent")] = 100
+	if f, r := p.speedOf(conf); f < 1.29 || r <= 0 {
+		t.Fatalf("confitures : vitesse %v, rentabilité %v", f, r)
+	}
+	if f, r := p.speedOf(choc); f != 1 || r != 0 {
+		t.Fatalf("chocolats (sans points) : vitesse %v, rentabilité %v", f, r)
+	}
+	// badges
+	n := 0
+	for _, b := range Badges {
+		if b.Place == "palais" {
+			n++
+		}
+	}
+	if n < 9 {
+		t.Fatalf("%d badges du palais", n)
+	}
+}

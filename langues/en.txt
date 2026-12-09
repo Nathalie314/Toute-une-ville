@@ -1551,7 +1551,7 @@ Conseil : acheter une ou deux tables au plus vite, puis économiser pour acheter
 Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient. = Each product can be free: it then uses no ingredients.
 Chaque production peut être gratuite : les animaux ne mangent alors rien. = Each product can be free: the animals then eat nothing.
 Chaque production peut être gratuite : les animaux (et les abeilles) ne mangent alors rien. = Each product can be free: the animals (and bees) then eat nothing.
-5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points). = 5 points = 1% of products made for free (90% at most, at {max} points).
+5 points \= 1 % de fabrications gratuites (90 % au plus, à {max} points). = 5 points \= 1% of products made for free (90% at most, at {max} points).
 
 # ---- Quitter, sauvegarde / Quit, save
 Quitter le jeu ? = Quit the game?
@@ -3063,3 +3063,29 @@ Jamais plus de visiteurs que de places : la sécurité d'abord. Pas de marchandi
 Vétérinaire = Veterinarian
 Moins de repas pour avoir envie d'un petit : -1 % par point (-90 % au plus). = Fewer meals before wanting a baby: -1% per point (-90% at most).
 {n} repas = {n} meals
+
+# ---- Palais des Douceurs, étape 3 (commandes, incendies, points, badges)
+la fête de l'école = the school party
+Confitures : vitesse = Jams: speed
+Confitures : rentabilité = Jams: efficiency
+Bonbons : vitesse = Candies: speed
+Bonbons : rentabilité = Candies: efficiency
+Chocolats : vitesse = Chocolates: speed
+Chocolats : rentabilité = Chocolates: efficiency
+Pâtes de fruits : vitesse = Fruit jellies: speed
+Pâtes de fruits : rentabilité = Fruit jellies: efficiency
+Les machines de cet espace vont plus vite (+3 % par point ; elles consomment autant). = This area's machines run faster (+3% per point; they use the same amount).
+Douceurs royales = Royal treats
+Tout le palais = The whole palace
+Confiseurs au complet = Full team of confectioners
+Palais étoilé = Starred palace
+Palais plein = Packed palace
+Nuage rose = Pink cloud
+Faire 1 000 barbes à papa. = Make 1,000 cotton candies.
+Faire 500 Pères Noël en chocolat. = Make 500 chocolate Santas.
+Confiturier = Jam maker
+Faire au moins une fois chacune des 13 confitures du palais. = Make each of the palace's 13 jams at least once.
+Commandes (leur caisse est dans la colonne des caddies) : des habitants, la fête de l'école (une douceur par personne, selon sa classe), le commissariat, la caserne et la prison (chacun selon son rang), et le stand de barbe à papa du parc d'attractions. = Orders (the order box is in the cart column): townspeople, the school party (one treat per person, by grade), the police station, the fire station and the prison (each by rank), and the amusement park's cotton candy stand.
+Toutes les machines peuvent prendre feu : un incendie au palais peut tout détruire. Les voleurs peuvent vider ses caisses. = Every machine can catch fire: a fire at the palace can destroy everything. Thieves can empty its registers.
+Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits). = School points: elementary school points for machine speed and efficiency, area by area (jams, candies, chocolates, fruit jellies).
+{a}{b} = {a}{b}
