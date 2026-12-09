@@ -2424,3 +2424,34 @@ Un lieu immense (grand comme le supermarché), couleurs pastel, en trois étapes
 - Commissariat : un 8e bureau surveille le palais.
 - À venir : étape 2 (dessins pastel des chaudrons, machines, tables, vitrines, décor) puis étape 3 (commandes,
   voleurs, incendies, école, badges, README, équilibrage). Test : TestPalais.
+
+## 9/12 — Palais des Douceurs : le plan du supermarché, 8 caisses
+
+Retour sur l'étape 1 (« ça ne me convient pas ») : le palais suit maintenant le plan du supermarché.
+- De haut en bas : **les entrepôts** (les palettes de chaque espace), **les machines** (trois rangées),
+  une cloison vitrée avec des portes « Personnel », **les vitrines**, puis **une rangée de caisses** près de
+  l'entrée (plus de hall au milieu : les quatre espaces sont côte à côte). Entrepôts et machines sont
+  interdits aux clients (NoCust).
+- **À droite**, comme au supermarché : la colonne des caddies (on en prend un en bas, on passe le sas), puis
+  le parking : une route d'accès à gauche, quatre allées vers la droite, une route de sortie qui redescend
+  à la route du bas (setupPalaisParking, palaisArrive/Depart/LeavePath). 128 places, 10 au départ,
+  +6 par achat ; les places les plus proches des caddies d'abord.
+- **8 caisses** au lieu de 4 (« 4 caisses, ça va suffire ? ») : sur 30 minutes, tout acheté, 691 clients servis
+  avec 4 caisses, 809 avec 8, 862 avec 12 (là, ce sont les caddies et le parking qui limitent). Coefficient de
+  prix du palais : 6 739 (TestPaliers).
+- La zone du joueur reste sous la route, face aux caddies ; les cases Caddies et Parking sont dans la
+  colonne des caddies et au-dessus du parking.
+
+## 9/12 — Zoo : 12 tables par zone, une aire de restauration décorée, des cartes de points lisibles
+
+- **Tables de pique-nique** : 12 par zone (il y avait la place : trois colonnes, quatre rangées). Le message
+  d'achat annonçait une table de trop (« 11 » pour la 10e) : corrigé.
+- **Décor** des aires de restauration, juste pour faire joli (zoo_court_draw.go) : une grande fontaine et une
+  aire de jeux (balançoires, toboggan, bac à sable, cheval à ressort) dans les marges du bas, deux petites
+  fontaines en haut, des parterres de fleurs dans les marges et le long du passage, des poubelles entre les
+  tables, des réverbères au bord du passage.
+- **Points du primaire** : avec 20 cartes, les phrases du bas rétrécissaient jusqu'à être illisibles. Une
+  phrase trop longue passe sur deux lignes ; sur les cartes serrées, les boutons +1/+10 montent en haut à
+  droite. Phrases du zoo raccourcies (faim apaisée, marche, portions, voiturettes).
+- Palais : le titre « EMPLOYÉS PAR ESPACE » de la zone du joueur s'affichait au milieu des ateliers (zone
+  du joueur à l'horizontale) : il n'est peint que s'il tombe dans la zone.

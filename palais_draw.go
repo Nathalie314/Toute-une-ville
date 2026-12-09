@@ -9,8 +9,8 @@ import (
 )
 
 // Le Palais des Douceurs : des couleurs légères et pastel (demande). Chaque espace a son sol :
-// rose (confitures), lilas (bonbons), crème (chocolats), vert d'eau (pâtes de fruits) ; le hall
-// d'entrée au milieu, en damier blanc et rose.
+// rose (confitures), lilas (bonbons), crème (chocolats), vert d'eau (pâtes de fruits) ; le magasin,
+// sous les ateliers, en damier blanc et pastel.
 
 var palaisFloor = map[string][2]uint32{
 	"confitures": {0xfff1f5, 0xfbd9e5},
@@ -24,59 +24,164 @@ var palaisZoneCol = map[string]uint32{"confitures": 0xe76f9a, "bonbons": 0x9b7be
 
 func (g *game) palaisGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	L := p.Lift
-	gx := sim.PalaisGateX()
 	rect(dst, tl.X-10, 10-L, br.X-tl.X+20, 100, rgb(0x6b6f74)) // la route des camions, derrière
 	road(dst, tl, br, sim.RoadY)
-	slab(dst, 20, 130-L, p.W-100, 1400+L, 6, 16, 0xc9a7b8)
-	rect(dst, 36, 146-L, p.W-132, 270, rgb(0xe9dfe6)) // réserve
-	// les sols, espace par espace
-	tile := func(x0, x1 float64, a, b uint32) {
-		rect(dst, x0, 426-L, x1-x0, 1088+L, rgb(a))
+	x0, x1 := sim.PalaisBX0, sim.PalaisBX1
+	wy, fy := sim.PalaisWallY, sim.PalaisFloorY1
+	slab(dst, x0-16, 130-L, x1-x0+16, fy+16-130+L, 6, 16, 0xc9a7b8)
+	rect(dst, x0, 146-L, x1-x0, 270, rgb(0xe9dfe6)) // les entrepôts
+	tile := func(x0, x1, y0, y1 float64, a, b uint32) {
+		rect(dst, x0, y0, x1-x0, y1-y0, rgb(a))
 		for x := x0; x < x1; x += 70 {
-			for y := 426.0 - L; y < 1514; y += 70 {
+			for y := y0; y < y1; y += 70 {
 				if int(math.Floor(x/70)+math.Floor(y/70))%2 == 0 {
-					rect(dst, x, y, math.Min(70, x1-x), math.Min(70, 1514-y), rgb(b))
+					rect(dst, x, y, math.Min(70, x1-x), math.Min(70, y1-y), rgb(b))
 				}
 			}
 		}
 	}
-	for _, z := range sim.TeamZones("palais") {
+	zones := sim.TeamZones("palais")
+	for i, z := range zones {
 		c := palaisFloor[z.ID]
-		x0, x1 := math.Max(36, z.X0), math.Min(p.W-96, z.X1)
-		tile(x0, x1, c[0], c[1])
-		// le nom de l'espace, peint en haut, et une frise de sa couleur
+		zx0, zx1 := z.X0, z.X1
+		if i == 0 {
+			zx0 = x0
+		}
+		if i == len(zones)-1 {
+			zx1 = x1
+		}
 		col := palaisZoneCol[z.ID]
-		rect(dst, x0, 426-L, x1-x0, 10, rgba(col, 0.55))
-		say(dst, z.Name, (x0+x1)/2, 1120, 30, true, 0, rgba(col, 0.28))
+		rect(dst, zx0, 146-L, zx1-zx0, 270, rgba(c[1], 0.45)) // son coin d'entrepôt
+		// les ateliers : un sol uni de sa couleur
+		rect(dst, zx0, 430-L, zx1-zx0, wy-(430-L), rgb(c[0]))
+		for y := 430 - L; y < wy; y += 80 {
+			line(dst, zx0, y, zx1, y, 1.5, rgba(c[1], 0.8))
+		}
+		// le magasin : un damier pastel
+		tile(zx0, zx1, wy+14, fy, 0xffffff, c[0])
+		rect(dst, zx0, 430-L, zx1-zx0, 10, rgba(col, 0.55))
+		say(dst, z.Name, (zx0+zx1)/2, 160-L, 22, true, 0, rgba(col, 0.8))
+		// panneau suspendu au-dessus des vitrines
+		roundRect(dst, (zx0+zx1)/2-150, wy+22, 300, 40, 10, rgb(col))
+		sayFit(dst, z.Name, (zx0+zx1)/2, wy+42, 20, true, 0, 288, rgb(0xffffff))
+		if i > 0 { // la séparation entre deux espaces (un ruban pastel)
+			rect(dst, zx0-5, 430-L, 10, wy-(430-L), rgba(0xf49ac1, 0.5))
+		}
 	}
-	h := sim.PalaisHall
-	tile(h[0], h[1], 0xffffff, 0xfde3ec)
-	// le mur de la réserve (une ouverture par espace)
-	rect(dst, 36, 416-L, p.W-132, 14, rgb(0xb894a6))
-	for _, z := range sim.TeamZones("palais") {
+	// le mur des entrepôts (une ouverture par espace)
+	wall := rgb(0xb894a6)
+	rect(dst, x0, 416-L, x1-x0, 14, wall)
+	for _, z := range zones {
 		c := (z.X0 + z.X1) / 2
 		rect(dst, c-120, 414-L, 240, 18, rgb(0xe9dfe6))
 	}
-	rect(dst, h[0]+200, 414-L, h[1]-h[0]-400, 18, rgb(0xe9dfe6))
-	say(dst, "RÉSERVE", gx, 160-L, 22, true, 0, rgba(0x6a4a5a, 0.7))
-	// les cloisons entre les espaces et le hall (des rubans pastel)
-	for _, x := range []float64{h[0], h[1]} {
-		rect(dst, x-6, 426-L, 12, 640+L, rgba(0xf49ac1, 0.6))
+	// la cloison des ateliers : une vitre, avec des portes « Personnel » pour les confiseurs
+	rect(dst, x0, wy, x1-x0, 14, rgb(0xd9b8c8))
+	rect(dst, x0, wy+3, x1-x0, 4, rgba(0xffffff, 0.6))
+	for _, z := range zones {
+		for _, f := range []float64{0.22, 0.78} {
+			c := z.X0 + (z.X1-z.X0)*f
+			rect(dst, c-60, wy-2, 120, 18, rgb(palaisFloor[z.ID][0]))
+			roundRect(dst, c-46, wy-26, 92, 20, 5, rgba(0x6a4a5a, 0.75))
+			say(dst, "Personnel", c, wy-16, 13, true, 0, rgb(0xffffff))
+		}
 	}
-	say(dst, "LE PALAIS DES DOUCEURS", gx, 300, 34, true, 0, rgba(0xd45d92, 0.55))
-	// la devanture : la porte au milieu du hall
-	rect(dst, 20, 1514, gx-90-20, 16, rgb(0xb894a6))
-	rect(dst, gx+90, 1514, p.W-80-gx-90, 16, rgb(0xb894a6))
-	title := "PALAIS DES DOUCEURS"
-	tw := math.Max(320, textWidth(title, 24, true)+40)
-	for _, x := range []float64{gx - 600, gx + 600} {
-		roundRect(dst, x-tw/2, 1518, tw, 34, 8, rgb(0xf49ac1))
-		say(dst, title, x, 1535, 22, true, 0, rgb(0xffffff))
+	// murs : le bas, la gauche, la droite (ouverte sur le sas)
+	rect(dst, x0-16, 130-L, 16, fy+16-130+L, wall)
+	rect(dst, x1-16, 130-L, 16, 1500-(130-L), wall)
+	rect(dst, x1-16, 1500, 16, fy-1500, rgba(0x9fd3ff, 0.9))
+	rect(dst, x0-16, fy, x1-x0+16, 16, wall)
+	// --- la colonne des caddies et le sas d'entrée
+	cx := sim.PalaisCartX
+	rect(dst, cx, 130-L, 300, fy+16-130+L, rgb(0xeadfe6))
+	roundRect(dst, cx+10, 1050, 280, 300, 12, rgba(0xf49ac1, 0.2))
+	drawPalaisCarts(dst, p)
+	rect(dst, cx, 1470, 300, 230, rgb(0xfde8f1))
+	rect(dst, cx, 1470, 300, 8, wall)
+	rect(dst, cx+292, 1470, 8, 230, rgba(0x9fd3ff, 0.9))
+	roundRect(dst, cx+20, 1640, 260, 40, 8, rgb(0xf49ac1))
+	sayFit(dst, "PALAIS DES DOUCEURS", cx+150, 1660, 18, true, 0, 250, rgb(0xffffff))
+	say(dst, "ENTRÉE • SORTIE", cx+150, 1505, 17, true, 0, rgba(0x6a4a5a, 0.8))
+	// passage piéton : du sas à la zone du joueur, sous la route
+	gx := sim.PalaisGateX()
+	rect(dst, gx-90, 1700, 180, sim.RoadY-1700, rgb(0xb0b0a8))
+	rect(dst, gx-76, sim.RoadY+4, 152, 142, rgb(0x6b6f74))
+	for y := sim.RoadY + 12.0; y < sim.RoadY+140; y += 26 {
+		rect(dst, gx-70, y, 140, 14, rgb(0xf2f2e6))
 	}
-	// le tapis devant la porte et l'abri des caddies
-	roundRect(dst, gx-80, 1530, 160, 60, 8, rgba(0xf49ac1, 0.45))
-	drawCartShelter(dst, p)
+	rect(dst, gx-90, sim.RoadY+150, 180, 60, rgb(0xb0b0a8))
+	// --- le parking : route d'accès (à gauche), allées vers la droite, route de sortie (à droite)
+	ax, ex, px := sim.PalaisAccessX, sim.PalaisExitX, sim.PalaisParkX
+	a0 := sim.PalaisAisles[0]
+	rect(dst, ax-70, a0-42, 140, sim.RoadY-a0+42, rgb(0x5f6368))
+	rect(dst, ex-80, a0-42, 160, sim.RoadY-a0+42, rgb(0x5f6368))
+	arrow := func(x, y, dir float64) {
+		polygon(dst, []V{{X: x, Y: y + 26*dir}, {X: x - 16, Y: y + 4*dir}, {X: x + 16, Y: y + 4*dir}}, rgba(0xf2f2e6, 0.85))
+		rect(dst, x-5, y-22+math.Max(0, dir)*18, 10, 28, rgba(0xf2f2e6, 0.85))
+	}
+	for y := a0 + 160; y < sim.RoadY-60; y += 360 {
+		arrow(ax, y, -1)
+		arrow(ex, y, 1)
+	}
+	roundRect(dst, ax-62, sim.RoadY-50, 124, 30, 8, rgb(0x2fa86b))
+	say(dst, "ENTRÉE", ax, sim.RoadY-35, 16, true, 0, rgb(0xffffff))
+	roundRect(dst, ex-62, sim.RoadY-50, 124, 30, 8, rgb(0xd9534f))
+	say(dst, "SORTIE", ex, sim.RoadY-35, 16, true, 0, rgb(0xffffff))
+	pw := float64(len(p.Parks)/(2*len(sim.PalaisAisles)))*85 + 40
+	last := sim.PalaisAisles[len(sim.PalaisAisles)-1]
+	roundRect(dst, px-12, a0-172, pw+24, last-a0+344, 18, rgb(0x9a9a92))
+	roundRect(dst, px, a0-160, pw, last-a0+320, 12, rgb(0x5f6368))
+	n := p.ParksBought()
+	used := 0
+	for i, s := range p.Parks {
+		if s.Used() {
+			used++
+		}
+		top := s.Pos.Y - 50
+		if s.Pos.Y < s.Aisle {
+			top = s.Pos.Y - 55
+		}
+		if i < n {
+			line(dst, s.Pos.X-42, top, s.Pos.X-42, top+105, 3, rgba(0xffffff, 0.8))
+			line(dst, s.Pos.X+42, top, s.Pos.X+42, top+105, 3, rgba(0xffffff, 0.8))
+		} else {
+			rect(dst, s.Pos.X-40, top, 80, 105, rgba(0x3b3f45, 0.55)) // pas encore achetée
+		}
+	}
+	for _, a := range sim.PalaisAisles {
+		for x := px + 30; x < px+pw-30; x += 120 {
+			rect(dst, x, a-3, 50, 6, rgba(0xffe066, 0.5))
+		}
+		rect(dst, ax+60, a-42, px-ax-50, 84, rgb(0x5f6368))
+		rect(dst, px+pw-20, a-42, ex-80-(px+pw)+40, 84, rgb(0x5f6368))
+		for x := px + 150; x < px+pw-60; x += 420 {
+			polygon(dst, []V{{X: x + 26, Y: a}, {X: x + 4, Y: a - 15}, {X: x + 4, Y: a + 15}}, rgba(0xf2f2e6, 0.8))
+			rect(dst, x-22, a-5, 28, 10, rgba(0xf2f2e6, 0.8))
+		}
+	}
+	say(dst, "P  "+itoa(used)+" / "+itoa(n), px+pw/2, a0-195, 22, true, 0, rgb(0x2b4a66))
 	g.backTruck(dst, p)
+}
+
+// drawPalaisCarts : les caddies rangés dans leur colonne, emboîtés par rangées de 12.
+func drawPalaisCarts(dst *ebiten.Image, p *sim.Place) {
+	s, ok := p.CartSpot()
+	if !ok {
+		return
+	}
+	x0 := sim.PalaisCartX + 24
+	n := p.CartsFree()
+	for i := n - 1; i >= 0; i-- {
+		row, col := i/12, i%12
+		x := x0 + 24 + float64(col)*19
+		y := 1080 + float64(row)*27
+		polygon(dst, []V{{X: x - 14, Y: y - 14}, {X: x + 14, Y: y - 14}, {X: x + 11, Y: y + 2}, {X: x - 10, Y: y + 2}}, rgb(0xb8c2cc))
+		roundStroke(dst, x-14, y-14, 28, 16, 2, 1.5, rgb(0x6c7a89))
+		line(dst, x-14, y-14, x-19, y-17, 2.5, rgb(0xf49ac1))
+		circle(dst, x-8, y+7, 2.5, rgb(0x2b2b2b))
+		circle(dst, x+9, y+7, 2.5, rgb(0x2b2b2b))
+	}
+	say(dst, "Caddies pris : "+itoa(p.CartsTotal()-n)+" / "+itoa(p.CartsTotal()), sim.PalaisCartX+150, s.Y+30, 18, true, 0, rgb(0x9a3a6a))
 }
 
 // la couleur de chaque douceur (le fruit, le sucre, le chocolat…)

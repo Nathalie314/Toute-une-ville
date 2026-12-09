@@ -39,7 +39,7 @@ func (g *game) drawYard(dst *ebiten.Image, p *sim.Place) {
 			hasStaff = hasStaff || (sp.Zone.X >= x0 && sp.Zone.X < x1)
 		}
 	}
-	if hasStaff && p.ID != "salon" { // (au salon, les cases des coiffeurs sont dans chaque zone)
+	if hasStaff && p.ID != "salon" && sim.YardRowY() > y0 && sim.YardRowY() < y1 { // (au salon, les cases des coiffeurs sont dans chaque zone)
 		title := "OUVRIERS"
 		if sim.TeamZones(p.ID) != nil {
 			title = "EMPLOYÉS PAR ESPACE"

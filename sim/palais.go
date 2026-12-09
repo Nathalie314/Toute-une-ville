@@ -2,15 +2,14 @@ package sim
 
 import (
 	"math"
-	"sort"
 )
 
 // Le Palais des Douceurs (19e lieu, après le centre aquatique ; 12/2026, demande) : un très
 // grand magasin, aussi long que le supermarché, qui fabrique ce qu'il vend. Quatre espaces côte
-// à côte (confitures et marmelades, bonbons, chocolats, pâtes de fruits), chacun avec sa réserve
-// (en haut), trois rangées de machines et ses vitrines (en bas) ; au milieu, le hall d'entrée :
-// les caisses, et devant la porte, l'abri des caddies. Les clients arrivent en voiture (le
-// parking s'agrandit), prennent un caddie et font leurs courses dans un ou deux espaces.
+// à côte (confitures et marmelades, bonbons, chocolats, pâtes de fruits). Comme au supermarché
+// (9/12, demande) : de haut en bas, les entrepôts, les machines (interdits aux clients), les
+// vitrines, puis une rangée de caisses près de l'entrée ; à droite, la colonne des caddies et
+// le parking (qui s'agrandit). Les clients font leurs courses dans un ou deux espaces.
 //
 // Rien ne part vers les lieux d'avant (« ses produits iront ailleurs, mais dans les lieux
 // suivants ») : pas de quai. La difficulté : presque tout demande du sucre, du citron ou du
@@ -18,18 +17,24 @@ import (
 // chaudron à part avec des pommes, et que les employés portent aux autres chaudrons.
 
 const (
-	palaisPrice = 2e6 // (remplacé par la courbe des prix : PlacePrice)
-	PalaisLift  = 350.0
-	palaisRow0  = 100.0 // haut de la 1re rangée de machines
-	palaisRowG  = 350.0
-	palaisPalY  = -180.0 // palettes de la réserve
-	palaisShY   = workshopShY
-	palaisHallW = 1700.0 // le hall d'entrée, entre les bonbons et les chocolats
-	palaisRegs  = 4
-	palaisGap   = 210.0 // allée entre deux machines
-	// palaisYardOff : la zone du joueur commence à gauche du parking agrandi au maximum
-	palaisYardOff = 4000.0
+	palaisPrice    = 2e6 // (remplacé par la courbe des prix : PlacePrice)
+	PalaisLift     = 450.0
+	palaisRow0     = 10.0 // haut de la 1re rangée de machines
+	palaisRowG     = 330.0
+	palaisPalY     = -280.0 // palettes de l'entrepôt
+	PalaisWallY    = 990.0  // la cloison entre les machines et le magasin (passages pour les confiseurs)
+	palaisShY      = 1120.0 // les vitrines
+	PalaisRegY     = 1420.0 // les caisses
+	PalaisFloorY1  = 1680.0 // bas du magasin
+	PalaisBX0      = 40.0   // mur gauche
+	palaisRegs     = 8
+	palaisRegStep  = 380.0
+	palaisGap      = 210.0 // allée entre deux machines
+	palaisParkCols = 16    // colonnes du parking (4 allées, une rangée de places de chaque côté)
 )
+
+// PalaisAisles : les allées du parking (y), de haut en bas.
+var PalaisAisles = []float64{180, 540, 900, 1260}
 
 // palaisZone : un espace du palais et ses recettes (dans l'ordre d'achat).
 type palaisZone struct {
@@ -142,9 +147,9 @@ var PalaisSold []Item
 // palaisZones : les espaces (pour les équipes ; leur étendue est calculée au lancement).
 var palaisZones []*ShopZone
 
-// PalaisHall : le hall d'entrée (x de début et de fin), PalaisW : largeur du lieu.
-var PalaisHall [2]float64
-var PalaisW float64
+// PalaisBX1 : mur droit du magasin ; PalaisCartX : la colonne des caddies ; PalaisAccessX,
+// PalaisExitX : les routes d'entrée et de sortie du parking ; PalaisParkX : ses places.
+var PalaisBX1, PalaisCartX, PalaisAccessX, PalaisParkX, PalaisExitX, PalaisW float64
 
 // palaisMX : x de chaque machine ; palaisCell : rangée de chaque machine.
 var palaisMX = map[string]float64{}
@@ -154,13 +159,9 @@ func init() {
 	for it, info := range palaisItems {
 		Items[it] = info
 	}
-	// les quatre espaces de gauche à droite, le hall au milieu
-	x := 120.0
-	for i, z := range palaisZoneSpecs {
-		if i == 2 {
-			PalaisHall = [2]float64{x, x + palaisHallW}
-			x += palaisHallW
-		}
+	// les quatre espaces de gauche à droite, côte à côte
+	x := PalaisBX0 + 80
+	for _, z := range palaisZoneSpecs {
 		x0 := x
 		inner := 0.0
 		mx := x0 + 110
@@ -182,7 +183,7 @@ func init() {
 		for k := range costs {
 			costs[k] = math.Round(9000*math.Pow(1.42, float64(k))/100) * 100
 		}
-		palaisZones = append(palaisZones, &ShopZone{ID: z.id, Name: z.name, X0: x0, X1: x1, RestY: 1105, Costs: costs})
+		palaisZones = append(palaisZones, &ShopZone{ID: z.id, Name: z.name, X0: x0, X1: x1, RestY: PalaisWallY - 25, Costs: costs})
 		x = x1
 		for _, r := range z.recipes {
 			if r.out != Pectine {
@@ -190,7 +191,12 @@ func init() {
 			}
 		}
 	}
-	PalaisW = x + 130
+	PalaisBX1 = x + 60
+	PalaisCartX = PalaisBX1 + 40
+	PalaisAccessX = PalaisCartX + 410
+	PalaisParkX = PalaisCartX + 510
+	PalaisExitX = PalaisParkX + palaisParkCols*superSpotW + 140
+	PalaisW = PalaisExitX + 500
 }
 
 // palaisInputs : les ingrédients d'un espace (une palette chacun), dans l'ordre des recettes.
@@ -208,8 +214,8 @@ func palaisInputs(z *palaisZone) []Item {
 	return out
 }
 
-// PalaisGateX : la porte, au milieu du hall.
-func PalaisGateX() float64 { return (PalaisHall[0] + PalaisHall[1]) / 2 }
+// PalaisGateX : l'entrée (le sas, sous les caddies).
+func PalaisGateX() float64 { return PalaisCartX + 150 }
 
 // PalaisCarts : caddies au niveau l (10 au départ, +5 par achat).
 func PalaisCarts(l int) int { return palaisCart0 + palaisCartUp*l }
@@ -235,23 +241,24 @@ func newPalais(g *Game) *Place {
 	p := newWorkshop(g, sp)
 	p.W = W
 	gx := PalaisGateX()
-	p.Gate = V{gx, roadY + 40}
-	p.Inside = V{gx, 1420}
-	p.SpawnL = V{gx - 2600, roadY + 40}
-	p.SpawnR = V{gx + 2600, roadY + 40}
-	p.RestSpot = V{gx, 900}
+	// comme au supermarché : on gare sa voiture, on prend un caddie en bas de leur colonne,
+	// on passe le sas et on entre dans le magasin par la droite
+	p.Gate = V{gx, 1590}
+	p.Inside = V{PalaisBX1 - 60, 1600}
+	p.cartSpot = V{gx, 1400}
+	p.SpawnL = V{-300, roadY + 60}
+	p.SpawnR = V{W + 300, roadY + 60}
+	p.RestSpot = V{PalaisBX1 - 300, 1300}
 	p.SpawnBase = 4
 	p.MaxCust = 60
 	p.LeaveOff = V{0, 80}
 	p.RepGain = 0.004
-	// le parking, autour de la porte (il s'agrandit avec les achats : les places les plus proches d'abord)
+	p.OnlyStocked = true // (comme au supermarché : on ne vient que pour ce qui est en vitrine, réservé à l'avance)
+	// les clients ne vont jamais dans les entrepôts ni dans les ateliers
+	p.NoCust = []Rect{{PalaisBX0, -PalaisLift, PalaisBX1 - PalaisBX0, PalaisWallY + 20 + PalaisLift}}
 	p.Parks = nil
-	p.parkHalf = 2500
-	p.setupParking()
-	sort.SliceStable(p.Parks, func(a, b int) bool {
-		return math.Abs(p.Parks[a].Pos.X-gx) < math.Abs(p.Parks[b].Pos.X-gx)
-	})
-	p.cartSpot = V{gx - 300, 1655}
+	p.parkHalf = 100 // (le passage piéton, face aux caddies : ParkX)
+	p.setupPalaisParking()
 
 	// on enlève ce que l'atelier générique a posé : palettes, caisse, poubelle, et la vitrine de la pectine
 	keep := p.Stations[:0]
@@ -265,7 +272,7 @@ func newPalais(g *Game) *Place {
 	sy := palaisShY
 	for zi, z := range palaisZoneSpecs {
 		zone := palaisZones[zi]
-		// palettes, en haut de l'espace
+		// palettes, dans l'entrepôt (en haut)
 		ins := palaisInputs(z)
 		step := math.Min(220, (zone.X1-zone.X0-120)/float64(len(ins)))
 		px := (zone.X0+zone.X1)/2 - step*float64(len(ins))/2 + (step-160)/2
@@ -314,18 +321,18 @@ func newPalais(g *Game) *Place {
 			sh.Spot = V{sx + 75, sy + shelfH + 38}
 		}
 	}
-	// les caisses, dans le hall : deux de chaque côté de l'allée qui part de la porte
+	// les caisses : une rangée en bas, serrées près de l'entrée (comme au supermarché)
 	for i := 0; i < palaisRegs; i++ {
-		x := []float64{gx - 760, gx - 420, gx + 200, gx + 540}[i]
+		x := PalaisBX1 - 460 - float64(i)*palaisRegStep
 		id, key, unl := "caisse", "caissiere", ""
 		if i > 0 {
 			id, key, unl = "caisse"+itoa(i+1), "caissiere"+itoa(i+1), "caisse"+itoa(i+1)
 		}
-		r := &Station{ID: id, Name: "Caisse " + itoa(i+1), Kind: Register, HireKey: key, Unlock: unl, QueueDown: 3}
-		r.Body = Rect{x, sy, 220, shelfH}
-		r.Spot = V{x + 110, sy - 40}
-		r.Zone = Rect{x + 25, sy - 100, 170, 96}
-		r.QueueHead = V{x + 110, sy + shelfH + 40}
+		r := &Station{ID: id, Name: "Caisse " + itoa(i+1), Kind: Register, HireKey: key, Unlock: unl, QueueDown: 2, QueueLane: true}
+		r.Body = Rect{x, PalaisRegY, 220, shelfH}
+		r.Spot = V{x + 110, PalaisRegY - 40}
+		r.Zone = Rect{x + 25, PalaisRegY - 100, 170, 96}
+		r.QueueHead = V{x + 110, PalaisRegY + 106}
 		r.Built = unl == ""
 		p.Stations = append(p.Stations, r)
 		if unl != "" {
@@ -334,10 +341,10 @@ func newPalais(g *Game) *Place {
 				Zone: Rect{c.X - 90, c.Y - 60, 180, 120}})
 		}
 	}
-	// le compost, en haut du hall
+	// la poubelle, au bout de l'entrepôt
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
-	trash.Body = Rect{PalaisHall[1] - 220, 130, 70, 70}
-	trash.Zone = Rect{PalaisHall[1] - 240, 90, 110, 150}
+	trash.Body = Rect{PalaisBX1 - 140, palaisPalY + 10, 70, 70}
+	trash.Zone = Rect{PalaisBX1 - 160, palaisPalY + 90, 110, 110}
 	trash.Built = true
 	p.Stations = append(p.Stations, trash)
 
@@ -366,7 +373,7 @@ func newPalais(g *Game) *Place {
 			Desc: func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking." }},
 	)
 	p.ups = append(p.ups, p.teamUpgrades("Confiseur", "Il ne travaille que dans son espace : palettes, machines et vitrines.")...)
-	// cases au sol : dans le hall, au-dessus des caisses
+	// cases au sol : les caissières, à droite de leur caisse ; caddies et parking près d'eux
 	spots := p.Spots[:0]
 	for _, s := range p.Spots {
 		if s.ID == "ouvriers" || s.ID == "caissiere" || s.Shelf != nil {
@@ -379,36 +386,111 @@ func newPalais(g *Game) *Place {
 		p.Spots = append(p.Spots, &Spot{ID: id, Label: label, Zone: z, Needs: needs, Done: done})
 	}
 	for i := 0; i < palaisRegs; i++ {
-		r := p.Station([]string{"caisse", "caisse2", "caisse3", "caisse4"}[i])
+		r := p.Station("caisse")
+		if i > 0 {
+			r = p.Station("caisse" + itoa(i+1))
+		}
 		id, needs := "caissiere", ""
 		if i > 0 {
 			id, needs = "caissiere"+itoa(i+1), "caisse"+itoa(i+1)
 		}
-		spot(id, "Caissière", Rect{r.Body.X + 45, 960, 130, 124}, needs, func(int) string { return "Caissière embauchée !" })
+		spot(id, "Caissière", Rect{r.Body.X + 232, PalaisRegY - 104, 130, 120}, needs, func(int) string { return "Caissière embauchée !" })
 	}
 	p.Top = -PalaisLift
 	p.Lift = PalaisLift
-	yard := p.Stations[:0] // (la zone du joueur, refaite sous le hall : sans le vestiaire et le kiosque de l'atelier)
+	yard := p.Stations[:0] // (la zone du joueur, refaite sous la route : sans le vestiaire et le kiosque de l'atelier)
 	for _, s := range p.Stations {
 		if !s.yard {
 			yard = append(yard, s)
 		}
 	}
 	p.Stations = yard
-	// la zone du joueur sous la route, à gauche du parking (comme au supermarché) : les confiseurs
-	// de chaque espace, les caddies, le parking, les vitrines et l'entrepôt
+	// la zone du joueur sous la route, face aux caddies (comme au supermarché) : les confiseurs
+	// de chaque espace, les vitrines et l'entrepôt ; caddies et parking dans la colonne des caddies
 	p.H = roadY + 660
-	yx := gx - palaisYardOff
-	p.setupYardH(yx, roadY+210)
+	p.setupYardH(gx-760, roadY+210)
 	p.teamSpots("Confiseur")
 	for i, z := range palaisZones {
 		if s := p.spot(teamKey(z.ID)); s != nil {
 			s.Zone = Rect{p.Yard.X + 20 + float64(i)*135, p.Yard.Y + 30, 130, 124}
 		}
 	}
-	spot("caddies", "Caddies +5", Rect{p.Yard.X + 600, p.Yard.Y + 30, 140, 124}, "", func(l int) string { return itoa(PalaisCarts(l)) + " caddies !" })
-	spot("parking", "Parking +6", Rect{p.Yard.X + 750, p.Yard.Y + 30, 140, 124}, "", func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking !" })
+	spot("caddies", "Caddies +5", Rect{PalaisCartX + 80, 430, 140, 124}, "", func(l int) string { return itoa(PalaisCarts(l)) + " caddies !" })
+	spot("parking", "Parking +6", Rect{PalaisAccessX - 70 + 140 + 10, -200, 140, 124}, "", func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking !" })
 	return p
+}
+
+// setupPalaisParking : le parking à droite (comme celui du supermarché) : quatre allées, une
+// rangée de places de chaque côté ; les places les plus proches des caddies d'abord (le bas
+// de chaque colonne en premier).
+func (p *Place) setupPalaisParking() {
+	for c := 0; c < palaisParkCols; c++ {
+		x := PalaisParkX + 60 + float64(c)*superSpotW
+		for i := len(PalaisAisles) - 1; i >= 0; i-- {
+			a := PalaisAisles[i]
+			p.Parks = append(p.Parks, &PSpot{Pos: V{x, a + 105}, Aisle: a}, &PSpot{Pos: V{x, a - 105}, Aisle: a})
+		}
+	}
+}
+
+// palaisArrive : la voiture arrive par la route du bas, monte la route d'accès (à gauche du
+// parking) et roule vers la droite dans son allée.
+func (p *Place) palaisArrive(c *Customer) bool {
+	var free []*PSpot
+	for _, s := range p.Parks[:p.ParksBought()] {
+		if !s.used {
+			free = append(free, s)
+		}
+	}
+	if len(free) == 0 {
+		return false
+	}
+	s := free[0] // (la plus proche de l'entrée)
+	if len(free) > 1 && p.rand() < 0.4 {
+		s = free[p.rng.Intn(min(len(free), 8))]
+	}
+	s.used = true
+	v := &Vehicle{Kind: VCar, Look: c.Look, Rider: true, spot: s, cust: c, speed: 300}
+	ax := PalaisAccessX
+	if p.rng.Intn(2) == 0 {
+		v.Pos = V{-250, laneE}
+		v.path = []V{{ax, laneE}}
+	} else {
+		v.Pos = V{p.W + 250, laneW}
+		v.path = []V{{ax, laneW}}
+	}
+	v.path = append(v.path, V{ax, s.Aisle}, V{s.Pos.X, s.Aisle}, s.Pos)
+	v.Dir = v.path[0].Sub(v.Pos).Norm()
+	p.Vehicles = append(p.Vehicles, v)
+	c.veh = v
+	c.Pos = s.Pos
+	return true
+}
+
+// palaisWalkFromCar : de la voiture, le long de l'allée, jusqu'aux caddies (le reste est dans c.path).
+func (p *Place) palaisWalkFromCar(s *PSpot) []V {
+	return []V{{s.Pos.X, s.Aisle - 40}, {PalaisAccessX - 60, s.Aisle - 40}}
+}
+
+// palaisLeavePath : après la caisse, il ressort par le sas, rend son caddie et retourne à sa voiture.
+func (p *Place) palaisLeavePath(c *Customer) []V {
+	path := []V{c.Pos.Add(V{0, 60}), p.Inside, V{PalaisBX1 + 10, p.Gate.Y}, p.Gate, p.cartSpot}
+	if c.veh == nil || c.veh.spot == nil {
+		return append(path, V{PalaisAccessX, roadY - 60})
+	}
+	s := c.veh.spot
+	return append(path, V{PalaisAccessX - 60, s.Aisle - 40}, V{s.Pos.X, s.Aisle - 40}, s.Pos)
+}
+
+// palaisDepart : la voiture recule dans l'allée, roule vers la droite jusqu'à la route de
+// sortie, qui descend jusqu'à la route du bas ; elle repart vers la droite.
+func (p *Place) palaisDepart(v *Vehicle) {
+	v.State, v.Rider = 2, true
+	s := v.spot
+	ex := PalaisExitX
+	v.path = []V{{s.Pos.X, s.Aisle}, {ex, s.Aisle}, {ex, laneE}, {p.W + 300, laneE}}
+	v.backing = true
+	v.cust = nil
 }
 
 // palaisPallet : la palette la moins remplie de ce produit (chaque espace a les siennes).

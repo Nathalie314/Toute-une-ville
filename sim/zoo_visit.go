@@ -31,7 +31,7 @@ const (
 	ZooRegMax    = 10
 	ZooPlazaY    = 760.0                           // haut de la place de l'entrée
 	zooBusX0     = ZooAvX - 5300                   // (à gauche du parking)
-	ZooTablesMax = 10                              // par zone
+	ZooTablesMax = 12                              // par zone (9/12 : 12, il y avait la place)
 	zooSeats     = 4                               // places par table
 	zooStandMax  = 20                              // articles sur un stand
 	ZooCourtTop  = ZooPathT + ZooPathW + ZooMargin // haut des zones de restauration
@@ -248,7 +248,7 @@ func (p *Place) newZooVisits() {
 			}})
 		x0 := ZooCourtX(side)
 		spot(id, "Table +1", Rect{x0 + 60, -1700, 130, 124}, first, func(l int) string {
-			return tr.F("{n} tables de pique-nique !", "n", itoa(l+1))
+			return tr.F("{n} tables de pique-nique !", "n", itoa(l))
 		})
 	}
 }

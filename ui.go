@@ -2563,24 +2563,57 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 					}
 				}
 			}
-			say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), kx+38+15*fs+8, ky+20*sc, 15*fs, true, -1, grpCol)
-			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ky+20*sc, 15*fs, true, 1, rgb(0x8a6a3a))
-			sayFit(dst, k.Name, kx+26, ky+46*sc, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
-			if pend > 0 {
-				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x2fa86b))
+			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
+			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)
+			compact := sc < 0.85
+			nameY, valY, valW, ptY := ky+46*sc, ky+76*sc, cw-200, ky+20*sc
+			bx0, bw, by0, bh := kx+cw-15-2*84, 76.0, ky+62*sc, 34*sc
+			if compact {
+				nameY, valY, valW, ptY = ky+41, ky+59, cw-110, ky+59
+				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
+			}
+			gx0 := kx + 38 + 15*fs + 8
+			if compact {
+				sayFit(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+18, 15*fs, true, -1, bx0-gx0-8, grpCol)
 			} else {
-				sayFit(dst, k.Val(have), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x5a3a1a))
+				say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+20*sc, 15*fs, true, -1, grpCol)
+			}
+			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ptY, 15*fs, true, 1, rgb(0x8a6a3a))
+			sayFit(dst, k.Name, kx+26, nameY, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
+			if pend > 0 {
+				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, valY, 19*fs, true, -1, valW, rgb(0x2fa86b))
+			} else {
+				sayFit(dst, k.Val(have), kx+26, valY, 19*fs, true, -1, valW, rgb(0x5a3a1a))
 			}
 			desc := k.Desc
 			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
 				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
 			}
-			sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
+			// (9/12 : une phrase trop longue passe sur deux lignes au lieu de rétrécir jusqu'à
+			// devenir illisible ; elle ne rapetisse un peu que s'il le faut pour tenir sur deux)
+			dsz := 14 * fs
+			lines := wrap(desc, dsz, cw-50, false)
+			for len(lines) > 2 && dsz > 11 {
+				dsz -= 0.5
+				lines = wrap(desc, dsz, cw-50, false)
+			}
+			if len(lines) <= 1 && !compact {
+				sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
+			} else if len(lines) <= 1 {
+				sayFit(dst, desc, kx+26, ky+ch-12, dsz, false, -1, cw-50, rgb(0x7a6a5a))
+			} else {
+				if len(lines) > 2 {
+					lines = []string{lines[0], strings.Join(lines[1:], " ")}
+				}
+				for j, l := range lines {
+					sayFit(dst, l, kx+26, ky+ch-7-dsz*1.15*float64(1-j), dsz, false, -1, cw-50, rgb(0x7a6a5a))
+				}
+			}
 			if k.Max > 0 && have+pend >= k.Max {
 				// le maximum est atteint : la case est grisée, « MAX »
 				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(0x8a8a8a, 0.35))
-				roundRect(dst, kx+cw-15-2*84, ky+62*sc, 160, 34*sc, 10, rgb(0x9a9a9a))
-				say(dst, "MAX", kx+cw-15-2*84+80, ky+62*sc+17*sc, 20*fs, true, 0, rgb(0xffffff))
+				roundRect(dst, bx0, by0, 2*bw+8, bh, 10, rgb(0x9a9a9a))
+				say(dst, "MAX", bx0+bw+4, by0+bh/2, 20*fs, true, 0, rgb(0xffffff))
 				continue
 			}
 			for j, n := range []int{1, 10} {
@@ -2589,7 +2622,7 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				if k.Max > 0 {
 					add = min(add, k.Max-have-pend)
 				}
-				g.btn(dst, "+"+itoa(n), kx+cw-15-float64(2-j)*84, ky+62*sc, 76, 34*sc, 0x2fa86b, add > 0, func() {
+				g.btn(dst, "+"+itoa(n), bx0+float64(j)*(bw+8), by0, bw, bh, 0x2fa86b, add > 0, func() {
 					g.pending[key] += add
 				})
 			}

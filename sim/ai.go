@@ -594,8 +594,7 @@ func (p *Place) spawnCustomer() {
 		// on prend un caddie devant la porte
 		p.cartsOut++
 		c.cartRes = true
-		door := V{p.Gate.X + (p.rand()-0.5)*60, 1570}
-		c.path = []V{p.Gate.Add(V{(p.rand() - 0.5) * 60, 0}), p.cartSpot, door, p.Inside.Add(V{(p.rand() - 0.5) * 80, 0})}
+		c.path = []V{p.cartSpot, p.Gate, V{PalaisBX1 + 10, p.Gate.Y}, p.Inside}
 	}
 	p.cartIn(c)
 	p.arriveBy(c)
@@ -849,12 +848,8 @@ func (p *Place) leavePath(c *Customer) []V {
 	if p.ID == "super" {
 		return p.superLeavePath(c)
 	}
-	if p.ID == "palais" { // (on rend son caddie devant la porte)
-		end := p.SpawnL
-		if p.rng.Intn(2) == 0 {
-			end = p.SpawnR
-		}
-		return []V{c.Pos.Add(p.LeaveOff), p.Inside.Add(V{(p.rand() - 0.5) * 80, 60}), V{p.Gate.X, 1570}, p.cartSpot, p.Gate, end}
+	if p.ID == "palais" {
+		return p.palaisLeavePath(c)
 	}
 	end := p.SpawnL
 	if p.rng.Intn(2) == 0 {

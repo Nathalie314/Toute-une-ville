@@ -141,11 +141,11 @@ func placeHelp(id string) []string {
 		}
 	case "palais":
 		return []string{
-			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits. Chaque espace a sa réserve (en haut), trois rangées de machines et ses vitrines (en bas).",
+			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits. Comme au supermarché : en haut les entrepôts, puis les machines (interdits aux clients), puis les vitrines, et en bas, une rangée de caisses près de l'entrée.",
 			"Presque tout demande du sucre en poudre, du citron ou du chocolat (ferme exotique), avec des fruits de ma ferme et de la ferme exotique, du beurre et de la crème (crèmerie), du sel (port), des noisettes, des noix et de l'huile de tournesol (huilerie), des alcools (domaine). Les camions de ces lieux livrent les palettes des espaces qui en ont besoin.",
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
-			"Les clients arrivent en voiture, prennent un caddie devant la porte, font leurs courses dans un ou deux espaces, passent à une des quatre caisses du hall et rendent leur caddie. Sans caddie libre ou sans place sur le parking, personne ne vient : achète-en dans ta zone, sous la route.",
+			"Les clients se garent sur le parking (à droite), prennent un caddie dans sa colonne, font leurs courses dans un ou deux espaces, passent à une des huit caisses et rendent leur caddie. Sans caddie libre ou sans place sur le parking, personne ne vient : achète-en (cases dans la colonne des caddies et au-dessus du parking).",
 		}
 	case "aqua":
 		return []string{
