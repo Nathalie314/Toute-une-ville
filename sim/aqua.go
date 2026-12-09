@@ -1302,6 +1302,18 @@ func (p *Place) aqInZone(b *Bather, dt float64) {
 		ph := b.T / zn.K.Act
 		to = p.aqSlotPos(zn.I, b.Lane, idx, ph, b)
 		b.Phase = ph
+		// (9/12, signalé : les clients du massage lévitaient, allongés, de l'entrée jusqu'à la
+		// table) : on marche jusqu'à sa place, on ne s'allonge, s'assoit ou se baigne qu'une fois arrivé
+		switch b.Pose {
+		case PoseLie, PoseSit: // (une place fixe : il marche jusqu'à y être tout à fait)
+			if b.Pos.Dist(to) > 2 {
+				b.Pose = PoseWalk
+			}
+		case PoseBath, PosePlay: // (dans l'eau, sa place bouge : il n'y entre qu'en marchant)
+			if b.T == 0 && b.Pos.Dist(to) > 30 {
+				b.Pose = PoseWalk
+			}
+		}
 	}
 	fast := b.Pose == PoseSlide || b.Pose == PoseJump || b.Pose == PoseSwim || b.Pose == PoseDive
 	speed := p.aqWalkSpeed(b)

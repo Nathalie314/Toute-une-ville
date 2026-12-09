@@ -2513,3 +2513,11 @@ Décisions (questions posées avant de coder) :
 - Aide, README (FR/EN), anglais. Test : TestPalaisEtape3.
 - Au passage : la ligne anglaise « 5 points = 1 % de fabrications gratuites… » contenait un « = » non
   échappé : les cartes « rentabilité » restaient en français en anglais. Corrigé (`\=`).
+
+## 9/12 — Centre aquatique : plus de clients qui lévitent
+
+Signalé : les clients du massage « lévitent dans les airs entre l'entrée et la table de massage ». Leur pose
+(allongé) était donnée dès qu'ils étaient appelés à leur place : ils traversaient la salle allongés. Même
+chose, assis, pour le sauna et le hammam, et pour les transats. Maintenant ils marchent jusqu'à leur place
+exacte et ne s'allongent ou ne s'assoient qu'une fois arrivés ; dans l'eau (jacuzzi, bassins), ils entrent en
+marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client allongé ou assis se déplace.
