@@ -114,7 +114,7 @@ func (s *shotScript) update(g *game) error {
 	case 11:
 		g.closePanel()
 		g.sim.Money += g.sim.Place("super").Price
-		g.buying = g.sim.Place("super")
+		g.buying = g.sim.Place(envS("CAPBUY", "super"))
 		g.openPanel(panelBuy)
 		cap("12b_achat")
 	case 12:
@@ -218,4 +218,11 @@ func (s *shotScript) update(g *game) error {
 	}
 	s.step++
 	return nil
+}
+
+func envS(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
 }

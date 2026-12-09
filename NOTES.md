@@ -2521,3 +2521,16 @@ Signalé : les clients du massage « lévitent dans les airs entre l'entrée et 
 chose, assis, pour le sauna et le hammam, et pour les transats. Maintenant ils marchent jusqu'à leur place
 exacte et ne s'allongent ou ne s'assoient qu'une fois arrivés ; dans l'eau (jacuzzi, bassins), ils entrent en
 marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client allongé ou assis se déplace.
+
+## Fenêtre d'achat et décor du zoo
+
+- Acheter le Palais des Douceurs montrait le texte du supermarché : placeDesc (ui.go) n'avait pas de cas « palais ».
+  Ajout des textes du palais, du port, de la crêperie et du centre aquatique (même défaut). Un texte trop long
+  s'écrit maintenant plus petit, pour ne jamais toucher le prix (le zoo et la pizzeria débordaient).
+- Zoo, décor des enclos (d'après ses modèles) :
+  - savane : baobabs (tronc en bouteille) et acacias redessinés (tronc évasé, branches en éventail, couronne plate) ;
+  - rochers : six formes (pierre taillée, bloc troué, dalle fendue, allongé, plat, empilés), ocre au désert ;
+  - désert : arbres-dragons, arbres parasols, agaves, aiguilles de grès ;
+  - forêt amazonienne : 30 décors sur tout l'enclos (sauf devant l'allée), arbres ronds, grands palmiers,
+    palétuviers, arbres festonnés : une forêt humide et très verte ;
+  - les décors ne se chevauchent plus (nouveau tirage si trop près d'un autre).
