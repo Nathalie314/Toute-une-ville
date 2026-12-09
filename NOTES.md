@@ -2398,3 +2398,118 @@ toute naissance, et tous ayant la même durée de vie, ils sont morts ensemble. 
 - **Grand bassin** : les nageurs « bondissaient » de la porte jusqu'à leur voie (vitesse de nage 1 600).
   Ils marchent maintenant jusqu'au coin du bassin, longent le bord jusqu'à leur voie, puis nagent ; en
   partant, ils sortent par le bord le plus proche et contournent le bassin (aqGrandEdge).
+
+## 9/12 — Centre aquatique figé hors ligne
+
+Comme la pizzeria, le zoo ou la crêperie, le centre aquatique ne fait rien en ton absence : il se fige. Les
+baigneurs sont maintenant sauvegardés (aqua_fix.go, `Baigneurs`) : ceux qui nagent dans une voie, qui font la
+queue d'une zone, qui y vont ou qui sont aux casiers. Au retour, leur voiture est garée sur le parking et ils
+reprennent leur visite là où ils étaient. Vieilles sauvegardes : aucun baigneur, rien ne change. Test : TestAquaFige.
+
+## 9/12 — Le Palais des Douceurs, étape 1 (20e lieu, après le centre aquatique)
+
+Un lieu immense (grand comme le supermarché), couleurs pastel, en trois étapes. Étape 1 : la simulation.
+- **Quatre zones d'ateliers** derrière les vitrines, chacune avec sa palette par ingrédient, ses machines et ses
+  confiseurs (équipe par zone, teamUpgrades « Confiseur ») : *Confitures* (13 recettes, dont la confiture de lait),
+  *Bonbons* (11 : sucre d'orge, caramels, sucettes, pomme d'amour, barbe à papa, nougat, pralines…),
+  *Chocolats* (17 : tablettes, bouchées, Père Noël, œuf de Pâques, orangettes, truffes, mendiants, pâte à tartiner)
+  et *Pâtes de fruits* (12). La tablette framboise a été retirée comme demandé.
+- **Le chaudron de pectine** (pommes) produit sans arrêt ; les confiseurs portent la pectine aux chaudrons des
+  pâtes de fruits (fruit + sucre + pectine). Pas de pâte d'avocat.
+- Difficulté voulue : il faut du sucre, du citron et du chocolat (exotique), plus la ferme, la crèmerie, le port,
+  l'huilerie et le domaine : six fournisseurs ont un quai « palais ». Rien ne part au supermarché ni aux lieux d'avant.
+- **Clients** : parking qui s'agrandit (amélioration Parking +6), caddies (+5, 10 au départ : sans caddie libre,
+  personne n'arrive), achats dans une zone ou deux voisines, 4 caisses (les 3 dernières à acheter).
+- Cour du personnel sous la route, avec les améliorations. Prix : règle des paliers (coefficient 1,145e4 au test).
+- Commissariat : un 8e bureau surveille le palais.
+- À venir : étape 2 (dessins pastel des chaudrons, machines, tables, vitrines, décor) puis étape 3 (commandes,
+  voleurs, incendies, école, badges, README, équilibrage). Test : TestPalais.
+
+## 9/12 — Palais des Douceurs : le plan du supermarché, 8 caisses
+
+Retour sur l'étape 1 (« ça ne me convient pas ») : le palais suit maintenant le plan du supermarché.
+- De haut en bas : **les entrepôts** (les palettes de chaque espace), **les machines** (trois rangées),
+  une cloison vitrée avec des portes « Personnel », **les vitrines**, puis **une rangée de caisses** près de
+  l'entrée (plus de hall au milieu : les quatre espaces sont côte à côte). Entrepôts et machines sont
+  interdits aux clients (NoCust).
+- **À droite**, comme au supermarché : la colonne des caddies (on en prend un en bas, on passe le sas), puis
+  le parking : une route d'accès à gauche, quatre allées vers la droite, une route de sortie qui redescend
+  à la route du bas (setupPalaisParking, palaisArrive/Depart/LeavePath). 128 places, 10 au départ,
+  +6 par achat ; les places les plus proches des caddies d'abord.
+- **8 caisses** au lieu de 4 (« 4 caisses, ça va suffire ? ») : sur 30 minutes, tout acheté, 691 clients servis
+  avec 4 caisses, 809 avec 8, 862 avec 12 (là, ce sont les caddies et le parking qui limitent). Coefficient de
+  prix du palais : 6 739 (TestPaliers).
+- La zone du joueur reste sous la route, face aux caddies ; les cases Caddies et Parking sont dans la
+  colonne des caddies et au-dessus du parking.
+
+## 9/12 — Zoo : 12 tables par zone, une aire de restauration décorée, des cartes de points lisibles
+
+- **Tables de pique-nique** : 12 par zone (il y avait la place : trois colonnes, quatre rangées). Le message
+  d'achat annonçait une table de trop (« 11 » pour la 10e) : corrigé.
+- **Décor** des aires de restauration, juste pour faire joli (zoo_court_draw.go) : une grande fontaine et une
+  aire de jeux (balançoires, toboggan, bac à sable, cheval à ressort) dans les marges du bas, deux petites
+  fontaines en haut, des parterres de fleurs dans les marges et le long du passage, des poubelles entre les
+  tables, des réverbères au bord du passage.
+- **Points du primaire** : avec 20 cartes, les phrases du bas rétrécissaient jusqu'à être illisibles. Une
+  phrase trop longue passe sur deux lignes ; sur les cartes serrées, les boutons +1/+10 montent en haut à
+  droite. Phrases du zoo raccourcies (faim apaisée, marche, portions, voiturettes).
+- Palais : le titre « EMPLOYÉS PAR ESPACE » de la zone du joueur s'affichait au milieu des ateliers (zone
+  du joueur à l'horizontale) : il n'est peint que s'il tombe dans la zone.
+
+## 9/12 — Zoo : le vétérinaire (points d'université, par enclos)
+
+Pour que les animaux aient des petits plus vite : une carte « Vétérinaire » par enclos, dans l'onglet
+Université (« par enclos, je ne veux pas que ça soit trop facile »). Chaque point retire 1 % des repas qu'il
+faut à un adulte pour avoir envie d'un petit : 50 repas sans vétérinaire, 25 à 50 points, 5 à 90 points
+(-90 % au plus, ZooJoyNeed). La jauge de bonheur de la fiche d'un animal se remplit en conséquence. Test :
+TestZooAchats.
+
+## 9/12 — Zoo : les bébés naissent du sexe qui manque
+
+Demande : une femelle antilope en fin de vie, cinq mâles (trois achetés, deux nés au zoo), plus moyen d'avoir
+des petits. Le sexe d'un bébé n'est plus tiré au hasard : comme pour un achat, c'est celui qui manque à son
+espèce (bébés compris ; à égalité, l'inverse du dernier arrivé — zooNextMale, zooSexes). L'achat reste bloqué
+à 6 animaux (« si les sexes des bébés s'équilibrent, le problème disparaîtra de lui-même »). Test : TestZooSexes.
+
+## 9/12 — Palais des Douceurs, étape 2 : les dessins pastel
+
+Tout est dans palais_machines_draw.go (rien ne change dans la simulation).
+- **Machines** : un comptoir carrelé de la couleur de l'espace sous un auvent rayé festonné ; le nom de la
+  machine est peint sur l'auvent. À droite, sous une cloche de verre, ce qu'elle fabrique.
+  - *Confitures* : un grand chaudron de cuivre, la confiture qui bout (bulles, vapeur, flammes) et la cuillère
+    en bois qui tourne quand la machine travaille.
+  - *Bonbons* : une machine à boule de verre pleine de bonbons, avec sa manivelle ; la barbe à papa a sa cuve
+    où le nuage rose tourne ; caramels, nougat et pommes d'amour cuisent dans un chaudron.
+  - *Chocolats* : une table en marbre, le bol de chocolat qu'on tempère et une petite fontaine à chocolat.
+  - *Pâtes de fruits* : un chaudron et le cadre de bois où la pâte sèche, découpée en cubes sucrés ; le chaudron
+    à pectine a sa cagette de pommes.
+- **Vitrines** : des comptoirs vitrés sur un socle pastel (deux étages de douceurs, festons, prix).
+- **Caisses** : roses et blanches, avec un pot de sucettes.
+- **Décor** : des fanions sous la vitre des ateliers ; le long du mur du bas, à gauche des caisses, des sucettes
+  géantes en pot, des distributeurs de bonbons, des cupcakes géants et des arches en sucre d'orge.
+
+## 9/12 — Palais des Douceurs, étape 3 : commandes, incendies, points, badges
+
+Décisions (questions posées avant de coder) :
+- **Commandes** (caisse des commandes dans la colonne des caddies, au-dessus des caddies rangés) :
+  - des particuliers (2 ou 3 douceurs que le palais vend déjà, comme à la pâtisserie) ;
+  - **la fête de l'école** (`WhoFete`, même cadeau et même malus que la cantine) : une douceur par
+    personne selon sa classe — sucettes à la cerise (primaire), bonbons à la fraise (collège), pâtes de
+    fruits à la fraise (lycée), truffes (université), tablettes de chocolat noir (adultes) ;
+  - le commissariat : truffes (commissaire), pralines (capitaines), caramels mous (lieutenants), sucres
+    d'orge (voleurs en garde à vue) ; la caserne : mendiants (commandant), orangettes (prévention),
+    rochers coco (pompiers) ; la prison : sucres d'orge (détenus), nougat (personnel), truffes (directeur) ;
+  - le parc d'attractions, s'il a son stand de barbe à papa : 50 barbes à papa et 30 pommes d'amour
+    (sa commande de sucre à la ferme exotique reste).
+- **Incendies** : toutes les machines sont des zones chaudes (« toutes les machines », demande) : le
+  palais brûle souvent et peut tout perdre ; l'assurance incendie (lycée) apparaît. Les voleurs y
+  venaient déjà.
+- **Points du primaire par espace** : « Confitures / Bonbons / Chocolats / Pâtes de fruits : vitesse »
+  (+3 % par point) et « … : rentabilité » (fabrications gratuites, 450 points au plus) ; chaque machine
+  suit les points de son espace (speedOf0).
+- **Badges** : les badges du lieu (Douceurs royales, Tout le palais, Confiseurs au complet, Premier client,
+  « Palais plein » pour 1 000 clients, Palais étoilé) et trois badges propres : Nuage rose (1 000 barbes à
+  papa), Chocolatier (500 Pères Noël), Confiturier (les 13 confitures au moins une fois).
+- Aide, README (FR/EN), anglais. Test : TestPalaisEtape3.
+- Au passage : la ligne anglaise « 5 points = 1 % de fabrications gratuites… » contenait un « = » non
+  échappé : les cartes « rentabilité » restaient en français en anglais. Corrigé (`\=`).

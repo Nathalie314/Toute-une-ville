@@ -68,6 +68,7 @@ func (g *game) zooGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 					rect(dst, x-3, y-3, 6, 6, rgba(0xb8a682, 0.5))
 				}
 			}
+			zooCourtGround(dst, side)
 		}
 	}
 	// la place de l'entrée (les caisses), la grille, la route et le parking
@@ -293,6 +294,7 @@ func (g *game) zooVisitDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable,
 			}
 		}
 		_ = open
+		ds = g.zooCourtDecor(dst, c.Side, ds, in)
 	}
 	for _, v := range z.Visitors {
 		v := v

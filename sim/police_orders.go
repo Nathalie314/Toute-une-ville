@@ -102,6 +102,8 @@ func (g *Game) policeOrder(at string) *Order {
 		return g.crewOrder(whoPolice, at, [][2]int{{int(CafeMoulu), c + k + l}})
 	case "creperie": // deux crêpes par policier, une par voleur en garde à vue
 		return g.crewOrder(whoPolice, at, [][2]int{{int(CrepeNature), 2*(c+k+l) + g.InCustody()}})
+	case "palais": // truffes (commissaire), pralines (capitaines), caramels mous (lieutenants), sucres d'orge (garde à vue)
+		return g.crewOrder(whoPolice, at, [][2]int{{int(Truffes), c}, {int(Pralines), k}, {int(CaramelMou), l}, {int(SucreOrge), g.InCustody()}})
 	case "pizzeria": // une pizza par personne, selon son rang (les voleurs en garde à vue aussi)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), k}, {int(Pizza3Fromages), l}, {int(PizzaCremeSaumon), g.InCustody()}})
 	}
@@ -122,6 +124,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(Yaourt), in}, {int(Fromage), st}, {int(FromageBrebis), w}})
 	case "creperie": // deux crêpes par employé (le directeur compris), une par détenu
 		return g.crewOrder(whoPrison, at, [][2]int{{int(CrepeNature), 2*(st+w) + in}})
+	case "palais": // sucres d'orge (détenus), nougat (personnel), truffes (directeur)
+		return g.crewOrder(whoPrison, at, [][2]int{{int(SucreOrge), in}, {int(Nougat), st}, {int(Truffes), w}})
 	case "pizzeria": // une pizza par personne : détenus, personnel, directeur
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
 	case "boucherie":
@@ -198,6 +202,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Fraisier), c}, {int(TarteCitron), pv}, {int(Gateau), d}})
 	case "creperie": // deux crêpes par pompier, quel que soit son grade
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(CrepeNature), 2 * (c + pv + d)}})
+	case "palais": // mendiants (commandant), orangettes (prévention), rochers coco (pompiers)
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(Mendiants), c}, {int(Orangettes), pv}, {int(RocherCoco), d}})
 	case "pizzeria": // une pizza par pompier, selon son rang
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
 	}

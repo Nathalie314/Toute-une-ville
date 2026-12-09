@@ -97,6 +97,9 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPAQUA") != "" { // CAPAQUA=1 : un centre aquatique tout équipé
 			g.sim.AquaShowcase()
 		}
+		if os.Getenv("CAPPALAIS") != "" { // CAPPALAIS=1 : un Palais des Douceurs tout équipé
+			g.sim.PalaisShowcase()
+		}
 		if v := os.Getenv("CAPPOL"); v != "" { // CAPPOL=1 : un commissariat équipé (2 : et son menu, 3 : le tutoriel)
 			lv := g.sim.Levels
 			lv["commissariat.commissaire"], lv["commissariat.lieutenant_1"], lv["commissariat.lieutenant_2"], lv["commissariat.voiture_2"] = 1, 1, 1, 1
@@ -253,6 +256,9 @@ func newSaveShots(dir, file string) *saveShots {
 					g.goPlace(p)
 					g.openPanel(panelPoints)
 					g.ptsTab, g.ptsPlace = 0, p.ID
+					if v, err := strconv.Atoi(os.Getenv("CAPPOINTS")); err == nil && v > 1 { // CAPPOINTS=4 : l'onglet Université
+						g.ptsTab = v - 1
+					}
 					return p.ID + "_points"
 				}, func(g *game) string { g.closePanel(); return "" })
 			}

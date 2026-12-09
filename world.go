@@ -273,6 +273,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Cas != nil {
 		ds = g.caserneDrawables(dst, p, ds)
 	}
+	if p.ID == "palais" {
+		ds = g.palaisDrawables(dst, p, ds, tl, br)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -966,6 +969,10 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	case "accueil":
 		g.drawSchoolDesk(dst, b)
 	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12": // (les 12 caisses du supermarché)
+		if p.ID == "palais" {
+			drawPalaisRegister(dst, b)
+			break
+		}
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.55, 14, rgba(0x000000, 0.18))
 		roundRect(dst, b.X, b.Y, b.W, b.H, 10, rgb(0x8a5a33))
 		roundRect(dst, b.X, b.Y, b.W, 22, 8, rgb(0xb07d4a))
@@ -1029,12 +1036,18 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 			drawWorkshopMachine(dst, s, g.t)
 		}
 	}
-	if s.Kind == sim.Machine || s.Kind == sim.Animal {
+	if s.Kind == sim.Machine && p.ID == "palais" {
+		sign(dst, b.C().X, b.Y-12, s.Name) // (peint sur l'auvent)
+	} else if s.Kind == sim.Machine || s.Kind == sim.Animal {
 		sign(dst, b.C().X, b.Y+48, s.Name) // (plus de niveaux : seuls les points de l'école les accélèrent)
 	}
 }
 
 func (g *game) drawShelf(dst *ebiten.Image, s *sim.Station) {
+	if s.PlaceID() == "palais" {
+		g.drawPalaisVitrine(dst, s)
+		return
+	}
 	if s.NoSale {
 		drawStorageRack(dst, s, g.t)
 		return
@@ -1206,6 +1219,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
+		case "palais":
+			lk.shirt, lk.apron = 0xf49ac1, 0xffffff
+			lk.hat = 6
 		}
 		return lk
 	}
@@ -1233,6 +1249,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "patisserie": // veste blanche, tablier rose, toque
 		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 		lk.apron, lk.stripe = 0xffc2d4, 0xffffff
+		lk.hat = 6
+	case "palais": // confiseur : blouse lilas, tablier rayé rose, charlotte
+		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
+		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
 	case "huilerie": // chemise vert olive, chapeau de paille
 		lk.shirt, lk.pants = 0x6a6a22, 0x5a4a3a
@@ -2119,7 +2139,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2322,6 +2342,8 @@ func placeShort(id string) string {
 		return "pâtisserie"
 	case "huilerie":
 		return "huilerie"
+	case "palais":
+		return "Palais des Douceurs"
 	}
 	return id
 }
@@ -2435,6 +2457,10 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	}
 	if s.PlaceID() == "patisserie" {
 		wall, roof = 0xfff0f5, 0xe0567f // rose bonbon
+	}
+	if s.PlaceID() == "palais" { // chaudrons, machines à bonbons, tables de chocolatier (palais_machines_draw.go)
+		drawPalaisMachine(dst, s, t)
+		return
 	}
 	if s.PlaceID() == "glacier" {
 		wall, roof = 0xf0d6a8, 0x9a5a3a // (toutes les fabriques de glace pareilles)

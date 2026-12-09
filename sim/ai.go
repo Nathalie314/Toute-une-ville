@@ -529,47 +529,57 @@ func (p *Place) spawnCustomer() {
 	if len(shelves) == 0 {
 		return
 	}
+	if p.ID == "palais" && !p.palaisCanSpawn() {
+		return // (plus de caddie ou plus de place sur le parking)
+	}
 	c := &Customer{Look: p.rng.Intn(1 << 20)}
 	from := p.SpawnL
 	if p.rng.Intn(2) == 0 {
 		from = p.SpawnR
 	}
 	c.Pos = from
-	k := 1
-	if len(shelves) > 1 && p.rand() < 0.55 {
-		k = 2
-	}
-	if len(shelves) > 3 && p.rand() < 0.3 {
-		k = 3
-	}
-	for k < p.WantMax && k < len(shelves) && p.rand() < 0.4 {
-		k++
-	}
-	k = min(k, 3)                 // petit magasin : 3 produits différents au plus…
-	extra := p.ptsF("pts_panier") // (panier moyen, points du collège)
-	left := 10 + int(extra*10)    // … et 10 objets en tout
-	p.rng.Shuffle(len(shelves), func(i, j int) { shelves[i], shelves[j] = shelves[j], shelves[i] })
-	for _, s := range shelves[:k] {
-		n := 1 + p.rng.Intn(4)
-		if Items[s.Item].Price > 60 {
-			n = 1 + p.rng.Intn(2)
+	if p.ID == "palais" {
+		p.palaisWants(c, shelves) // (avec un caddie : plus de produits, dans un ou deux espaces)
+		if len(c.Wants) == 0 {
+			return
 		}
-		n += int(extra) // panier moyen : un produit de plus tous les 100 points…
-		if p.rand() < extra-math.Floor(extra) {
-			n++ // … et le reste en chance
+	} else {
+		k := 1
+		if len(shelves) > 1 && p.rand() < 0.55 {
+			k = 2
 		}
-		n = min(n, left)
-		if n <= 0 {
-			break
+		if len(shelves) > 3 && p.rand() < 0.3 {
+			k = 3
 		}
-		left -= n
-		b := 0
-		if p.OnlyStocked {
-			n = min(n, s.Stock-s.booked)
-			s.booked += n
-			b = n
+		for k < p.WantMax && k < len(shelves) && p.rand() < 0.4 {
+			k++
 		}
-		c.Wants = append(c.Wants, Want{It: s.Item, N: n, Booked: b})
+		k = min(k, 3)                 // petit magasin : 3 produits différents au plus…
+		extra := p.ptsF("pts_panier") // (panier moyen, points du collège)
+		left := 10 + int(extra*10)    // … et 10 objets en tout
+		p.rng.Shuffle(len(shelves), func(i, j int) { shelves[i], shelves[j] = shelves[j], shelves[i] })
+		for _, s := range shelves[:k] {
+			n := 1 + p.rng.Intn(4)
+			if Items[s.Item].Price > 60 {
+				n = 1 + p.rng.Intn(2)
+			}
+			n += int(extra) // panier moyen : un produit de plus tous les 100 points…
+			if p.rand() < extra-math.Floor(extra) {
+				n++ // … et le reste en chance
+			}
+			n = min(n, left)
+			if n <= 0 {
+				break
+			}
+			left -= n
+			b := 0
+			if p.OnlyStocked {
+				n = min(n, s.Stock-s.booked)
+				s.booked += n
+				b = n
+			}
+			c.Wants = append(c.Wants, Want{It: s.Item, N: n, Booked: b})
+		}
 	}
 	// on visite les rayons de gauche à droite
 	for i := range c.Wants {
@@ -580,6 +590,12 @@ func (p *Place) spawnCustomer() {
 		}
 	}
 	c.path = []V{p.Gate.Add(V{(p.rand() - 0.5) * 60, 0}), p.Inside.Add(V{(p.rand() - 0.5) * 80, 0})}
+	if p.ID == "palais" {
+		// on prend un caddie devant la porte
+		p.cartsOut++
+		c.cartRes = true
+		c.path = []V{p.cartSpot, p.Gate, V{PalaisBX1 + 10, p.Gate.Y}, p.Inside}
+	}
 	p.cartIn(c)
 	p.arriveBy(c)
 	p.Customers = append(p.Customers, c)
@@ -643,6 +659,9 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 	if p.ID == "super" {
 		speed *= p.superCustSpeed()
 	}
+	if p.ID == "palais" {
+		speed = 230 // (le palais est très long)
+	}
 	pat := 1 + p.ptsF("pts_patience") // patience (collège)
 	if c.InCar() {
 		return // encore en route vers le parking
@@ -681,8 +700,8 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 				if c.Pos.X > p.Gate.X {
 					c.path[2] = p.SpawnR
 				}
-				if p.ID == "super" {
-					c.path = p.superLeavePath(c)
+				if p.ID == "super" || p.ID == "palais" {
+					c.path = p.leavePath(c)
 				}
 				p.g.emit(Event{Kind: EvAngry, Pos: c.Pos})
 				p.g.Stats.Angry++
@@ -828,6 +847,9 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 func (p *Place) leavePath(c *Customer) []V {
 	if p.ID == "super" {
 		return p.superLeavePath(c)
+	}
+	if p.ID == "palais" {
+		return p.palaisLeavePath(c)
 	}
 	end := p.SpawnL
 	if p.rng.Intn(2) == 0 {

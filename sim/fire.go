@@ -36,6 +36,7 @@ var hotIDs = map[string][]string{
 	"pizzeria":    {"four"}, // (le four seulement)
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
+	"palais":      nil, // (9/12, demande : toutes les machines)
 }
 
 // HotZones : les zones chaudes achetées de ce lieu.

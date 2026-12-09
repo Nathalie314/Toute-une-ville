@@ -226,9 +226,13 @@ func (g *game) zooAnimalCard(dst *ebiten.Image, p *sim.Place, a *sim.ZooAnimal, 
 	// le bonheur (bébé : il grandit)
 	if a.Adult() {
 		say(dst, "Bonheur", tx, y+98, 17, false, -1, rgb(0x5a4a3a))
-		f := float64(a.Joy) / float64(sim.ZooJoyN)
+		need := sim.ZooJoyN
+		if e := p.ZooEncOf(a); e != nil {
+			need = p.ZooJoyNeed(e) // (le vétérinaire : la jauge se remplit en moins de repas)
+		}
+		f := math.Min(1, float64(a.Joy)/float64(need))
 		zooBar(dst, tx+100, y+89, 150, 18, 10, f, 0xe0567a)
-		if a.Joy >= sim.ZooJoyN {
+		if a.Joy >= need {
 			note := "Envie d'un petit"
 			if p.ZooCount(a.Sp) >= sim.ZooSpecMax {
 				note = "Plus de place pour un petit"

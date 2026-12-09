@@ -470,7 +470,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1342,6 +1342,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
 		g.placeTile("zoo", "Zoo", 0x7a9a2a),
 		g.placeTile("aqua", "Centre aquatique", 0x1f9fd8),
+		g.placeTile("palais", "Palais des Douceurs", 0xf49ac1),
 		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
@@ -1353,7 +1354,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
 		{id: "hopital", name: "Hôpital", status: "Bientôt", col: 0xe74c3c},
 	}
-	cols := 7 // trois rangées en haut, puis la rangée à part
+	cols := max(7, (len(tiles)+2)/3) // trois rangées en haut (plus de colonnes s'il le faut), puis la rangée à part
 	gap := 26.0
 	sep := 70.0
 	split := 44.0 // l'espace entre les deux parties de la carte
@@ -1738,7 +1739,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2562,24 +2563,64 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 					}
 				}
 			}
-			say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), kx+38+15*fs+8, ky+20*sc, 15*fs, true, -1, grpCol)
-			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ky+20*sc, 15*fs, true, 1, rgb(0x8a6a3a))
-			sayFit(dst, k.Name, kx+26, ky+46*sc, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
-			if pend > 0 {
-				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x2fa86b))
+			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
+			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)
+			long := k.Desc
+			if strings.HasSuffix(k.Key, "_rent") {
+				long = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
+			}
+			compact := sc < 0.85 || len(wrap(long, 14*fs, cw-50, false)) > 1 // (une phrase sur deux lignes : la place pour elle)
+			nameY, valY, valW, ptY := ky+46*sc, ky+76*sc, cw-200, ky+20*sc
+			bx0, bw, by0, bh := kx+cw-15-2*84, 76.0, ky+62*sc, 34*sc
+			if compact {
+				mid := ch - 30 - 36 // (entre les boutons et les deux lignes du bas)
+				nameY = ky + math.Max(41, 30+mid*0.3)
+				valY = ky + math.Max(59, 30+mid*0.8)
+				valW, ptY = cw-110, valY
+				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
+			}
+			gx0 := kx + 38 + 15*fs + 8
+			if compact {
+				sayFit(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+18, 15*fs, true, -1, bx0-gx0-8, grpCol)
 			} else {
-				sayFit(dst, k.Val(have), kx+26, ky+76*sc, 19*fs, true, -1, cw-200, rgb(0x5a3a1a))
+				say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+20*sc, 15*fs, true, -1, grpCol)
+			}
+			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ptY, 15*fs, true, 1, rgb(0x8a6a3a))
+			sayFit(dst, k.Name, kx+26, nameY, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
+			if pend > 0 {
+				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, valY, 19*fs, true, -1, valW, rgb(0x2fa86b))
+			} else {
+				sayFit(dst, k.Val(have), kx+26, valY, 19*fs, true, -1, valW, rgb(0x5a3a1a))
 			}
 			desc := k.Desc
 			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
 				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
 			}
-			sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
+			// (9/12 : une phrase trop longue passe sur deux lignes au lieu de rétrécir jusqu'à
+			// devenir illisible ; elle ne rapetisse un peu que s'il le faut pour tenir sur deux)
+			dsz := 14 * fs
+			lines := wrap(desc, dsz, cw-50, false)
+			for len(lines) > 2 && dsz > 11 {
+				dsz -= 0.5
+				lines = wrap(desc, dsz, cw-50, false)
+			}
+			if len(lines) <= 1 && !compact {
+				sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
+			} else if len(lines) <= 1 {
+				sayFit(dst, desc, kx+26, ky+ch-12, dsz, false, -1, cw-50, rgb(0x7a6a5a))
+			} else {
+				if len(lines) > 2 {
+					lines = []string{lines[0], strings.Join(lines[1:], " ")}
+				}
+				for j, l := range lines {
+					sayFit(dst, l, kx+26, ky+ch-7-dsz*1.15*float64(1-j), dsz, false, -1, cw-50, rgb(0x7a6a5a))
+				}
+			}
 			if k.Max > 0 && have+pend >= k.Max {
 				// le maximum est atteint : la case est grisée, « MAX »
 				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(0x8a8a8a, 0.35))
-				roundRect(dst, kx+cw-15-2*84, ky+62*sc, 160, 34*sc, 10, rgb(0x9a9a9a))
-				say(dst, "MAX", kx+cw-15-2*84+80, ky+62*sc+17*sc, 20*fs, true, 0, rgb(0xffffff))
+				roundRect(dst, bx0, by0, 2*bw+8, bh, 10, rgb(0x9a9a9a))
+				say(dst, "MAX", bx0+bw+4, by0+bh/2, 20*fs, true, 0, rgb(0xffffff))
 				continue
 			}
 			for j, n := range []int{1, 10} {
@@ -2588,7 +2629,7 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				if k.Max > 0 {
 					add = min(add, k.Max-have-pend)
 				}
-				g.btn(dst, "+"+itoa(n), kx+cw-15-float64(2-j)*84, ky+62*sc, 76, 34*sc, 0x2fa86b, add > 0, func() {
+				g.btn(dst, "+"+itoa(n), bx0+float64(j)*(bw+8), by0, bw, bh, 0x2fa86b, add > 0, func() {
 					g.pending[key] += add
 				})
 			}

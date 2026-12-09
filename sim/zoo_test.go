@@ -357,6 +357,23 @@ func TestZooAchats(t *testing.T) {
 	if p.ZooCount(0) != ZooBuyMax+1 || !e.Animals[len(e.Animals)-1].Native || a.Kids != 1 || b.Kids != 1 || e.News[0].K != ZooNewsBorn {
 		t.Fatal("la naissance")
 	}
+	// le vétérinaire (points d'université de l'enclos) : 90 points, 5 repas suffisent
+	if zooJoyNeedAt(0) != ZooJoyN || zooJoyNeedAt(90) != 5 || zooJoyNeedAt(500) != 5 {
+		t.Fatalf("vétérinaire : %d, %d, %d repas", zooJoyNeedAt(0), zooJoyNeedAt(90), zooJoyNeedAt(500))
+	}
+	g.Levels[p.key("pts_veto_"+e.K.ID)] = 90
+	a.Joy, b.Joy = 4, 5
+	a.State, b.State = zaToMate, zaToMate
+	p.zooMate(e)
+	if p.ZooCount(0) != ZooBuyMax+1 {
+		t.Fatal("4 repas : pas encore de petit")
+	}
+	a.Joy = 5
+	p.zooMate(e)
+	if p.ZooCount(0) != ZooBuyMax+2 {
+		t.Fatal("vétérinaire : 5 repas devraient suffire")
+	}
+	g.Levels[p.key("pts_veto_"+e.K.ID)] = 0
 	// une mort de faim
 	c := e.Animals[2]
 	c.Life = 1
@@ -390,7 +407,30 @@ func TestZooAchats(t *testing.T) {
 			t.Fatalf("durée de vie restaurée %v", x.Span)
 		}
 	}
-	if kids != 2 || native != 1 {
+	if kids != 4 || native != 2 { // (deux naissances : la première, puis celle du vétérinaire)
 		t.Fatalf("petits %d, nés au zoo %d", kids, native)
+	}
+}
+
+// TestZooSexes : les bébés naissent du sexe qui manque (une femelle et cinq mâles : une femelle).
+func TestZooSexes(t *testing.T) {
+	g := NewGame()
+	p := g.Place("zoo")
+	p.Owned = true
+	e := p.Zoo.Encs[0]
+	p.complete(p.unlock("enclos_savane"))
+	g.Step(1.0 / 30)
+	e.Animals = nil
+	for i := 0; i < 5; i++ {
+		p.zooSpawn(e, 0, true, ZooGrowN)
+	}
+	f := p.zooSpawn(e, 0, false, ZooGrowN)
+	a := e.Animals[0]
+	a.Joy, f.Joy = ZooJoyN, ZooJoyN
+	a.State = zaToMate
+	f.Pos = a.Pos
+	p.zooMate(e)
+	if m, fe, _ := p.zooSexes(0); m != 5 || fe != 2 {
+		t.Fatalf("le bébé : %d mâles, %d femelles", m, fe)
 	}
 }

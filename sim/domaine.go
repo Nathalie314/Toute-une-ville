@@ -183,7 +183,7 @@ func newDomaine(g *Game) *Place {
 	// --- les quais, au nord de la réserve, contre la route verticale (la crêperie
 	// et le zoo n'existent pas encore : leurs quais restent invisibles)
 	// (7/12 : le quai de la pâtisserie, pour le rhum des cannelés, au-dessus des autres)
-	for i, to := range []string{"super", "creperie", "zoo", "patisserie"} {
+	for i, to := range []string{"super", "creperie", "zoo", "patisserie", "palais"} {
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

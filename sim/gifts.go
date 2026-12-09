@@ -39,7 +39,7 @@ func giftOf(who string) string {
 	switch who {
 	case "la maîtresse d'école":
 		return "universite"
-	case "la cantine de l'école", WhoPhoto:
+	case "la cantine de l'école", WhoPhoto, WhoFete:
 		return "ecole"
 	case "le parc d'attractions":
 		return "parc"

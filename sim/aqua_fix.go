@@ -199,7 +199,29 @@ func (f *AqFixer) walk(dt float64) {
 
 // AqSave : les pannes en cours (zone → réparation déjà faite, en secondes).
 type AqSave struct {
-	Pannes map[string]float64 `json:",omitempty"`
+	Pannes    map[string]float64 `json:",omitempty"`
+	Baigneurs []AqBatherSave     `json:",omitempty"` // (12/2026, demande : le centre est figé jeu fermé, on retrouve ses baigneurs)
+}
+
+// AqBatherSave : un baigneur en maillot (dans une zone, devant, ou en route) ; les autres (à
+// l'accueil, au vestiaire, venus en car, qui repartent) ne sont pas gardés.
+type AqBatherSave struct {
+	Car     int // sa voiture (ceux d'une même voiture repartent ensemble)
+	Look    int
+	Age     int
+	Plan    [AqN]int
+	Pos     V
+	Face    V
+	State   int // bIn, bZoneQ, bToZone ou bLocker
+	Z, Lane int
+	T       float64 `json:",omitempty"`
+	LaneT   float64 `json:",omitempty"` // (le premier de la voie : où en est son tour)
+	Phase   float64 `json:",omitempty"`
+	Pose    int     `json:",omitempty"`
+	Depth   float64 `json:",omitempty"`
+	Suit    float64 `json:",omitempty"`
+	OK      bool    `json:",omitempty"`
+	Water   bool    `json:",omitempty"`
 }
 
 func (p *Place) aqSave() *AqSave {
@@ -209,10 +231,53 @@ func (p *Place) aqSave() *AqSave {
 			s.Pannes[zn.K.ID] = zn.Fix
 		}
 	}
-	if len(s.Pannes) == 0 {
+	s.Baigneurs = p.aqSaveBathers()
+	if len(s.Pannes) == 0 && len(s.Baigneurs) == 0 {
 		return nil
 	}
 	return s
+}
+
+// aqSaveBathers : dans l'ordre des voies et des files (chacun y retrouve sa place).
+func (p *Place) aqSaveBathers() []AqBatherSave {
+	a := p.Aq
+	cars := map[*Vehicle]int{}
+	var out []AqBatherSave
+	add := func(b *Bather, st int, laneT float64) {
+		if b.Bus != 0 || b.out || b.veh == nil || b.veh.Kind == VBus {
+			return
+		}
+		c, ok := cars[b.veh]
+		if !ok {
+			c = len(cars)
+			cars[b.veh] = c
+		}
+		out = append(out, AqBatherSave{Car: c, Look: b.Look, Age: b.Age, Plan: b.Plan, Pos: b.Pos, Face: b.Face, State: st, Z: b.Z, Lane: b.Lane,
+			T: b.T, LaneT: laneT, Phase: b.Phase, Pose: b.Pose, Depth: b.Depth, Suit: b.Suit, OK: b.OK, Water: b.inWater})
+	}
+	for _, zn := range a.Zones {
+		for _, l := range zn.Lanes {
+			for k, b := range l.Occ {
+				t := 0.0
+				if k == 0 {
+					t = l.T
+				}
+				add(b, bIn, t)
+			}
+		}
+		for _, b := range zn.Queue {
+			add(b, bZoneQ, 0)
+		}
+	}
+	for _, b := range a.Bathers {
+		switch {
+		case b.State == bToZone:
+			add(b, bToZone, 0)
+		case b.Swim && (b.State == bToLocker || b.State == bLocker):
+			add(b, bLocker, 0)
+		}
+	}
+	return out
 }
 
 func (p *Place) aqRestore(s *AqSave) {
@@ -222,6 +287,50 @@ func (p *Place) aqRestore(s *AqSave) {
 	for _, zn := range p.Aq.Zones {
 		if v, ok := s.Pannes[zn.K.ID]; ok && p.AqZoneBuilt(zn.I) {
 			zn.Broken, zn.Fix = true, math.Min(v, aqFixTime-1)
+		}
+	}
+	p.aqRestoreBathers(s.Baigneurs)
+}
+
+// aqRestoreBathers : à ton retour, les baigneurs sont là où ils étaient (leur voiture garée).
+func (p *Place) aqRestoreBathers(bs []AqBatherSave) {
+	a := p.Aq
+	cars := map[int]*Vehicle{}
+	for _, s := range bs {
+		veh, ok := cars[s.Car]
+		if !ok {
+			for _, sp := range p.Parks {
+				if !sp.used {
+					sp.used = true
+					veh = &Vehicle{Kind: VCar, Look: s.Look, State: 1, Pos: sp.Pos, Dir: V{0, 1}, spot: sp, speed: 320}
+					p.Vehicles = append(p.Vehicles, veh)
+					break
+				}
+			}
+			cars[s.Car] = veh
+		}
+		if veh == nil {
+			continue // (plus de place sur le parking : il n'est plus là)
+		}
+		a.cars[veh]++
+		b := &Bather{Pos: s.Pos, Face: s.Face, Look: s.Look, Age: s.Age, Plan: s.Plan, Swim: true, veh: veh, Z: s.Z, Lane: s.Lane,
+			T: s.T, Phase: s.Phase, Pose: s.Pose, Depth: s.Depth, Suit: s.Suit, OK: s.OK, inWater: s.Water}
+		a.Bathers = append(a.Bathers, b)
+		ok = s.Z >= 0 && s.Z < AqN && p.AqOpen(s.Z)
+		switch {
+		case s.State == bIn && ok && s.Lane >= 0 && s.Lane < p.AqLanes(s.Z) && len(a.Zones[s.Z].Lanes[s.Lane].Occ) < p.AqLaneCap(s.Z):
+			l := a.Zones[s.Z].Lanes[s.Lane]
+			if len(l.Occ) == 0 {
+				l.T = s.LaneT
+			}
+			l.Occ = append(l.Occ, b)
+			b.State = bIn
+		case (s.State == bIn || s.State == bZoneQ || s.State == bToZone) && ok:
+			// (dans la file, ou la voie n'existe plus : il se remet dans la file, à sa place)
+			b.State, b.T, b.Pose, b.inWater = bToZone, 0, PoseWalk, false
+			a.Zones[s.Z].heading++
+		default:
+			b.State, b.T, b.Pose, b.Z = bLocker, 0, PoseWalk, -1 // (il choisit ce qu'il va faire)
 		}
 	}
 }

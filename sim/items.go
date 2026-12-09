@@ -251,6 +251,61 @@ const (
 	// la pâtisserie (7/12) : le donut (4 ingrédients) et le cannelé (7, avec le rhum du domaine)
 	Donut
 	Canele
+	// le Palais des Douceurs (9/12) : confitures, bonbons, chocolats, pâtes de fruits (palais.go)
+	Pectine // (faite avec des pommes, pour les pâtes de fruits ; ne se vend pas)
+	MarmCitron
+	MarmOrange
+	ConfFraise
+	ConfPoire
+	ConfPomme
+	ConfBanane
+	ConfMangue
+	ConfAbricot
+	ConfFigue
+	ConfCerise
+	ConfAnanas
+	ConfCoco
+	ConfLait
+	SucreOrge
+	CaramelMou
+	CaramelSale
+	OeufSucre
+	BonbonFraise
+	SucetteCerise
+	BonbonMiel
+	PommeAmour
+	BarbePapa
+	Nougat
+	Pralines
+	PereNoel
+	OeufPaques
+	RocherCoco
+	BouchPoire
+	BouchWhisky
+	BouchRhum
+	BouchVodka
+	TabNoir
+	TabLait
+	TabMangue
+	TabOrange
+	TabSel
+	TabNoisette
+	PateTartiner
+	Orangettes
+	Truffes
+	Mendiants
+	PFFraise
+	PFPomme
+	PFPoire
+	PFCerise
+	PFAbricot
+	PFFigue
+	PFAnanas
+	PFBanane
+	PFCoco
+	PFMangue
+	PFCitron
+	PFOrange
 	NItems
 )
 

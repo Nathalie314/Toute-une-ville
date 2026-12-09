@@ -30,7 +30,7 @@ func (p *Place) CartSpot() (V, bool) { return p.cartSpot, p.cartSpot != V{} }
 
 // CartsFree : caddies rangés (achetés, moins ceux réservés par les clients en route ou dans le magasin).
 func (p *Place) CartsFree() int {
-	if p.ID != "super" {
+	if p.ID != "super" && p.ID != "palais" {
 		return 0
 	}
 	return max(0, p.CartsTotal()-p.cartsOut)

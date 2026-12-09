@@ -74,7 +74,12 @@ func (p *Place) setupSuperParking() {
 func (p *Place) ParkPlaces(l int) int { return min(SuperMaxPark, superStart+10*l) }
 
 // CartsTotalAt : caddies achetés (au niveau l).
-func (p *Place) CartsTotalAt(l int) int { return min(SuperMaxPark, superStart+10*l) }
+func (p *Place) CartsTotalAt(l int) int {
+	if p.ID == "palais" {
+		return PalaisCarts(l)
+	}
+	return min(SuperMaxPark, superStart+10*l)
+}
 
 // CartsTotal, ParkTotal : ce qu'il y a aujourd'hui.
 func (p *Place) CartsTotal() int { return p.CartsTotalAt(p.g.Levels[p.key("caddies")]) }

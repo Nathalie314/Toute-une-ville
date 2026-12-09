@@ -108,6 +108,9 @@ func (p *Place) arriveBy(c *Customer) bool {
 	if len(p.Parks) == 0 {
 		return false
 	}
+	if p.ID == "palais" {
+		return p.palaisArrive(c)
+	}
 	r := p.rand()
 	kind := VCar
 	switch {
@@ -119,7 +122,7 @@ func (p *Place) arriveBy(c *Customer) bool {
 		kind = VTrot
 	}
 	var free []*PSpot
-	for _, s := range p.Parks {
+	for _, s := range p.Parks[:p.ParksBought()] { // (crêperie, palais : seulement les places achetées)
 		if !s.used && s.Bike == (kind != VCar) {
 			free = append(free, s)
 		}
@@ -156,6 +159,9 @@ func (p *Place) walkFromCar(s *PSpot) []V {
 	if p.ID == "super" {
 		return p.superWalkFromCar(s)
 	}
+	if p.ID == "palais" {
+		return p.palaisWalkFromCar(s)
+	}
 	if p.portRoad() {
 		return p.portWalkFromCar(s)
 	}
@@ -177,7 +183,7 @@ func (c *Customer) InCar() bool { return c.veh != nil && c.veh.State == 0 }
 // leaveByCar : le client a fini ; au lieu de partir au bout de la route,
 // il retourne à son véhicule.
 func (p *Place) leaveByCar(c *Customer) {
-	if p.ID == "super" || c.veh == nil || c.toCar || len(c.path) == 0 {
+	if p.ID == "super" || p.ID == "palais" || c.veh == nil || c.toCar || len(c.path) == 0 {
 		return
 	}
 	last := c.path[len(c.path)-1]
@@ -200,6 +206,10 @@ func (p *Place) leaveByCar(c *Customer) {
 func (p *Place) depart(v *Vehicle) {
 	if p.ID == "super" {
 		p.superDepart(v)
+		return
+	}
+	if p.ID == "palais" {
+		p.palaisDepart(v)
 		return
 	}
 	if p.portRoad() {
@@ -270,8 +280,8 @@ func (p *Place) stepVehicles(dt float64) {
 		}
 	}
 	for _, c := range p.Customers {
-		if p.ID == "super" {
-			break // (au supermarché, personne ne traverse la route)
+		if p.ID == "super" || p.ID == "palais" {
+			break // (au supermarché et au palais, personne ne traverse la route)
 		}
 		if !c.InCar() && onCross(c.Pos) {
 			crossing = true
@@ -419,6 +429,9 @@ func (p *Place) stepVehicles(dt float64) {
 func (p *Place) ParksBought() int {
 	if p.Crep != nil && p.g != nil {
 		return p.CrepParkN(p.g.Levels[p.key("parking")])
+	}
+	if p.ID == "palais" && p.g != nil {
+		return p.PalaisParks(p.g.Levels[p.key("parking")])
 	}
 	return len(p.Parks)
 }

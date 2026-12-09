@@ -472,15 +472,22 @@ func (p *Place) zooPointKinds(add func(key, t, grp, name, desc string, val func(
 	// primaire
 	for _, e := range p.Zoo.Encs {
 		key := "pts_faim_" + e.K.ID
-		add(key, "ouvrier", "Faim apaisée", e.K.Name, "Un animal qui a faim a 1 % de chance par point de voir sa jauge de bonheur monter sans manger (90 % au plus).", pctVal)
+		add(key, "ouvrier", "Faim apaisée", e.K.Name, "Bonheur gagné sans manger quand il a faim : +1 % de chance par point.", pctVal)
+		capped = append(capped, key)
+	}
+	// université : le vétérinaire de chaque enclos (il faut moins de repas pour avoir envie d'un petit)
+	for _, e := range p.Zoo.Encs {
+		key := "pts_veto_" + e.K.ID
+		add(key, "formation", "Vétérinaire", e.K.Name, "Moins de repas pour avoir envie d'un petit : -1 % par point (-90 % au plus).",
+			func(n int) string { return tr.F("{n} repas", "n", itoa(zooJoyNeedAt(n))) })
 		capped = append(capped, key)
 	}
 	add("pts_soin_rent", "ouvrier", "Soigneurs", "Sélection génétique", "Chaque repas peut être gratuit : l'animal ne vide alors pas l'auge.", rentVal)
-	add("pts_zoo_marche", "ouvrier", "Soigneurs", "Vitesse de marche", "Les soigneurs et les employés des stands marchent plus vite (+1 % par point).", pctVal)
-	add("pts_zoo_bras", "ouvrier", "Soigneurs", "Quantité portée", "Les soigneurs portent plus de portions jusqu'aux auges (+1 tous les 5 points ; 4 au départ).",
+	add("pts_zoo_marche", "ouvrier", "Soigneurs", "Vitesse de marche", "Soigneurs et employés des stands : +1 % de vitesse par point.", pctVal)
+	add("pts_zoo_bras", "ouvrier", "Soigneurs", "Quantité portée", "Portions portées aux auges : +1 tous les 5 points (4 au départ).",
 		func(n int) string { return tr.F("{n} portions", "n", itoa(4+n/5)) })
-	add("pts_zoo_voiture", "ouvrier", "Mécaniciens", "Voiturettes : vitesse", "Les voiturettes des soigneurs roulent plus vite (+1 % par point).", pctVal)
-	add("pts_zoo_soute", "ouvrier", "Mécaniciens", "Voiturettes : soute", "Les voiturettes emportent plus de portions de l'entrepôt (+1 tous les 2 points ; 20 au départ).",
+	add("pts_zoo_voiture", "ouvrier", "Mécaniciens", "Voiturettes : vitesse", "Voiturettes des soigneurs : +1 % de vitesse par point.", pctVal)
+	add("pts_zoo_soute", "ouvrier", "Mécaniciens", "Voiturettes : soute", "Portions emportées de l'entrepôt : +1 tous les 2 points (20 au départ).",
 		func(n int) string { return tr.F("{n} portions", "n", itoa(20+n/2)) })
 	add("pts_caisse", "ouvrier", "Mécaniciens", "Caisses", "Les caisses de l'entrée encaissent les visiteurs plus vite (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	// collège
