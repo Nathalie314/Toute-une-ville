@@ -54,11 +54,12 @@ const (
 	PortH     = 3500.0
 	// les quais et la voie de livraison (sous le passage piéton)
 	PortDockY0   = 2110.0
-	PortDockStep = 190.0
-	PortBayX     = PortCrieeX1 + 85 // le milieu de la voie de livraison (les camions s'y garent)
-	PortBayY0    = 2010.0
-	PortBayY1    = 2470.0
-	PortParkX0   = PortRoadX + PortRoadW + 110 // le parking, sous la zone du joueur
+	PortDockStep = 230.0 // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
+	PortDockN    = 5
+	PortBayX     = PortCrieeX1 + 85                              // le milieu de la voie de livraison (les camions s'y garent)
+	PortBayY0    = 2040.0                                        // (sous le passage piéton)
+	PortBayY1    = PortDockY0 + (PortDockN-1)*PortDockStep + 210 // (jusque sous le dernier camion et son « Départ dans… »)
+	PortParkX0   = PortRoadX + PortRoadW + 110                   // le parking, sous la zone du joueur
 	PortParkX1   = PortParkX0 + 830
 )
 
@@ -424,6 +425,7 @@ func newPort(g *Game) *Place {
 				return "Il porte les paniers de la jetée jusqu'aux étals de la criée. Embauchés : " + itoa(l) + "."
 			}},
 	}
+	shelvesTo100(p.ups[1]) // (10/12, demande : les étals jusqu'à 100 produits, comme la ferme)
 	for i := 0; i < 4; i++ {
 		i := i
 		p.ups = append(p.ups,

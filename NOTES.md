@@ -2585,3 +2585,42 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - PizzaWaitersMax = 12 (la crêperie garde un serveur par table). Au chargement, les serveurs en trop sont remboursés
   au prix du 12e (leurs anciens prix ne sont plus dans la liste). Le coefficient du lieu ne dépend que des recettes :
   aucun autre prix ne bouge.
+
+## Pizzeria : le 8e commis (celui du four) n'était jamais proposé (signalé)
+
+- La caserne affichait 49/50 : la case « Commis » ne se montrait que tant qu'il y avait moins de commis que de postes
+  de cuisine (7), alors que la pizzeria en prévoit 8 (un par poste, plus le four). SpotVisible ajoute le four, une fois
+  toutes les pizzas achetées. La crêperie ne change pas.
+
+## Incendie : « Rien n'est détruit » quand les camions sauvent tout (signalé)
+
+- À la pâtisserie, les camions avaient sauvé les 30 éléments, mais le message disait « Tout le reste est détruit ».
+  Quand tout est sauvé : « L'incendie … est éteint : les pompiers ont tout sauvé (30 élément(s)). Rien n'est détruit. »
+
+## Ferme exotique : étals jusqu'à 100 produits (36 avant)
+
+- Demandé : « Étals plus grands » suit la règle de la ferme, de la crèmerie et de la boulangerie (shelvesTo100) :
+  22 niveaux de +4 jusqu'à 100 produits ; les 6 premiers gardent leur prix, les suivants ×1,6 chacun. (Un premier essai
+  à 12 niveaux ×2,3 a été remplacé : « les autres lieux, ça monte à 100 ».) Le coefficient du lieu ne dépend que des
+  déblocages : rien d'autre ne bouge. Le dessin des étals s'adapte déjà à leur taille.
+
+## Port : tuile « Séchoir : vitesse » ; étals jusqu'à 100 ; ferme exotique : tuile « Arbres fruitiers »
+
+- Demandé : au port, une tuile du primaire pour accélérer les machines (aujourd'hui le séchoir à algues) :
+  pts_mac_vit, +3 % par point, vitesse seulement (speedOf0). Les machines n'avaient plus aucun moyen d'aller plus vite
+  depuis la fin des niveaux (4.1).
+- Demandé : les étals du port montent à 100 produits (shelvesTo100, comme la ferme, la crèmerie, la boulangerie et
+  la ferme exotique).
+- Demandé : à la ferme exotique, les arbres fruitiers (les 7 colonnes : ananas… oranger) ont leur tuile, « Arbres
+  fruitiers » (pts_arbres, comme l'huilerie) ; la tuile « Champs » ne s'y applique plus. Comme pour la serre et le verger
+  de la ferme (migr.agro3), le chargement recopie une fois les points « Champs » dans « Arbres fruitiers »
+  (migr.exoarbres) : les arbres gardent leur vitesse.
+
+## Port : voie de livraison agrandie ; domaine : quai du Palais remonté
+
+- Demandé (port, 5 camions) : les quais s'écartent (PortDockStep 230 au lieu de 190) et la voie de livraison descend
+  jusque sous le dernier camion (PortBayY1 calculé depuis PortDockN) ; « LIVRAISONS » est écrit en bas, hors des camions.
+  Avant, la voie s'arrêtait au 3e quai : les deux derniers camions étaient garés sur le trottoir, et chaque
+  « Départ dans… » était caché par le camion suivant.
+- Signalé (domaine) : le quai du Palais, 5e de la liste, tombait à y = 80, dans les palettes de la réserve. Il passe tout
+  en haut, au-dessus de celui de la pâtisserie ; le domaine monte de 170 (DomTop -1070) et le dallage gris des quais aussi.

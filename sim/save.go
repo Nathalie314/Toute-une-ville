@@ -320,6 +320,13 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.agro3"] = 1
 	}
+	if g.Levels["migr.exoarbres"] == 0 { // (10/12 : à la ferme exotique, les arbres fruitiers ont leurs propres points ;
+		// comme à la ferme, ils gardent la vitesse que leur donnaient les points des champs)
+		if n := g.Levels["exotique.pts_agro"]; n > 0 {
+			g.Levels["exotique.pts_arbres"] = n
+		}
+		g.Levels["migr.exoarbres"] = 1
+	}
 	if g.Levels["migr.fav2"] == 0 { // (30/11 : les favoris renumérotés dans l'ordre de la carte, sans l'école)
 		g.Fav = DefaultFav()
 		g.Levels["migr.fav2"] = 1

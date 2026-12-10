@@ -677,7 +677,7 @@ func (g *Game) hireOK(key string) bool {
 
 // shelvesTo100 : des étals (ou des vitrines) qui montent jusqu'à 100 produits (22 niveaux de +4,
 // au lieu de 6) : les 6 premiers niveaux gardent leurs prix, les suivants augmentent plus
-// doucement (×1,6). Ferme et crèmerie.
+// doucement (×1,6). Ferme, crèmerie, boulangerie, ferme exotique.
 func shelvesTo100(et *Upgrade) {
 	et.Max = (100 - 12) / 4
 	et.Costs = nil

@@ -52,7 +52,7 @@ func (g *game) domaineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, sim.DomPalX-30, r0, 340, 5.8*sim.DomColStep+60, 20, rgba(0xb9b3a8, 0.9))
 	say(dst, "RÉSERVE (camions et bateau)", sim.DomPalX+140, r0-16, 16, true, 0, rgba(0x4a4a4a, 0.85))
 	// les quais, au nord de la réserve
-	roundRect(dst, sim.DomPalX-30, sim.DomDockY0-sim.DomDockStep-100, 340, 4*sim.DomDockStep+40, 20, rgba(0xb9b3a8, 0.6))
+	roundRect(dst, sim.DomPalX-30, sim.DomDockY0-2*sim.DomDockStep-100, 340, 5*sim.DomDockStep+40, 20, rgba(0xb9b3a8, 0.6))
 	// les réserves de jus, à gauche du quai du supermarché (une dalle qui le rejoint ; 7/12, demande :
 	// elle s'étend à gauche sous la réserve de sirop de canne)
 	roundRect(dst, sim.DomJusX-300, sim.DomJusY-120, sim.DomPalX-sim.DomJusX+320, 340, 20, rgba(0xb9b3a8, 0.6))

@@ -1509,7 +1509,11 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 		case "serveurs":
 			return l < len(p.CrepTablesBuilt()) // (autant que de tables)
 		case "ouvriers":
-			return l < p.crepPostes() // (autant que de postes)
+			n := p.crepPostes() // (autant que de postes)
+			if p.Station("four") != nil && p.crepPostes() == len(p.Crep.cfg.recipes) {
+				n++ // (pizzeria : un de plus pour le four, une fois toutes les pizzas achetées ; 10/12, signalé : jamais proposé)
+			}
+			return l < n
 		case "parking":
 			return p.CrepParkN(l) < len(p.CrepTablesBuilt())+5 && l < p.SpotUpgrade(sp).Max
 		}
@@ -1721,7 +1725,7 @@ func (p *Place) speedOf(s *Station) (f, rent float64) {
 func (p *Place) speedOf0(s *Station) (f, rent float64) {
 	g := p.g
 	switch {
-	case s.Kind == Field && p.ID == "huilerie" && s.Column:
+	case s.Kind == Field && (p.ID == "huilerie" || p.ID == "exotique") && s.Column: // (10/12 : les arbres fruitiers de la ferme exotique aussi)
 		return 1 + p.ptsF("pts_arbres"), 0 // (l'huilerie : les arbres ont leurs propres points)
 	case s.Kind == Field && p.ID == "ferme" && s.Column && s.Serre: // (7/12, demande : la serre et le verger ont leurs propres points)
 		return 1 + p.ptsF("pts_serre"), 0
@@ -1734,6 +1738,8 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")])
 	case p.ID == "elevage" && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
+	case p.ID == "port" && s.Kind == Machine: // (le séchoir à algues : vitesse seulement)
+		return 1 + 3*p.ptsF("pts_mac_vit"), 0
 	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
