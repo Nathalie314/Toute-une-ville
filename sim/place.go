@@ -295,6 +295,7 @@ func (p *Place) ShowLocked(u *Unlock) bool {
 type Place struct {
 	expTick     float64 // école : rythme des paiements de la formation express
 	yardH       bool    // zone du joueur à l'horizontale (supermarché)
+	yardOff     float64 // (zone à l'horizontale : hélico et téléporteurs descendus d'autant, une ligne au-dessus d'eux)
 	ID, Name    string
 	W, H        float64
 	Stations    []*Station

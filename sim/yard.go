@@ -17,7 +17,7 @@ const (
 // YardPad : centre de l'hélisurface.
 func (p *Place) YardPad() V {
 	if p.yardH {
-		return V{p.Yard.X + 150, p.Yard.Y + 190}
+		return V{p.Yard.X + 150, p.Yard.Y + p.yardOff + 190}
 	}
 	return V{p.Yard.X + 150, 300}
 }
@@ -26,7 +26,7 @@ func (p *Place) YardPad() V {
 // zone à l'horizontale : dix colonnes, trois rangées).
 func (p *Place) YardTele(i int) Rect {
 	if p.yardH {
-		return Rect{p.Yard.X + 300 + float64(i%10)*130, p.Yard.Y + 20 + float64(i/10)*112, 124, 88} // (dix colonnes, trois rangées)
+		return Rect{p.Yard.X + 300 + float64(i%10)*130, p.Yard.Y + p.yardOff + 20 + float64(i/10)*112, 124, 88} // (dix colonnes, trois rangées)
 	}
 	return Rect{p.Yard.X + 300 + float64(i%4)*130, 160 + float64(i/4)*90, 124, 84} // (quatre colonnes, huit rangées)
 }

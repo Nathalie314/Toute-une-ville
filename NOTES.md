@@ -2554,3 +2554,11 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   la zone peut accueillir (une seule piste, une personne toutes les 10 s). Les activités sont maintenant
   tirées selon le monde que chaque zone accueille par minute (aqFlow ; le toboggan extérieur compte moins,
   à cause de la montée). Simulation de 30 min : plus de file nulle part, un peu plus de visiteurs servis.
+
+## Palais : cases d'embauche (retour de son testeur)
+
+- Les caissières des caisses 2 à 8 n'apparaissaient jamais : leur case attendait un niveau « caisseN », or une
+  caisse achetée est une station construite (NeedsBuilt). Corrigé.
+- Les cases des confiseurs se perdaient parmi les téléporteurs. Demandé : la zone du joueur grandit d'une ligne
+  vers le haut (près du bâtiment) ; cette ligne porte, dans l'ordre, les vitrines, l'entrepôt, puis un confiseur
+  par espace. Hélico et téléporteurs descendent d'autant (Place.yardOff). Une ligne d'aide dit où embaucher.
