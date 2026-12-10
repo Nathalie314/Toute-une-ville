@@ -2615,3 +2615,12 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   fruitiers » (pts_arbres, comme l'huilerie) ; la tuile « Champs » ne s'y applique plus. Comme pour la serre et le verger
   de la ferme (migr.agro3), le chargement recopie une fois les points « Champs » dans « Arbres fruitiers »
   (migr.exoarbres) : les arbres gardent leur vitesse.
+
+## Port : voie de livraison agrandie ; domaine : quai du Palais remonté
+
+- Demandé (port, 5 camions) : les quais s'écartent (PortDockStep 230 au lieu de 190) et la voie de livraison descend
+  jusque sous le dernier camion (PortBayY1 calculé depuis PortDockN) ; « LIVRAISONS » est écrit en bas, hors des camions.
+  Avant, la voie s'arrêtait au 3e quai : les deux derniers camions étaient garés sur le trottoir, et chaque
+  « Départ dans… » était caché par le camion suivant.
+- Signalé (domaine) : le quai du Palais, 5e de la liste, tombait à y = 80, dans les palettes de la réserve. Il passe tout
+  en haut, au-dessus de celui de la pâtisserie ; le domaine monte de 170 (DomTop -1070) et le dallage gris des quais aussi.

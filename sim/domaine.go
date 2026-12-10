@@ -27,19 +27,19 @@ const domainePrice = 32000000 // (remplacé par la courbe des prix : PlacePrice(
 // Géométrie du domaine.
 const (
 	DomW        = 4900.0
-	DomTop      = -900.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum, puis de 170 pour le quai de la pâtisserie)
-	DomFieldY   = -170.0 // haut des champs (300 de haut)
-	DomStoreY   = 250.0  // stockage du raisin, jus de raisin
-	DomHopY     = 190.0  // haut du champ de houblon (plus bas que la vigne)
-	DomJusX     = 3660.0 // les réserves de jus, à gauche du quai du supermarché
-	DomJusY     = -600.0 // (7/12 : -300 avant)
-	DomPathY    = 520.0  // le chemin (60 de haut)
-	DomRowY     = 640.0  // les fabriques (vins, bière)
-	DomColX     = 3650.0 // la distillerie (colonne)
-	DomColY0    = 160.0  // haut de la 1re fabrique de la colonne
-	DomColStep  = 225.0  // d'une fabrique à l'autre
-	DomPalX     = 4210.0 // les palettes de la réserve
-	DomRoadX    = 4520.0 // la route des camions (verticale)
+	DomTop      = -1070.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum, puis de 170 pour le quai de la pâtisserie ; 10/12 : +170 pour celui du Palais)
+	DomFieldY   = -170.0  // haut des champs (300 de haut)
+	DomStoreY   = 250.0   // stockage du raisin, jus de raisin
+	DomHopY     = 190.0   // haut du champ de houblon (plus bas que la vigne)
+	DomJusX     = 3660.0  // les réserves de jus, à gauche du quai du supermarché
+	DomJusY     = -600.0  // (7/12 : -300 avant)
+	DomPathY    = 520.0   // le chemin (60 de haut)
+	DomRowY     = 640.0   // les fabriques (vins, bière)
+	DomColX     = 3650.0  // la distillerie (colonne)
+	DomColY0    = 160.0   // haut de la 1re fabrique de la colonne
+	DomColStep  = 225.0   // d'une fabrique à l'autre
+	DomPalX     = 4210.0  // les palettes de la réserve
+	DomRoadX    = 4520.0  // la route des camions (verticale)
 	DomRoadW    = 160.0
 	DomDockY0   = -600.0 // les quais (pâtisserie au-dessus, puis supermarché, crêperie, zoo), au nord de la réserve (7/12 : -300 avant)
 	DomDockStep = 170.0  // (des quais hauts : on lit « QUAI DU CAMION → … » au-dessus du quai)
@@ -191,6 +191,9 @@ func newDomaine(g *Game) *Place {
 		y := DomDockY0 + float64(i)*DomDockStep
 		if to == "patisserie" {
 			y = DomDockY0 - DomDockStep
+		}
+		if to == "palais" { // (10/12, signalé : 5e de la liste, il tombait dans les palettes de la réserve : tout en haut)
+			y = DomDockY0 - 2*DomDockStep
 		}
 		q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to}
 		q.Body = Rect{DomRoadX - 230, y, 210, 56}
