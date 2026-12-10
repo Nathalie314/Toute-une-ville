@@ -1002,7 +1002,7 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_embarq", "ouvrier", "Opérateurs", "Embarquement", "Les employés des attractions font monter et descendre les visiteurs plus vite (+1 % par point).", pctVal)
 		add("pts_trott", "ouvrier", "Mécaniciens", "Trottinettes", "Les trottinettes des visiteurs vont plus vite (+1 % par point).", pctVal)
 	}
-	if p.ID == "super" {
+	if p.ID == "super" || p.ID == "palais" { // (palais : demandé le 10/12)
 		add("pts_caddie", "ouvrier", "Mécaniciens", "Caddies", "Avec de bons caddies, les clients marchent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "port" {
