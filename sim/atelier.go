@@ -302,14 +302,12 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 			Desc: func(l int) string {
 				return "Ils portent les ingrédients aux machines et garnissent les vitrines. Embauchés : " + itoa(l) + "."
 			}},
-		{Key: k("etals"), Name: "Vitrines plus grandes", Max: 6, Base: b * 0.6, Mult: 2.3, Desc: func(l int) string { return "Chaque vitrine contient " + itoa(12+4*l) + " produits." }},
+		{Key: k("etals"), Name: "Vitrines plus grandes", Max: 6, Base: b * 0.6, Mult: 2.3, Desc: func(l int) string { return "Chaque vitrine contient " + itoa(shelfN(12, l)) + " produits." }},
 		{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: b * 0.4, Mult: 1.6, Desc: func(l int) string {
 			return "Chaque palette de la réserve contient " + itoa(PalletMax(p.ID, l)) + " produits."
 		}},
 	}
-	if sp.id == "cremerie" || sp.id == "boulangerie" {
-		shelvesTo100(p.ups[2]) // (les vitrines de la crèmerie et de la boulangerie montent jusqu'à 100 produits, comme les étals de la ferme)
-	}
+	shelvesTo100(p.ups[2]) // (les vitrines montent jusqu'à 100 produits, comme les étals de la ferme ; 10/12 : tous les ateliers)
 	scale := map[string]float64{"boulangerie": 2, "cremerie": 2.5, "glacier": 3, "boucherie": 4, "patisserie": 4}[sp.id]
 	p.ups = append(p.ups, p.droneUpgrades(scale)...)
 	spot := func(id, label string, z Rect, needs string, done func(int) string) {

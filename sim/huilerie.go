@@ -195,7 +195,7 @@ func newHuilerie(g *Game) *Place {
 	// --- améliorations
 	k := p.key
 	p.ups = []*Upgrade{
-		{Key: k("etals"), Name: "Réserves plus grandes", Max: 6, Base: 6000, Mult: 2.3, Desc: func(l int) string { return "Chaque réserve contient " + itoa(30+4*l) + " produits." }},
+		{Key: k("etals"), Name: "Réserves plus grandes", Max: 6, Base: 6000, Mult: 2.3, Desc: func(l int) string { return "Chaque réserve contient " + itoa(shelfN(30, l)) + " produits." }},
 	}
 	p.ups = append(p.ups, p.teamUpgrades("Ouvrier", "Il ne travaille que dans son espace.")...)
 	p.ups = append(p.ups, p.droneUpgrades(3)...)
@@ -208,6 +208,7 @@ func newHuilerie(g *Game) *Place {
 	}
 	p.setupYard(-620)
 	p.teamSpots("Ouvrier")
+	p.etalsTo100(30) // (10/12, demande : tous les étals à 100)
 	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Réserves +", Zone: Rect{p.Yard.X + 10, yardRow1 + 140, 130, 124},
 		Done: func(l int) string { return "Réserves agrandies : niveau " + itoa(l) + " !" }})
 	// le kiosque descend un peu : sinon il cache le prix de la case « Réserves + », juste au-dessus

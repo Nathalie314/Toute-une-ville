@@ -260,11 +260,12 @@ func newDomaine(g *Game) *Place {
 	k := p.key
 	p.ups = []*Upgrade{
 		{Key: k("caissiere"), Name: "Caissière", Max: 1, Costs: []float64{4000}, Desc: func(int) string { return "Elle encaisse les clients à ta place." }},
-		{Key: k("etals"), Name: "Étals plus grands", Max: 6, Base: 4000, Mult: 2.3, Desc: func(l int) string { return "Chaque étal contient " + itoa(12+4*l) + " bouteilles." }},
+		{Key: k("etals"), Name: "Étals plus grands", Max: 6, Base: 4000, Mult: 2.3, Desc: func(l int) string { return "Chaque étal contient " + itoa(shelfN(12, l)) + " bouteilles." }},
 		{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: 5000, Mult: 1.6, Desc: func(l int) string {
 			return "Chaque palette de la réserve contient " + itoa(PalletMax(p.ID, l)) + " produits."
 		}},
 	}
+	shelvesTo100(p.ups[1]) // (10/12, demande : tous les étals à 100)
 	p.ups = append(p.ups, p.teamUpgrades("Ouvrier", "Il ne travaille que dans son espace.")...)
 	p.ups = append(p.ups, p.droneUpgrades(3)...)
 	p.Spots = append(p.Spots,

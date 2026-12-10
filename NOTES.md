@@ -2635,3 +2635,11 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - La fenêtre est bornée à la hauteur de l'écran ; quand les lieux ne tiennent plus, la liste défile (molette, boutons
   « Haut » / « Bas », glissière à droite ; gainScroll, non sauvegardé). La ligne « Total » reste en bas, toujours
   visible, et compte tous les lieux, même ceux qu'on ne voit pas. Capture : CAPGAINS=1.
+
+## Tous les étals à 100 produits (demande : « dans tous les lieux »)
+
+- shelvesTo100 s'applique maintenant partout : vitrines de tous les ateliers (glacier, boucherie, pâtisserie, Palais…),
+  domaine ; et, avec des étals de départ à 30 (shelvesTo100From / etalsTo100), rayons du supermarché, frigos de la
+  ferme d'élevage, réserves de l'huilerie (18 niveaux ; le dernier borné à 100). Les 6 premiers niveaux gardent leur
+  prix, les suivants ×1,6. shelfN(base, l) = min(base + 4 l, 100) : applyCaps et les descriptions. (La réserve de canne
+  de la ferme exotique, à 30 au départ, s'arrête aussi à 100.)
