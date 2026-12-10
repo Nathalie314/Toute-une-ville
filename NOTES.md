@@ -2603,3 +2603,15 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   22 niveaux de +4 jusqu'à 100 produits ; les 6 premiers gardent leur prix, les suivants ×1,6 chacun. (Un premier essai
   à 12 niveaux ×2,3 a été remplacé : « les autres lieux, ça monte à 100 ».) Le coefficient du lieu ne dépend que des
   déblocages : rien d'autre ne bouge. Le dessin des étals s'adapte déjà à leur taille.
+
+## Port : tuile « Séchoir : vitesse » ; étals jusqu'à 100 ; ferme exotique : tuile « Arbres fruitiers »
+
+- Demandé : au port, une tuile du primaire pour accélérer les machines (aujourd'hui le séchoir à algues) :
+  pts_mac_vit, +3 % par point, vitesse seulement (speedOf0). Les machines n'avaient plus aucun moyen d'aller plus vite
+  depuis la fin des niveaux (4.1).
+- Demandé : les étals du port montent à 100 produits (shelvesTo100, comme la ferme, la crèmerie, la boulangerie et
+  la ferme exotique).
+- Demandé : à la ferme exotique, les arbres fruitiers (les 7 colonnes : ananas… oranger) ont leur tuile, « Arbres
+  fruitiers » (pts_arbres, comme l'huilerie) ; la tuile « Champs » ne s'y applique plus. Comme pour la serre et le verger
+  de la ferme (migr.agro3), le chargement recopie une fois les points « Champs » dans « Arbres fruitiers »
+  (migr.exoarbres) : les arbres gardent leur vitesse.

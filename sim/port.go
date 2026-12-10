@@ -424,6 +424,7 @@ func newPort(g *Game) *Place {
 				return "Il porte les paniers de la jetée jusqu'aux étals de la criée. Embauchés : " + itoa(l) + "."
 			}},
 	}
+	shelvesTo100(p.ups[1]) // (10/12, demande : les étals jusqu'à 100 produits, comme la ferme)
 	for i := 0; i < 4; i++ {
 		i := i
 		p.ups = append(p.ups,

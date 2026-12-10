@@ -960,6 +960,9 @@ func (p *Place) pointKinds() []PointKind {
 	if p.ID == "huilerie" { // (les arbres à part : oliviers, noisetiers, noyers)
 		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres", "Les oliviers, noisetiers et noyers poussent plus vite (+1 % par point).", pctVal)
 	}
+	if p.ID == "exotique" { // (10/12, demande : les arbres à part, comme à la ferme)
+		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres fruitiers", "Les ananas, bananiers, cocotiers, manguiers, avocatiers, citronniers et orangers poussent plus vite (+1 % par point).", pctVal)
+	}
 	if p.ID == "elevage" {
 		add("pts_soin", "ouvrier", "Soigneurs", "Animaux", "Poulailler, mare, prés, porcherie vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_soin_rent", "ouvrier", "Soigneurs", "Sélection génétique", "Chaque production peut être gratuite : les animaux ne mangent alors rien.", rentVal)
@@ -1012,6 +1015,8 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_sel_vit", "ouvrier", "Mécaniciens", "Râteau à sel : vitesse", "Le râteau du marais salant va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_sel_cap", "ouvrier", "Mécaniciens", "Râteau à sel : quantité", "+1 sel par bassin tous les 3 points (3 au départ).",
 			func(n int) string { return itoa(SaltCap(n)) + " par bassin" })
+		// (10/12, demande : une tuile pour accélérer les machines du port ; aujourd'hui, le séchoir à algues)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Séchoir : vitesse", "Le séchoir à algues va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })
 	}
 	if p.ID == "exotique" {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Raffinerie, moulins, chocolaterie, torréfacteur, séchoirs vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
