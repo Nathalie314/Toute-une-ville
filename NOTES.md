@@ -2645,3 +2645,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   de la ferme exotique, à 30 au départ, s'arrête aussi à 100.)
 - Rayons du supermarché : finalement laissés comme avant (6 niveaux, 54 produits ; « je les trouvais bien comme ça »).
   Les frigos des restaurants (cidre, salades, desserts : palettes liées à l'entrepôt) ne grandissent pas avec les étals.
+
+## Palais des Douceurs : tuile « Caddies » (points primaire, mécaniciens)
+
+- Comme au supermarché : pts_caddie (+1 % de vitesse de marche des clients par point), ajoutée au palais
+  (school.go) ; dans customerStep, la vitesse du palais (230, il est très long) est multipliée par superCustSpeed.
+  Textes déjà traduits (ceux du supermarché).

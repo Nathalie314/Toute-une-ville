@@ -660,7 +660,7 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		speed *= p.superCustSpeed()
 	}
 	if p.ID == "palais" {
-		speed = 230 // (le palais est très long)
+		speed = 230 * p.superCustSpeed() // (le palais est très long ; caddies : points mécaniciens)
 	}
 	pat := 1 + p.ptsF("pts_patience") // patience (collège)
 	if c.InCar() {
