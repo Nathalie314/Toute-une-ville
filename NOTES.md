@@ -2585,3 +2585,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - PizzaWaitersMax = 12 (la crêperie garde un serveur par table). Au chargement, les serveurs en trop sont remboursés
   au prix du 12e (leurs anciens prix ne sont plus dans la liste). Le coefficient du lieu ne dépend que des recettes :
   aucun autre prix ne bouge.
+
+## Pizzeria : le 8e commis (celui du four) n'était jamais proposé (signalé)
+
+- La caserne affichait 49/50 : la case « Commis » ne se montrait que tant qu'il y avait moins de commis que de postes
+  de cuisine (7), alors que la pizzeria en prévoit 8 (un par poste, plus le four). SpotVisible ajoute le four, une fois
+  toutes les pizzas achetées. La crêperie ne change pas.

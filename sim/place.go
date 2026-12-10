@@ -1509,7 +1509,11 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 		case "serveurs":
 			return l < len(p.CrepTablesBuilt()) // (autant que de tables)
 		case "ouvriers":
-			return l < p.crepPostes() // (autant que de postes)
+			n := p.crepPostes() // (autant que de postes)
+			if p.Station("four") != nil && p.crepPostes() == len(p.Crep.cfg.recipes) {
+				n++ // (pizzeria : un de plus pour le four, une fois toutes les pizzas achetées ; 10/12, signalé : jamais proposé)
+			}
+			return l < n
 		case "parking":
 			return p.CrepParkN(l) < len(p.CrepTablesBuilt())+5 && l < p.SpotUpgrade(sp).Max
 		}
