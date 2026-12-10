@@ -592,7 +592,7 @@ func (p *Place) PlaceUpgrades() []*Upgrade {
 				return "Encaisse les clients à ta place. Indispensable quand tu n'es pas là !"
 			}},
 		{Key: k("etals"), Name: "Étals plus grands", Max: 6, Base: 200, Mult: 2.3,
-			Desc: func(l int) string { return "Chaque étal contient " + itoa(12+4*l) + " produits." }},
+			Desc: func(l int) string { return "Chaque étal contient " + itoa(shelfN(12, l)) + " produits." }},
 	}
 	if p.ID == "ferme" {
 		shelvesTo100(ups[1]) // (les étals de la ferme montent jusqu'à 100 produits)
@@ -677,9 +677,29 @@ func (g *Game) hireOK(key string) bool {
 
 // shelvesTo100 : des étals (ou des vitrines) qui montent jusqu'à 100 produits (22 niveaux de +4,
 // au lieu de 6) : les 6 premiers niveaux gardent leurs prix, les suivants augmentent plus
-// doucement (×1,6). Ferme, crèmerie, boulangerie, ferme exotique.
-func shelvesTo100(et *Upgrade) {
-	et.Max = (100 - 12) / 4
+// doucement (×1,6). Tous les lieux (10/12, demande : « tous les étals à 100, dans tous les lieux »).
+func shelvesTo100(et *Upgrade) { shelvesTo100From(et, 12) }
+
+// ShelfCap : ce que contient au plus un étal agrandi.
+const ShelfCap = 100
+
+// etalsTo100 : « Étals plus grands » de ce lieu jusqu'à 100 (étals de départ : base produits).
+func (p *Place) etalsTo100(base int) {
+	for _, u := range p.ups {
+		if u.Key == p.key("etals") {
+			shelvesTo100From(u, base)
+		}
+	}
+}
+
+// shelfN : ce que contient un étal de départ base au niveau l de « Étals plus grands ».
+func shelfN(base, l int) int { return min(base+4*l, max(base, ShelfCap)) }
+
+// shelvesTo100From : de même pour des étals qui contiennent déjà base produits (les rayons du
+// supermarché, les frigos de l'élevage, les réserves de l'huilerie : 30) ; le dernier niveau est
+// borné à 100 (ShelfCap).
+func shelvesTo100From(et *Upgrade, base int) {
+	et.Max = (ShelfCap - base + 3) / 4
 	et.Costs = nil
 	for l := 0; l < et.Max; l++ {
 		if l < 6 {

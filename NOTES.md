@@ -2624,3 +2624,24 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   « Départ dans… » était caché par le camion suivant.
 - Signalé (domaine) : le quai du Palais, 5e de la liste, tombait à y = 80, dans les palettes de la réserve. Il passe tout
   en haut, au-dessus de celui de la pâtisserie ; le domaine monte de 170 (DomTop -1070) et le dallage gris des quais aussi.
+
+## Gain par seconde en notation scientifique (demande : « à harmoniser »)
+
+- rateText (sous l'argent, en haut à gauche, et dans le tableau des gains) : à partir du million, il passe par money()
+  comme le total : « +1,2 × 10⁷ € / s » (« +$1.2 × 10⁷/s »). En dessous, rien ne change (« +1 234,5 € / s »).
+
+## Tableau des gains : un ascenseur (demande : « ça dépasse maintenant »)
+
+- La fenêtre est bornée à la hauteur de l'écran ; quand les lieux ne tiennent plus, la liste défile (molette, boutons
+  « Haut » / « Bas », glissière à droite ; gainScroll, non sauvegardé). La ligne « Total » reste en bas, toujours
+  visible, et compte tous les lieux, même ceux qu'on ne voit pas. Capture : CAPGAINS=1.
+
+## Tous les étals à 100 produits (demande : « dans tous les lieux »)
+
+- shelvesTo100 s'applique maintenant partout : vitrines de tous les ateliers (glacier, boucherie, pâtisserie, Palais…),
+  domaine ; et, avec des étals de départ à 30 (shelvesTo100From / etalsTo100), frigos de la
+  ferme d'élevage, réserves de l'huilerie (18 niveaux ; le dernier borné à 100). Les 6 premiers niveaux gardent leur
+  prix, les suivants ×1,6. shelfN(base, l) = min(base + 4 l, 100) : applyCaps et les descriptions. (La réserve de canne
+  de la ferme exotique, à 30 au départ, s'arrête aussi à 100.)
+- Rayons du supermarché : finalement laissés comme avant (6 niveaux, 54 produits ; « je les trouvais bien comme ça »).
+  Les frigos des restaurants (cidre, salades, desserts : palettes liées à l'entrepôt) ne grandissent pas avec les étals.

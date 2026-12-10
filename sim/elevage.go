@@ -208,7 +208,7 @@ func newElevage(g *Game) *Place {
 	// améliorations
 	k := p.key
 	p.ups = []*Upgrade{
-		{Key: k("etals"), Name: "Frigos plus grands", Max: 6, Base: 6000, Mult: 2.3, Desc: func(l int) string { return "Chaque frigo contient " + itoa(30+4*l) + " carcasses." }},
+		{Key: k("etals"), Name: "Frigos plus grands", Max: 6, Base: 6000, Mult: 2.3, Desc: func(l int) string { return "Chaque frigo contient " + itoa(shelfN(30, l)) + " carcasses." }},
 		{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: 4000, Mult: 1.6, Desc: func(l int) string {
 			return "Chaque palette de la réserve contient " + itoa(PalletMax(p.ID, l)) + " produits."
 		}},
@@ -230,6 +230,7 @@ func newElevage(g *Game) *Place {
 	p.setupYard(-620)
 	p.teamSpots("Éleveur")
 	// les frigos s'agrandissent dans la zone du joueur, après les éleveurs
+	p.etalsTo100(30) // (10/12, demande : tous les étals à 100)
 	p.spot("etals").Zone = Rect{p.Yard.X + 10 + float64(len(teamZonesOf(p.ID)))*135, yardRow1, 130, 124}
 	return p
 }

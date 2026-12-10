@@ -150,6 +150,10 @@ func newSaveShots(dir, file string) *saveShots {
 				}, func(g *game) string { g.casScroll = 99; return "caserne_menu_bas" }, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
+		if os.Getenv("CAPGAINS") != "" { // CAPGAINS=1 : le tableau des gains (et son ascenseur, en bas)
+			s.queue = append(s.queue, func(g *game) string { g.openGains(); return "gains" },
+				func(g *game) string { g.gainScroll = 99; return "gains_bas" }, func(g *game) string { g.closePanel(); return "" })
+		}
 		if os.Getenv("CAPKEYS") != "" { // CAPKEYS=1 : la carte (lettres des lieux) et l'onglet « Touches » de l'aide
 			s.queue = append(s.queue, func(g *game) string { g.goMap(); return "carte" },
 				func(g *game) string { g.helpTab = 1; g.openPanel(panelHelp); return "touches" },

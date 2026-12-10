@@ -276,7 +276,7 @@ func newSuper(g *Game) *Place {
 			}})
 	}
 	p.ups = append(p.ups,
-		&Upgrade{Key: k("etals"), Name: "Rayons plus grands", Max: 6, Base: 2000, Mult: 2.3, Desc: func(l int) string { return "Chaque rayon contient " + itoa(30+4*l) + " produits." }},
+		&Upgrade{Key: k("etals"), Name: "Rayons plus grands", Max: 6, Base: 2000, Mult: 2.3, Desc: func(l int) string { return "Chaque rayon contient " + itoa(shelfN(30, l)) + " produits." }},
 		&Upgrade{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: 2500, Mult: 1.6, Desc: func(l int) string {
 			return "Chaque palette de l'entrepôt contient " + itoa(PalletMax(p.ID, l)) + " produits."
 		}},

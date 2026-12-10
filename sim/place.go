@@ -1594,7 +1594,7 @@ func (p *Place) applyCaps() {
 			}
 		}
 		if s.Kind == Shelf {
-			s.StockMax = s.baseStock + 4*g.Levels[p.key("etals")]
+			s.StockMax = shelfN(s.baseStock, g.Levels[p.key("etals")])
 		}
 	}
 }

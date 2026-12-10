@@ -570,7 +570,14 @@ func money(v float64) string {
 }
 
 // rateText : un gain par seconde (+1,5 € / s ; en anglais +$1.5/s).
+// À partir du million : la notation scientifique, comme l'argent (10/12, demande : « à harmoniser »).
 func rateText(v float64) string {
+	if v >= 1e6 {
+		if tr.English() {
+			return "+" + money(v) + "/s"
+		}
+		return "+" + money(v) + " / s"
+	}
 	if tr.English() {
 		return "+$" + ftoa(v, 1) + "/s"
 	}

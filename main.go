@@ -119,6 +119,7 @@ type game struct {
 	ptsPlace             string         // lieu choisi dans l'onglet
 	ptsScroll            int            // ascenseur de la liste des lieux (points)
 	casScroll            int            // ascenseur de la liste des lieux (caserne, prévention)
+	gainScroll           int            // ascenseur du tableau des gains
 	ambiT                float64        // écran Personnage : temps appuyé sur « Ambidextre »
 	seenPark, seenCart   int            // supermarché : clients refusés déjà signalés
 	refusedAt            float64
