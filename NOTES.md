@@ -2568,3 +2568,11 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Demandé : le chaudron à pectine a ses propres points « Pectine : vitesse » et « Pectine : rentabilité »
   (pts_pectine_vit, pts_pectine_rent), et les points « Pâtes de fruits » ne s'y appliquent plus (speedOf0).
   TestPalaisEtape3 vérifie les deux.
+
+## Caserne : ascenseur de la prévention, textes des camions
+
+- Demandé : l'onglet « Prévention » a une liste qui défile quand les lieux à risque ne tiennent plus (molette,
+  boutons « Haut » / « Bas » et une glissière à droite ; casScroll, non sauvegardé).
+- Demandé : onglet « Camions », la phrase « Éléments par lieu… » débordait : elle va maintenant à la ligne
+  (de même que « D'abord la caissière… », qui rétrécissait jusqu'à devenir illisible).
+- Capture : CAPCAS=3 achète tous les lieux à risque (pour voir l'ascenseur).
