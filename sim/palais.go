@@ -398,11 +398,14 @@ func newPalais(g *Game) *Place {
 		if i > 0 {
 			r = p.Station("caisse" + itoa(i+1))
 		}
-		id, needs := "caissiere", ""
+		id := "caissiere"
 		if i > 0 {
-			id, needs = "caissiere"+itoa(i+1), "caisse"+itoa(i+1)
+			id = "caissiere" + itoa(i+1)
 		}
-		spot(id, "Caissière", Rect{r.Body.X + 232, PalaisRegY - 104, 130, 120}, needs, func(int) string { return "Caissière embauchée !" })
+		spot(id, "Caissière", Rect{r.Body.X + 232, PalaisRegY - 104, 130, 120}, "", func(int) string { return "Caissière embauchée !" })
+		// (10/12, signalé : les caissières des caisses 2 à 8 ne s'affichaient jamais : « Needs » lit
+		// un niveau, et une caisse achetée est une station construite)
+		p.Spots[len(p.Spots)-1].NeedsBuilt = r.ID
 	}
 	p.Top = -PalaisLift
 	p.Lift = PalaisLift
@@ -416,11 +419,22 @@ func newPalais(g *Game) *Place {
 	// la zone du joueur sous la route, face aux caddies (comme au supermarché) : les confiseurs
 	// de chaque espace, les vitrines et l'entrepôt ; caddies et parking dans la colonne des caddies
 	p.H = roadY + 660
-	p.setupYardH(gx-760, roadY+210)
+	const confRow = 170.0 // (10/12, demandé : une ligne pour les confiseurs, en haut, près du bâtiment)
+	p.setupYardH(gx-760, roadY+210+confRow)
+	p.Yard.Y -= confRow
+	p.Yard.H += confRow
+	p.yardOff = confRow
 	p.teamSpots("Confiseur")
-	for i, z := range palaisZones {
-		if s := p.spot(teamKey(z.ID)); s != nil {
-			s.Zone = Rect{p.Yard.X + 20 + float64(i)*135, p.Yard.Y + 30, 130, 124}
+	// (10/12, signalé : on les trouvait mal parmi les téléporteurs) une ligne à eux, en haut de la
+	// zone du joueur (agrandie pour eux), tout près du bâtiment
+	p.H = p.Yard.Y + p.Yard.H + 80
+	row := []string{"etals", "entrepot"} // (demandé : les vitrines, l'entrepôt, puis les confiseurs)
+	for _, z := range palaisZones {
+		row = append(row, teamKey(z.ID))
+	}
+	for i, id := range row {
+		if s := p.spot(id); s != nil {
+			s.Zone = Rect{p.Yard.X + 300 + float64(i)*150, p.Yard.Y + 25, 130, 124}
 		}
 	}
 	// la caisse des commandes, dans la colonne des caddies (au-dessus des caddies rangés)

@@ -97,7 +97,12 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPAQUA") != "" { // CAPAQUA=1 : un centre aquatique tout équipé
 			g.sim.AquaShowcase()
 		}
-		if os.Getenv("CAPPALAIS") != "" { // CAPPALAIS=1 : un Palais des Douceurs tout équipé
+		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
+			if pl := g.sim.Place("palais"); !pl.Owned {
+				g.sim.Money += g.sim.PriceOf(pl)
+				g.sim.BuyPlace(pl)
+			}
+		} else if v != "" { // CAPPALAIS=1 : un Palais des Douceurs tout équipé
 			g.sim.PalaisShowcase()
 		}
 		if v := os.Getenv("CAPPOL"); v != "" { // CAPPOL=1 : un commissariat équipé (2 : et son menu, 3 : le tutoriel)
