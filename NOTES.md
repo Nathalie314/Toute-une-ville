@@ -2596,3 +2596,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 
 - À la pâtisserie, les camions avaient sauvé les 30 éléments, mais le message disait « Tout le reste est détruit ».
   Quand tout est sauvé : « L'incendie … est éteint : les pompiers ont tout sauvé (30 élément(s)). Rien n'est détruit. »
+
+## Ferme exotique : étals plus grands, 12 niveaux (6 avant)
+
+- Demandé : « Étals plus grands » monte jusqu'au niveau 12, soit 60 produits par étal (36 avant), au même rythme de prix
+  (×2,3 par niveau ; pour elle, de 439 000 € à 28 M€). Le coefficient du lieu ne dépend que des déblocages : rien d'autre
+  ne bouge. Le dessin des étals s'adapte déjà à leur taille.
