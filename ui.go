@@ -500,7 +500,12 @@ func (g *game) drawGains(dst *ebiten.Image) {
 	rows := g.gains.rows
 	const rh = 46.0
 	w, h := math.Min(1200, scr.VW-80), 330+float64(len(rows)+1)*(rh+6)
+	h = math.Min(h, scr.VH-40) // (10/12, demande : trop de lieux pour la hauteur → un ascenseur)
 	x, y := g.panelFrame(dst, "Gains par lieu", w, h)
+	// les lignes des lieux qui tiennent entre l'en-tête et le total (le total reste en bas, toujours visible)
+	vis := max(1, int((h-210-70-2*(rh+6))/(rh+6))) // (y+h-210 : au-dessus de « Fermer » ; y+70 : l'en-tête)
+	scroll := len(rows) > vis
+	all := rows
 	mins := int(math.Round(g.gains.span / 60))
 	sub := tr.F("Calculé sur les {n} dernières minutes de jeu (sans le temps où le jeu était fermé).", "n", itoa(mins))
 	if mins <= 1 {
@@ -508,6 +513,9 @@ func (g *game) drawGains(dst *ebiten.Image) {
 	}
 	say(dst, sub, x+w/2, y+34, 20, false, 0, rgb(0x5a4a3a))
 	tx, tw := x+40, w-80
+	if scroll {
+		tw -= 140 // (la colonne de l'ascenseur, à droite)
+	}
 	cols := []float64{0.34, 0.22, 0.24, 0.20} // largeur des colonnes
 	head := []string{"Lieu", "Gain par minute", "Gain estimé en 10 minutes", "% des gains totaux"}
 	cell := func(i int) (float64, float64) {
@@ -540,6 +548,35 @@ func (g *game) drawGains(dst *ebiten.Image) {
 		cx, cw = cell(3)
 		say(dst, ftoa(pc, 1)+pcSuffix(), cx+cw/2-3, ry+rh/2, 21, bold, 0, col)
 	}
+	if scroll { // (molette, boutons « Haut » / « Bas » et une glissière, comme la prévention de la caserne)
+		maxS := len(rows) - vis
+		top, bot := ty+rh+6, ty+float64(vis+1)*(rh+6)-6
+		if g.hover(tx, top, w-80, bot-top) {
+			if wy := g.wheelAcc; wy > 0 {
+				g.gainScroll--
+			} else if wy < 0 {
+				g.gainScroll++
+			}
+			g.wheelAcc = 0
+		}
+		g.gainScroll = max(0, min(maxS, g.gainScroll))
+		cw := 120.0
+		cx := x + w - 40 - cw
+		g.btn(dst, "Haut", cx, top, cw, 50, 0x8a6a3a, g.gainScroll > 0, func() { g.gainScroll-- })
+		g.btn(dst, "Bas", cx, bot-50, cw, 50, 0x8a6a3a, g.gainScroll < maxS, func() { g.gainScroll++ })
+		gy, gh := top+60, bot-50-10-(top+60)
+		if gh > 20 {
+			roundRect(dst, cx+cw/2-10, gy, 20, gh, 10, rgb(0xd8c8aa))
+			kh := math.Max(30, gh*float64(vis)/float64(len(rows)))
+			roundRect(dst, cx+cw/2-10, gy+(gh-kh)*float64(g.gainScroll)/float64(maxS), 20, kh, 10, rgb(0x8a6a3a))
+		}
+		rows = rows[g.gainScroll : g.gainScroll+vis]
+	} else {
+		g.gainScroll = 0
+	}
+	for _, r := range all { // (le total : tous les lieux, même ceux qu'on ne voit pas)
+		total += r.perMin
+	}
 	for i, r := range rows {
 		ry := ty + float64(i+1)*(rh+6)
 		name := gainNames[r.id]
@@ -548,7 +585,6 @@ func (g *game) drawGains(dst *ebiten.Image) {
 		}
 		line(ry, name, r.perMin, r.pc, 0x3b2a10, false, rgba(0xf3e6cc, 1))
 		roundRect(dst, tx, ry+6, 6, rh-12, 3, rgb(busCols[r.id])) // (la couleur du lieu)
-		total += r.perMin
 	}
 	ry := ty + float64(len(rows)+1)*(rh+6)
 	line(ry, tr.T("Total"), total, 100, 0x1e5e3a, true, rgba(0x2fa86b, 0.25))
