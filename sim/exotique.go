@@ -238,8 +238,9 @@ func newExotic(g *Game) *Place {
 	k := p.key
 	p.ups = []*Upgrade{
 		{Key: k("caissiere"), Name: "Caissière", Max: 1, Costs: []float64{2500}, Desc: func(int) string { return "Elle encaisse les clients à ta place." }},
-		{Key: k("etals"), Name: "Étals plus grands", Max: 12, Base: 3000, Mult: 2.3, Desc: func(l int) string { return "Chaque étal contient " + itoa(12+4*l) + " produits." }},
+		{Key: k("etals"), Name: "Étals plus grands", Max: 6, Base: 3000, Mult: 2.3, Desc: func(l int) string { return "Chaque étal contient " + itoa(12+4*l) + " produits." }},
 	}
+	shelvesTo100(p.ups[1]) // (10/12, demande : jusqu'à 100 produits, comme la ferme, la crèmerie et la boulangerie)
 	p.ups = append(p.ups, p.teamUpgrades("Ouvrier", "Il ne travaille que dans son espace : champs, bâtiments et étals.")...)
 	p.ups = append(p.ups, p.droneUpgrades(2)...)
 	p.Spots = append(p.Spots,
