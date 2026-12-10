@@ -2639,7 +2639,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 ## Tous les étals à 100 produits (demande : « dans tous les lieux »)
 
 - shelvesTo100 s'applique maintenant partout : vitrines de tous les ateliers (glacier, boucherie, pâtisserie, Palais…),
-  domaine ; et, avec des étals de départ à 30 (shelvesTo100From / etalsTo100), rayons du supermarché, frigos de la
+  domaine ; et, avec des étals de départ à 30 (shelvesTo100From / etalsTo100), frigos de la
   ferme d'élevage, réserves de l'huilerie (18 niveaux ; le dernier borné à 100). Les 6 premiers niveaux gardent leur
   prix, les suivants ×1,6. shelfN(base, l) = min(base + 4 l, 100) : applyCaps et les descriptions. (La réserve de canne
   de la ferme exotique, à 30 au départ, s'arrête aussi à 100.)
+- Rayons du supermarché : finalement laissés comme avant (6 niveaux, 54 produits ; « je les trouvais bien comme ça »).
+  Les frigos des restaurants (cidre, salades, desserts : palettes liées à l'entrepôt) ne grandissent pas avec les étals.

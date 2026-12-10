@@ -318,7 +318,6 @@ func newSuper(g *Game) *Place {
 	}
 	spot("parking", "Parking +10", Rect{SuperParkX - 390, 150, 140, 124}, "", func(l int) string { return itoa(p.ParkPlaces(l)) + " places de parking !" })
 	spot("caddies", "Caddies +10", Rect{SuperCartX + 80, 470, 140, 124}, "", func(l int) string { return itoa(p.CartsTotalAt(l)) + " caddies !" })
-	p.etalsTo100(30) // (10/12, demande : tous les étals à 100)
 	spot("etals", "Rayons +", Rect{}, "", func(l int) string { return "Rayons agrandis : niveau " + itoa(l) + " !" })
 	spot("entrepot", "Entrepôt", Rect{}, "", func(l int) string { return "Entrepôt agrandi : " + itoa(PalletMax(p.ID, l)) + " par palette !" })
 	// la zone du joueur : sous la route, à l'horizontale ; on traverse au passage
