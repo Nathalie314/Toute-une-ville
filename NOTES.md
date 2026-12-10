@@ -2562,3 +2562,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Les cases des confiseurs se perdaient parmi les téléporteurs. Demandé : la zone du joueur grandit d'une ligne
   vers le haut (près du bâtiment) ; cette ligne porte, dans l'ordre, les vitrines, l'entrepôt, puis un confiseur
   par espace. Hélico et téléporteurs descendent d'autant (Place.yardOff). Une ligne d'aide dit où embaucher.
+
+## Palais : points du primaire pour la pectine
+
+- Demandé : le chaudron à pectine a ses propres points « Pectine : vitesse » et « Pectine : rentabilité »
+  (pts_pectine_vit, pts_pectine_rent), et les points « Pâtes de fruits » ne s'y appliquent plus (speedOf0).
+  TestPalaisEtape3 vérifie les deux.

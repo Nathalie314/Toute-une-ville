@@ -825,7 +825,7 @@ func (p *Place) pointIcon(key, name string) string {
 	case has("pts_ent_", "pts_mains", "pts_serv_vit", "pts_tablette", "pts_nettoyage", "pts_zoo_marche", "pts_zoo_bras",
 		"pts_geste", "pts_embarq", "pts_repar"):
 		return "gens"
-	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_"):
+	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_", "pts_pectine_"):
 		return "cuisine"
 	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_"):
 		return "machine"
@@ -1039,6 +1039,9 @@ func (p *Place) pointKinds() []PointKind {
 			add("pts_"+z.ID+"_vit", "ouvrier", "Confiseurs", n[0], "Les machines de cet espace vont plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
 			add("pts_"+z.ID+"_rent", "ouvrier", "Confiseurs", n[1], "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 		}
+		// (10/12, demandé : le chaudron à pectine a ses propres points)
+		add("pts_pectine_vit", "ouvrier", "Confiseurs", "Pectine : vitesse", "Le chaudron à pectine va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_pectine_rent", "ouvrier", "Confiseurs", "Pectine : rentabilité", "Chaque pectine peut être gratuite : elle ne consomme alors aucune pomme.", rentVal)
 	}
 	if p.cooks() {
 		add("pts_chef_vit", "ouvrier", "Chefs", "Machines : vitesse", "Les machines cuisinent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })

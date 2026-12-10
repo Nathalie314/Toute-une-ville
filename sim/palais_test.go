@@ -117,6 +117,24 @@ func TestPalaisEtape3(t *testing.T) {
 	if f, r := p.speedOf(choc); f != 1 || r != 0 {
 		t.Fatalf("chocolats (sans points) : vitesse %v, rentabilité %v", f, r)
 	}
+	// la pectine : ses propres points (pas ceux des pâtes de fruits)
+	pec, pf := p.Station("pectine"), p.Station("pf_pomme")
+	g.Levels[p.key("pts_pectine_vit")] = 10
+	g.Levels[p.key("pts_pectine_rent")] = 100
+	if f, r := p.speedOf(pec); f < 1.29 || r <= 0 || !keys["pts_pectine_vit"] || !keys["pts_pectine_rent"] {
+		t.Fatalf("pectine : vitesse %v, rentabilité %v", f, r)
+	}
+	if f, r := p.speedOf(pf); f != 1 || r != 0 {
+		t.Fatalf("pâtes de fruits (sans points) : vitesse %v, rentabilité %v", f, r)
+	}
+	g.Levels[p.key("pts_pectine_vit")], g.Levels[p.key("pts_pectine_rent")] = 0, 0
+	g.Levels[p.key("pts_pates_vit")], g.Levels[p.key("pts_pates_rent")] = 10, 100
+	if f, r := p.speedOf(pec); f != 1 || r != 0 { // (les points des pâtes de fruits ne s'y appliquent pas)
+		t.Fatalf("pectine avec les points des pâtes de fruits : vitesse %v, rentabilité %v", f, r)
+	}
+	if f, r := p.speedOf(pf); f < 1.29 || r <= 0 {
+		t.Fatalf("pâtes de fruits : vitesse %v, rentabilité %v", f, r)
+	}
 	// badges
 	n := 0
 	for _, b := range Badges {
