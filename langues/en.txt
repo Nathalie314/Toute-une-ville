@@ -2156,6 +2156,7 @@ Au feu ! {lieu} brûle ! = Fire! {lieu} is burning!
 Les pompiers arrivent ({n} camion(s)). = The firefighters are coming ({n} truck(s)).
 Aucun camion de pompiers ne peut venir. = No fire truck can come.
 L'incendie {delieu} est éteint : les pompiers ont sauvé {n} élément(s) sur {m}. Tout le reste est détruit. = The fire {delieu} is out: the firefighters saved {n} item(s) out of {m}. Everything else is destroyed.
+L'incendie {delieu} est éteint : les pompiers ont tout sauvé ({n} élément(s)). Rien n'est détruit. = The fire {delieu} is out: the firefighters saved everything ({n} item(s)). Nothing is destroyed.
 Le feu brûle toujours {alieu} : encore {duree}. = The fire is still burning {alieu}: {duree} to go.
 Commandant = Fire chief
 Sans lui, la caserne ne fonctionne pas. Il coûte 50 points d'université (l'école). = Without him, the fire station doesn't work. He costs 50 college points (the school).

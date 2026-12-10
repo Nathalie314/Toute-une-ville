@@ -505,6 +505,9 @@ func (g *Game) burn(p *Place) {
 	p.applyCaps()
 	p.syncStaff()
 	txt := tr.F("L'incendie {delieu} est éteint : les pompiers ont sauvé {n} élément(s) sur {m}. Tout le reste est détruit.", "delieu", placeOf(p.ID), "lieu", theName(p.ID), "n", itoa(cap), "m", itoa(len(elems)))
+	if cap == len(elems) { // (10/12, signalé : « il n'y a pas de reste puisque tout a été sauvé »)
+		txt = tr.F("L'incendie {delieu} est éteint : les pompiers ont tout sauvé ({n} élément(s)). Rien n'est détruit.", "delieu", placeOf(p.ID), "lieu", theName(p.ID), "n", itoa(cap))
+	}
 	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: p.Gate, Text: txt})
 	g.hist(p.ID, -1, txt)
 }

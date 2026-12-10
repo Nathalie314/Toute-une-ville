@@ -2591,3 +2591,8 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - La caserne affichait 49/50 : la case « Commis » ne se montrait que tant qu'il y avait moins de commis que de postes
   de cuisine (7), alors que la pizzeria en prévoit 8 (un par poste, plus le four). SpotVisible ajoute le four, une fois
   toutes les pizzas achetées. La crêperie ne change pas.
+
+## Incendie : « Rien n'est détruit » quand les camions sauvent tout (signalé)
+
+- À la pâtisserie, les camions avaient sauvé les 30 éléments, mais le message disait « Tout le reste est détruit ».
+  Quand tout est sauvé : « L'incendie … est éteint : les pompiers ont tout sauvé (30 élément(s)). Rien n'est détruit. »
