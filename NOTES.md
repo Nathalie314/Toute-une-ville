@@ -2624,3 +2624,8 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   « Départ dans… » était caché par le camion suivant.
 - Signalé (domaine) : le quai du Palais, 5e de la liste, tombait à y = 80, dans les palettes de la réserve. Il passe tout
   en haut, au-dessus de celui de la pâtisserie ; le domaine monte de 170 (DomTop -1070) et le dallage gris des quais aussi.
+
+## Gain par seconde en notation scientifique (demande : « à harmoniser »)
+
+- rateText (sous l'argent, en haut à gauche, et dans le tableau des gains) : à partir du million, il passe par money()
+  comme le total : « +1,2 × 10⁷ € / s » (« +$1.2 × 10⁷/s »). En dessous, rien ne change (« +1 234,5 € / s »).
