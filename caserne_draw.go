@@ -424,6 +424,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	gs := g.sim
 	w, h := math.Min(1400, scr.VW-60), 900.0
 	x, y := g.panelFrame(dst, "Caserne de pompiers", w, h)
+	y0 := y
 	for i, lbl := range []string{"Prévention", "Camions"} {
 		i := i
 		col := uint32(0x8a9ab8)
@@ -451,16 +452,48 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 			}
 		}
 		y = yy - 70 // (les lieux en dessous)
-		i := 0
+		var ids []string
 		for _, id := range sim.HotPlaces() {
-			q := gs.Place(id)
-			if q == nil || !q.Owned {
-				continue
+			if q := gs.Place(id); q != nil && q.Owned {
+				ids = append(ids, id)
 			}
+		}
+		// ascenseur : trop de lieux pour la hauteur → on fait défiler (molette, flèches ou boutons)
+		top, bot := y+80, y0+h-90-24 // (y0 : sous la barre du titre)
+		right := x + w - 30          // (bord droit des lignes)
+		vis := max(1, int((bot-top+10)/90))
+		if len(ids) > vis {
+			maxS := len(ids) - vis
+			if g.hover(x+30, top, w-60, bot-top) {
+				if wy := g.wheelAcc; wy > 0 {
+					g.casScroll--
+				} else if wy < 0 {
+					g.casScroll++
+				}
+				g.wheelAcc = 0
+			}
+			g.casScroll = max(0, min(maxS, g.casScroll))
+			cw := 120.0
+			right -= cw + 14
+			cx := x + w - 30 - cw
+			g.btn(dst, "Haut", cx, top, cw, 56, 0x8a6a3a, g.casScroll > 0, func() { g.casScroll-- })
+			g.btn(dst, "Bas", cx, bot-56, cw, 56, 0x8a6a3a, g.casScroll < maxS, func() { g.casScroll++ })
+			// la glissière et son curseur (sa taille : la part de la liste visible)
+			ty, th := top+66, bot-56-10-(top+66)
+			roundRect(dst, cx+cw/2-10, ty, 20, th, 10, rgb(0xd8c8aa))
+			kh := math.Max(40, th*float64(vis)/float64(len(ids)))
+			ky := ty + (th-kh)*float64(g.casScroll)/float64(maxS)
+			roundRect(dst, cx+cw/2-10, ky, 20, kh, 10, rgb(0x8a6a3a))
+			ids = ids[g.casScroll : g.casScroll+vis]
+		} else {
+			g.casScroll = 0
+		}
+		i := 0
+		for _, id := range ids {
 			id := id
-			ry := y + 80 + float64(i)*90
+			ry := top + float64(i)*90
 			i++
-			roundRect(dst, x+30, ry, w-60, 80, 16, rgb(0xf1e6d2))
+			roundRect(dst, x+30, ry, right-x-30, 80, 16, rgb(0xf1e6d2))
 			say(dst, mapNames[id], x+60, ry+26, 22, true, -1, rgb(0x2b3a5a))
 			// (demande : le joueur a le droit de savoir, lieu par lieu, ce qu'un incendie détruirait)
 			el := tr.F("{n} éléments sur {m} (les camions en sauvent {s})", "n", itoa(gs.FireElems(id)), "m", itoa(gs.FireElemsMax(id)), "s", itoa(min(gs.SaveCapacity(), gs.FireElems(id))))
@@ -472,7 +505,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 			for j, n := range []int{10, 100} {
 				n := n
 				ok := gs.PPI() > 0 && gs.PPIOf(id) < sim.PPIMax
-				g.btn(dst, tr.F("+{n} PPI", "n", itoa(n)), x+w-30-float64(2-j)*190, ry+14, 170, 56, 0x2fa86b, ok, func() {
+				g.btn(dst, tr.F("+{n} PPI", "n", itoa(n)), right-float64(2-j)*190, ry+14, 170, 56, 0x2fa86b, ok, func() {
 					if gs.SpendPPI(id, n) {
 						g.snd.play(sBuy)
 					}
@@ -487,7 +520,12 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	txt := tr.F("Ensemble, les camions sauvent {n} élément(s) d'un lieu en feu (le plus grand en compte {m}).", "n", itoa(gs.SaveCapacity()), "m", itoa(gs.MaxFireElems()))
 	tr.Seen(txt)
 	sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
-	sayFit(dst, "D'abord la caissière, puis les employés, puis le reste du plus cher au moins cher, améliorations comprises : machines, les drones de chaque étal, la vitrine, l'entrepôt (sauvés, ils gardent tous leurs niveaux).", x+w/2, y+34, 18, false, 0, w-60, rgb(0x5a4a3a))
+	for _, l := range wrap("D'abord la caissière, puis les employés, puis le reste du plus cher au moins cher, améliorations comprises : machines, les drones de chaque étal, la vitrine, l'entrepôt (sauvés, ils gardent tous leurs niveaux).", 17, w-100, false) {
+		tr.Seen(l)
+		say(dst, l, x+w/2, y+34, 17, false, 0, rgb(0x5a4a3a))
+		y += 24
+	}
+	y -= 24
 	// les éléments de chaque lieu à risque (aujourd'hui / tout acheté)
 	var parts []string
 	for _, id := range sim.HotPlaces() {
@@ -498,7 +536,13 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 	if len(parts) > 0 {
 		el := tr.T("Éléments par lieu (aujourd'hui / tout acheté) :") + " " + strings.Join(parts, " · ")
 		tr.Seen(el)
-		sayFit(dst, el, x+w/2, y+62, 17, true, 0, w-60, rgb(0x8a3a2a))
+		// (sur plusieurs lignes : avec beaucoup de lieux, elle débordait de la fenêtre)
+		for _, l := range wrap(el, 17, w-100, true) {
+			tr.Seen(l)
+			say(dst, l, x+w/2, y+62, 17, true, 0, rgb(0x8a3a2a))
+			y += 24
+		}
+		y -= 24
 	}
 	y += 20
 	for k := 1; k <= sim.CasTruckN; k++ {

@@ -195,6 +195,18 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if g.Levels["parc.trott"] > ParcTrottMax/10 {
 			g.Levels["parc.trott"] = ParcTrottMax / 10
 		}
+		// pizzeria : 12 serveurs au plus (20 avant le 10/12) : ceux en trop sont remboursés
+		if n := g.Levels["pizzeria.serveurs"]; n > PizzaWaitersMax {
+			if p := g.Place("pizzeria"); p != nil {
+				for _, u := range p.PlaceUpgrades() {
+					if u.Key == "pizzeria.serveurs" {
+						// (au prix du 12e : leurs anciens prix ne sont plus dans la liste, plafonnée à 12)
+						g.Money += float64(n-PizzaWaitersMax) * u.Cost(PizzaWaitersMax-1)
+					}
+				}
+			}
+			g.Levels["pizzeria.serveurs"] = PizzaWaitersMax
+		}
 		// zoo : 4 auges et 3 soigneurs par enclos au plus (20 et 20 avant le 8/12)
 		for k, n := range g.Levels {
 			if strings.HasPrefix(k, "zoo.auges_") && n > ZooTroughMax-1 {

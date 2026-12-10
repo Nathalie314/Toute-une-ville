@@ -166,6 +166,10 @@ func (cg *CrepGroup) Center() V {
 	return V{}
 }
 
+// PizzaWaitersMax : les serveurs de la pizzeria (10/12, demande : avec 16, salle pleine, ils ne faisaient
+// rien 65 % du temps, jamais plus de 11 occupés à la fois ; 12 rapportent autant que 16).
+const PizzaWaitersMax = 12
+
 // waiter : ce que fait un serveur.
 type waiter struct {
 	A     *Agent
@@ -510,8 +514,12 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 	for i := 0; i < len(cp.Tables); i++ {
 		wc = append(wc, math.Round(12000*math.Pow(1.45, float64(i))/100)*100)
 	}
+	nw := len(cp.Tables)
+	if pizza {
+		nw = min(nw, PizzaWaitersMax)
+	}
 	p.ups = append(p.ups,
-		&Upgrade{Key: kk("serveurs"), Name: "Serveurs", Max: len(cp.Tables), Now: true, Costs: wc,
+		&Upgrade{Key: kk("serveurs"), Name: "Serveurs", Max: nw, Now: true, Costs: wc,
 			Desc: func(l int) string {
 				if pizza {
 					return "Ils prennent les commandes, apportent pizzas et desserts, et nettoient les tables. Embauchés : " + itoa(l) + "."

@@ -2568,3 +2568,20 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Demandé : le chaudron à pectine a ses propres points « Pectine : vitesse » et « Pectine : rentabilité »
   (pts_pectine_vit, pts_pectine_rent), et les points « Pâtes de fruits » ne s'y appliquent plus (speedOf0).
   TestPalaisEtape3 vérifie les deux.
+
+## Caserne : ascenseur de la prévention, textes des camions
+
+- Demandé : l'onglet « Prévention » a une liste qui défile quand les lieux à risque ne tiennent plus (molette,
+  boutons « Haut » / « Bas » et une glissière à droite ; casScroll, non sauvegardé).
+- Demandé : onglet « Camions », la phrase « Éléments par lieu… » débordait : elle va maintenant à la ligne
+  (de même que « D'abord la caissière… », qui rétrécissait jusqu'à devenir illisible).
+- Capture : CAPCAS=3 achète tous les lieux à risque (pour voir l'ascenseur).
+
+## Pizzeria : 12 serveurs au plus (20 avant)
+
+- Signalé : ses serveurs ne faisaient rien la moitié du temps. Mesuré sur sa partie (10 min de jeu, salle pleine :
+  20 tables, 24 groupes en moyenne) : avec 16 serveurs, inactifs 65 % du temps, jamais plus de 11 occupés à la fois ;
+  12 serveurs rapportent autant que 16 (10 : un peu moins ; 8 : nettement moins). La cuisine fixe le rythme.
+- PizzaWaitersMax = 12 (la crêperie garde un serveur par table). Au chargement, les serveurs en trop sont remboursés
+  au prix du 12e (leurs anciens prix ne sont plus dans la liste). Le coefficient du lieu ne dépend que des recettes :
+  aucun autre prix ne bouge.

@@ -135,12 +135,19 @@ func newSaveShots(dir, file string) *saveShots {
 			lv["pts.ppi"] = 35
 			lv["caserne.pts_prevention"] = 25
 			lv["caserne.ppi_boulangerie"] = 9
-			if v == "2" {
+			if v == "3" { // (3 : tous les lieux à risque achetés, pour l'ascenseur de la prévention)
+				for _, id := range sim.HotPlaces() {
+					if q := g.sim.Place(id); q != nil {
+						q.Owned = true
+					}
+				}
+			}
+			if v != "1" {
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(g.sim.Place("caserne"))
 					g.openPanel(panelCaserne)
 					return "caserne_menu"
-				}, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
+				}, func(g *game) string { g.casScroll = 99; return "caserne_menu_bas" }, func(g *game) string { g.casTab = 1; return "caserne_camions" }, func(g *game) string { g.openPanel(panelPlaceHelp); return "caserne_aide" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
 		if os.Getenv("CAPKEYS") != "" { // CAPKEYS=1 : la carte (lettres des lieux) et l'onglet « Touches » de l'aide
