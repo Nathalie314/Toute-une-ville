@@ -170,7 +170,7 @@ func placeHelp(id string) []string {
 			"Le bijoutier va chercher l'or (et, sauf dans la zone de l'or, la pierre de la zone) à la réserve, fabrique son bijou à l'établi et le pose dans sa vitrine (5 au plus). Le camion de la mine remplit les réserves avec les lingots d'or et les pierres pures de son entrepôt.",
 			"Les clients s'assoient dans la salle d'attente. Un vendeur (5 par zone) les accompagne de vitrine en vitrine et leur présente chaque bijou : 10 % de chances qu'il plaise (plus avec les points du lycée), jusqu'à 10 bijoux. Puis il les encaisse à la caisse de la zone.",
 			"Étoiles de chaque zone (0 à 5) : un client qui achète en fait gagner une ; un client qui repart sans rien, ou qui attend trop longtemps (3 min) un vendeur, en fait perdre une. Plus d'étoiles, plus de clients à la fois (1 à 6).",
-			"Pas d'incendie, pas de commande, rien au supermarché. Mais une bijouterie attire les voleurs : 50 de plus en ville. Ils vident les caisses et raflent les bijoux des vitrines ; une patrouille de police la protège.",
+			"Pas d'incendie, pas de commande, rien au supermarché. Mais une bijouterie attire les voleurs : 50 de plus en ville. Ils vident les caisses et raflent les bijoux des vitrines. Pour l'éviter, comme pour les autres lieux : au commissariat, envoie une voiture de police patrouiller à la bijouterie (menu des patrouilles) ; tant qu'elle y patrouille, les voleurs n'y viennent plus.",
 			"Points d'école : au primaire, la caisse de chaque zone, la marche (toute la bijouterie) et les camions de la mine ; au collège, la vitesse et la rentabilité des bijoutiers de chaque zone ; au lycée, les vendeurs de chaque zone.",
 		}
 	case "aqua":

@@ -2837,3 +2837,4 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
   bijoutiers (environ 125/min) : bijouterie + mine ≈ 7,5 M/s, des zones à 0-1 étoile. Avec 100 points partout (mine
   et bijouterie) : 90 lingots/min, les cinq zones à 5 étoiles, ≈ 1,1 × 10⁸/s. Comme au palais : c'est l'école qui
   fait tourner la bijouterie (rien changé aux quantités d'or).
+- Aide (13/12, « je ne comprends pas : une patrouille de police protège la bijouterie ») : la phrase dit maintenant comment faire (au commissariat, envoyer une voiture patrouiller à la bijouterie, menu des patrouilles).
