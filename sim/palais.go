@@ -225,8 +225,8 @@ var palaisPtsNames = map[string][2]string{
 // PalaisGateX : l'entrée (le sas, sous les caddies).
 func PalaisGateX() float64 { return PalaisCartX + 150 }
 
-// PalaisCarts : caddies au niveau l (10 au départ, +5 par achat).
-func PalaisCarts(l int) int { return palaisCart0 + palaisCartUp*l }
+// PalaisCarts : caddies au niveau l (10 au départ, +5 par achat ; autant que de places de parking au plus).
+func PalaisCarts(l int) int { return min(palaisParkMax, palaisCart0+palaisCartUp*l) }
 
 // PalaisParks : places de parking au niveau l.
 func (p *Place) PalaisParks(l int) int { return min(len(p.Parks), palaisPark0+palaisParkUp*l) }
@@ -234,8 +234,22 @@ func (p *Place) PalaisParks(l int) int { return min(len(p.Parks), palaisPark0+pa
 const (
 	palaisCart0, palaisCartUp = 10, 5
 	palaisPark0, palaisParkUp = 10, 6
-	palaisCartMax             = 16 // niveaux de caddies
+	palaisParkMax             = palaisParkCols * 8                                              // places du parking (4 allées, deux rangées)
+	palaisCartMax             = (palaisParkMax - palaisCart0 + palaisCartUp - 1) / palaisCartUp // niveaux de caddies (12/12 : autant que de places ; 16 avant)
 )
+
+// palaisCartCosts : le prix des « Caddies +5 » (les 16 premiers comme avant, ×1,55 ; ensuite ×1,2).
+func palaisCartCosts() []float64 {
+	c := make([]float64, palaisCartMax)
+	for l := range c {
+		if l < 16 {
+			c[l] = math.Round(15000 * math.Pow(1.55, float64(l)))
+		} else {
+			c[l] = math.Round(c[l-1] * 1.2)
+		}
+	}
+	return c
+}
 
 func newPalais(g *Game) *Place {
 	W := PalaisW
@@ -375,7 +389,7 @@ func newPalais(g *Game) *Place {
 			Desc: func(int) string { return "Elle encaisse à ta place." }})
 	}
 	p.ups = append(p.ups,
-		&Upgrade{Key: k("caddies"), Name: "Caddies +5", Max: palaisCartMax, Base: 15000, Mult: 1.55,
+		&Upgrade{Key: k("caddies"), Name: "Caddies +5", Max: palaisCartMax, Costs: palaisCartCosts(),
 			Desc: func(l int) string { return itoa(PalaisCarts(l)) + " caddies." }},
 		&Upgrade{Key: k("parking"), Name: "Parking +6", Max: (len(p.Parks) - palaisPark0 + palaisParkUp - 1) / palaisParkUp, Base: 15000, Mult: 1.45,
 			Desc: func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking." }},
@@ -602,16 +616,35 @@ func (p *Place) palaisWants(c *Customer, shelves []*Station) {
 	}
 }
 
-// palaisCartFree : un caddie et une place de parking libres (sinon personne ne vient).
+// palaisCanSpawn : un caddie et une place de parking libres ? Sinon, comme au supermarché, le
+// client repart aussitôt, mécontent (12/12, demande) ; sauf si tout est déjà acheté (ce n'est
+// plus la faute du joueur : personne de plus ne vient).
 func (p *Place) palaisCanSpawn() bool {
-	if p.CartsFree() <= 0 {
-		return false
-	}
+	park := false
 	for _, s := range p.Parks[:p.ParksBought()] {
 		if !s.used {
-			return true
+			park = true
+			break
 		}
 	}
+	cart := p.CartsFree() > 0
+	if park && cart {
+		return true
+	}
+	if (!park && p.ParksBought() >= len(p.Parks)) || (!cart && p.g.Levels[p.key("caddies")] >= palaisCartMax) {
+		return false
+	}
+	p.Refused++
+	p.g.Stats.Missed++
+	p.reputation(-0.02)
+	at := V{PalaisAccessX, 200}
+	if park {
+		at = V{PalaisCartX + 150, 1080}
+		p.RefusedCart++
+	} else {
+		p.RefusedPark++
+	}
+	p.g.emit(Event{Kind: EvAngry, Pos: at})
 	return false
 }
 

@@ -148,6 +148,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 		}
 		return gs
 	}
+	if id == "bijouterie" { // la bijouterie : ni commande ni incendie (les voleurs : étape 3)
+		return nil
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -383,6 +386,8 @@ func placeTo(id string) string {
 		return "au Palais des Douceurs"
 	case "mine":
 		return "la mine"
+	case "bijouterie":
+		return "la bijouterie"
 	}
 	return "la ferme"
 }

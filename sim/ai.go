@@ -530,7 +530,7 @@ func (p *Place) spawnCustomer() {
 		return
 	}
 	if p.ID == "palais" && !p.palaisCanSpawn() {
-		return // (plus de caddie ou plus de place sur le parking)
+		return // (plus de caddie ou plus de place sur le parking : il repart, mécontent)
 	}
 	c := &Customer{Look: p.rng.Intn(1 << 20)}
 	from := p.SpawnL

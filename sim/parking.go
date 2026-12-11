@@ -264,6 +264,9 @@ func (p *Place) stepVehicles(dt float64) {
 	if p.Salon != nil {
 		xs = salCrossXs()
 	}
+	if p.Bij != nil {
+		xs = bijCrossXs()
+	}
 	busy := map[float64]bool{}
 	onCross := func(q V) bool {
 		for _, x := range xs {
@@ -292,6 +295,15 @@ func (p *Place) stepVehicles(dt float64) {
 		for _, cg := range p.Crep.Groups {
 			for _, m := range cg.Members {
 				if cg.Visible() && onCross(m.Pos) {
+					crossing = true
+				}
+			}
+		}
+	}
+	if p.Bij != nil {
+		for _, bz := range p.Bij.Zones {
+			for _, c := range bz.Clients {
+				if c.Visible() && onCross(c.Pos) {
 					crossing = true
 				}
 			}

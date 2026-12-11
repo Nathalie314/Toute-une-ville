@@ -362,6 +362,7 @@ type Place struct {
 	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
 	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
 	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
+	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
 
 	spawnT   float64
 	queueSeq int
@@ -491,6 +492,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Mine != nil {
 		p.stepMine(dt, active)
+		return
+	}
+	if p.Bij != nil {
+		p.stepBijou(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -670,7 +675,7 @@ func (p *Place) step(dt float64, active bool) {
 // NoRep : pas de réputation ici (pas de clients : la ferme d'élevage ; un restaurant,
 // où la jauge de bonheur décide des pourboires : la crêperie ; le zoo, où elle ne servait à rien).
 func (p *Place) NoRep() bool {
-	return p.Crep != nil || p.Salon != nil || p.Zoo != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
+	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
 }
 
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
@@ -1123,7 +1128,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1510,6 +1515,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	}
 	if p.Mine != nil {
 		return p.mineSpotVisible(sp)
+	}
+	if p.Bij != nil {
+		return p.bijSpotVisible(sp)
 	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]

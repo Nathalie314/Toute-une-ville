@@ -2720,3 +2720,42 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 « Il n'y a pas de vente à la mine… » : le cadeau « ventes ×2 à la mine » ne voulait rien dire pour elle (c'est le train
 qui vend les lingots à la ville). Nouveau cadeau « ville » (giftOf(WhoVille)) : « la ville paie les lingots 2 fois plus
 cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout argent gagné par la mine (le train).
+
+## Palais des Douceurs : caddies et parking comme au supermarché (12/12, demande)
+
+- « Il faut autant de caddies que de places de parking » : jusqu'à 128 caddies (palaisParkMax, les 128 places du
+  parking ; 24 achats « Caddies +5 » au lieu de 16). Les 16 premiers gardent leur prix (×1,55), les suivants ×1,2.
+- Plus de place au parking ou plus de caddie : le client repart aussitôt, mécontent (réputation −0,02, comme au
+  supermarché), sauf si tout est déjà acheté. Le conseil « Parking plein / Plus de caddies » s'affiche aussi au palais
+  (compteurs par lieu).
+
+## La bijouterie (22e lieu, après la mine), étape 1 (simulation et dessin simple)
+
+- Décisions (discussion) : 5 zones (or, jade, émeraude, rubis, diamant), seule celle de l'or ouverte à l'achat, vide ;
+  10 bijoux par zone (bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville, broche, collier, montre,
+  diadème, parure) : un bijoutier par bijou (son déblocage installe son établi et sa vitrine, l'un après l'autre) ;
+  5 vendeurs par zone ; chaque zone a sa caisse (le vendeur encaisse son client) ; pas d'incendie, pas de commandes,
+  rien au supermarché ; les voleurs (+50, avec un avertissement à l'achat) à l'étape 3.
+- sim/bijou.go : en haut de chaque zone, l'arrière-boutique (deux rangées de 5 établis, couloir au milieu ; la réserve
+  à droite : palette d'or, palette de la pierre) ; une cloison avec une porte face à l'allée de service ; en bas, la
+  boutique (deux rangées de 5 vitrines, la caisse, 6 chaises), la porte des clients face à l'allée, le parking de la
+  zone dessous. Tout le monde se déplace par les couloirs et l'allée (bijRoute).
+- Bijoutier : s'il y a de la place dans sa vitrine (5) et de quoi faire son bijou, il va à la réserve, revient,
+  fabrique (20 à 90 s), pose le bijou dans sa vitrine. Or : 1 à 4 lingots ; pierres (sauf zone de l'or) : 1 à 5.
+- Client : sa voiture, la porte, une chaise. Un vendeur libre prend le client qui attend depuis le plus longtemps (s'il y
+  a quelque chose en vitrine) et lui présente chaque vitrine non vide (4 s) : 10 % de chances d'acheter chacun (lycée :
+  +1 %/pt, 90 pts au plus). Acheté quelque chose : caisse de la zone, encaissement 5 s, +1 étoile ; rien : −1 étoile ;
+  3 min sans vendeur : il part fâché, −1 étoile. Étoiles 0 à 5 → 1 à 6 clients à la fois.
+- Le camion de la mine (bijTruck, toutes les 25 s, 60 objets ; points de mécaniciens de la bijouterie) prend l'or et les
+  pierres pures dans l'entrepôt de la mine et remplit la palette la moins pleine qui en veut.
+- Prix d'un bijou : ce qu'il contient (prix des lingots et pierres de la mine) × 3 × (1 + 0,06 × rang). 50 produits
+  ajoutés à la fin de la liste (BijFirst ; NItems = BijFirst + 50).
+- Points (déjà en place, la page de l'école sera revue à l'étape 3) : primaire : caisse de chaque zone (+2 %), arrière-
+  boutique (marche), camions de la mine ; collège : bijoutiers de chaque zone (vitesse, rentabilité) ; lycée : vendeurs.
+- Prix : rang 21, coefficient ≈ 2,946 × 10⁶ (TestPaliers) ; 21 lieux en haut de la carte ; le commissariat a un 9e
+  bureau (la bijouterie est un lieu à surveiller).
+- Essai (mine et bijouterie toutes équipées, 10 min après 20 min) : les zones montent à 4-5 étoiles, ~37 % des clients
+  repartent sans rien (0,9¹⁰) ; l'or de la mine est le facteur limitant (tout est fabriqué dès qu'il arrive).
+- Captures : CAPBIJOU=1 (tout équipée, avec sa mine), 2 (tout juste achetée). Dans ce conteneur : Xvfb et un
+  ~/.asoundrc « pcm null » (sinon le son fait quitter le jeu ; main.go affiche maintenant l'erreur).
+- À venir : étape 2 (dessins), étape 3 (voleurs, page de l'école, badges, aide, README, équilibrage).

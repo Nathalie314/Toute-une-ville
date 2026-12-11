@@ -937,6 +937,15 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_comptable", "comptable", "Comptables", "Gains", "Les entrées rapportent plus (+1 % par point).", pctVal)
 		return ks
 	}
+	if p.Bij != nil { // (pas d'incendie, pas de commande : ni assurance, ni réclame)
+		p.bijPointKinds(add)
+		for i := range ks {
+			if strings.HasPrefix(ks[i].Key, "pts_vente_") {
+				ks[i].Max = BijVenteMax
+			}
+		}
+		return ks
+	}
 	if p.Mine != nil { // (personne à former : tout au primaire, sauf la vente à la ville)
 		p.minePointKinds(add)
 		insure()

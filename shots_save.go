@@ -101,6 +101,10 @@ func newSaveShots(dir, file string) *saveShots {
 			n, _ := strconv.Atoi(v)
 			g.sim.MineShowcase(n)
 		}
+		if v := os.Getenv("CAPBIJOU"); v != "" { // CAPBIJOU=1 : une bijouterie toute équipée, et sa mine (2 : tout juste achetée)
+			n, _ := strconv.Atoi(v)
+			g.sim.BijShowcase(n)
+		}
 		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
 			if pl := g.sim.Place("palais"); !pl.Owned {
 				g.sim.Money += g.sim.PriceOf(pl)

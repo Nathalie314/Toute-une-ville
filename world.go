@@ -279,6 +279,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Mine != nil {
 		ds = g.mineDrawables(dst, p, ds, tl, br)
 	}
+	if p.Bij != nil {
+		ds = g.bijouDrawables(dst, p, ds)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -564,8 +567,8 @@ func pileGrid(dst *ebiten.Image, it sim.Item, n int, r sim.Rect) {
 }
 
 func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
-	if p.Mine != nil {
-		return // (la mine : personne ne dépose ni ne ramasse rien)
+	if p.Mine != nil || p.Bij != nil {
+		return // (la mine : personne ne dépose ni ne ramasse rien ; la bijouterie non plus)
 	}
 	pl := g.sim.Player
 	in := func(r sim.Rect) bool { return g.sim.Cur == p && r.Has(pl.Pos) }
@@ -755,6 +758,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.Mine != nil && g.drawMineStation(dst, p, s) {
 		return
+	}
+	if p.Bij != nil && bijOwnStation(s) {
+		return // (la bijouterie dessine ses meubles elle-même : bijouDrawables)
 	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
@@ -1191,6 +1197,9 @@ type look struct {
 func staffLook(place string, kind sim.AgentKind, n int) look {
 	if place == "salon" {
 		return salonLook(n)
+	}
+	if place == "bijouterie" {
+		return bijouLook(n)
 	}
 	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
 		lk := lookFrom(n)

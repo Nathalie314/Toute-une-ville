@@ -121,7 +121,7 @@ type game struct {
 	casScroll            int            // ascenseur de la liste des lieux (caserne, prévention)
 	gainScroll           int            // ascenseur du tableau des gains
 	ambiT                float64        // écran Personnage : temps appuyé sur « Ambidextre »
-	seenPark, seenCart   int            // supermarché : clients refusés déjà signalés
+	seenPark, seenCart   map[string]int // supermarché, Palais : clients refusés déjà signalés
 	refusedAt            float64
 	refusedWhat          string
 	busT                 float64   // attente sur un téléporteur de l'hélicoptère
@@ -571,6 +571,7 @@ func main() {
 		}
 	}
 	if err != nil && err != errQuit && err != errDone {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
