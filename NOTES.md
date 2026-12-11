@@ -2783,3 +2783,14 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
 - Corrigé au passage : le client prenait son ticket de file en choisissant sa caisse, parfois au fond du magasin
   (jusqu'à 9 000 pas) ; la caissière et toute la file attendaient sa traversée. Au palais, il prend maintenant son
   ticket en arrivant au bout de la file (ticket 0 = en route ; ai.go, cQueue). File + traversée : 35 s → 26 s.
+
+## Caisses : le ticket de file partout ; pourquoi les points « Caisses » comptent peu au palais (13/12, question)
+
+- Le ticket de file pris en arrivant au bout de la file (correction du palais) vaut maintenant pour tous les lieux : les
+  clients le prenaient de loin (~1 500-1 900 pas dans les petits magasins, ~9 000 au supermarché), et la caissière
+  attendait leur traversée.
+- Mesures (tout équipé, 0 puis 45 pts « Caisses ») : crèmerie, boulangerie, glacier : une caisse occupée 90-95 % du
+  temps, gains +30 à +60 % ; supermarché : 43 articles par client, +90 % ; palais : 7 articles par client, 8 caisses
+  occupées à moitié, +6 %. Avec le panier du supermarché au palais (essai, étals remplis à la main) : caisses à 100 %,
+  gains ×2 ; mais dans le vrai palais (sa propre fabrication), les étals se vident, les visites s'allongent et les
+  gains baissent (5,1 → 4,3 M/s) : question posée avant de le garder (patch de côté).

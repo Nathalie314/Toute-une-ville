@@ -713,13 +713,10 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 			if p.ID == "super" {
 				c.reg = p.superRegister(c)
 			}
-			p.queueSeq++
-			c.ticket = p.queueSeq // ordre d'arrivée à la caisse
-			if p.ID == "palais" {
-				// (13/12 : le palais est immense ; celui qui prenait son ticket au fond du magasin faisait attendre
-				// la caissière et toute sa file pendant sa traversée. Il le prend en arrivant au bout de la file.)
-				c.ticket = 0
-			}
+			// (13/12 : celui qui prenait son ticket au fond du magasin — jusqu'à 9 000 pas au palais et au
+			// supermarché — faisait attendre la caissière et toute sa file pendant sa traversée. Partout, il le
+			// prend maintenant en arrivant au bout de la file : 0 = en route.)
+			c.ticket = 0
 			c.Wait = 0
 			return
 		}
@@ -792,7 +789,7 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		if !p.cWalk(c, p.queueSlot(reg, pos), speed, dt) {
 			return
 		}
-		if c.ticket == 0 { // (au palais : arrivé au bout de la file, il prend son ticket)
+		if c.ticket == 0 { // (arrivé au bout de la file, il prend son ticket)
 			p.queueSeq++
 			c.ticket = p.queueSeq
 		}
