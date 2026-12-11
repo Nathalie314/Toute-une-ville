@@ -84,6 +84,8 @@ type game struct {
 	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
 	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
 	polSlot    int       // … et sa case (0 ou 1)
+	polScroll  int       // … l'ascenseur des voitures
+	polScrollR int       // … celui des lieux (quand ils ne tiennent plus)
 	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
 	polTab     int       // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
 	vidSel     int       // … le bureau de capitaine choisi (1, 2…)

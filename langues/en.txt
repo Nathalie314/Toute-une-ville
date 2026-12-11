@@ -3334,3 +3334,4 @@ Chaque bijou peut être gratuit : rien n'est pris à la réserve. = Each piece c
 Vendeurs = Salespeople
 Pour chaque bijou présenté, le client a plus de chances de l'acheter (+1 % par point ; 10 % au départ). = For each piece shown, the customer is more likely to buy it (+1% per point; 10% to start).
 La bijouterie a cinq zones : l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'or et les pierres que les camions apportent de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients. = The jewelry store has five areas: gold, jade, emerald, ruby and diamond. In the back room, each jeweler makes a piece with the gold and stones the trucks bring from the mine, and puts it in its display case. Salespeople show the jewelry to customers and ring them up; a well-rated area gets more customers.
+Lieu {n} = Place {n}

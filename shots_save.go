@@ -125,6 +125,26 @@ func newSaveShots(dir, file string) *saveShots {
 				lv["commissariat.tuto"] = 1
 			}
 			g.sim.SetPatrol(1, 0, "super")
+			if v == "4" { // (4 : tous les lieux et toutes les voitures, pour l'ascenseur des patrouilles)
+				for _, id := range sim.TopRow() {
+					if q := g.sim.Place(id); q != nil {
+						q.Owned = true
+					}
+				}
+				for k := 1; k <= sim.PolCars(); k++ {
+					lv["commissariat.voiture_"+strconv.Itoa(k)], lv["commissariat.lieutenant_"+strconv.Itoa(k)] = 1, 1
+				}
+				lv["commissariat.double_2"] = 1
+				g.sim.SetPatrol(2, 0, "boulangerie")
+				g.sim.SetPatrol(2, 1, "zoo")
+				s.queue = append(s.queue, func(g *game) string {
+					g.goPlace(g.sim.Place("commissariat"))
+					g.openPanel(panelPolice)
+					g.polTab = 0
+					g.polSel = 2
+					return "patrouilles"
+				}, func(g *game) string { g.polScroll = 99; return "patrouilles_bas" }, func(g *game) string { g.closePanel(); return "" })
+			}
 			if v == "2" {
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(g.sim.Place("commissariat"))

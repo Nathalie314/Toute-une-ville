@@ -2759,3 +2759,13 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
 - Captures : CAPBIJOU=1 (tout équipée, avec sa mine), 2 (tout juste achetée). Dans ce conteneur : Xvfb et un
   ~/.asoundrc « pcm null » (sinon le son fait quitter le jeu ; main.go affiche maintenant l'erreur).
 - À venir : étape 2 (dessins), étape 3 (voleurs, page de l'école, badges, aide, README, équilibrage).
+
+## Commissariat : menu des patrouilles plus lisible, avec ascenseur (13/12, demande)
+
+- Les cartes des voitures ont une hauteur fixe (172) au lieu de rétrécir avec leur nombre (avec 5 voitures, les boutons
+  débordaient sur la carte suivante) : 3 visibles, un ascenseur (molette, « Haut » / « Bas », glissière) pour les
+  autres et pour les voitures à venir. La voiture choisie est entourée de bleu ; l'état est en couleur (vert : en
+  patrouille, rouge : sans lieutenant) ; « Lieu 1 / Lieu 2 » sous ses cases.
+- Les lieux sont sur 4 colonnes (19 lieux surveillés aujourd'hui) ; s'ils ne tiennent plus, la grille a son propre
+  ascenseur. « Rentrer au parking » ne chevauche plus la grille.
+- scrollCol (police_ui.go) : l'ascenseur réutilisable. Capture : CAPPOL=4 (tous les lieux et toutes les voitures).
