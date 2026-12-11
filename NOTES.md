@@ -2799,3 +2799,18 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
   produits et 16 objets), 1 à 4 par étal (+ panier moyen), dans un espace puis ses voisins de proche en proche ; le
   reste sans réserver, comme au supermarché. TestPalais donne 100 pts de vitesse aux machines (≈ 9 M/s) et vérifie
   que chaque produit est fabriqué (les vitrines vides sont maintenant normales : tout part).
+
+## La bijouterie, étape 2 : les dessins (13/12)
+
+- Arrière-boutique : établis vus d'un peu au-dessus (plateau, chant et tiroir, pieds, cuir vert, lampe articulée qui
+  s'allume quand le bijoutier travaille, loupe sur pied, bigorne, pince, plateau avec un lingot et la pierre de la
+  zone ; le bijou en cours scintille sur le cuir). La réserve devient une salle forte : sol d'acier riveté, porte ronde
+  du coffre dans le mur du haut ; l'or en lingots empilés en briques, les pierres dans trois plateaux de velours.
+- Boutique : vitrines en verre sur un meuble sombre filet d'or, cinq coussins de velours (la couleur de la zone), un
+  bijou par coussin qui scintille, reflets et cadre doré ; comptoir de caisse au plateau de marbre (caisse enregistreuse,
+  terminal de carte, paquets-cadeaux, bouquet) ; fauteuils de velours capitonnés aux pieds dorés et deux guéridons de
+  marbre (fleurs, coupes) ; une pièce maîtresse sous cloche de verre (le diadème de la zone sur une colonne), à droite,
+  hors des passages ; tapis rouge de la porte à la caisse ; halos de lustres discrets ; miroirs dorés au mur de droite.
+- Côté rue : un auvent à rayures de la couleur de la zone au-dessus de chaque porte, deux jardinières, un lampadaire.
+- bijou_draw.go (drawBijDesk, drawBijVitrine, drawBijPallet, drawBijCounter, drawBijChair, drawBijSideTable,
+  drawBijCentrepiece, bijShopDecor, bijVault, bijFacade, bijStreetDrawables). Rien de changé dans la simulation.

@@ -150,7 +150,10 @@ func (g *game) bijZoneFloor(dst *ebiten.Image, p *sim.Place, z int, t float64) {
 		roundRect(dst, zx+80, sim.BijWaitY-110, 1060, 230, 24, rgba(th.accent, 0.16))
 		say(dst, "SALLE D'ATTENTE", zx+610, sim.BijWaitY+95, 18, true, 0, rgba(th.accent, 0.8))
 		ax := sim.BijAisleX(z)
+		bijShopDecor(dst, z)
+		bijVault(dst, z)
 		roundRect(dst, ax-90, bot-8, 180, 42, 10, rgb(0x8e1b2b))
+		bijFacade(dst, z, th)
 	}
 	// l'enseigne de la zone : son nom et ses étoiles
 	sy := sim.BijTop - 120.0
@@ -173,6 +176,7 @@ func (g *game) bijZoneFloor(dst *ebiten.Image, p *sim.Place, z int, t float64) {
 // bijouDrawables : les meubles, les employés, les clients et leurs bulles.
 func (g *game) bijouDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []drawable {
 	t := g.t
+	ds = bijStreetDrawables(dst, ds)
 	for z := range sim.BijZones {
 		z := z
 		if !p.BijZoneOpen(z) {
@@ -187,25 +191,38 @@ func (g *game) bijouDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 				continue
 			}
 			b := pal.Body
-			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawBijPallet(dst, pal) }})
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawBijPallet(dst, pal, th) }})
 		}
 		// les chaises de la salle d'attente, la caisse
 		for k := 0; k < sim.BijWaitN; k++ {
 			at := sim.BijWaitAt(z, k)
-			ds = append(ds, drawable{x: at.X, y: at.Y - 2, fn: func() { drawSalChair(dst, at, th.accent) }})
+			ds = append(ds, drawable{x: at.X, y: at.Y - 2, fn: func() { drawBijChair(dst, at, th) }})
+			if k == 1 || k == 3 { // (un guéridon entre deux fauteuils)
+				tb := at.Add(V{X: 85, Y: -6})
+				ds = append(ds, drawable{x: tb.X, y: tb.Y, fn: func() { drawBijSideTable(dst, tb, th) }})
+			}
 		}
+		cp := V{X: sim.BijZoneX(z) + 1640, Y: 470}
+		ds = append(ds, drawable{x: cp.X, y: cp.Y, fn: func() { upright(cp.X, cp.Y, func() { drawBijCentrepiece(dst, cp, z, th, t) }) }})
 		rb := sim.BijRegBody(z)
-		ds = append(ds, drawable{x: rb.C().X, y: rb.Y + rb.H, fn: func() { drawSalCounter(dst, rb, th.accent) }})
+		ds = append(ds, drawable{x: rb.C().X, y: rb.Y + rb.H, fn: func() { drawBijCounter(dst, rb, th) }})
 		// les établis et les vitrines des bijoux embauchés
+		var working [10]bool
+		for _, s := range p.BijSmiths(z) {
+			if s.Working() && s.K >= 0 && s.K < len(working) {
+				working[s.K] = true
+			}
+		}
 		for k := range sim.BijKinds {
 			k := k
 			if !p.BijHas(z, k) {
 				continue
 			}
 			db := sim.BijDeskBody(z, k)
-			ds = append(ds, drawable{x: db.C().X, y: db.Y + db.H, fn: func() { drawBijDesk(dst, db, k >= 5) }})
 			v := p.BijVit(z, k)
-			ds = append(ds, drawable{x: v.Body.C().X, y: v.Body.Y + v.Body.H, fn: func() { drawBijVitrine(dst, v, th) }})
+			wk := working[k]
+			ds = append(ds, drawable{x: db.C().X, y: db.Y + db.H, fn: func() { drawBijDesk(dst, db, th, z, wk, v.Item, t) }})
+			ds = append(ds, drawable{x: v.Body.C().X, y: v.Body.Y + v.Body.H, fn: func() { drawBijVitrine(dst, v, th, t) }})
 		}
 		for _, s := range p.BijSmiths(z) {
 			s := s
@@ -278,44 +295,232 @@ func drawBijProgress(dst *ebiten.Image, x, y, prog float64, it sim.Item, accent 
 	roundRect(dst, x-34, y+4, 68*prog, 8, 4, rgb(accent))
 }
 
-// drawBijDesk : un établi de bijoutier (une lampe, une loupe, de petits outils).
-func drawBijDesk(dst *ebiten.Image, b sim.Rect, low bool) {
-	roundRect(dst, b.X+6, b.Y+8, b.W, b.H, 8, rgba(0x000000, 0.18))
-	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0x7a4e2a))
-	roundRect(dst, b.X+6, b.Y+6, b.W-12, b.H-12, 6, rgb(0x2f6b45)) // (le tapis vert)
-	circle(dst, b.X+30, b.Y+20, 9, rgb(0x3b3b3b))
-	line(dst, b.X+30, b.Y+20, b.X+46, b.Y+6, 3, rgb(0x3b3b3b))
-	circle(dst, b.X+48, b.Y+6, 7, rgb(0xfff2a8))
-	ring(dst, b.X+b.W-40, b.Y+30, 9, 3, rgb(0xb0b0b0))
-	line(dst, b.X+b.W-80, b.Y+40, b.X+b.W-60, b.Y+20, 2, rgb(0xc0c0c0))
+// drawBijDesk : l'établi d'un bijoutier, vu d'un peu au-dessus : le plateau de bois et son chant, le cuir vert,
+// la lampe articulée (allumée quand il travaille), la loupe sur pied, la bigorne, la pince, un plateau avec l'or et
+// la pierre ; le bijou en cours sur le cuir, qui scintille.
+func drawBijDesk(dst *ebiten.Image, b sim.Rect, th bijTheme, z int, working bool, it sim.Item, t float64) {
+	ellipse(dst, b.C().X+6, b.Y+b.H+16, b.W*0.56, 12, rgba(0x000000, 0.18))
+	for _, lx := range []float64{b.X + 10, b.X + b.W - 18} { // (les pieds)
+		rect(dst, lx, b.Y+b.H, 8, 14, rgb(0x5a3a1e))
+	}
+	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0x9a6a3e))
+	rect(dst, b.X, b.Y+b.H-12, b.W, 12, rgb(0x6e4626)) // (le chant)
+	rect(dst, b.X+b.W/2-22, b.Y+b.H-10, 44, 8, rgb(0x4e3018))
+	circle(dst, b.X+b.W/2, b.Y+b.H-6, 2.5, rgb(0xd4af37)) // (le tiroir et son bouton)
+	roundRect(dst, b.X+34, b.Y+6, b.W-74, b.H-22, 5, rgb(0x2f6b45))
+	rect(dst, b.X+34, b.Y+6, b.W-74, 3, rgba(0xffffff, 0.15))
+	// la lampe articulée (à gauche), son halo
+	if working {
+		ellipse(dst, b.X+44, b.Y+24, 40, 22, rgba(0xfff1b0, 0.35))
+	}
+	circle(dst, b.X+16, b.Y+12, 7, rgb(0x3b3b44))
+	line(dst, b.X+16, b.Y+12, b.X+26, b.Y-14, 3, rgb(0x3b3b44))
+	line(dst, b.X+26, b.Y-14, b.X+44, b.Y-4, 3, rgb(0x3b3b44))
+	lc := uint32(0x8a8a92)
+	if working {
+		lc = 0xfff2a8
+	}
+	ellipse(dst, b.X+46, b.Y-2, 11, 7, rgb(0x3b3b44))
+	ellipse(dst, b.X+46, b.Y+1, 8, 4, rgb(lc))
+	// la loupe sur pied (à droite)
+	line(dst, b.X+b.W-24, b.Y+30, b.X+b.W-24, b.Y+2, 2.5, rgb(0x6a6a72))
+	ring(dst, b.X+b.W-24, b.Y-4, 11, 3, rgb(0xd4af37))
+	circle(dst, b.X+b.W-24, b.Y-4, 8, rgba(0xd8f0ff, 0.55))
+	circle(dst, b.X+b.W-27, b.Y-7, 2.5, rgba(0xffffff, 0.8))
+	// la bigorne, la pince, le plateau des matières
+	roundRect(dst, b.X+b.W-62, b.Y+12, 22, 10, 3, rgb(0x55555e))
+	rect(dst, b.X+b.W-55, b.Y+22, 8, 8, rgb(0x44444c))
+	line(dst, b.X+40, b.Y+30, b.X+58, b.Y+20, 2, rgb(0xb8b8c0))
+	line(dst, b.X+40, b.Y+22, b.X+58, b.Y+28, 2, rgb(0xb8b8c0))
+	roundRect(dst, b.X+66, b.Y+20, 30, 16, 4, rgb(0xe8e2d4))
+	bijIngot(dst, b.X+75, b.Y+28, 12)
+	if z > 0 {
+		circle(dst, b.X+89, b.Y+28, 4, rgb(th.gem))
+		circle(dst, b.X+88, b.Y+27, 1.5, rgba(0xffffff, 0.8))
+	}
+	if working { // le bijou en cours, qui brille
+		drawItem(dst, it, b.X+b.W/2+4, b.Y+18, 9)
+		tw := 0.5 + 0.5*math.Sin(t*6+b.X*0.01)
+		star(dst, b.X+b.W/2+12, b.Y+10, 3+3*tw, rgba(0xffffff, 0.5+0.4*tw))
+	}
 }
 
-// drawBijVitrine : une vitrine de verre sur un socle, ses bijoux sur du velours, son nom.
-func drawBijVitrine(dst *ebiten.Image, v *sim.Station, th bijTheme) {
+// bijIngot : un petit lingot d'or (un trapèze et son reflet).
+func bijIngot(dst *ebiten.Image, x, y, w float64) {
+	h := w * 0.5
+	polygon(dst, []V{{X: x - w/2, Y: y + h/2}, {X: x + w/2, Y: y + h/2}, {X: x + w/2 - w*0.18, Y: y - h/2}, {X: x - w/2 + w*0.18, Y: y - h/2}}, rgb(0xd4a017))
+	polygon(dst, []V{{X: x - w/2 + w*0.18, Y: y - h/2}, {X: x + w/2 - w*0.18, Y: y - h/2}, {X: x + w/2 - w*0.26, Y: y - h*0.1}, {X: x - w/2 + w*0.26, Y: y - h*0.1}}, rgb(0xf7d774))
+}
+
+// drawBijVitrine : une vitrine de verre sur son meuble : le meuble sombre filet d'or, cinq coussins de velours (un
+// bijou sur chacun, qui scintille), le verre et ses reflets, le cadre doré ; son nom dessous.
+func drawBijVitrine(dst *ebiten.Image, v *sim.Station, th bijTheme, t float64) {
 	b := v.Body
-	roundRect(dst, b.X+6, b.Y+10, b.W, b.H, 8, rgba(0x000000, 0.2))
-	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0x3a2a33))
-	roundRect(dst, b.X+6, b.Y+6, b.W-12, b.H-12, 6, rgb(0x5a1f3a)) // (le velours)
-	for i := 0; i < v.Stock; i++ {
-		drawItem(dst, v.Item, b.X+26+float64(i)*32, b.C().Y, 13)
+	ellipse(dst, b.C().X+6, b.Y+b.H+10, b.W*0.56, 12, rgba(0x000000, 0.2))
+	ellipse(dst, b.C().X, b.Y+b.H/2, b.W*0.62, b.H*0.9, rgba(0xfff6d8, 0.22)) // (l'éclairage de la vitrine)
+	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0x2e2230))
+	rect(dst, b.X, b.Y+b.H-20, b.W, 20, rgb(0x3e2c3e)) // (la face du meuble)
+	rect(dst, b.X+4, b.Y+b.H-17, b.W-8, 2, rgb(0xd4af37))
+	velvet := shadeHex(th.accent, 0.55)
+	roundRect(dst, b.X+5, b.Y+5, b.W-10, b.H-28, 5, rgb(velvet))
+	n := sim.BijVitMax
+	cw := (b.W - 20) / float64(n)
+	for i := 0; i < n; i++ {
+		cx := b.X + 10 + cw*(float64(i)+0.5)
+		roundRect(dst, cx-cw/2+3, b.Y+10, cw-6, b.H-38, 5, rgb(shadeHex(velvet, 1.35)))
+		if i < v.Stock {
+			drawItem(dst, v.Item, cx, b.Y+b.H/2-9, 11)
+			tw := math.Max(0, math.Sin(t*2.2+float64(i)*1.7+b.X*0.013))
+			if tw > 0.6 {
+				star(dst, cx+7, b.Y+b.H/2-16, 2+4*(tw-0.6)/0.4, rgba(0xffffff, 0.9))
+			}
+		}
 	}
-	roundRect(dst, b.X+4, b.Y+2, b.W-8, b.H*0.45, 6, rgba(0xffffff, 0.18)) // (le reflet du verre)
+	rect(dst, b.X+5, b.Y+5, b.W-10, b.H-28, rgba(0xdff4ff, 0.12)) // le verre
+	quad(dst, float32(b.X+18), float32(b.Y+6), float32(b.X+34), float32(b.Y+6), float32(b.X+20), float32(b.Y+b.H-24), float32(b.X+8), float32(b.Y+b.H-24), rgba(0xffffff, 0.22))
+	quad(dst, float32(b.X+44), float32(b.Y+6), float32(b.X+50), float32(b.Y+6), float32(b.X+36), float32(b.Y+b.H-24), float32(b.X+30), float32(b.Y+b.H-24), rgba(0xffffff, 0.16))
+	strokeRect(dst, b.X+4, b.Y+4, b.W-8, b.H-26, 2, rgb(0xd4af37))
 	sayFit(dst, v.Name, b.C().X, b.Y+b.H+18, 14, true, 0, b.W+20, rgba(th.accent, 0.95))
 }
 
-// drawBijPallet : la palette de la réserve (lingots d'or ou pierres) et son nombre.
-func drawBijPallet(dst *ebiten.Image, s *sim.Station) {
+// drawBijPallet : la réserve : l'or en lingots empilés sur une palette ; les pierres dans des plateaux de velours.
+func drawBijPallet(dst *ebiten.Image, s *sim.Station, th bijTheme) {
 	b := s.Body
+	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.55, 12, rgba(0x000000, 0.18))
 	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0xa77d4f))
 	for y := b.Y + 12; y < b.Y+b.H; y += 30 {
 		rect(dst, b.X+6, y, b.W-12, 8, rgb(0x8a6238))
 	}
-	n := min(s.Pile, 12)
-	for i := 0; i < n; i++ {
-		drawItem(dst, s.Item, b.X+40+float64(i%4)*50, b.Y+b.H-30-float64(i/4)*22, 15)
+	if s.Item == sim.LingotOr { // des lingots, en briques, du bas vers le haut
+		n := min(s.Pile, 30)
+		for i := 0; i < n; i++ {
+			row, col := i/6, i%6
+			x := b.X + 34 + float64(col)*30 + float64(row%2)*15
+			y := b.Y + b.H - 24 - float64(row)*16
+			bijIngot(dst, x, y, 26)
+		}
+	} else { // trois plateaux de velours, garnis selon le stock
+		for tIdx := 0; tIdx < 3; tIdx++ {
+			tx := b.X + 18 + float64(tIdx)*72
+			roundRect(dst, tx, b.Y+30, 62, 100, 6, rgb(0x2b2140))
+			roundRect(dst, tx+4, b.Y+34, 54, 92, 4, rgb(0x4a2a5a))
+			for k := 0; k < 8; k++ {
+				if tIdx*8+k >= s.Pile {
+					break
+				}
+				gx := tx + 17 + float64(k%2)*28
+				gy := b.Y + 48 + float64(k/2)*21
+				circle(dst, gx, gy, 7, rgb(th.gem))
+				circle(dst, gx-2, gy-2, 2.5, rgba(0xffffff, 0.85))
+			}
+		}
 	}
 	roundRect(dst, b.X+b.W-70, b.Y+6, 64, 28, 8, rgba(0x2b2140, 0.85))
 	say(dst, itoa(s.Pile), b.X+b.W-38, b.Y+20, 17, true, 0, rgb(0xffffff))
+}
+
+// drawBijCounter : le comptoir de la caisse : une vitrine basse au plateau de marbre, la caisse enregistreuse, le
+// terminal de carte, une pile de paquets-cadeaux, un bouquet.
+func drawBijCounter(dst *ebiten.Image, b sim.Rect, th bijTheme) {
+	ellipse(dst, b.C().X+6, b.Y+b.H+10, b.W*0.55, 12, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0x2e2230))
+	rect(dst, b.X, b.Y+b.H-24, b.W, 24, rgb(th.accent))
+	rect(dst, b.X+4, b.Y+b.H-21, b.W-8, 2, rgb(0xd4af37))
+	say(dst, "CAISSE", b.C().X, b.Y+b.H-10, 15, true, 0, rgb(0xffffff))
+	roundRect(dst, b.X+4, b.Y+4, b.W-8, b.H-30, 5, rgb(0xf4f1ec)) // le marbre
+	line(dst, b.X+30, b.Y+10, b.X+90, b.Y+30, 1.2, rgba(0xb8b0a8, 0.6))
+	line(dst, b.X+170, b.Y+8, b.X+230, b.Y+34, 1.2, rgba(0xb8b0a8, 0.6))
+	// la caisse enregistreuse (au milieu), le terminal de carte
+	roundRect(dst, b.X+120, b.Y-18, 64, 40, 6, rgb(0x2b2b33))
+	rect(dst, b.X+128, b.Y-12, 48, 12, rgb(0x7ed957))
+	for i := 0; i < 4; i++ {
+		rect(dst, b.X+128+float64(i)*12, b.Y+4, 8, 6, rgb(0xd4af37))
+	}
+	roundRect(dst, b.X+200, b.Y+2, 20, 28, 4, rgb(0x3b3b44))
+	rect(dst, b.X+203, b.Y+6, 14, 8, rgb(0x9fd3ff))
+	// les paquets-cadeaux, un bouquet
+	for i, c := range []uint32{th.accent, 0xf4f1ec, th.accent} {
+		x, y := b.X+236+float64(i%2)*18, b.Y+12-float64(i)*10
+		roundRect(dst, x, y, 26, 18, 3, rgb(c))
+		rect(dst, x+11, y, 4, 18, rgb(0xd4af37))
+	}
+	roundRect(dst, b.X+18, b.Y-6, 28, 26, 6, rgb(0xe8e2d4))
+	for i := 0; i < 5; i++ {
+		circle(dst, b.X+24+float64(i%3)*8, b.Y-14-float64(i/3)*8, 6, rgb([]uint32{0xffffff, 0xf7c6d0, th.gem}[i%3]))
+	}
+}
+
+// bijShopDecor : le décor d'une boutique, au sol : le tapis rouge de la porte, des halos de lustres, des miroirs
+// au mur de droite.
+func bijShopDecor(dst *ebiten.Image, z int) {
+	zx := sim.BijZoneX(z)
+	ax := sim.BijAisleX(z)
+	// le tapis rouge, de la porte jusqu'à la caisse
+	top := sim.BijRegY + 80
+	rect(dst, ax-58, top, 116, sim.BijBot-top, rgb(0x8e1b2b))
+	rect(dst, ax-58, top, 8, sim.BijBot-top, rgb(0xd4af37))
+	rect(dst, ax+50, top, 8, sim.BijBot-top, rgb(0xd4af37))
+	// les lustres : des halos de lumière chaude
+	for _, at := range []V{{X: zx + 420, Y: 420}, {X: zx + 900, Y: 420}, {X: zx + 420, Y: 700}, {X: zx + 900, Y: 700}, {X: zx + 1640, Y: 760}} {
+		ellipse(dst, at.X, at.Y, 190, 90, rgba(0xfff3c4, 0.1))
+		ellipse(dst, at.X, at.Y, 110, 52, rgba(0xfff3c4, 0.08))
+	}
+	// deux miroirs dorés au mur de droite
+	for _, y := range []float64{300, 1120} {
+		x := zx + sim.BijZW - 26
+		rect(dst, x, y, 20, 150, rgb(0xd4af37))
+		rect(dst, x+4, y+6, 12, 138, rgb(0xcfe7f2))
+		line(dst, x+6, y+30, x+14, y+16, 2, rgba(0xffffff, 0.7))
+	}
+}
+
+// bijVault : la réserve, une salle forte : un sol d'acier riveté sous les deux palettes, la porte ronde du coffre au mur.
+func bijVault(dst *ebiten.Image, z int) {
+	zx := sim.BijZoneX(z)
+	x0, y0, w, h := zx+1455, sim.BijTop+8, 290.0, 110-sim.BijTop
+	rect(dst, x0, y0, w, h, rgb(0x9aa0a8))
+	for y := y0 + 40; y < y0+h; y += 80 {
+		line(dst, x0, y, x0+w, y, 1.5, rgba(0x6a7078, 0.6))
+	}
+	for x := x0 + 12; x < x0+w; x += 46 {
+		for y := y0 + 12; y < y0+h; y += 80 {
+			circle(dst, x, y, 2.5, rgba(0x5a6068, 0.8))
+		}
+	}
+	strokeRect(dst, x0, y0, w, h, 3, rgb(0x5a6068))
+	say(dst, "RÉSERVE", x0+w/2, y0+h-16, 16, true, 0, rgba(0x3a3e44, 0.8))
+	// la porte du coffre, dans le mur du haut
+	cx, cy := x0+w/2, sim.BijTop-6.0
+	circle(dst, cx, cy, 30, rgb(0x6a7078))
+	circle(dst, cx, cy, 24, rgb(0xb8bec6))
+	ring(dst, cx, cy, 12, 3, rgb(0x5a6068))
+	for i := 0; i < 3; i++ {
+		a := float64(i) * math.Pi * 2 / 3
+		line(dst, cx, cy, cx+16*math.Cos(a), cy+16*math.Sin(a), 3, rgb(0x5a6068))
+	}
+}
+
+// bijFacade : côté rue, un auvent à la couleur de la zone au-dessus de la porte.
+func bijFacade(dst *ebiten.Image, z int, th bijTheme) {
+	ax := sim.BijAisleX(z)
+	y := sim.BijBot + 26
+	palaisAwning(dst, ax-140, ax+140, y, y+44, th.accent)
+}
+
+// bijStreetDrawables : côté rue, des jardinières de part et d'autre des portes et des lampadaires entre les zones.
+func bijStreetDrawables(dst *ebiten.Image, ds []drawable) []drawable {
+	for z := range sim.BijZones {
+		z := z
+		ax := sim.BijAisleX(z)
+		for i, dx := range []float64{-230, 230} {
+			at := V{X: ax + dx, Y: sim.BijBot + 110}
+			i := i
+			ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { upright(at.X, at.Y, func() { drawZooPlanter(dst, at, z*7+i) }) }})
+		}
+		at := V{X: sim.BijZoneX(z) + 200, Y: sim.RoadY - 20}
+		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { upright(at.X, at.Y, func() { drawZooLamp(dst, at) }) }})
+	}
+	return ds
 }
 
 // bijouHint : les premiers conseils (le premier bijoutier, le premier vendeur, la mine).
@@ -425,4 +630,53 @@ func drawItemBijou(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		gem(x+r*0.7, y-r*0.45, r*0.12)
 	}
 	return true
+}
+
+// drawBijChair : un fauteuil de velours (dossier capitonné, accoudoirs, pieds dorés).
+func drawBijChair(dst *ebiten.Image, at V, th bijTheme) {
+	x, y := at.X, at.Y
+	ellipse(dst, x, y+6, 38, 9, rgba(0x000000, 0.16))
+	rect(dst, x-30, y-2, 5, 10, rgb(0xd4af37))
+	rect(dst, x+25, y-2, 5, 10, rgb(0xd4af37))
+	roundRect(dst, x-36, y-66, 72, 34, 14, shade(th.accent, 0.75)) // le dossier
+	for i := -1; i <= 1; i++ {
+		circle(dst, x+float64(i)*18, y-50, 2, rgba(0xffffff, 0.45)) // (le capiton)
+	}
+	roundRect(dst, x-30, y-38, 60, 38, 8, rgb(th.accent)) // l'assise
+	roundRect(dst, x-38, y-44, 12, 42, 6, shade(th.accent, 0.85))
+	roundRect(dst, x+26, y-44, 12, 42, 6, shade(th.accent, 0.85))
+}
+
+// drawBijSideTable : un guéridon de marbre, un vase de fleurs et deux coupes.
+func drawBijSideTable(dst *ebiten.Image, at V, th bijTheme) {
+	x, y := at.X, at.Y
+	ellipse(dst, x, y+4, 24, 7, rgba(0x000000, 0.15))
+	rect(dst, x-3, y-26, 6, 28, rgb(0xd4af37))
+	ellipse(dst, x, y-28, 24, 12, rgb(0xf4f1ec))
+	ellipse(dst, x, y-30, 20, 9, rgb(0xfbf9f5))
+	roundRect(dst, x-12, y-44, 9, 14, 3, rgba(0xdff4ff, 0.8))
+	circle(dst, x-8, y-48, 5, rgb(0xf7c6d0))
+	circle(dst, x-12, y-52, 4, rgb(th.gem))
+	line(dst, x+8, y-30, x+8, y-40, 1.5, rgba(0xffffff, 0.9))
+	ellipse(dst, x+8, y-42, 4, 3, rgba(0xfff1b0, 0.9))
+}
+
+// drawBijCentrepiece : la pièce maîtresse de la boutique : une colonne, un coussin, le plus beau bijou de la zone sous
+// une cloche de verre, qui scintille.
+func drawBijCentrepiece(dst *ebiten.Image, at V, z int, th bijTheme, t float64) {
+	x, y := at.X, at.Y
+	ellipse(dst, x, y+6, 46, 12, rgba(0x000000, 0.18))
+	ellipse(dst, x, y-40, 90, 50, rgba(0xfff3c4, 0.18))
+	roundRect(dst, x-34, y-70, 68, 76, 6, rgb(0xf4f1ec)) // la colonne
+	rect(dst, x-34, y-70, 68, 8, rgb(0xd4af37))
+	rect(dst, x-38, y-4, 76, 10, rgb(0xd4af37))
+	rect(dst, x-14, y-60, 4, 50, rgba(0xc8c0b6, 0.6))
+	rect(dst, x+10, y-60, 4, 50, rgba(0xc8c0b6, 0.6))
+	roundRect(dst, x-28, y-86, 56, 18, 8, rgb(th.accent)) // le coussin
+	drawItem(dst, sim.BijItem(z, 8), x, y-102, 18)
+	roundRect(dst, x-32, y-140, 64, 64, 30, rgba(0xdff4ff, 0.25)) // la cloche
+	line(dst, x-18, y-128, x-22, y-96, 3, rgba(0xffffff, 0.55))
+	circle(dst, x, y-142, 5, rgb(0xd4af37))
+	tw := 0.5 + 0.5*math.Sin(t*2.5+float64(z))
+	star(dst, x+12, y-112, 3+5*tw, rgba(0xffffff, 0.4+0.5*tw))
 }
