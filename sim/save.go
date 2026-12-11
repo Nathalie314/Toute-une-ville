@@ -139,6 +139,9 @@ func (g *Game) Snapshot(unix int64) *Save {
 				}
 			}
 		}
+		if p.Mine != nil && p.Owned {
+			p.mineFlush(ps) // (après les tas et les machines : on y ajoute les wagonnets et les tapis)
+		}
 		s.Places[p.ID] = ps
 	}
 	return s

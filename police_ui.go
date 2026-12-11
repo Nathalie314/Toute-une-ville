@@ -14,7 +14,7 @@ import (
 // mapNames : le nom des lieux comme sur la carte.
 var mapNames = map[string]string{"ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure", "zoo": "Le zoo", "aqua": "Le centre aquatique", "palais": "Le Palais des Douceurs"}
+	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure", "zoo": "Le zoo", "aqua": "Le centre aquatique", "palais": "Le Palais des Douceurs", "mine": "La mine"}
 
 // policeHUD : au commissariat, le tutoriel la première fois ; la case et le parking ouvrent le menu.
 func (g *game) policeHUD(dst *ebiten.Image) {
@@ -146,7 +146,7 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 	say(dst, tr.F("Voiture n° {n} : où patrouille-t-elle ?", "n", itoa(g.polSel)), rx+rw/2, ly+20, 22, true, 0, rgb(0x2b3a5a))
 	var ids []string
 	for _, id := range sim.TopRow() {
-		if q := gs.Place(id); q != nil && q.Owned && id != "aqua" { // (le centre aquatique : jamais de voleurs)
+		if q := gs.Place(id); q != nil && q.Owned && !sim.NoThieves(id) { // (le centre aquatique, la mine : jamais de voleurs)
 			ids = append(ids, id)
 		}
 	}
@@ -313,7 +313,7 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	say(dst, tr.F("Bureau n° {n} : quel lieu surveille-t-il ?", "n", itoa(g.vidSel)), rx+rw/2, ly+10, 22, true, 0, rgb(0x2b3a5a))
 	var ids []string
 	for _, id := range sim.TopRow() {
-		if q := gs.Place(id); q != nil && q.Owned && id != "aqua" { // (le centre aquatique : jamais de voleurs)
+		if q := gs.Place(id); q != nil && q.Owned && !sim.NoThieves(id) { // (le centre aquatique, la mine : jamais de voleurs)
 			ids = append(ids, id)
 		}
 	}

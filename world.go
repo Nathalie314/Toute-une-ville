@@ -276,6 +276,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.ID == "palais" {
 		ds = g.palaisDrawables(dst, p, ds, tl, br)
 	}
+	if p.Mine != nil {
+		ds = g.mineDrawables(dst, p, ds, tl, br)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -561,6 +564,9 @@ func pileGrid(dst *ebiten.Image, it sim.Item, n int, r sim.Rect) {
 }
 
 func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
+	if p.Mine != nil {
+		return // (la mine : personne ne dépose ni ne ramasse rien)
+	}
 	pl := g.sim.Player
 	in := func(r sim.Rect) bool { return g.sim.Cur == p && r.Has(pl.Pos) }
 	switch s.Kind {
@@ -745,6 +751,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		return
 	}
 	if p.Zoo != nil && g.drawZooStation(dst, p, s) {
+		return
+	}
+	if p.Mine != nil && g.drawMineStation(dst, p, s) {
 		return
 	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {

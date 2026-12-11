@@ -97,6 +97,9 @@ func newSaveShots(dir, file string) *saveShots {
 		if os.Getenv("CAPAQUA") != "" { // CAPAQUA=1 : un centre aquatique tout équipé
 			g.sim.AquaShowcase()
 		}
+		if v := os.Getenv("CAPMINE"); v != "" { // CAPMINE=1 : une mine toute équipée (2 : tout juste achetée)
+			g.sim.MineShowcase(v != "2")
+		}
 		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
 			if pl := g.sim.Place("palais"); !pl.Owned {
 				g.sim.Money += g.sim.PriceOf(pl)

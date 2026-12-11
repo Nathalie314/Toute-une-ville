@@ -2651,3 +2651,32 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Comme au supermarché : pts_caddie (+1 % de vitesse de marche des clients par point), ajoutée au palais
   (school.go) ; dans customerStep, la vitesse du palais (230, il est très long) est multipliée par superCustSpeed.
   Textes déjà traduits (ceux du supermarché).
+
+## La mine (21e lieu, après le Palais), étape 1 (demande : « tout automatique… pas d'humains »)
+
+- Décisions (discussion) : aucun humain, ni employé ni client ; incendies oui (étape 3), vols non (NoThieves, theft.go) ;
+  rien au supermarché ; la ville (« l'État ») achète fer et cuivre par un train de livraison ; commandes spéciales de
+  la ville en fer/cuivre de temps en temps (étape 3). L'or et les pierres serviront à la bijouterie (22e lieu).
+- sim/mine.go : 8 grottes (charbon, fer, cuivre, or, jade, émeraude, rubis, diamant), 3 sources chacune
+  (unlocks src_<minerai>_<k>). La 1re source de charbon est offerte ; tout le reste s'achète, y compris chaque foreuse
+  et chaque wagonnet (cases au sol, niveaux mine.foreuse_<m>_<k> / mine.wagonnet_<m>_<k>).
+- Voies doubles : chaque source a sa voie (aller à gauche, retour à droite) jusqu'à l'aiguillage ; sur la voie commune
+  d'une grotte, les wagonnets restent à 150 l'un de l'autre (mineClamp) et attendent pour entrer. Le charbon longe les
+  fonderies (MineCoalA à l'aller, MineCoalR au retour) ; fer et cuivre passent dessus par des ponts.
+- Fonderies (fer, cuivre, or) : 1 minerai + 1 charbon = 1 lingot. Le wagonnet de charbon donne à l'aller à chaque
+  fonderie sa part (son chargement divisé par les fonderies qui en veulent encore), puis vide le reste au retour :
+  sans ça, le fer prenait tout et l'or n'en avait jamais.
+- Laverie (jade, émeraude, rubis, diamant) : 2/4/6/10 pierres brutes pour une pure ; avec les points de rentabilité de
+  chaque machine (pts_<pierre>_tri), jusqu'à 1 / 1,5 / 2 / 3 ; une valeur à virgule se tire au sort (floor/ceil).
+  (Clé « _tri » et non « _rent » : la règle d'affichage des « _rent » parle de fabrications gratuites.)
+- Tapis roulants vers l'entrepôt (une case par produit, « Entrepôt + » : 40 + 20 par niveau). Le train de la ville
+  passe toutes les 50 s (dès qu'une fonderie de fer ou de cuivre existe), charge les lingots de fer et de cuivre et les
+  paie (gains « mine » ; « Wagon +1 » : 30 + 15 par niveau).
+- Points d'école : au primaire, pour chaque grotte, vitesse des foreuses, vitesse et charge des wagonnets ; fonte
+  (vitesse, rentabilité), lavage (vitesse), rentabilité de chaque machine de la laverie ; au lycée « Vente à la ville ».
+  31 cartes ne tenaient pas : la mine a son tableau (drawMinePoints, mine_draw.go), une ligne par grotte.
+- À la sauvegarde, le chargement des wagonnets revient au tas de leur source et ce qui roule sur les tapis à la
+  machine (mineFlush) : rien de nouveau dans le fichier, SaveVersion inchangée.
+- Prix : rang 20, coefficient ≈ 6352 (TestPaliers) ; TestCommissariat : 20 lieux en haut de la carte.
+- Captures : CAPMINE=1 (mine tout équipée), CAPMINE=2 (tout juste achetée). Textes anglais ajoutés (en.txt).
+- À venir : étape 2 (dessins), étape 3 (incendies, commandes de la ville, badges, README, équilibrage), puis la bijouterie.

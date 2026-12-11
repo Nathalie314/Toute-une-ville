@@ -361,6 +361,7 @@ type Place struct {
 	Salon          *Salon    // salon de coiffure : zones, clients, coiffeurs
 	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
 	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
+	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
 
 	spawnT   float64
 	queueSeq int
@@ -486,6 +487,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Aq != nil {
 		p.stepAqua(dt, active)
+		return
+	}
+	if p.Mine != nil {
+		p.stepMine(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -1118,7 +1123,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1503,6 +1508,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	if p.Aq != nil {
 		return p.aqSpotVisible(sp)
 	}
+	if p.Mine != nil {
+		return p.mineSpotVisible(sp)
+	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]
 		switch sp.ID {
@@ -1560,6 +1568,9 @@ func (p *Place) reputation(d float64) {
 
 // Stockable : bâtiments dont on peut agrandir le stock (entrée et sortie).
 func (s *Station) Stockable() bool {
+	if s.place == "mine" {
+		return false // (la mine : ni stock à acheter ni ouvriers)
+	}
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
 	}

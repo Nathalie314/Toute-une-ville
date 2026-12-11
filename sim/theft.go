@@ -79,12 +79,16 @@ func (g *Game) Thieves() int {
 func (g *Game) afterSuper() int {
 	n := 0
 	for _, id := range TopRow() {
-		if q := g.Place(id); q != nil && q.Owned && id != "ferme" && id != "super" && id != "aqua" { // (le centre aquatique, lieu tranquille : pas de voleurs en plus)
+		if q := g.Place(id); q != nil && q.Owned && id != "ferme" && id != "super" && !NoThieves(id) { // (le centre aquatique, lieu tranquille, et la mine, sans personne : pas de voleurs en plus)
 			n++
 		}
 	}
 	return n
 }
+
+// NoThieves : un lieu où les voleurs ne viennent jamais (le centre aquatique, lieu tranquille ;
+// la mine, où il n'y a personne).
+func NoThieves(id string) bool { return id == "aqua" || id == "mine" }
 
 // thievesActive : les voleurs sont-ils arrivés en ville (le supermarché est ouvert) ?
 func (g *Game) thievesActive() bool {

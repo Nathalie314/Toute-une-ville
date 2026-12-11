@@ -151,6 +151,17 @@ func placeHelp(id string) []string {
 			"Toutes les machines peuvent prendre feu : un incendie au palais peut tout détruire. Les voleurs peuvent vider ses caisses.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits).",
 		}
+	case "mine":
+		return []string{
+			"La mine n'a aucun être humain : ni employé, ni client. Tout y est automatique.",
+			"En haut, huit grottes : charbon, fer, cuivre, or, jade, émeraude, rubis, diamant. Chacune a trois sources ; la première source de charbon est offerte, tout le reste s'achète. Sur chaque source, achète une foreuse (même la première), puis un wagonnet : la foreuse remplit son tas, le wagonnet s'y charge.",
+			"Les voies sont doubles (on descend à gauche, on remonte à droite) ; les voies des trois sources d'une grotte se rejoignent aux aiguillages, et les wagonnets se suivent sans se rentrer dedans. Les voies du fer et du cuivre passent sur des ponts, au-dessus de la ligne du charbon.",
+			"Fonderies : un minerai et un charbon donnent un lingot. Le wagonnet de charbon longe les trois fonderies et donne à chacune sa part à l'aller ; ce qui reste se vide au retour. Une fonderie sans charbon s'arrête.",
+			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine).",
+			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre (achète des wagons pour qu'il en emporte plus). L'or et les pierres attendront le bijoutier, le prochain lieu.",
+			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
+			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie. Au lycée : le prix payé par la ville.",
+		}
 	case "aqua":
 		return []string{
 			"Le centre aquatique a 13 zones, toutes achetables dès le départ : fosse de plongée, plongeoir, grand bassin, toboggan intérieur, parcours gonflable, petit bassin, sauna, hammam, jacuzzi, salon de massage, et dehors le toboggan extérieur, le bassin extérieur et les transats. Il faut d'abord une cabine de vestiaire (dans le hall) pour que quelqu'un entre.",

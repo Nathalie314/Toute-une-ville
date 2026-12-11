@@ -306,6 +306,22 @@ const (
 	PFMangue
 	PFCitron
 	PFOrange
+	// la mine (11/12) : minerais, lingots, pierres (mine.go)
+	Charbon
+	MineraiFer
+	MineraiCuivre
+	MineraiOr
+	LingotFer
+	LingotCuivre
+	LingotOr
+	JadeBrute
+	Jade
+	EmeraudeBrute
+	Emeraude
+	RubisBrut
+	Rubis
+	DiamantBrut
+	Diamant
 	NItems
 )
 
