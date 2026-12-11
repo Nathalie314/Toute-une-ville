@@ -458,6 +458,27 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 	switch {
 	case strings.HasPrefix(s.ID, "src_"):
 		return true // (les foreuses : mineDrawables)
+	case s.ID == "commande":
+		// le tableau de la gare : la commande spéciale de la ville, que le train emporte
+		o := g.sim.Order
+		if o == nil || o.At != p.ID {
+			return true
+		}
+		x, y := b.C().X, b.Y
+		rect(dst, x-80, y+60, 10, 80, rgb(0x3e4650))
+		rect(dst, x+70, y+60, 10, 80, rgb(0x3e4650))
+		roundRect(dst, x-120, y-30, 240, 40+36*float64(len(o.Lines)), 12, rgb(0x2b5fa8))
+		sayFit(dst, "Commande de la ville", x, y-10, 18, true, 0, 220, rgb(0xffffff))
+		for i, l := range o.Lines {
+			ly := y + 24 + 36*float64(i)
+			drawItem(dst, l.It, x-70, ly, 16)
+			c := rgb(0xffffff)
+			if l.Got >= l.N {
+				c = rgb(0x8be08b)
+			}
+			say(dst, itoa(l.Got)+" / "+itoa(l.N), x-44, ly, 20, true, -1, c)
+		}
+		return true
 	case strings.HasPrefix(s.ID, "fonderie_"):
 		// briques, une haute cheminée, la bouche du four
 		roundRect(dst, b.X+14, b.Y+40, b.W, b.H-20, 12, rgba(0x000000, 0.2))

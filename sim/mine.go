@@ -405,6 +405,11 @@ func newMine(g *Game) *Place {
 	})
 	spot("train", "Wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train !" })
 	p.setupYard(-620)
+	// la caisse des commandes de la ville : à la gare (c'est le train qui livre ; rien à y déposer)
+	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
+	cmd.Body = Rect{MineGX(1) - 100, MineGareY - 160, 200, 140}
+	cmd.Zone = Rect{-1000, -1000, 0, 0}
+	p.Stations = append(p.Stations, cmd)
 	p.Mine.Train.T = 8
 	return p
 }
@@ -526,6 +531,9 @@ func (p *Place) stepMine(dt float64, active bool) {
 	m := p.Mine
 	if active && g.Player != nil {
 		p.interact(g.Player, dt) // (achats au sol)
+	}
+	if p.Burning() {
+		return // (tout s'arrête pendant l'incendie)
 	}
 	m.syncWagons(p)
 	// les foreuses
@@ -841,9 +849,18 @@ func (p *Place) stepTrain(dt float64) {
 			}
 			t.T -= mineTrainLoad
 			t.Load++
+			at := V{MineTrainStop() - 300, MineTrainY - 120}
+			if o := p.mineOrder(); o != nil && o.Need(it) > 0 { // (pour la commande spéciale de la ville)
+				o.add(it)
+				if o.Done() {
+					p.g.Levels[p.key("commandes")]++ // (le badge « Au service de la ville »)
+					p.g.finishOrder(at)
+				}
+				continue
+			}
 			p.Mine.Sold++
 			price := Items[it].Price * p.g.priceMult(p) * p.SellMult
-			p.g.earn(price, V{MineTrainStop() - 300, MineTrainY - 120}, p.ID)
+			p.g.earn(price, at, p.ID)
 		}
 		t.T = math.Min(t.T, mineTrainLoad)
 		if t.Load < capa && p.mineHasCity() {
@@ -876,11 +893,21 @@ func (p *Place) mineHasCity() bool {
 	return false
 }
 
-// mineTake : un lingot pour la ville (le plus abondant d'abord).
+// mineTake : un lingot pour la ville (d'abord ce que demande sa commande spéciale, puis le plus
+// abondant).
 func (p *Place) mineTake() (Item, bool) {
 	var best *Station
+	o := p.mineOrder()
 	for _, i := range []int{1, 2} {
-		if st := p.Station(MineStoreID(i)); st != nil && st.Built && st.Stock > 0 && (best == nil || st.Stock > best.Stock) {
+		st := p.Station(MineStoreID(i))
+		if st == nil || !st.Built || st.Stock == 0 {
+			continue
+		}
+		if o != nil && o.Need(st.Item) > 0 && (best == nil || o.Need(best.Item) == 0) {
+			best = st
+			continue
+		}
+		if best == nil || ((o == nil || o.Need(best.Item) == 0) && st.Stock > best.Stock) {
 			best = st
 		}
 	}
@@ -889,6 +916,34 @@ func (p *Place) mineTake() (Item, bool) {
 	}
 	best.Stock--
 	return best.Item, true
+}
+
+// WhoVille : la ville, qui passe à la mine ses commandes spéciales de lingots (livrées par le train).
+const WhoVille = "la ville de Clairbourg"
+
+// mineOrder : la commande spéciale de la ville en cours (nil s'il n'y en a pas).
+func (p *Place) mineOrder() *Order {
+	if o := p.g.Order; o != nil && o.At == p.ID {
+		return o
+	}
+	return nil
+}
+
+// cityOrder : une commande spéciale de la ville : des lingots de fer (et de cuivre, si la fonderie
+// est achetée), de 30 à 70 % d'un train plein de chaque (10 au moins), à charger en 10 minutes.
+func (g *Game) cityOrder() *Order {
+	p := g.Place("mine")
+	if p == nil || !p.Owned || !p.stationBuilt("fonderie_fer") {
+		return nil
+	}
+	capa := MineTrainCap(p.MineTrainLvl())
+	n := func() int { return max(10, int(float64(capa)*(0.3+0.4*g.rng.Float64())/5)*5) }
+	o := &Order{Who: WhoVille, At: "mine", Left: schoolTime, Total: schoolTime, Fast: 180,
+		Lines: []OrderLine{{It: LingotFer, N: n()}}}
+	if p.stationBuilt("fonderie_cuivre") {
+		o.Lines = append(o.Lines, OrderLine{It: LingotCuivre, N: n()})
+	}
+	return o
 }
 
 // MineBelt : les objets sur le tapis d'une machine (positions de 0 à MineBeltLen).
@@ -965,14 +1020,26 @@ func (p *Place) MineAnyGem() bool {
 // MineTrainLvl : le niveau de l'amélioration « Wagon du train ».
 func (p *Place) MineTrainLvl() int { return p.mineLv("train") }
 
-// MineShowcase : une mine toute équipée, pour les captures d'écran.
-// full=false : la mine tout juste achetée.
-func (g *Game) MineShowcase(full bool) {
+// MineShowcase : une mine pour les captures d'écran : 1 toute équipée, 2 tout juste achetée,
+// 3 équipée avec une commande de la ville, 4 équipée et en feu.
+func (g *Game) MineShowcase(mode int) {
 	p := g.Place("mine")
 	p.Owned = true
-	if !full {
+	if mode == 2 {
 		return
 	}
+	defer func() {
+		switch mode {
+		case 3:
+			g.Theft, g.Boost = nil, nil
+			o := g.cityOrder()
+			o.Gift = giftOf(o.Who)
+			g.Order = o
+		case 4:
+			g.Order = nil
+			g.startFire("mine")
+		}
+	}()
 	for _, u := range p.Unlocks {
 		if !u.Done {
 			p.complete(u)

@@ -939,6 +939,7 @@ func (p *Place) pointKinds() []PointKind {
 	}
 	if p.Mine != nil { // (personne à former : tout au primaire, sauf la vente à la ville)
 		p.minePointKinds(add)
+		insure()
 		for i := range ks {
 			if strings.HasSuffix(ks[i].Key, "_tri") {
 				ks[i].Max = MineTriMax

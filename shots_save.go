@@ -98,7 +98,8 @@ func newSaveShots(dir, file string) *saveShots {
 			g.sim.AquaShowcase()
 		}
 		if v := os.Getenv("CAPMINE"); v != "" { // CAPMINE=1 : une mine toute équipée (2 : tout juste achetée)
-			g.sim.MineShowcase(v != "2")
+			n, _ := strconv.Atoi(v)
+			g.sim.MineShowcase(n)
 		}
 		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
 			if pl := g.sim.Place("palais"); !pl.Owned {

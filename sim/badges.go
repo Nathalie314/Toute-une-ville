@@ -563,6 +563,33 @@ func init() {
 				}
 				return true
 			}})
+	// la mine (personne n'y travaille : « au complet », ce sont toutes ses foreuses et tous ses wagonnets)
+	mb := placeBadges("mine", "mine", "Coup de pioche", "Toute la mine", "Tout roule", "", 0, IconStar)
+	for i := range mb {
+		if mb[i].ID == "mine_equipe" {
+			mb[i].Desc = "Acheter toutes les foreuses et tous les wagonnets de la mine."
+			mb[i].Icon = IconTruck
+			mb[i].Check = func(g *Game) bool {
+				p := g.Place("mine")
+				if p == nil || !p.Owned {
+					return false
+				}
+				for i := range MineOres {
+					for k := 0; k < 3; k++ {
+						if !p.MineDrillOn(i, k) || !p.MineWagonOn(i, k) {
+							return false
+						}
+					}
+				}
+				return true
+			}
+		}
+	}
+	B(mb...)
+	B(madeBadge("mine_fer", "mine", "Âge du fer", "Fondre 1 000 lingots de fer.", LingotFer, 1000, IconCoin),
+		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
+		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

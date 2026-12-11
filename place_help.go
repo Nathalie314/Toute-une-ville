@@ -160,7 +160,8 @@ func placeHelp(id string) []string {
 			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine).",
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre (achète des wagons pour qu'il en emporte plus). L'or et les pierres attendront le bijoutier, le prochain lieu.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
-			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie. Au lycée : le prix payé par la ville.",
+			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
+			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie. Au lycée : le prix payé par la ville et l'assurance incendie.",
 		}
 	case "aqua":
 		return []string{

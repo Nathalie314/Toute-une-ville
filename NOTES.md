@@ -2695,3 +2695,22 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Locomotive : chaudière à bande jaune, dôme, cheminée, phare, chasse-pierres, roues et bielle qui tournent.
 - Objets au sol entre les voies (mineProp : caisses, tonneaux, bois d'étai, lampadaires, rochers), jamais sur un rail
   ni sur une case d'achat.
+
+## La mine, étape 3 : incendies, commandes de la ville, badges
+
+- Incendies : hotIDs["mine"] = les trois fonderies (la laverie, c'est de l'eau). 10 points par fonderie achetée dans le
+  tirage, comme ailleurs ; pendant le feu, toute la mine s'arrête (train compris). Les sources ne brûlent pas (outdoor :
+  « src_… », c'est la roche) ; foreuses, wagonnets, fonderies, laverie, entrepôt et wagons du train sont des éléments
+  à sauver, du plus cher au moins cher. Les wagonnets brûlés disparaissent, les tapis se vident. Assurance incendie
+  au lycée (comme dans les autres lieux qui brûlent).
+- Commandes spéciales de la ville (WhoVille, « la ville de Clairbourg ») : des lingots de fer (et de cuivre si sa fonderie
+  est achetée), de 30 à 70 % d'un train plein chacun, 10 minutes (express : 3 minutes). C'est le train qui livre : il
+  charge d'abord ce que demande la commande (sans le payer), puis vend le reste comme d'habitude. Cadeau : ventes ×2 à la
+  mine. Elle s'affiche sur un tableau bleu à la gare (station « commande », OrderBox, sans case : rien à y déposer ; elle
+  ne brûle pas). Essai : livrée en 4 min 46 avec la mine toute équipée.
+- Corrigé au passage : placeTo ne connaissait ni le Palais, ni le centre aquatique, ni la mine (« ventes ×2 à la ferme »
+  pour une commande du Palais).
+- Badges : Coup de pioche (acheter la mine), Toute la mine, Tout roule (toutes les foreuses et tous les wagonnets, à la
+  place des employés), Âge du fer (1 000 lingots de fer), Éclat (un diamant), Au service de la ville (10 commandes de la
+  ville : Levels « mine.commandes »). Section « La mine » dans la page des badges.
+- README FR/EN, aide du lieu, textes anglais. Captures : CAPMINE=3 (avec une commande), CAPMINE=4 (en feu).
