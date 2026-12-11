@@ -1,10 +1,15 @@
 package sim
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestPalais : tout acheté, palettes pleines : les confiseurs font tourner les machines (la
 // pectine va aux chaudrons des pâtes de fruits), garnissent les vitrines, et les clients viennent
-// en voiture, prennent un caddie, achètent dans un ou deux espaces et le rendent.
+// en voiture, prennent un caddie, remplissent leur liste (comme au supermarché) et le rendent.
+// (13/12 : avec ces longues listes, la fabrication limite le palais ; à ce niveau, l'école tourne à plein
+// régime : les machines ont 100 points de vitesse.)
 func TestPalais(t *testing.T) {
 	g := NewGame()
 	p := g.Place("palais")
@@ -14,6 +19,11 @@ func TestPalais(t *testing.T) {
 	}
 	for _, u := range p.ups {
 		g.Levels[u.Key] = u.Max
+	}
+	for _, k := range p.pointKinds() {
+		if strings.HasSuffix(k.Key, "_vit") {
+			g.Levels[p.key(k.Key)] = 100
+		}
 	}
 	g.Cur = g.Place("ferme")
 	fill := func() {
@@ -52,12 +62,12 @@ func TestPalais(t *testing.T) {
 		}
 	}
 	empty := 0
-	for _, it := range PalaisSold {
-		if made[it] == 0 {
+	for _, it := range PalaisSold { // (jamais fabriqué : ni en vitrine, ni vendu)
+		if made[it] == 0 && g.Stats.Made[Items[it].Name] == 0 {
 			empty++
 		}
 	}
-	t.Logf("30 min : %d servis, %.3g €/s, %d clients au plus, %d caddies pris au plus, %d vitrines vides, %d confiseurs",
+	t.Logf("30 min : %d servis, %.3g €/s, %d clients au plus, %d caddies pris au plus, %d produits jamais fabriqués, %d confiseurs",
 		p.Served, (g.Money-m0)/1800, maxIn, maxCarts, empty, len(p.Workers))
 	t.Logf("caisses : %.1f clients vers ou dans les files en moyenne, %d au plus", float64(queued)/(30*1800), maxQ)
 	if p.Served < 50 || maxCarts == 0 || maxCarts > p.CartsTotal() {
@@ -70,7 +80,7 @@ func TestPalais(t *testing.T) {
 		t.Fatal("la pectine n'arrive pas aux chaudrons")
 	}
 	if empty > len(PalaisSold)/3 {
-		t.Fatalf("%d vitrines vides sur %d", empty, len(PalaisSold))
+		t.Fatalf("%d produits jamais fabriqués sur %d", empty, len(PalaisSold))
 	}
 }
 

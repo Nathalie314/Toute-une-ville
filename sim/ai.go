@@ -539,7 +539,7 @@ func (p *Place) spawnCustomer() {
 	}
 	c.Pos = from
 	if p.ID == "palais" {
-		p.palaisWants(c, shelves) // (avec un caddie : plus de produits, dans un ou deux espaces)
+		p.palaisWants(c, shelves) // (avec un caddie : une liste comme au supermarché)
 		if len(c.Wants) == 0 {
 			return
 		}

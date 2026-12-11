@@ -2794,3 +2794,8 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
   occupées à moitié, +6 %. Avec le panier du supermarché au palais (essai, étals remplis à la main) : caisses à 100 %,
   gains ×2 ; mais dans le vrai palais (sa propre fabrication), les étals se vident, les visites s'allongent et les
   gains baissent (5,1 → 4,3 M/s) : question posée avant de le garder (patch de côté).
+- Sa réponse : « le joueur n'a qu'à améliorer la vitesse des machines. À ce niveau, son école fonctionne à plein
+  régime. » Gardé : un client veut entre 3 et (étals ouverts × 2) articles (53 étals : 55 en moyenne, au lieu de 2 à 6
+  produits et 16 objets), 1 à 4 par étal (+ panier moyen), dans un espace puis ses voisins de proche en proche ; le
+  reste sans réserver, comme au supermarché. TestPalais donne 100 pts de vitesse aux machines (≈ 9 M/s) et vérifie
+  que chaque produit est fabriqué (les vitrines vides sont maintenant normales : tout part).
