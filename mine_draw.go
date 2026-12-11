@@ -242,7 +242,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 		if open {
 			line(dst, c.X+70, c.Y+165, c.X+c.W-70, c.Y+165, 2, rgb(0x2a2420)) // (le câble des lampes)
-			for k := 0; k < 3; k++ { // les lampes
+			for k := 0; k < 3; k++ {                                          // les lampes
 				lx := c.X + 160 + float64(k)*(c.W-320)/2
 				ellipse(dst, lx, c.Y+178, 60, 26, rgba(0xffd36b, 0.18+0.05*math.Sin(t*3+float64(k))))
 				circle(dst, lx, c.Y+172, 9, rgb(0xffd36b))
