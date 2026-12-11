@@ -43,7 +43,8 @@ type Theft struct {
 	tables  []*CrepTable // à la crêperie : les tables, dont ils raflent les pourboires
 	seats   []*SalSeat   // au salon de coiffure : les postes (pourboires) ; nil : une caisse
 	hasRegs bool
-	Scared  bool // le joueur, terrorisé, court se réfugier dans sa zone (on ne le dirige plus)
+	Scared  bool       // le joueur, terrorisé, court se réfugier dans sa zone (on ne le dirige plus)
+	vits    []*Station // à la bijouterie : les vitrines visées (nil : une caisse)
 }
 
 // Robber : un voleur.
@@ -71,8 +72,20 @@ func (g *Game) TopOwned() int {
 // Thieves : le nombre de voleurs dans la ville.
 // (ceux qui sont en garde à vue n'en font plus partie : ils ne peuvent plus attaquer)
 func (g *Game) Thieves() int {
-	return max(0, thievesBase+thievesPerLieu*g.afterSuper()-g.InCustody()-g.PrisonHeld()-g.Levels["prison.reinseres"])
+	return max(0, thievesBase+thievesPerLieu*g.afterSuper()+g.bijThieves()-g.InCustody()-g.PrisonHeld()-g.Levels["prison.reinseres"])
 }
+
+// bijThieves : la bijouterie attire 50 voleurs au lieu de 5 (décision de la conceptrice, avec un avertissement à
+// l'achat) : 45 de plus que les 5 de afterSuper.
+func (g *Game) bijThieves() int {
+	if q := g.Place("bijouterie"); q != nil && q.Owned {
+		return BijThieves - thievesPerLieu
+	}
+	return 0
+}
+
+// BijThieves : les voleurs qu'attire la bijouterie.
+const BijThieves = 50
 
 // afterSuper : les lieux de la rangée du haut débloqués après le supermarché (la ferme et le
 // supermarché ne comptent pas : 50 voleurs à son ouverture, puis 5 de plus par lieu).
@@ -170,6 +183,21 @@ func (g *Game) startTheftQuiet(id string, d float64, nr int) {
 			}
 		}
 	}
+	if p.Bij != nil { // (la caisse de chaque zone ouverte, et ses vitrines : ils raflent les bijoux)
+		for z := range p.Bij.Zones {
+			if !p.BijZoneOpen(z) {
+				continue
+			}
+			th.vits = append(th.vits, nil)
+			th.targets = append(th.targets, BijRegFront(z))
+			for k := range BijKinds {
+				if p.BijHas(z, k) {
+					th.vits = append(th.vits, p.BijVit(z, k))
+					th.targets = append(th.targets, BijVitFront(z, k))
+				}
+			}
+		}
+	}
 	th.hasRegs = len(th.targets) > 0
 	if !th.hasRegs { // pas de caisse : ils rôdent au milieu du lieu
 		c := p.Inside
@@ -207,6 +235,19 @@ func (p *Place) theftFlee() {
 			}
 			for _, w := range sz.Staff {
 				p.salDrop(w)
+			}
+		}
+	}
+	if b := p.Bij; b != nil { // (les clients s'en vont, sans toucher aux étoiles ; les vendeurs restent où ils sont)
+		for _, bz := range b.Zones {
+			if bz == nil {
+				continue
+			}
+			for _, c := range bz.Clients {
+				if c.State != bcLeave && c.State != bcGone && c.State != bcCar {
+					c.Got, c.Bill = nil, 0
+					p.bijLeave(c)
+				}
 			}
 		}
 	}
@@ -300,13 +341,23 @@ func (g *Game) stepTheft(dt float64) {
 					break
 				}
 			}
-			r.path = p.route(r.Pos, th.targets[r.target].Add(V{float64(i-2) * 30, 0}))
+			if p.Bij != nil {
+				r.path = bijRobberRoute(r.Pos, th.targets[r.target])
+			} else {
+				r.path = p.route(r.Pos, th.targets[r.target].Add(V{float64(i-2) * 30, 0}))
+			}
 		}
 		if len(r.path) == 0 {
 			r.Moving = false
 			if th.hasRegs && !th.robbed[r.target] {
 				th.robbed[r.target] = true
-				if th.seats != nil {
+				if th.vits != nil {
+					if v := th.vits[r.target]; v != nil {
+						g.robBijVit(p, th, v)
+					} else {
+						g.robRegister(p, th, th.targets[r.target])
+					}
+				} else if th.seats != nil {
 					if s := th.seats[r.target]; s != nil {
 						g.robSalTips(p, th, s)
 					} else {
@@ -361,6 +412,17 @@ func (g *Game) robRegister(p *Place, th *Theft, at V) {
 	g.Money -= a
 	th.Stolen += a
 	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: at, Text: tr.F("Les voleurs ont vidé une caisse : −{prix}", "prix", moneyText(a))})
+}
+
+// robBijVit : à la bijouterie, les voleurs raflent les bijoux d'une vitrine (ce qu'ils auraient rapporté).
+func (g *Game) robBijVit(p *Place, th *Theft, v *Station) {
+	if v.Stock <= 0 {
+		return
+	}
+	a := Items[v.Item].Price * float64(v.Stock) * g.priceMult(p) * p.SellMult
+	v.Stock = 0
+	th.Stolen += a
+	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: v.Body.C(), Text: tr.F("Les voleurs ont raflé une vitrine : {prix} de bijoux", "prix", moneyText(a))})
 }
 
 // robTips : à la crêperie, les voleurs raflent les pourboires laissés sur une table.

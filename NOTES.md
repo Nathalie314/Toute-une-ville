@@ -2814,3 +2814,26 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
 - Côté rue : un auvent à rayures de la couleur de la zone au-dessus de chaque porte, deux jardinières, un lampadaire.
 - bijou_draw.go (drawBijDesk, drawBijVitrine, drawBijPallet, drawBijCounter, drawBijChair, drawBijSideTable,
   drawBijCentrepiece, bijShopDecor, bijVault, bijFacade, bijStreetDrawables). Rien de changé dans la simulation.
+
+## La bijouterie, étape 3 : voleurs, école, badges, aide, README, équilibrage (13/12)
+
+- Voleurs (décision : « +50 voleurs avec avertissement ») : la bijouterie compte pour 50 voleurs en ville au lieu de 5
+  (BijThieves, bijThieves dans Thieves). Ils y viennent dès le premier bijoutier (eventGroups). Pendant un vol : les
+  clients s'en vont sans toucher aux étoiles, bijoutiers et vendeurs lèvent les bras sur place, aucun client ne vient ;
+  les voleurs (par la rue, puis la porte de chaque zone : bijRobberRoute) vident la caisse de chaque zone ouverte (une
+  minute de gains, comme ailleurs) et raflent les bijoux de chaque vitrine (robBijVit : ce qu'ils auraient rapporté ;
+  la vitrine est vide). Bandeau : « Volé (caisses et vitrines) ». Avertissement rouge dans la fenêtre d'achat :
+  « Attention : une bijouterie attire les voleurs (50 de plus en ville) ! ». Une patrouille la protège. Test
+  TestBijouterieVol (55 cibles quand tout est équipé : 5 caisses et 50 vitrines).
+- Page de l'école : une colonne par zone (son nom sur un bandeau de sa couleur), sur les trois onglets : primaire, la
+  caisse de chaque zone, puis « TOUTE LA BIJOUTERIE » (marche, camions de la mine : départs, charge) ; collège, vitesse
+  puis rentabilité des bijoutiers ; lycée, les vendeurs. BijPointZone ; icônes (bijoutiers : cuisine ; vendeurs :
+  clients ; marche : gens).
+- Badges : placeBadges (Premier éclat, Toutes les vitrines, Vendeurs au complet, Premier client, Bonne adresse — 1 000
+  clients —, Bijouterie étoilée) et trois à elle : Bague au doigt (500 bagues en or), Parure de diamants (une),
+  Cinq écrins (les cinq zones à 5 étoiles en même temps). Section déjà dans la page des badges, gains déjà là.
+- Aide (place_help.go), README FR/EN (après la mine), anglais (dont les noms de zones en majuscules).
+- Équilibrage (tout équipé, 10 min) : sans points d'école, l'or de la mine (15 lingots/min) ne suffit pas aux 50
+  bijoutiers (environ 125/min) : bijouterie + mine ≈ 7,5 M/s, des zones à 0-1 étoile. Avec 100 points partout (mine
+  et bijouterie) : 90 lingots/min, les cinq zones à 5 étoiles, ≈ 1,1 × 10⁸/s. Comme au palais : c'est l'école qui
+  fait tourner la bijouterie (rien changé aux quantités d'or).

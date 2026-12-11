@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"strings"
 )
 
 // LA BIJOUTERIE (22e lieu de la carte, après la mine ; demande du 11/12).
@@ -211,6 +212,23 @@ func bijRoute(z int, from, to V) []V {
 	}
 	x := BijAisleX(z)
 	return []V{{from.X, a}, {x, a}, {x, b}, {to.X, b}, to}
+}
+
+// bijRobberRoute : le chemin d'un voleur : par la rue d'une zone à l'autre, puis par la porte, les couloirs et
+// l'allée de service.
+func bijRobberRoute(from, to V) []V {
+	zf, zt := bijZoneAt(from.X), bijZoneAt(to.X)
+	var path []V
+	if from.Y > BijBot || zf != zt { // (dehors, ou dans une autre zone : il ressort par la porte)
+		if from.Y <= BijBot {
+			path = append(path, bijRoute(zf, from, V{BijAisleX(zf), bijCorr3 + 40})...)
+			path = append(path, V{BijAisleX(zf), BijBot + 60})
+		}
+		y := BijBot + 60
+		path = append(path, V{BijAisleX(zt), y}, V{BijAisleX(zt), bijCorr3 + 40})
+		from = V{BijAisleX(zt), bijCorr3 + 40}
+	}
+	return append(path, bijRoute(zt, from, to)...)
 }
 
 // bijZoneAt : la zone d'un point (d'après x).
@@ -523,6 +541,7 @@ func (p *Place) BijPayT(z int) float64 { return BijPayT / (1 + 2*p.bijPts(z, "pt
 func (p *Place) stepBijou(dt float64, active bool) {
 	g := p.g
 	stars, open := 0.0, 0
+	robbed := p.robbed()
 	p.bijTruck(dt)
 	for z, bz := range p.Bij.Zones {
 		if !p.BijZoneOpen(z) {
@@ -532,10 +551,17 @@ func (p *Place) stepBijou(dt float64, active bool) {
 		stars += float64(p.BijStars(z))
 		p.bijSyncStaff(z)
 		for _, s := range p.BijSmiths(z) {
+			if robbed { // (des voleurs : chacun lève les bras où il est)
+				s.A.Moving = false
+				continue
+			}
 			p.bijSmithStep(s, dt)
 		}
 		// un nouveau client (s'il y a des bijoux à lui montrer)
 		bz.spawnT -= dt
+		if robbed {
+			bz.spawnT = math.Max(bz.spawnT, 1)
+		}
 		if bz.spawnT <= 0 {
 			bz.spawnT = 6 + 8*p.rand()
 			n := 0
@@ -549,6 +575,10 @@ func (p *Place) stepBijou(dt float64, active bool) {
 			}
 		}
 		for _, w := range bz.Staff {
+			if robbed {
+				w.A.Moving = false
+				continue
+			}
 			p.bijSellerStep(w, dt)
 		}
 		for _, c := range bz.Clients {
@@ -1047,8 +1077,19 @@ func (p *Place) bijPointKinds(add func(key, t, grp, name, desc string, val func(
 		add("pts_"+zd.ID+"_rent", "marketing", zd.Name, "Bijoutiers : rentabilité", "Chaque bijou peut être gratuit : rien n'est pris à la réserve.", rentVal)
 	}
 	for _, zd := range BijZones {
-		add("pts_vente_"+zd.ID, "comptable", zd.Name, "Vendeurs", "Pour chaque bijou présenté, le client a plus de chances de l'acheter (+1 % par point ; 10 % au départ).", pctVal)
+		add("pts_vente_"+zd.ID, "comptable", zd.Name, "Vendeurs", "Chaque bijou présenté a plus de chances d'être acheté (+1 % par point ; 10 % au départ).", pctVal)
 	}
+}
+
+// BijPointZone : la zone d'un point d'école de la bijouterie (sa clé finit par l'id de la zone, ou le contient :
+// pts_<zone>_vit) ; -1 : toute la bijouterie.
+func BijPointZone(key string) int {
+	for z, zd := range BijZones {
+		if strings.HasSuffix(key, "_"+zd.ID) || strings.HasPrefix(key, "pts_"+zd.ID+"_") {
+			return z
+		}
+	}
+	return -1
 }
 
 // BijShowcase : (captures) une bijouterie toute équipée, avec une mine qui la fournit

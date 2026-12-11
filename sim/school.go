@@ -819,6 +819,16 @@ func (p *Place) pointIcon(key, name string) string {
 		}
 		return false
 	}
+	if p.ID == "bijouterie" { // (les bijoutiers fabriquent, les vendeurs servent les clients, l'arrière-boutique : les gens)
+		switch {
+		case strings.HasSuffix(key, "_vit") && !has("pts_cam_"), strings.HasSuffix(key, "_rent"):
+			return "cuisine"
+		case has("pts_vente_"):
+			return "clients"
+		case has("pts_arriere"):
+			return "gens"
+		}
+	}
 	switch {
 	case name == "Cadeaux" || has("pts_logist", "pts_fournisseur"):
 		return "commande"

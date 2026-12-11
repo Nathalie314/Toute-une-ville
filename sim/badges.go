@@ -590,6 +590,23 @@ func init() {
 		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
 		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
 			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
+	// la bijouterie
+	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
+	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(0, 0), 500, IconHeart),
+		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(4, 9), 1, IconStar),
+		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Cinq écrins", Desc: "Avoir les cinq zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
+			Check: func(g *Game) bool {
+				p := g.Place("bijouterie")
+				if p == nil || !p.Owned {
+					return false
+				}
+				for z := range BijZones {
+					if !p.BijZoneOpen(z) || p.BijStars(z) < 5 {
+						return false
+					}
+				}
+				return true
+			}})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

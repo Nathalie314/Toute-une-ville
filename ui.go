@@ -3,6 +3,7 @@ package main
 import (
 	"image/color"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -2151,6 +2152,9 @@ func (g *game) drawBuyPlace(dst *ebiten.Image) {
 		return
 	}
 	w, h := 940.0, 520.0
+	if p.ID == "bijouterie" { // (la place de l'avertissement des voleurs)
+		h = 610
+	}
 	x, y := g.panelFrame(dst, tr.F("Acheter {lieu} ?", "lieu", lowerTr(p.Name)), w, h)
 	txt := placeDesc(p.ID)
 	sz := 26.0 // (un texte long s'écrit plus petit : il ne doit pas toucher le prix)
@@ -2171,6 +2175,14 @@ func (g *game) drawBuyPlace(dst *ebiten.Image) {
 		say(dst, money(p.Price), ox, y+272, 28, true, 0, rgb(0x9a8a7a))
 		line(dst, ox-ow/2-6, y+272, ox+ow/2+6, y+272, 3, rgb(0xd9534f))
 		say(dst, map[bool]string{true: "Moitié prix : cadeau du maire !", false: "Quart du prix : cadeau du maire !"}[g.sim.Boost.Mul() == 2], x+w/2, y+320, 24, true, 0, rgb(0xd9534f))
+	}
+	if p.ID == "bijouterie" { // (demande : prévenir avant l'achat)
+		wy := y + 330
+		if price < p.Price {
+			wy = y + 366
+		}
+		roundRect(dst, x+50, wy-30, w-100, 60, 14, rgba(0xd9534f, 0.12))
+		sayFit(dst, tr.F("Attention : une bijouterie attire les voleurs ({n} de plus en ville) !", "n", itoa(sim.BijThieves)), x+w/2, wy, 24, true, 0, w-130, rgb(0xb03a3a))
 	}
 	ok := g.sim.Money >= price
 	label := "Acheter"
@@ -2618,6 +2630,48 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			}
 			y += 42
 		}
+		// à la bijouterie (étape 3) : une colonne par zone, sur les trois onglets ; ce qui vaut pour toute la
+		// bijouterie (marche, camions) vient dessous, sur une ligne à part
+		var bijPos []V
+		bijAll := -1.0
+		if cur.Bij != nil {
+			cols = len(sim.BijZones)
+			for z, zd := range sim.BijZones {
+				zx := rx + float64(z)*rw/float64(cols)
+				roundRect(dst, zx+5, y, rw/float64(cols)-10, 34, 12, rgb(bijThemes[z].accent))
+				say(dst, strings.ToUpper(zd.Name), zx+rw/float64(cols)/2, y+17, 18, true, 0, rgb(0xffffff))
+			}
+			y += 42
+			var zoned, global []sim.PointKind
+			var names []string
+			for _, k := range kinds {
+				if sim.BijPointZone(k.Key) >= 0 {
+					zoned = append(zoned, k)
+					if !slices.Contains(names, k.Name) {
+						names = append(names, k.Name)
+					}
+				} else {
+					global = append(global, k)
+				}
+			}
+			kinds = kinds[:0]
+			for r, n := range names {
+				for _, k := range zoned {
+					if k.Name == n {
+						kinds = append(kinds, k)
+						bijPos = append(bijPos, V{X: float64(sim.BijPointZone(k.Key)), Y: float64(r)})
+					}
+				}
+			}
+			if len(global) > 0 {
+				r := float64(len(names)) + 0.3 // (un peu d'écart : ce n'est plus une zone ; son titre)
+				bijAll = r
+				for i, k := range global {
+					kinds = append(kinds, k)
+					bijPos = append(bijPos, V{X: float64(i), Y: r})
+				}
+			}
+		}
 		if cur.Mine != nil && t == "ouvrier" {
 			av := left[t]
 			g.drawMinePoints(dst, cur, kinds, rx, y, rw, by, &av, levelColUI(tab))
@@ -2627,12 +2681,22 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 		if rows := (len(kinds) + cols - 1) / cols; rows > 0 {
 			ch = math.Min(128, (by-20-y-float64(rows-1)*8)/float64(rows)) // (tout doit tenir au-dessus des boutons)
 		}
+		if len(bijPos) > 0 {
+			rows := bijPos[len(bijPos)-1].Y + 1
+			ch = math.Min(150, (by-20-y-(rows-1)*8)/rows)
+			if bijAll > 0 {
+				say(dst, "TOUTE LA BIJOUTERIE", rx+8, y+bijAll*(ch+8)-0.15*(ch+8), 16, true, -1, rgb(0x8a6a3a))
+			}
+		}
 		sc := ch / 128 // cartes plus petites quand il y en a beaucoup
 		fs := math.Max(0.8, sc)
 		for i, k := range kinds {
 			k := k
 			kx := rx + float64(i%cols)*cw
 			ky := y + float64(i/cols)*(ch+8)
+			if len(bijPos) > 0 {
+				kx, ky = rx+bijPos[i].X*cw, y+bijPos[i].Y*(ch+8)
+			}
 			key := cur.ID + "." + k.Key
 			have := g.sim.Levels[key]
 			pend := g.pending[key]
@@ -2648,6 +2712,9 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 						grpCol = rgb(salThemes[z].accent)
 					}
 				}
+			}
+			if z := sim.BijPointZone(k.Key); cur.Bij != nil && z >= 0 {
+				grpCol = rgb(bijThemes[z].accent)
 			}
 			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
 			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)
