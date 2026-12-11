@@ -2705,8 +2705,8 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   au lycée (comme dans les autres lieux qui brûlent).
 - Commandes spéciales de la ville (WhoVille, « la ville de Clairbourg ») : des lingots de fer (et de cuivre si sa fonderie
   est achetée), de 30 à 70 % d'un train plein chacun, 10 minutes (express : 3 minutes). C'est le train qui livre : il
-  charge d'abord ce que demande la commande (sans le payer), puis vend le reste comme d'habitude. Cadeau : ventes ×2 à la
-  mine. Elle s'affiche sur un tableau bleu à la gare (station « commande », OrderBox, sans case : rien à y déposer ; elle
+  charge d'abord ce que demande la commande (sans le payer), puis vend le reste comme d'habitude. Cadeau : « la ville paie les
+  lingots 2 fois plus cher » (×4 en express). Elle s'affiche sur un tableau bleu à la gare (station « commande », OrderBox, sans case : rien à y déposer ; elle
   ne brûle pas). Essai : livrée en 4 min 46 avec la mine toute équipée.
 - Corrigé au passage : placeTo ne connaissait ni le Palais, ni le centre aquatique, ni la mine (« ventes ×2 à la ferme »
   pour une commande du Palais).
@@ -2714,3 +2714,9 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
   place des employés), Âge du fer (1 000 lingots de fer), Éclat (un diamant), Au service de la ville (10 commandes de la
   ville : Levels « mine.commandes »). Section « La mine » dans la page des badges.
 - README FR/EN, aide du lieu, textes anglais. Captures : CAPMINE=3 (avec une commande), CAPMINE=4 (en feu).
+
+## La mine : cadeau de la commande de la ville
+
+« Il n'y a pas de vente à la mine… » : le cadeau « ventes ×2 à la mine » ne voulait rien dire pour elle (c'est le train
+qui vend les lingots à la ville). Nouveau cadeau « ville » (giftOf(WhoVille)) : « la ville paie les lingots 2 fois plus
+cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout argent gagné par la mine (le train).

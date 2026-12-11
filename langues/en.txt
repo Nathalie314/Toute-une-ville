@@ -3246,3 +3246,5 @@ Fondre 1 000 lingots de fer. = Smelt 1,000 iron ingots.
 Laver un diamant. = Wash a diamond.
 Au service de la ville = At the city's service
 Livrer 10 commandes spéciales de la ville. = Deliver 10 special city orders.
+la ville paie les lingots {n} fois plus cher = the city pays {n} times more for ingots
+Lingots ×{n} = Ingots ×{n}

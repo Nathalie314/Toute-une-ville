@@ -333,6 +333,9 @@ func (g *Game) earn(a float64, at V, place string) {
 	a = math.Round(a)
 	pre := a
 	a *= g.boostF("ventes", place) // cadeau : ventes ×2 dans ce lieu
+	if place == "mine" {
+		a *= g.boostF("ville", "") // commande de la ville livrée : ses lingots payés ×2
+	}
 	if place == "parc" {
 		a *= g.boostF("parc", "") // commande du parc livrée : ses gains ×2
 		if g.Boosted("parc_malus", "") {

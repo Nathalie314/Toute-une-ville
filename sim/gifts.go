@@ -61,6 +61,8 @@ func giftOf(who string) string {
 		return "veto"
 	case "le marin":
 		return "marin"
+	case WhoVille: // (la mine ne vend rien elle-même : la ville paie ses lingots plus cher)
+		return "ville"
 	}
 	return "ventes"
 }
@@ -132,6 +134,8 @@ func giftDesc(kind, place string, m int) string {
 		return tr.F("animaux {n} fois plus productifs dans toute la ville", "n", itoa(m))
 	case "marin":
 		return tr.F("bateaux {n} fois plus rapides", "n", itoa(m))
+	case "ville":
+		return tr.F("la ville paie les lingots {n} fois plus cher", "n", itoa(m))
 	}
 	return ""
 }
@@ -213,6 +217,8 @@ func (b *Boost) Text() string {
 		return tr.F("Animaux ×{n}", "n", itoa(m))
 	case "marin":
 		return tr.F("Bateaux ×{n}", "n", itoa(m))
+	case "ville":
+		return tr.F("Lingots ×{n}", "n", itoa(m))
 	}
 	return ""
 }
