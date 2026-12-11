@@ -125,6 +125,57 @@ func mineRails(dst *ebiten.Image, pts []V, col uint32) {
 	}
 }
 
+// mineBallast : le lit de gravier sous une voie.
+func mineBallast(dst *ebiten.Image, pts []V) {
+	for i := 1; i < len(pts); i++ {
+		line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 72, rgb(0x938a7c))
+	}
+	for i := 1; i < len(pts); i++ {
+		line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 60, rgb(0xa8a094))
+	}
+	for _, q := range pts {
+		circle(dst, q.X, q.Y, 36, rgb(0x938a7c))
+		circle(dst, q.X, q.Y, 30, rgb(0xa8a094))
+	}
+}
+
+// mineProp : un objet posé au sol (0 : caisses, 1 : tonneaux, 2 : bois d'étai, 3 : lampadaire, 4 : rochers).
+func mineProp(dst *ebiten.Image, kind int, x, y, t float64) {
+	switch kind {
+	case 0:
+		for k, d := range [][3]float64{{-34, 0, 56}, {30, 6, 48}, {-6, -40, 44}} {
+			rect(dst, x+d[0]-d[2]/2+6, y+d[1]-d[2]/2+8, d[2], d[2], rgba(0x000000, 0.18))
+			rect(dst, x+d[0]-d[2]/2, y+d[1]-d[2]/2, d[2], d[2], shade(0xb07a44, 1-0.08*float64(k)))
+			strokeRect(dst, x+d[0]-d[2]/2, y+d[1]-d[2]/2, d[2], d[2], 3, rgb(0x7a4f28))
+			line(dst, x+d[0]-d[2]/2, y+d[1]-d[2]/2, x+d[0]+d[2]/2, y+d[1]+d[2]/2, 3, rgb(0x7a4f28))
+		}
+	case 1:
+		for k, d := range [][2]float64{{-30, 0}, {14, 8}, {-8, -34}} {
+			circle(dst, x+d[0]+5, y+d[1]+7, 24, rgba(0x000000, 0.18))
+			circle(dst, x+d[0], y+d[1], 24, shade(0x8a5a32, 1-0.07*float64(k)))
+			ring(dst, x+d[0], y+d[1], 18, 3, rgb(0x55606a))
+			circle(dst, x+d[0], y+d[1], 7, rgb(0x6a4424))
+		}
+	case 2:
+		for k := 0; k < 4; k++ {
+			yy := y - float64(k)*16
+			rect(dst, x-80+float64(k%2)*8, yy, 160, 14, shade(0xa8763e, 1-0.05*float64(k)))
+			circle(dst, x-80+float64(k%2)*8, yy+7, 7, rgb(0xd8b07a))
+		}
+	case 3:
+		ellipse(dst, x, y, 60, 22, rgba(0xffd36b, 0.12+0.04*math.Sin(t*2+x)))
+		rect(dst, x-5, y-110, 10, 110, rgb(0x3e4650))
+		line(dst, x, y-110, x+26, y-118, 5, rgb(0x3e4650))
+		circle(dst, x+30, y-112, 11, rgb(0xffd36b))
+		circle(dst, x+30, y-112, 18, rgba(0xffd36b, 0.25))
+	case 4:
+		for k, d := range [][3]float64{{-30, 4, 30}, {18, 10, 22}, {0, -18, 18}} {
+			polygon(dst, []V{{X: x + d[0] - d[2], Y: y + d[1] + d[2]*0.5}, {X: x + d[0] - d[2]*0.6, Y: y + d[1] - d[2]*0.6},
+				{X: x + d[0] + d[2]*0.4, Y: y + d[1] - d[2]*0.8}, {X: x + d[0] + d[2], Y: y + d[1] + d[2]*0.4}}, shade(0x8d877d, 1-0.08*float64(k)))
+		}
+	}
+}
+
 // mineSwitch : un aiguillage (le boîtier et son levier).
 func mineSwitch(dst *ebiten.Image, x, y float64, right bool) {
 	dx := -70.0
@@ -180,7 +231,17 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			y := c.Y + 110 + hash2(i, k, 52)*160
 			polygon(dst, []V{{X: x, Y: y}, {X: x + 18, Y: y - 10}, {X: x + 30, Y: y + 6}, {X: x + 10, Y: y + 16}}, rgb(col))
 		}
+		// les pointes de roche sous la voûte, des cailloux au sol
+		for k := 0; k < 10; k++ {
+			x := c.X + 150 + float64(k)*(c.W-300)/9
+			l := 18 + 22*hash2(i, k, 53)
+			polygon(dst, []V{{X: x - 12, Y: c.Y + 68}, {X: x + 12, Y: c.Y + 68}, {X: x + 2, Y: c.Y + 68 + l}}, rgb(0x2e2925))
+		}
+		for k := 0; k < 8; k++ {
+			circle(dst, c.X+70+hash2(i, k, 54)*(c.W-140), c.Y+c.H-30-hash2(i, k, 55)*200, 5+5*hash2(i, k, 56), rgba(0x4a3e32, 0.8))
+		}
 		if open {
+			line(dst, c.X+70, c.Y+165, c.X+c.W-70, c.Y+165, 2, rgb(0x2a2420)) // (le câble des lampes)
 			for k := 0; k < 3; k++ { // les lampes
 				lx := c.X + 160 + float64(k)*(c.W-320)/2
 				ellipse(dst, lx, c.Y+178, 60, 26, rgba(0xffd36b, 0.18+0.05*math.Sin(t*3+float64(k))))
@@ -197,10 +258,66 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 		say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(o.Name))), sx, sy, 26, true, 0, rgb(txt))
 	}
+	// sous chaque foreuse, un petit tapis descend le minerai jusqu'au wagonnet
+	for i := range sim.MineOres {
+		o := &sim.MineOres[i]
+		for k := 0; k < 3; k++ {
+			if !p.MineSrcOpen(i, k) {
+				continue
+			}
+			x := sim.MineSrcX(i, k)
+			y0, y1 := sim.MineSrcY+115, sim.MineLoadY-34
+			rect(dst, x-26, y0, 52, y1-y0, rgb(0x3a3d42))
+			rect(dst, x-19, y0, 38, y1-y0, rgb(0x55595f))
+			for _, yy := range []float64{y0 + 60, y1 - 50} { // (les pieds)
+				rect(dst, x-34, yy, 8, 26, rgb(0x2a2d32))
+				rect(dst, x+26, yy, 8, 26, rgb(0x2a2d32))
+			}
+			src := p.MineSource(i, k)
+			run := p.MineDrillOn(i, k) && src.Pile > 0
+			ph := 0.0
+			if run {
+				ph = math.Mod(t*70, 24)
+			}
+			for yy := y0 + ph; yy < y1; yy += 24 {
+				line(dst, x-19, yy, x+19, yy, 2, rgba(0x222428, 0.8))
+			}
+			if run {
+				for yy := y0 + math.Mod(t*70, 60); yy < y1-6; yy += 60 {
+					circle(dst, x-4, yy, 7, rgb(mineOreCol[o.ID]))
+					circle(dst, x+6, yy+12, 5, rgb(mineOreCol[o.ID]))
+				}
+			}
+			polygon(dst, []V{{X: x - 30, Y: y1}, {X: x + 30, Y: y1}, {X: x + 18, Y: y1 + 18}, {X: x - 18, Y: y1 + 18}}, rgb(0x2a2d32)) // (la goulotte)
+		}
+	}
+	// des objets au sol, entre les voies (jamais sur un rail ni sur une case d'achat)
+	for i := 0; i < len(sim.MineOres)-1; i++ {
+		mx := sim.MineGX(i) + 550
+		mineProp(dst, 3, mx-40, -560, t)
+		mineProp(dst, i%3, mx+30, -760, t)
+		mineProp(dst, 4, mx, -80, t)
+		if i < 3 {
+			mineProp(dst, (i+1)%3, mx, 300, t)
+		}
+		mineProp(dst, 3, mx+60, 640, t)
+		mineProp(dst, (i+2)%3, mx-20, 1100, t)
+	}
+	mineProp(dst, 2, 560, -700, t)
+	mineProp(dst, 1, 520, 200, t)
+	mineProp(dst, 4, 600, 900, t)
 	// les bâtiments du bas : leur dalle
 	lav := sim.MineLaverie()
 	if p.MineAnyGem() {
+		roundRect(dst, lav.X+14, lav.Y+16, lav.W, lav.H, 20, rgba(0x000000, 0.18))
 		roundRect(dst, lav.X, lav.Y, lav.W, lav.H, 20, rgb(0x9fb6c2))
+		for x := lav.X + 80; x < lav.X+lav.W; x += 80 { // (le carrelage)
+			line(dst, x, lav.Y+24, x, lav.Y+lav.H, 1.5, rgba(0x7f98a6, 0.6))
+		}
+		for y := lav.Y + 104; y < lav.Y+lav.H; y += 80 {
+			line(dst, lav.X, y, lav.X+lav.W, y, 1.5, rgba(0x7f98a6, 0.6))
+		}
+		strokeRect(dst, lav.X, lav.Y, lav.W, lav.H, 6, rgb(0x5f7f90))
 		rect(dst, lav.X, lav.Y, lav.W, 24, rgb(0x5f7f90))
 		say(dst, "LAVERIE", lav.C().X, lav.Y+12, 20, true, 0, rgb(0xffffff))
 	}
@@ -250,6 +367,20 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		mineSwitch(dst, gx-sim.MineLaneDX, sim.MineJoinY-40, false)
 		mineSwitch(dst, gx+sim.MineLaneDX, sim.MineJoinY-40, true)
 	}
+	for i := range sim.MineOres { // d'abord tout le gravier, puis les rails par-dessus
+		if !p.MineSrcOpen(i, 0) {
+			continue
+		}
+		main, _ := sim.MineRouteMain(i)
+		mineBallast(dst, main)
+		for k := 0; k < 3; k++ {
+			if p.MineSrcOpen(i, k) {
+				a, b := sim.MineSpur(i, k)
+				mineBallast(dst, a)
+				mineBallast(dst, b)
+			}
+		}
+	}
 	rails(0)
 	if p.MineSrcOpen(0, 0) {
 		for i := 1; i <= 2; i++ {
@@ -291,10 +422,27 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	gx1, gx2 := sim.MineGX(1)-320, sim.MineGX(2)+320
 	rect(dst, gx1, sim.MineGareY, gx2-gx1, ry-44-sim.MineGareY, rgb(0xd8d2c4))
 	rect(dst, gx1, ry-56, gx2-gx1, 12, rgb(0xf2d34a))
+	// l'auvent du quai : des poteaux et un toit de verre
+	for x := gx1 + 480; x < gx2-40; x += 220 {
+		rect(dst, x-5, sim.MineGareY+6, 10, ry-60-sim.MineGareY, rgb(0x3e4650))
+	}
+	rect(dst, gx1+440, sim.MineGareY-6, gx2-gx1-470, 22, rgba(0x9fc6dc, 0.75))
+	rect(dst, gx1+440, sim.MineGareY+12, gx2-gx1-470, 4, rgb(0x3e4650))
+	// le bâtiment de la gare : briques, toit, horloge, deux fenêtres
+	roundRect(dst, gx1+52, sim.MineGareY-138, 360, 150, 14, rgba(0x000000, 0.2))
 	roundRect(dst, gx1+40, sim.MineGareY-150, 360, 150, 14, rgb(0xb5523a))
-	rect(dst, gx1+30, sim.MineGareY-170, 380, 34, rgb(0x6a3a2a))
-	roundRect(dst, gx1+60, sim.MineGareY-120, 320, 46, 10, rgb(0xfdf6e6))
-	say(dst, "Gare de la mine", gx1+220, sim.MineGareY-97, 22, true, 0, rgb(0x6a3a2a))
+	polygon(dst, []V{{X: gx1 + 20, Y: sim.MineGareY - 150}, {X: gx1 + 220, Y: sim.MineGareY - 230}, {X: gx1 + 420, Y: sim.MineGareY - 150}}, rgb(0x6a3a2a))
+	circle(dst, gx1+220, sim.MineGareY-178, 22, rgb(0xfdf6e6))
+	ring(dst, gx1+220, sim.MineGareY-178, 22, 3, rgb(0x3a2a1a))
+	line(dst, gx1+220, sim.MineGareY-178, gx1+220, sim.MineGareY-192, 3, rgb(0x3a2a1a))
+	line(dst, gx1+220, sim.MineGareY-178, gx1+230, sim.MineGareY-174, 3, rgb(0x3a2a1a))
+	roundRect(dst, gx1+60, sim.MineGareY-136, 320, 46, 10, rgb(0xfdf6e6))
+	say(dst, "Gare de la mine", gx1+220, sim.MineGareY-113, 22, true, 0, rgb(0x6a3a2a))
+	for _, wx := range []float64{gx1 + 110, gx1 + 330} {
+		roundRect(dst, wx-30, sim.MineGareY-74, 60, 56, 8, rgb(0xbfe0ff))
+		line(dst, wx, sim.MineGareY-74, wx, sim.MineGareY-18, 3, rgb(0x6a3a2a))
+	}
+	roundRect(dst, gx1+196, sim.MineGareY-74, 48, 74, 6, rgb(0x6a3a2a))
 	// la route, et l'enseigne de la mine
 	road(dst, tl, br, sim.RoadY)
 	roundRect(dst, sim.MineGX(0)-170, sim.MineGareY-150, 340, 60, 12, rgb(0x5b3a22))
@@ -333,6 +481,16 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 				circle(dst, cx+28+math.Sin(ph*5+float64(k))*14, b.Y-190-ph*170, 16+ph*30, rgba(0x5a5a5a, 0.55*(1-ph)))
 			}
 		}
+		// deux fenêtres qui rougeoient quand le four tourne
+		for _, wx := range []float64{b.X + b.W*0.28, b.X + b.W*0.72} {
+			roundRect(dst, wx-26, b.Y+70, 52, 64, 26, rgb(0x3a1a12))
+			c := rgba(0xff8a2a, 0.25)
+			if s.Working {
+				c = rgba(0xffa040, 0.6+0.15*math.Sin(t*5+wx))
+			}
+			roundRect(dst, wx-20, b.Y+76, 40, 56, 20, c)
+			line(dst, wx, b.Y+76, wx, b.Y+132, 3, rgb(0x3a1a12))
+		}
 		fx, fy := b.C().X-80, b.Y+b.H-150
 		roundRect(dst, fx, fy, 160, 120, 60, rgb(0x2a1a14))
 		glow := 0.35
@@ -341,12 +499,24 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 		}
 		roundRect(dst, fx+14, fy+14, 132, 100, 50, rgba(0xff8a2a, glow))
 		roundRect(dst, fx+40, fy+40, 80, 70, 35, rgba(0xffd36b, glow))
-		// le minerai et le charbon qui attendent (à gauche), les lingots qui sortent
+		// la poche de métal fondu, à droite du four : elle verse dans la lingotière
+		px, py := fx+200, fy+50
+		line(dst, px-30, py-40, px+30, py-40, 6, rgb(0x3e4650))
+		line(dst, px, py-40, px, py-20, 4, rgb(0x3e4650))
+		polygon(dst, []V{{X: px - 26, Y: py - 20}, {X: px + 26, Y: py - 20}, {X: px + 18, Y: py + 22}, {X: px - 18, Y: py + 22}}, rgb(0x4a4f56))
+		ellipse(dst, px, py-20, 26, 8, rgb(0xff9a3a))
+		rect(dst, px-34, py+48, 68, 22, rgb(0x3e4650))
+		if s.Working {
+			line(dst, px-20, py-14, px-24, py+48, 5, rgba(0xffb347, 0.85+0.1*math.Sin(t*11)))
+			rect(dst, px-30, py+50, 60, 8, rgba(0xff8a2a, 0.8))
+		}
+		// le minerai et le charbon qui attendent, sur une plaque lisible
 		ore := s.Inputs[0]
-		drawItem(dst, ore, b.X+50, b.Y+90, 22)
-		say(dst, itoa(s.Buf[ore]), b.X+90, b.Y+90, 20, true, -1, rgb(0xffffff))
-		drawItem(dst, sim.Charbon, b.X+50, b.Y+140, 22)
-		say(dst, itoa(s.Buf[sim.Charbon]), b.X+90, b.Y+140, 20, true, -1, rgb(0xffffff))
+		roundRect(dst, b.X+18, b.Y+b.H-118, 104, 92, 12, rgba(0x2b2140, 0.8))
+		drawItem(dst, ore, b.X+44, b.Y+b.H-94, 20)
+		say(dst, itoa(s.Buf[ore]), b.X+68, b.Y+b.H-94, 20, true, -1, rgb(0xffffff))
+		drawItem(dst, sim.Charbon, b.X+44, b.Y+b.H-50, 20)
+		say(dst, itoa(s.Buf[sim.Charbon]), b.X+68, b.Y+b.H-50, 20, true, -1, rgb(0xffffff))
 		if s.Buf[sim.Charbon] == 0 {
 			roundRect(dst, b.C().X-120, b.Y-60, 240, 40, 12, rgba(0x2b2140, 0.85))
 			say(dst, "Plus de charbon !", b.C().X, b.Y-40, 18, true, 0, rgb(0xffd36b))
@@ -357,17 +527,39 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 		// le trommel : un tambour qui tourne sous l'eau, un tamis dessous
 		i := mineOreIdx(s.ID)
 		col := mineOreCol[sim.MineOres[i].ID]
+		roundRect(dst, b.X+10, b.Y+52, b.W, b.H-40, 16, rgba(0x000000, 0.2))
 		roundRect(dst, b.X, b.Y+40, b.W, b.H-40, 16, rgb(0x6f8794))
-		roundRect(dst, b.X+20, b.Y+b.H-90, b.W-40, 60, 12, rgba(0x6fb7e6, 0.8))
+		// le bac d'eau (ses vaguelettes) et le tamis au-dessus
+		roundRect(dst, b.X+20, b.Y+b.H-90, b.W-40, 60, 12, rgba(0x6fb7e6, 0.85))
+		for k := 0; k < 5; k++ {
+			wx := b.X + 50 + float64(k)*(b.W-100)/4
+			line(dst, wx-16, b.Y+b.H-60+3*math.Sin(t*3+float64(k)), wx+16, b.Y+b.H-60-3*math.Sin(t*3+float64(k)), 3, rgba(0xffffff, 0.45))
+		}
+		for x := b.X + 40.0; x < b.X+b.W-40; x += 18 {
+			line(dst, x, b.Y+b.H-112, x, b.Y+b.H-94, 2, rgba(0x3a4450, 0.8))
+		}
+		line(dst, b.X+40, b.Y+b.H-112, b.X+b.W-40, b.Y+b.H-112, 3, rgb(0x3a4450))
+		line(dst, b.X+40, b.Y+b.H-94, b.X+b.W-40, b.Y+b.H-94, 3, rgb(0x3a4450))
+		// le tambour (le trommel) et ses nervures qui défilent
 		cy := b.Y + 120
 		roundRect(dst, b.X+40, cy-50, b.W-80, 100, 40, rgb(0x8a949e))
+		roundRect(dst, b.X+40, cy-50, b.W-80, 30, 15, rgba(0xffffff, 0.18))
 		ph := 0.0
 		if s.Working {
 			ph = t * 4
 		}
 		for k := 0; k < 7; k++ {
 			x := b.X + 60 + math.Mod(float64(k)*55+ph*20, b.W-120)
-			line(dst, x, cy-46, x, cy+46, 4, rgba(0x4a545e, 0.8))
+			line(dst, x, cy-46, x+10, cy+46, 4, rgba(0x4a545e, 0.8))
+		}
+		// le tuyau d'eau et sa douche sur le tambour
+		rect(dst, b.X+b.W-70, b.Y-10, 16, 60, rgb(0x5a7a8a))
+		rect(dst, b.X+90, b.Y-10, b.W-160, 14, rgb(0x5a7a8a))
+		if s.Working {
+			for k := 0; k < 8; k++ {
+				ph := math.Mod(t*2+float64(k)/8, 1)
+				circle(dst, b.X+110+float64(k)*(b.W-220)/7, b.Y+6+ph*60, 3.5, rgba(0xbfe6ff, 0.9*(1-ph)))
+			}
 		}
 		if s.Working {
 			for k := 0; k < 6; k++ {
@@ -375,8 +567,9 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 				circle(dst, b.X+60+float64(k)*(b.W-120)/5, cy+52+ph*60, 6, rgba(0xbfe6ff, 0.8*(1-ph)))
 			}
 		}
-		drawItem(dst, s.Inputs[0], b.X+50, b.Y+20, 22)
-		say(dst, itoa(s.Buf[s.Inputs[0]]), b.X+82, b.Y+20, 20, true, -1, rgb(0x223040))
+		roundRect(dst, b.X+18, b.Y-2, 100, 44, 12, rgba(0x2b2140, 0.8))
+		drawItem(dst, s.Inputs[0], b.X+44, b.Y+20, 20)
+		say(dst, itoa(s.Buf[s.Inputs[0]]), b.X+68, b.Y+20, 20, true, -1, rgb(0xffffff))
 		drawItem(dst, s.Item, b.X+b.W-50, b.Y+20, 24)
 		ring(dst, b.X+b.W-50, b.Y+20, 30, 4, rgb(col))
 		ratio := p.MineRatio(i)
@@ -388,7 +581,14 @@ func (g *game) drawMineStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 		roundRect(dst, b.X+12, b.Y+20, b.W, b.H, 10, rgba(0x000000, 0.2))
 		roundRect(dst, b.X, b.Y, b.W, b.H, 10, rgb(0x8e9aa4))
 		polygon(dst, []V{{X: b.X - 14, Y: b.Y + 40}, {X: b.X + b.W/2, Y: b.Y - 40}, {X: b.X + b.W + 14, Y: b.Y + 40}}, rgb(0x5d6d7e))
+		for k := 1; k < 12; k++ { // (la tôle ondulée)
+			fx := float64(k) / 12
+			line(dst, b.X-14+(b.W+28)*fx, b.Y+40, b.X+b.W/2, b.Y-40, 2, rgba(0x4a5866, 0.6))
+		}
 		rect(dst, b.X+20, b.Y+50, b.W-40, b.H-70, rgb(0x46505a))
+		for l := 0; l < 3; l++ { // les palettes
+			rect(dst, b.X+30, b.Y+b.H-36-float64(l)*52, b.W-60, 8, rgb(0x9a6a3a))
+		}
 		n := s.Stock
 		shown := min(n, 30)
 		for k := 0; k < shown; k++ {
@@ -422,32 +622,69 @@ func mineDecUI(v float64) string {
 
 // ---------------------------------------------------------------- ce qui bouge
 
-// drawMineDrill : la foreuse (un chevalement et sa mèche qui tourne).
+// drawMineDrill : la foreuse : un socle rayé jaune et noir, une tour en treillis, la poulie
+// en haut, le moteur rouge (sa grille, sa fumée) et la tige qui tourne dans la roche.
 func drawMineDrill(dst *ebiten.Image, x, y float64, on bool, t float64) {
-	rect(dst, x-70, y+40, 140, 30, rgb(0x4a5560))
-	polygon(dst, []V{{X: x - 60, Y: y + 44}, {X: x - 8, Y: y - 110}, {X: x + 8, Y: y - 110}, {X: x + 60, Y: y + 44}}, rgba(0xe0a020, 0.0))
-	line(dst, x-60, y+44, x, y-110, 8, rgb(0xe0a020))
-	line(dst, x+60, y+44, x, y-110, 8, rgb(0xe0a020))
-	line(dst, x-36, y-20, x+36, y-20, 6, rgb(0xe0a020))
-	roundRect(dst, x-30, y-60, 60, 50, 8, rgb(0xd33a2a))
-	rect(dst, x-6, y-10, 12, 60, rgb(0x9aa4ae))
 	a := 0.0
 	if on {
 		a = t * 9
 	}
-	for k := 0; k < 3; k++ {
-		yy := y + 20 + float64(k)*12
-		line(dst, x-9*math.Cos(a+float64(k)), yy, x+9*math.Cos(a+float64(k)), yy+6, 3, rgb(0x5a646e))
+	// le trou et les éclats autour
+	ellipse(dst, x, y+62, 46, 16, rgb(0x2a231d))
+	// le socle
+	rect(dst, x-80, y+34, 160, 26, rgb(0x3e4650))
+	for k := 0; k < 8; k++ {
+		x0 := x - 80 + float64(k)*20
+		polygon(dst, []V{{X: x0, Y: y + 60}, {X: x0 + 10, Y: y + 34}, {X: x0 + 20, Y: y + 34}, {X: x0 + 10, Y: y + 60}}, rgb(0xf2c230))
+	}
+	rect(dst, x-80, y+34, 160, 4, rgb(0x2a3038))
+	// la tour en treillis
+	top := y - 150
+	for _, s := range []float64{-1, 1} {
+		line(dst, x+s*56, y+36, x+s*12, top, 7, rgb(0xe0a020))
+	}
+	for k := 0; k < 4; k++ {
+		f0, f1 := float64(k)/4, float64(k+1)/4
+		wx0, wx1 := 56-44*f0, 56-44*f1
+		y0, y1 := y+36-(y+36-top)*f0, y+36-(y+36-top)*f1
+		line(dst, x-wx0, y0, x+wx1, y1, 3, rgb(0xc88a18))
+		line(dst, x+wx0, y0, x-wx1, y1, 3, rgb(0xc88a18))
+		line(dst, x-wx1, y1, x+wx1, y1, 4, rgb(0xe0a020))
+	}
+	// la poulie en haut
+	circle(dst, x, top-4, 15, rgb(0x5a646e))
+	circle(dst, x, top-4, 6, rgb(0x9aa4ae))
+	line(dst, x, top-4, x+11*math.Cos(a*0.5), top-4+11*math.Sin(a*0.5), 3, rgb(0x2a3038))
+	line(dst, x+14, top, x+14, y-40, 2, rgb(0x2a3038)) // (le câble)
+	// le moteur
+	roundRect(dst, x-34, y-70, 68, 52, 8, rgb(0xd33a2a))
+	rect(dst, x-34, y-70, 68, 10, rgb(0xa82a1e))
+	for k := 0; k < 4; k++ {
+		line(dst, x-22+float64(k)*14, y-54, x-22+float64(k)*14, y-26, 3, rgba(0x6a1a12, 0.7))
+	}
+	rect(dst, x+22, y-92, 10, 24, rgb(0x3e4650)) // (l'échappement)
+	// la tige et sa vis
+	rect(dst, x-7, y-18, 14, 70, rgb(0x9aa4ae))
+	for k := 0; k < 4; k++ {
+		yy := y - 10 + float64(k)*15
+		c := math.Cos(a + float64(k)*1.1)
+		line(dst, x-11*c, yy, x+11*c, yy+7, 3, rgb(0x5a646e))
 	}
 	if on {
-		for k := 0; k < 4; k++ {
-			ph := math.Mod(t*1.5+float64(k)/4, 1)
-			circle(dst, x+math.Sin(float64(k)*2.1)*40*ph, y+60-ph*20, 6+ph*8, rgba(0xb0a080, 0.6*(1-ph)))
+		for k := 0; k < 3; k++ { // la fumée du moteur
+			ph := math.Mod(t*0.9+float64(k)/3, 1)
+			circle(dst, x+27+math.Sin(ph*4+float64(k))*8, y-98-ph*70, 6+ph*14, rgba(0x6a6a6a, 0.5*(1-ph)))
+		}
+		for k := 0; k < 5; k++ { // la poussière et les éclats
+			ph := math.Mod(t*1.6+float64(k)/5, 1)
+			dx := math.Sin(float64(k)*2.3) * 60 * ph
+			circle(dst, x+dx, y+60-ph*28, 5+ph*9, rgba(0xb0a080, 0.55*(1-ph)))
 		}
 	}
 }
 
-// drawMineCart : un wagonnet (vu un peu de haut), avec son chargement.
+// drawMineCart : un wagonnet (vu un peu de haut) : caisse de bois cerclée de fer, rivets,
+// roues, et son chargement en morceaux de la couleur du minerai.
 func drawMineCart(dst *ebiten.Image, pos, dir V, cargo, capa int, col uint32) {
 	x, y := pos.X, pos.Y
 	vert := math.Abs(dir.Y) > math.Abs(dir.X)
@@ -457,25 +694,45 @@ func drawMineCart(dst *ebiten.Image, pos, dir V, cargo, capa int, col uint32) {
 	}
 	roundRect(dst, x-w/2+6, y-h/2+10, w, h, 10, rgba(0x000000, 0.25))
 	for _, s := range []float64{-1, 1} { // les roues
-		if vert {
-			circle(dst, x+s*(w/2+2), y-h/4, 9, rgb(0x2a2a2e))
-			circle(dst, x+s*(w/2+2), y+h/4, 9, rgb(0x2a2a2e))
-		} else {
-			circle(dst, x-w/4, y+s*(h/2+2), 9, rgb(0x2a2a2e))
-			circle(dst, x+w/4, y+s*(h/2+2), 9, rgb(0x2a2a2e))
+		for _, q := range []float64{-1, 1} {
+			if vert {
+				circle(dst, x+s*(w/2+2), y+q*h/4, 9, rgb(0x2a2a2e))
+				circle(dst, x+s*(w/2+2), y+q*h/4, 3, rgb(0x8a929a))
+			} else {
+				circle(dst, x+q*w/4, y+s*(h/2+2), 9, rgb(0x2a2a2e))
+				circle(dst, x+q*w/4, y+s*(h/2+2), 3, rgb(0x8a929a))
+			}
 		}
 	}
 	roundRect(dst, x-w/2, y-h/2, w, h, 8, rgb(0x7a5a3a))
-	roundRect(dst, x-w/2+6, y-h/2+6, w-12, h-12, 6, rgb(0x3a2a1e))
+	// les planches et les cerclages
+	if vert {
+		for k := 1; k < 3; k++ {
+			line(dst, x-w/2, y-h/2+float64(k)*h/3, x+w/2, y-h/2+float64(k)*h/3, 4, rgb(0x55606a))
+		}
+	} else {
+		for k := 1; k < 3; k++ {
+			line(dst, x-w/2+float64(k)*w/3, y-h/2, x-w/2+float64(k)*w/3, y+h/2, 4, rgb(0x55606a))
+		}
+	}
+	roundRect(dst, x-w/2+7, y-h/2+7, w-14, h-14, 6, rgb(0x3a2a1e))
 	if cargo > 0 {
 		f := math.Min(1, float64(cargo)/float64(max(1, capa)))
-		ellipse(dst, x, y, (w/2-8)*(0.5+0.5*f), (h/2-8)*(0.5+0.5*f), rgb(col))
-		circle(dst, x-6, y-5, 6*f+2, shade(col, 1.3))
+		n := 2 + int(f*5)
+		for k := 0; k < n; k++ {
+			lx := x + (math.Mod(float64(k)*0.37, 1)-0.5)*(w-26)
+			ly := y + (math.Mod(float64(k)*0.61+0.2, 1)-0.5)*(h-26)
+			circle(dst, lx, ly, 8+2*float64(k%2), rgb(col))
+			circle(dst, lx-3, ly-3, 3, shade(col, 1.35))
+		}
 	}
 	strokeRect(dst, x-w/2, y-h/2, w, h, 3, rgb(0x4a3020))
+	for _, c := range [][2]float64{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} { // les rivets
+		circle(dst, x+c[0]*(w/2-5), y+c[1]*(h/2-5), 2.5, rgb(0xc8ced4))
+	}
 }
 
-// drawMineTrain : la locomotive (devant, à droite) et ses wagons de lingots.
+// drawMineTrain : la locomotive à vapeur (devant, à droite) et ses wagons de lingots.
 func drawMineTrain(dst *ebiten.Image, p *sim.Place, t float64) {
 	tr0 := p.Mine.Train
 	if tr0.State == 0 {
@@ -483,22 +740,44 @@ func drawMineTrain(dst *ebiten.Image, p *sim.Place, t float64) {
 	}
 	y := sim.MineTrainY
 	x := tr0.X
-	// la locomotive
+	moving := tr0.State == 1 || tr0.State == 3
+	a := 0.0
+	if moving {
+		a = x / 16
+	}
+	roundRect(dst, x-296, y-80, 340, 112, 16, rgba(0x000000, 0.22))
+	// la chaudière, la cabine, la cheminée
 	roundRect(dst, x-300, y-90, 300, 110, 18, rgb(0x2b5fa8))
-	roundRect(dst, x-290, y-130, 120, 60, 10, rgb(0x1f4a86))
-	rect(dst, x-276, y-120, 92, 34, rgb(0xbfe0ff))
-	rect(dst, x-150, y-118, 30, 40, rgb(0x333333))
-	polygon(dst, []V{{X: x, Y: y - 70}, {X: x + 40, Y: y - 20}, {X: x + 40, Y: y + 10}, {X: x, Y: y + 20}}, rgb(0xd33a2a))
-	if tr0.State == 1 || tr0.State == 3 {
-		for k := 0; k < 3; k++ {
-			ph := math.Mod(t*1.2+float64(k)/3, 1)
-			circle(dst, x-135-ph*80, y-130-ph*60, 14+ph*20, rgba(0xdddddd, 0.6*(1-ph)))
+	rect(dst, x-300, y-14, 300, 12, rgb(0xf2c230))
+	roundRect(dst, x-300, y-140, 120, 70, 10, rgb(0x1f4a86))
+	rect(dst, x-304, y-148, 128, 14, rgb(0x163864))
+	rect(dst, x-286, y-128, 40, 34, rgb(0xbfe0ff))
+	rect(dst, x-238, y-128, 40, 34, rgb(0xbfe0ff))
+	circle(dst, x-110, y-92, 18, rgb(0xe0b53a)) // (le dôme)
+	rect(dst, x-62, y-130, 30, 44, rgb(0x2a2a2e))
+	rect(dst, x-68, y-138, 42, 12, rgb(0x2a2a2e))
+	// l'avant : le phare et le chasse-pierres
+	circle(dst, x-6, y-52, 14, rgb(0xfff3b0))
+	ring(dst, x-6, y-52, 14, 3, rgb(0x2a2a2e))
+	polygon(dst, []V{{X: x, Y: y - 10}, {X: x + 44, Y: y + 26}, {X: x, Y: y + 26}}, rgb(0xd33a2a))
+	for k := 0; k < 3; k++ {
+		line(dst, x+4, y-2+float64(k)*9, x+30+float64(k)*4, y+24, 2, rgb(0x8a1e14))
+	}
+	if moving {
+		for k := 0; k < 4; k++ {
+			ph := math.Mod(t*1.2+float64(k)/4, 1)
+			circle(dst, x-47-ph*120, y-150-ph*50, 14+ph*24, rgba(0xe6e6e6, 0.65*(1-ph)))
 		}
 	}
+	// les roues et la bielle
 	for k := 0; k < 4; k++ {
-		circle(dst, x-260+float64(k)*70, y+22, 16, rgb(0x2a2a2e))
+		wx := x - 260 + float64(k)*70
+		circle(dst, wx, y+22, 18, rgb(0x2a2a2e))
+		circle(dst, wx, y+22, 7, rgb(0xd33a2a))
+		line(dst, wx, y+22, wx+12*math.Cos(a), y+22+12*math.Sin(a), 3, rgb(0xc8ced4))
 	}
-	say(dst, "Clairbourg", x-150, y-30, 22, true, 0, rgb(0xffffff))
+	line(dst, x-260+12*math.Cos(a), y+22+12*math.Sin(a), x-50+12*math.Cos(a), y+22+12*math.Sin(a), 5, rgb(0xc8ced4))
+	say(dst, "Clairbourg", x-150, y-48, 22, true, 0, rgb(0xffffff))
 	// les wagons (remplis au fur et à mesure du chargement)
 	n := p.MineTrainCars()
 	capa := float64(sim.MineTrainCap(p.MineTrainLvl()))
@@ -506,18 +785,24 @@ func drawMineTrain(dst *ebiten.Image, p *sim.Place, t float64) {
 	for c := 0; c < n; c++ {
 		x0 := x - 300 - 10 - float64(c+1)*230
 		line(dst, x0+220, y-20, x0+240, y-20, 6, rgb(0x333333))
+		roundRect(dst, x0+6, y-70, 220, 96, 10, rgba(0x000000, 0.2))
 		roundRect(dst, x0, y-80, 220, 96, 10, rgb(0x6a737d))
-		rect(dst, x0+10, y-70, 200, 30, rgb(0x3a4048))
+		for k := 1; k < 5; k++ {
+			line(dst, x0+float64(k)*44, y-80, x0+float64(k)*44, y+16, 3, rgb(0x5a626b))
+		}
+		rect(dst, x0+10, y-72, 200, 34, rgb(0x3a4048))
 		f := math.Max(0, math.Min(1, full*float64(n)-float64(c)))
-		for k := 0; k < int(f*6+0.5); k++ {
+		for k := 0; k < int(f*12+0.5); k++ {
 			it := sim.LingotFer
-			if k%2 == 1 {
+			if (k/2)%2 == 1 {
 				it = sim.LingotCuivre
 			}
-			drawItem(dst, it, x0+30+float64(k)*32, y-60, 16)
+			drawItem(dst, it, x0+28+float64(k%6)*32, y-50-float64(k/6)*12, 15)
 		}
-		circle(dst, x0+40, y+20, 15, rgb(0x2a2a2e))
-		circle(dst, x0+180, y+20, 15, rgb(0x2a2a2e))
+		for _, wx := range []float64{x0 + 40, x0 + 180} {
+			circle(dst, wx, y+20, 15, rgb(0x2a2a2e))
+			line(dst, wx, y+20, wx+9*math.Cos(a), y+20+9*math.Sin(a), 3, rgb(0x8a929a))
+		}
 	}
 }
 

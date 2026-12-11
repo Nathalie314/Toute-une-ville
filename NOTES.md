@@ -2680,3 +2680,18 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Prix : rang 20, coefficient ≈ 6352 (TestPaliers) ; TestCommissariat : 20 lieux en haut de la carte.
 - Captures : CAPMINE=1 (mine tout équipée), CAPMINE=2 (tout juste achetée). Textes anglais ajoutés (en.txt).
 - À venir : étape 2 (dessins), étape 3 (incendies, commandes de la ville, badges, README, équilibrage), puis la bijouterie.
+
+## La mine, étape 2 : les dessins
+
+- Foreuse : socle rayé jaune et noir, tour en treillis, poulie, moteur rouge (grille, fumée), vis qui tourne, poussière.
+- Sous chaque foreuse, un petit tapis descend le minerai du tas jusqu'à la goulotte du wagonnet (il défile quand la
+  foreuse tourne et que le tas n'est pas vide).
+- Grottes : pointes de roche sous la voûte, cailloux au sol, câble des lampes. Voies posées sur un lit de gravier
+  (mineBallast, tout le gravier d'abord, puis les rails).
+- Wagonnets : planches cerclées de fer, rivets, moyeux, chargement en morceaux de la couleur du minerai.
+- Fonderies : fenêtres qui rougeoient, poche de métal fondu qui verse dans la lingotière, compteurs sur une plaque.
+- Laverie : carrelage du hall, tuyau et douche d'eau sur le tambour, nervures qui défilent, tamis, vaguelettes du bac.
+- Entrepôts : tôle ondulée, palettes. Gare : toit, horloge, fenêtres, porte, auvent de verre sur le quai.
+- Locomotive : chaudière à bande jaune, dôme, cheminée, phare, chasse-pierres, roues et bielle qui tournent.
+- Objets au sol entre les voies (mineProp : caisses, tonneaux, bois d'étai, lampadaires, rochers), jamais sur un rail
+  ni sur une case d'achat.
