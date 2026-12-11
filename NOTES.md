@@ -2769,3 +2769,17 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
 - Les lieux sont sur 4 colonnes (19 lieux surveillés aujourd'hui) ; s'ils ne tiennent plus, la grille a son propre
   ascenseur. « Rentrer au parking » ne chevauche plus la grille.
 - scrollCol (police_ui.go) : l'ascenseur réutilisable. Capture : CAPPOL=4 (tous les lieux et toutes les voitures).
+
+## Palais des Douceurs : plus de clients avec les étals ; les files des caisses (13/12, demande)
+
+- « Tous les étals ouverts, 5 étoiles, et une trentaine de clients » : la limite était fixe (40 + marketing/5), et ceux
+  qui retournaient à leur voiture n'étaient pas comptés. Maintenant, comme au supermarché, elle suit les étals ouverts :
+  2 clients par étal (PalaisCustPerShelf) × (1 + marketing), au plus 128 (le parking), et tous les clients comptent
+  (jusque dans leur voiture), pour ne pas remplir le parking au point de fâcher les suivants. 53 étals : 106 clients.
+  Essai (tout équipé, 5 étoiles) : ~65 → ~106 clients, gains +20 %.
+- « Augmenter la vitesse des caisses ne change rien » : les points marchent (1,2 s → 0,63 s par article avec 45 pts),
+  mais un client n'achète que quelques articles et les 8 caisses n'encaissaient qu'à moitié du temps : la visite (près
+  de 2 min de marche dans un palais immense) décide du débit, pas la caisse. Les points ne font gagner que ~2 %.
+- Corrigé au passage : le client prenait son ticket de file en choisissant sa caisse, parfois au fond du magasin
+  (jusqu'à 9 000 pas) ; la caissière et toute la file attendaient sa traversée. Au palais, il prend maintenant son
+  ticket en arrivant au bout de la file (ticket 0 = en route ; ai.go, cQueue). File + traversée : 35 s → 26 s.

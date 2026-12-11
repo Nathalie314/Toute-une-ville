@@ -715,6 +715,11 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 			}
 			p.queueSeq++
 			c.ticket = p.queueSeq // ordre d'arrivée à la caisse
+			if p.ID == "palais" {
+				// (13/12 : le palais est immense ; celui qui prenait son ticket au fond du magasin faisait attendre
+				// la caissière et toute sa file pendant sa traversée. Il le prend en arrivant au bout de la file.)
+				c.ticket = 0
+			}
 			c.Wait = 0
 			return
 		}
@@ -779,13 +784,17 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		reg := c.reg
 		pos := 0
 		for _, o := range p.Customers {
-			if o != c && o.State == cQueue && o.reg == reg && o.ticket < c.ticket {
+			if o != c && o.State == cQueue && o.reg == reg && o.ticket > 0 && (c.ticket == 0 || o.ticket < c.ticket) {
 				pos++
 			}
 		}
 		c.slot = pos
 		if !p.cWalk(c, p.queueSlot(reg, pos), speed, dt) {
 			return
+		}
+		if c.ticket == 0 { // (au palais : arrivé au bout de la file, il prend son ticket)
+			p.queueSeq++
+			c.ticket = p.queueSeq
 		}
 		c.Face = V{0, -1}
 		c.Wait += dt

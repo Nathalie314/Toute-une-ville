@@ -652,7 +652,11 @@ func (p *Place) step(dt float64, active bool) {
 				here++
 			}
 		}
-		if here < min(p.ShopMaxCust(), 3+2*n) {
+		lim := min(p.ShopMaxCust(), 3+2*n)
+		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
+			here, lim = len(p.Customers), p.ShopMaxCust()
+		}
+		if here < lim {
 			p.spawnCustomer()
 		}
 	}
@@ -681,8 +685,14 @@ func (p *Place) NoRep() bool {
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
 // (+1 tous les 10 % de marketing).
 func (p *Place) ShopMaxCust() int {
-	if p.ID == "palais" {
-		return 40 + p.g.Levels[p.key("pts_marketing")]/5 // (un très grand magasin ; les caddies et le parking limitent)
+	if p.ID == "palais" { // (13/12, demande : comme au supermarché, la limite suit les étals ouverts ; au plus, le parking)
+		n := 0
+		for _, s := range p.Stations {
+			if s.Kind == Shelf && s.Built {
+				n++
+			}
+		}
+		return max(10, min(palaisParkMax, int(float64(PalaisCustPerShelf*n)*(1+p.ptsF("pts_marketing")))))
 	}
 	return 10 + p.g.Levels[p.key("pts_marketing")]/10
 }

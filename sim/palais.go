@@ -235,6 +235,7 @@ const (
 	palaisCart0, palaisCartUp = 10, 5
 	palaisPark0, palaisParkUp = 10, 6
 	palaisParkMax             = palaisParkCols * 8                                              // places du parking (4 allées, deux rangées)
+	PalaisCustPerShelf        = 2                                                               // clients à la fois par étal ouvert (× marketing)
 	palaisCartMax             = (palaisParkMax - palaisCart0 + palaisCartUp - 1) / palaisCartUp // niveaux de caddies (12/12 : autant que de places ; 16 avant)
 )
 
