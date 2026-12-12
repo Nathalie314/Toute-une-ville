@@ -1,0 +1,550 @@
+package main
+
+import (
+	"math"
+	"strings"
+
+	"github.com/hajimehoshi/ebiten/v2"
+
+	"ville/sim"
+	"ville/tr"
+)
+
+// Le restaurant japonais (sim/japon.go) : en haut, la cuisine (la réserve, le cuiseur à riz, les plans de
+// travail des chefs, le distilleur) ; le tapis roulant en fait le tour et plonge dans la salle en cinq
+// comptoirs bordés de tabourets ; en bas, la caisse et la porte.
+
+const (
+	japRed   = 0xb8322a
+	japWood  = 0xc89b6a
+	japDark  = 0x3a2a22
+	japIndig = 0x2b3a67
+)
+
+// japOwnStation : les meubles que le restaurant dessine lui-même (japonDrawables).
+func japOwnStation(s *sim.Station) bool {
+	for _, pre := range []string{"mur_", "reserve_", "plan_", "cuiseur", "distillerie", "caisse"} {
+		if strings.HasPrefix(s.ID, pre) {
+			return true
+		}
+	}
+	return false
+}
+
+// japonLook : les chefs (veste blanche, tablier indigo, bandeau) et la caissière (kimono rouge).
+func japonLook(n int) look {
+	lk := lookFrom(n)
+	lk.shirt, lk.apron, lk.pants = 0xf4f1ea, japIndig, 0x2b2b33
+	lk.hat, lk.hatC = 3, 0xffffff
+	return lk
+}
+
+// japonGround : la route, le parking, le bâtiment, les sols, le tapis roulant et ce qu'il porte.
+func (g *game) japonGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	road(dst, tl, br, sim.RoadY)
+	japParking(dst, p, tl, br)
+	x0, x1 := sim.JapX0-30, sim.JapW-sim.JapX0+30
+	rect(dst, x0-200, sim.JapBot+26, x1-x0+400, sim.RoadY-sim.JapBot-26, rgb(0xd5cfc4))
+	for x := x0 - 200; x < x1+200; x += 90 {
+		line(dst, x, sim.JapBot+26, x, sim.RoadY, 1.2, rgba(0x9a948a, 0.5))
+	}
+	slab(dst, x0, sim.JapTop-30, x1-x0, sim.JapBot-sim.JapTop+56, 10, 12, 0xb9b2a6)
+	// la cuisine : un carrelage blanc
+	rect(dst, sim.JapX0, sim.JapTop, sim.JapW-2*sim.JapX0, sim.JapMid-sim.JapTop, rgb(0xeceae4))
+	for x := sim.JapX0; x < sim.JapW-sim.JapX0; x += 60 {
+		line(dst, x, sim.JapTop, x, sim.JapMid, 1, rgba(0xb8b4aa, 0.6))
+	}
+	for y := sim.JapTop; y < sim.JapMid; y += 60 {
+		line(dst, sim.JapX0, y, sim.JapW-sim.JapX0, y, 1, rgba(0xb8b4aa, 0.6))
+	}
+	// la salle : un parquet clair, des tatamis dans les allées
+	rect(dst, sim.JapX0, sim.JapMid, sim.JapW-2*sim.JapX0, sim.JapBot-sim.JapMid, rgb(0xe3c9a0))
+	for y := sim.JapMid; y < sim.JapBot; y += 36 {
+		line(dst, sim.JapX0, y, sim.JapW-sim.JapX0, y, 1, rgba(0xa8875a, 0.35))
+	}
+	for i := 0; i <= sim.JapFinger; i++ { // (les allées entre les comptoirs)
+		ax := sim.JapFingerX(0) - 275 + float64(i)*550
+		roundRect(dst, ax-70, sim.JapMid+60, 140, 500, 6, rgb(0xcfc28a))
+		strokeRect(dst, ax-70, sim.JapMid+60, 140, 500, 3, rgb(0x5b4a2a))
+	}
+	for _, s := range p.Stations {
+		if strings.HasPrefix(s.ID, "mur_") {
+			b := s.Body
+			rect(dst, b.X, b.Y, b.W, b.H, rgb(0xf4efe8))
+			rect(dst, b.X, b.Y+b.H-6, b.W, 6, rgb(0xcfc7ba))
+		}
+	}
+	// les comptoirs (du bois, autour du tapis), puis le tapis et ce qu'il porte
+	for i := 0; i < sim.JapFinger; i++ {
+		cx := sim.JapFingerX(i)
+		roundRect(dst, cx-78, sim.JapMid-10, 156, sim.JapFingY-sim.JapMid+60, 18, rgb(0x8a5a33))
+		roundRect(dst, cx-72, sim.JapMid-6, 144, sim.JapFingY-sim.JapMid+50, 16, rgb(japWood))
+	}
+	pts := sim.JapLoop()
+	for i := 1; i < len(pts); i++ {
+		line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 52, rgb(0x55585c))
+	}
+	for i := 1; i < len(pts); i++ {
+		line(dst, pts[i-1].X, pts[i-1].Y, pts[i].X, pts[i].Y, 40, rgb(0x7a7e84))
+	}
+	for _, q := range pts {
+		circle(dst, q.X, q.Y, 26, rgb(0x55585c))
+		circle(dst, q.X, q.Y, 20, rgb(0x7a7e84))
+	}
+	// les lattes du tapis, qui avancent avec lui
+	L := sim.JapBeltLen()
+	off := 0.0
+	if j := p.Jap; j != nil {
+		off = j.Off
+	}
+	for s := math.Mod(off, 40); s < L; s += 40 {
+		a, b := sim.JapBeltAt(s-1), sim.JapBeltAt(s+1)
+		d := b.Sub(a)
+		if d.Len() == 0 {
+			continue
+		}
+		n := V{X: -d.Y, Y: d.X}.Norm().Mul(18)
+		c := sim.JapBeltAt(s)
+		line(dst, c.X-n.X, c.Y-n.Y, c.X+n.X, c.Y+n.Y, 1.5, rgba(0x3a3d42, 0.55))
+	}
+	if j := p.Jap; j != nil {
+		for i, pl := range j.Belt {
+			if !pl.Has {
+				continue
+			}
+			c := p.JapPlateAt(i)
+			if c.X < tl.X-40 || c.X > br.X+40 || c.Y < tl.Y-40 || c.Y > br.Y+40 {
+				continue
+			}
+			japPlate(dst, c, pl.It)
+		}
+	}
+	// l'enseigne, au-dessus de la porte, et ses lanternes
+	cx := sim.JapDoorX
+	tw := textWidth(tr.T("RESTAURANT JAPONAIS"), 30, true) + 80
+	roundRect(dst, cx-tw/2, sim.JapBot+40, tw, 54, 10, rgb(japDark))
+	say(dst, "RESTAURANT JAPONAIS", cx, sim.JapBot+67, 30, true, 0, rgb(0xf7e7c4))
+	for _, lx := range []float64{cx - tw/2 - 46, cx + tw/2 + 46} {
+		japLantern(dst, lx, sim.JapBot+67)
+	}
+	// le rideau de la porte (noren)
+	for k := 0; k < 4; k++ {
+		rect(dst, cx-104+float64(k)*52, sim.JapBot-4, 48, 34, rgb(japIndig))
+	}
+}
+
+// japParking : le parking sous la route (un passage piéton en face de la porte).
+func japParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	const roadY = sim.RoadY
+	rect(dst, tl.X-10, roadY+162, br.X-tl.X+20, sim.ParkTop-roadY-162, rgb(0xc9c3b8))
+	x0, x1, _ := p.ParkX()
+	roundRect(dst, x0-12, sim.ParkTop-12, x1-x0+24, sim.ParkBot-sim.ParkTop+24, 18, rgb(0x9a9a92))
+	roundRect(dst, x0, sim.ParkTop, x1-x0, sim.ParkBot-sim.ParkTop, 12, rgb(0x5f6368))
+	for _, ex := range []float64{p.ParkEntry(), p.ParkExit()} {
+		rect(dst, ex-50, roadY+150, 100, sim.ParkTop-roadY-150+2, rgb(0x5f6368))
+	}
+	dx := sim.JapDoorX
+	rect(dst, dx-76, roadY+4, 152, 142, rgb(0x6b6f74))
+	for y := roadY + 12.0; y < roadY+140; y += 26 {
+		rect(dst, dx-70, y, 140, 14, rgb(0xf2f2e6))
+	}
+	for y := sim.ParkTop + 8; y < sim.ParkBot-8; y += 30 {
+		rect(dst, dx-34, y, 68, 16, rgba(0xf2f2e6, 0.9))
+	}
+	for _, s := range p.Parks {
+		top := s.Pos.Y - 55
+		line(dst, s.Pos.X-40, top, s.Pos.X-40, top+110, 3, rgba(0xffffff, 0.8))
+		line(dst, s.Pos.X+40, top, s.Pos.X+40, top+110, 3, rgba(0xffffff, 0.8))
+	}
+}
+
+// japLantern : une lanterne rouge en papier.
+func japLantern(dst *ebiten.Image, x, y float64) {
+	line(dst, x, y-34, x, y-22, 2, rgb(japDark))
+	ellipse(dst, x, y, 18, 24, rgb(japRed))
+	for k := -2; k <= 2; k++ {
+		line(dst, x-17, y+float64(k)*8, x+17, y+float64(k)*8, 1, rgba(0x7a1a14, 0.6))
+	}
+	rect(dst, x-10, y-26, 20, 5, rgb(japDark))
+	rect(dst, x-10, y+21, 20, 5, rgb(japDark))
+}
+
+// japPlate : une assiette sur le tapis (sa couleur dit son prix, comme dans les vrais bars à sushis).
+func japPlate(dst *ebiten.Image, c V, it sim.Item) {
+	col := uint32(0xf4f1ea)
+	if k := sim.JapDishK(it); k >= 0 {
+		col = []uint32{0xf4f1ea, 0x7fb3d5, 0xf1c40f, 0xe07a5f, 0x3a3a3a}[min(4, k/3)]
+	}
+	ellipse(dst, c.X+2, c.Y+4, 22, 10, rgba(0x000000, 0.25))
+	circle(dst, c.X, c.Y, 21, rgb(col))
+	circle(dst, c.X, c.Y, 16, rgb(0xfdfbf6))
+	drawItem(dst, it, c.X, c.Y-2, 13)
+}
+
+// japonDrawables : la réserve, les machines, les plans de travail, les chefs, les tabourets, les clients.
+func (g *game) japonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []drawable {
+	t := g.t
+	j := p.Jap
+	for _, s := range p.Stations {
+		s := s
+		b := s.Body
+		switch {
+		case strings.HasPrefix(s.ID, "reserve_"):
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapPallet(dst, s) }})
+		case s.ID == "cuiseur" && s.Built:
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapCooker(dst, s, t) }})
+		case s.ID == "distillerie" && s.Built:
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapDistiller(dst, s, t) }})
+		case strings.HasPrefix(s.ID, "plan_") && s.Built:
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapBench(dst, b, s.Item) }})
+		case s.ID == "caisse":
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapRegister(dst, b, p.JapCashierHired(), t) }})
+		}
+	}
+	// des bambous en pot dans la salle (contre les murs) et devant la porte
+	for i, at := range []V{{X: sim.JapX0 + 70, Y: 700}, {X: sim.JapW - sim.JapX0 - 70, Y: 700}, {X: sim.JapX0 + 70, Y: sim.JapBot - 40},
+		{X: sim.JapW - sim.JapX0 - 70, Y: sim.JapBot - 40}, {X: sim.JapDoorX - 260, Y: sim.JapBot + 120}, {X: sim.JapDoorX + 260, Y: sim.JapBot + 120}} {
+		at, i := at, i
+		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { upright(at.X, at.Y, func() { drawJapBamboo(dst, at, i) }) }})
+	}
+	if j == nil {
+		return ds
+	}
+	if p.JapCashierHired() { // la caissière, en kimono
+		at := V{X: 2030, Y: sim.JapRegY - 30}
+		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() {
+			lk := lookFrom(4242)
+			lk.woman, lk.skirt, lk.shirt = true, japRed, japRed
+			drawPerson(dst, at, V{Y: 1}, 0, false, lk, nil)
+		}})
+	}
+	// les tabourets achetés
+	n := p.JapStoolsNow()
+	for i := 0; i < n; i++ {
+		at := sim.JapStool(i)
+		ds = append(ds, drawable{x: at.X, y: at.Y - 4, fn: func() {
+			ellipse(dst, at.X+3, at.Y+6, 22, 8, rgba(0x000000, 0.2))
+			rect(dst, at.X-3, at.Y-6, 6, 14, rgb(0x5a5a5a))
+			ellipse(dst, at.X, at.Y-8, 20, 10, rgb(japRed))
+			ellipse(dst, at.X, at.Y-10, 15, 6, rgb(0xd9483e))
+		}})
+	}
+	for _, c := range j.Chefs {
+		c := c
+		if !p.JapHas(c.K) {
+			continue
+		}
+		a := c.A
+		ds = append(ds, drawable{x: a.Pos.X, y: a.Pos.Y, fn: func() { drawAgent(dst, p.ID, a, t) }})
+		if c.Cooking() {
+			ds = append(ds, drawable{x: a.Pos.X, y: a.Pos.Y + 2000, fn: func() {
+				drawBijProgress(dst, a.Pos.X, a.Pos.Y-150, c.Prog(p), sim.JapDish(c.K), japRed)
+			}})
+		}
+	}
+	for _, c := range j.Clients {
+		c := c
+		if !c.Visible() {
+			continue
+		}
+		ds = append(ds, drawable{x: c.Pos.X, y: c.Pos.Y, fn: func() { drawJapClient(dst, c) }})
+		if c.Seated() || c.InQueue() { // (au comptoir : ce qu'il attend ; dans la file : sa patience)
+			ds = append(ds, drawable{x: c.Pos.X, y: c.Pos.Y + 2000, fn: func() { drawJapWants(dst, p, c) }})
+		}
+	}
+	return ds
+}
+
+// drawJapBamboo : un bambou dans un pot de céramique noire.
+func drawJapBamboo(dst *ebiten.Image, at V, seed int) {
+	ellipse(dst, at.X+4, at.Y+4, 34, 10, rgba(0x000000, 0.2))
+	roundRect(dst, at.X-26, at.Y-40, 52, 42, 8, rgb(0x2b2b33))
+	rect(dst, at.X-26, at.Y-40, 52, 6, rgb(0x4a4a55))
+	for k := 0; k < 3; k++ {
+		x := at.X - 12 + float64(k)*12
+		h := 150 + float64((seed*37+k*53)%60)
+		line(dst, x, at.Y-40, x+float64(k-1)*6, at.Y-40-h, 5, rgb(0x6a9a3a))
+		for y := 30.0; y < h; y += 34 {
+			yy := at.Y - 40 - y
+			line(dst, x-3, yy, x+3, yy, 2, rgb(0x4a7a2a))
+			ellipse(dst, x+float64(2*(k%2)-1)*16, yy-6, 14, 5, rgb(0x7fb54a))
+		}
+	}
+}
+
+// drawJapClient : un client (assis au comptoir, ou en marche).
+func drawJapClient(dst *ebiten.Image, c *sim.JapClient) {
+	lk := lookFrom(c.Look)
+	lk.woman = c.Woman
+	if !c.Woman {
+		lk.skirt = 0
+	}
+	lk.sit = c.Seated()
+	lk.stool = c.Seated()
+	var carry []sim.Item
+	if c.Eating != 0 {
+		carry = []sim.Item{c.Eating}
+	}
+	drawPerson(dst, c.Pos, c.Face, c.WalkT, c.Moving, lk, carry)
+}
+
+// drawJapWants : au-dessus d'un client assis, les plats qu'il attend, sa jauge de bonheur, sa patience.
+func drawJapWants(dst *ebiten.Image, p *sim.Place, c *sim.JapClient) {
+	x, y := c.Pos.X, c.Pos.Y-160
+	ws := c.Wants()
+	if c.Seated() && c.EatT <= 0 && len(ws) > 0 {
+		n := min(len(ws), 5)
+		w := float64(n)*34 + 12
+		roundRect(dst, x-w/2, y-34, w, 40, 12, rgba(0xffffff, 0.93))
+		for i := 0; i < n; i++ {
+			drawItem(dst, ws[i], x-w/2+23+float64(i)*34, y-14, 13)
+		}
+		y += 10
+	}
+	pt := c.Patience(p)
+	pc := uint32(0x7ed957)
+	if pt < 0.5 {
+		pc = 0xf5a623
+	}
+	if pt < 0.25 {
+		pc = 0xff5a4a
+	}
+	roundRect(dst, x-40, y, 80, 8, 4, rgba(0x000000, 0.25))
+	roundRect(dst, x-40, y, 80*pt, 8, 4, rgb(pc))
+	// la jauge de bonheur : un petit visage
+	hc := uint32(0xf5c542)
+	if c.Happy < 0.4 {
+		hc = 0xe0a060
+	}
+	circle(dst, x+54, y+4, 10, rgb(hc))
+	circle(dst, x+50, y+1, 1.6, rgb(japDark))
+	circle(dst, x+58, y+1, 1.6, rgb(japDark))
+	if c.Happy >= 0.5 {
+		line(dst, x+49, y+7, x+54, y+10, 1.6, rgb(japDark))
+		line(dst, x+54, y+10, x+59, y+7, 1.6, rgb(japDark))
+	} else {
+		line(dst, x+49, y+10, x+54, y+7, 1.6, rgb(japDark))
+		line(dst, x+54, y+7, x+59, y+10, 1.6, rgb(japDark))
+	}
+}
+
+// drawJapPallet : une palette de la réserve (des caisses, l'icône du produit, le stock).
+func drawJapPallet(dst *ebiten.Image, s *sim.Station) {
+	b := s.Body
+	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.55, 10, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0xa77d4f))
+	for y := b.Y + 12; y < b.Y+b.H; y += 30 {
+		rect(dst, b.X+6, y, b.W-12, 8, rgb(0x8a6238))
+	}
+	n := min(6, (s.Pile+7)/8)
+	for i := 0; i < n; i++ {
+		cx := b.X + 28 + float64(i%3)*46
+		cy := b.Y + b.H - 30 - float64(i/3)*36
+		roundRect(dst, cx-20, cy-16, 40, 32, 4, rgb(0xd9b98a))
+		strokeRect(dst, cx-20, cy-16, 40, 32, 2, rgb(0x8a6238))
+	}
+	drawItem(dst, s.Item, b.X+24, b.Y+20, 15)
+	roundRect(dst, b.X+b.W-58, b.Y+6, 52, 26, 8, rgba(0x2b2140, 0.85))
+	say(dst, itoa(s.Pile), b.X+b.W-32, b.Y+19, 16, true, 0, rgb(0xffffff))
+}
+
+// drawJapCooker : le cuiseur à riz (une grosse cuve inox, sa vapeur, le tuyau vers la palette de riz).
+func drawJapCooker(dst *ebiten.Image, s *sim.Station, t float64) {
+	b := s.Body
+	line(dst, b.X+b.W, b.Y+40, b.X+b.W+40, b.Y+40, 8, rgb(0x8a8f96)) // (branché sur la palette de riz)
+	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.55, 10, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 14, rgb(0xb8bec6))
+	ellipse(dst, b.C().X, b.Y+26, b.W*0.42, 18, rgb(0xdfe3e8))
+	ellipse(dst, b.C().X, b.Y+26, b.W*0.32, 12, rgb(0xf4f6f8))
+	for k := 0; k < 3; k++ {
+		ph := math.Mod(t*0.7+float64(k)*0.33, 1)
+		circle(dst, b.C().X-30+float64(k)*30, b.Y+10-ph*40, 8+ph*6, rgba(0xffffff, 0.6*(1-ph)))
+	}
+	rect(dst, b.X+20, b.Y+b.H-36, b.W-40, 26, rgb(0x6a6f76))
+	say(dst, itoa(s.Stock), b.C().X, b.Y+b.H-23, 16, true, 0, rgb(0xffffff))
+	drawItem(dst, sim.RizCuit, b.X+b.W-26, b.Y+b.H-23, 11)
+	sign(dst, b.C().X, b.Y-18, "Cuiseur à riz")
+}
+
+// drawJapDistiller : le distilleur à saké (un alambic de cuivre, des bouteilles qui attendent).
+func drawJapDistiller(dst *ebiten.Image, s *sim.Station, t float64) {
+	b := s.Body
+	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.55, 10, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y+40, b.W, b.H-40, 10, rgb(0x8a5a33))
+	circle(dst, b.X+70, b.Y+60, 46, rgb(0xc8753a))
+	circle(dst, b.X+58, b.Y+48, 14, rgba(0xffffff, 0.35))
+	line(dst, b.X+70, b.Y+14, b.X+150, b.Y+30, 7, rgb(0xb06a32))
+	line(dst, b.X+150, b.Y+30, b.X+150, b.Y+100, 7, rgb(0xb06a32))
+	line(dst, b.X+b.W, b.Y+95, b.X+b.W+40, b.Y+95, 6, rgb(0x8a8f96)) // (la sortie, sur le tapis)
+	for k := 0; k < s.Stock; k++ {
+		drawItem(dst, sim.Sake, b.X+30+float64(k)*40, b.Y+b.H-18, 12)
+	}
+	if math.Mod(t, 1) < 0.5 {
+		circle(dst, b.X+150, b.Y+108, 4, rgba(0xdfe7ee, 0.9))
+	}
+	sign(dst, b.C().X, b.Y-18, "Distilleur à saké")
+}
+
+// drawJapBench : le plan de travail d'un chef (planche à découper, couteau ; son plat dessus).
+func drawJapBench(dst *ebiten.Image, b sim.Rect, it sim.Item) {
+	ellipse(dst, b.C().X+6, b.Y+b.H+10, b.W*0.55, 10, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0xa8adb4))
+	roundRect(dst, b.X+4, b.Y+4, b.W-8, b.H-14, 4, rgb(0xdfe3e8))
+	roundRect(dst, b.X+18, b.Y+10, 70, 30, 4, rgb(0xd9b98a))
+	line(dst, b.X+100, b.Y+20, b.X+140, b.Y+30, 3, rgb(0x6a6f76))
+	drawItem(dst, it, b.X+53, b.Y+24, 12)
+	say(dst, sim.Items[it].Name, b.C().X, b.Y+b.H+16, 14, true, 0, rgb(japDark))
+}
+
+// drawJapRegister : la caisse (un comptoir de bois sombre, la caisse enregistreuse, un chat porte-bonheur).
+func drawJapRegister(dst *ebiten.Image, b sim.Rect, hired bool, t float64) {
+	ellipse(dst, b.C().X+6, b.Y+b.H+10, b.W*0.55, 12, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(japDark))
+	roundRect(dst, b.X+4, b.Y+4, b.W-8, b.H-20, 6, rgb(0x6a4a3a))
+	roundRect(dst, b.X+90, b.Y-14, 80, 40, 6, rgb(0x2b2b33))
+	rect(dst, b.X+100, b.Y-8, 60, 14, rgb(0x7ed957))
+	// le maneki-neko, qui fait signe
+	cx, cy := b.X+b.W-40, b.Y+10
+	circle(dst, cx, cy, 16, rgb(0xffffff))
+	circle(dst, cx, cy-18, 12, rgb(0xffffff))
+	a := math.Sin(t*4) * 0.4
+	line(dst, cx+12, cy-6, cx+18+math.Sin(a)*4, cy-22-math.Cos(a)*4, 6, rgb(0xffffff))
+	circle(dst, cx-4, cy-20, 1.6, rgb(japDark))
+	circle(dst, cx+4, cy-20, 1.6, rgb(japDark))
+	circle(dst, cx, cy+2, 4, rgb(0xf1c40f))
+	if !hired {
+		say(dst, "Caisse", b.C().X, b.Y+b.H+16, 15, true, 0, rgb(japDark))
+	}
+}
+
+// japonHint : les premiers conseils (le premier chef, la caisse, les ingrédients).
+func (g *game) japonHint(p *sim.Place) (string, V, bool) {
+	pl := g.sim.Player
+	if !p.JapHas(0) {
+		for _, u := range p.Unlocks {
+			if u.ID == sim.JapChefID(0) {
+				if u.Zone.Has(pl.Pos) {
+					return "Reste immobile sur la case : l'argent s'y verse…", V{}, false
+				}
+				return tr.F("Tu peux acheter « {nom} » : arrête-toi sur sa zone.", "nom", tr.T(u.Name)), u.Zone.C(), true
+			}
+		}
+	}
+	if !p.JapCashierHired() && len(p.Jap.Queue) > 0 {
+		z := sim.JapRegZone()
+		if z.Has(pl.Pos) {
+			return "Reste derrière la caisse : tu encaisses les clients.", V{}, false
+		}
+		return "Des clients attendent à la caisse : encaisse-les, ou embauche une caissière.", z.C(), true
+	}
+	return "", V{}, false
+}
+
+// drawItemJapon : le riz cuit, le saké et les quinze plats.
+func drawItemJapon(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
+	rice := func(cx, cy, w, h float64) {
+		roundRect(dst, cx-w/2, cy-h/2, w, h, h*0.35, rgb(0xfbfaf4))
+		for k := 0; k < 3; k++ {
+			circle(dst, cx-w*0.25+float64(k)*w*0.25, cy-h*0.1, r*0.05, rgba(0xd8d4c4, 0.9))
+		}
+	}
+	fish := func(cx, cy, w, h float64, c uint32) {
+		roundRect(dst, cx-w/2, cy-h/2, w, h, h*0.4, rgb(c))
+		for k := 1; k < 4; k++ {
+			lx := cx - w/2 + float64(k)*w/4
+			line(dst, lx, cy-h/2+1, lx-w*0.08, cy+h/2-1, r*0.05, rgba(0xffffff, 0.6))
+		}
+	}
+	salmon, tuna, prawn := uint32(0xf28a5b), uint32(0xc0392b), uint32(0xf5a07a)
+	maki := func(c, veg uint32) {
+		for k := -1; k <= 1; k += 2 {
+			cx := x + float64(k)*r*0.45
+			circle(dst, cx, y, r*0.48, rgb(0x1e3a2a))
+			circle(dst, cx, y, r*0.38, rgb(0xfbfaf4))
+			circle(dst, cx-r*0.08, y, r*0.13, rgb(c))
+			circle(dst, cx+r*0.12, y+r*0.06, r*0.09, rgb(veg))
+		}
+	}
+	nem := func(c uint32) {
+		for k := -1; k <= 1; k += 2 {
+			cy := y + float64(k)*r*0.28
+			roundRect(dst, x-r*0.85, cy-r*0.2, r*1.7, r*0.4, r*0.2, rgb(0xd9963a))
+			line(dst, x-r*0.5, cy-r*0.15, x-r*0.5, cy+r*0.15, r*0.06, rgba(0x8a5a1a, 0.6))
+			line(dst, x+r*0.3, cy-r*0.15, x+r*0.3, cy+r*0.15, r*0.06, rgba(0x8a5a1a, 0.6))
+		}
+		circle(dst, x+r*0.75, y-r*0.65, r*0.2, rgb(c))
+		ellipse(dst, x-r*0.6, y-r*0.65, r*0.3, r*0.15, rgb(0x6abf4b))
+	}
+	skewer := func(c uint32, cheese bool) {
+		line(dst, x-r, y+r*0.5, x+r, y-r*0.5, r*0.08, rgb(0xd9b98a))
+		for k := -1; k <= 1; k++ {
+			cx, cy := x+float64(k)*r*0.55, y-float64(k)*r*0.28
+			roundRect(dst, cx-r*0.24, cy-r*0.24, r*0.48, r*0.48, r*0.12, rgb(c))
+			if cheese {
+				rect(dst, cx-r*0.2, cy-r*0.3, r*0.4, r*0.12, rgb(0xf7d774))
+			}
+		}
+	}
+	switch it {
+	case sim.RizCuit:
+		ellipse(dst, x, y+r*0.35, r*0.85, r*0.4, rgb(0x8a3a2a))
+		circle(dst, x, y, r*0.7, rgb(0xfbfaf4))
+		circle(dst, x-r*0.2, y-r*0.2, r*0.12, rgba(0xd8d4c4, 0.9))
+		rect(dst, x-r*0.85, y+r*0.25, r*1.7, r*0.5, rgb(0x8a3a2a))
+		return true
+	case sim.Sake:
+		roundRect(dst, x-r*0.35, y-r*0.5, r*0.7, r*1.3, r*0.25, rgb(0xf4f1ea))
+		rect(dst, x-r*0.15, y-r*0.95, r*0.3, r*0.5, rgb(0xf4f1ea))
+		rect(dst, x-r*0.35, y-r*0.05, r*0.7, r*0.4, rgb(japIndig))
+		roundRect(dst, x+r*0.45, y+r*0.3, r*0.45, r*0.45, r*0.1, rgb(0xf4f1ea))
+		return true
+	}
+	k := sim.JapDishK(it)
+	if k < 0 {
+		return false
+	}
+	switch k {
+	case 0, 1: // sashimis : trois tranches de poisson, un peu de wasabi
+		c := salmon
+		if k == 1 {
+			c = tuna
+		}
+		for i := -1; i <= 1; i++ {
+			fish(x+float64(i)*r*0.25, y+float64(i)*r*0.22, r*1.1, r*0.38, c)
+		}
+		circle(dst, x+r*0.75, y+r*0.55, r*0.18, rgb(0x8bc34a))
+	case 2:
+		skewer(0xd9a066, false)
+	case 3, 4, 5: // sushis : du poisson sur une boulette de riz
+		c := []uint32{salmon, tuna, prawn}[k-3]
+		for i := -1; i <= 1; i += 2 {
+			cx := x + float64(i)*r*0.45
+			rice(cx, y+r*0.15, r*0.8, r*0.45)
+			fish(cx, y-r*0.1, r*0.85, r*0.32, c)
+		}
+	case 6:
+		skewer(0x8a3a2a, true)
+	case 7: // canard laqué : un magret en tranches, laqué de miel
+		ellipse(dst, x, y, r*0.95, r*0.55, rgb(0x8a3a1a))
+		ellipse(dst, x, y-r*0.1, r*0.8, r*0.38, rgb(0xc8622a))
+		for i := -1; i <= 1; i++ {
+			line(dst, x+float64(i)*r*0.35, y-r*0.45, x+float64(i)*r*0.35+r*0.1, y+r*0.4, r*0.06, rgba(0x5a1a0a, 0.7))
+		}
+		circle(dst, x+r*0.4, y-r*0.3, r*0.12, rgba(0xffe08a, 0.8))
+	case 8:
+		maki(salmon, 0x8bc34a)
+	case 9:
+		maki(salmon, 0xb7e08a)
+	case 10:
+		maki(tuna, 0x8bc34a)
+	case 11:
+		maki(tuna, 0xb7e08a)
+	case 12:
+		nem(0xe8a0a0)
+	case 13:
+		nem(prawn)
+	case 14:
+		nem(0xd9a066)
+	}
+	return true
+}

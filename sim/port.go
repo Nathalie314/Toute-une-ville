@@ -350,12 +350,12 @@ func newPort(g *Game) *Place {
 	reg.QueueHead = V{PortMidX, 1756}
 	p.Stations = append(p.Stations, reg)
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
-	trash.Body = Rect{4040, 3220, 70, 70}
-	trash.Zone = Rect{4020, 3180, 110, 150}
+	trash.Body = Rect{3800, 3290, 70, 70} // (13/12 : à gauche du 6e quai, celui du restaurant japonais)
+	trash.Zone = Rect{3780, 3250, 110, 150}
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, sous le passage piéton ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais"} { // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon"} { // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

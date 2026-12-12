@@ -329,7 +329,11 @@ const (
 	MineraiArgent = BijFirst + 50
 	LingotArgent  = BijFirst + 51
 	BijArgFirst   = BijFirst + 52
-	NItems        = BijFirst + 62
+	// le restaurant japonais (13/12, japon.go) : le riz cuit, le saké, puis les quinze plats
+	RizCuit  = BijFirst + 62
+	Sake     = BijFirst + 63
+	JapDish0 = BijFirst + 64
+	NItems   = BijFirst + 79
 )
 
 type ItemInfo struct {

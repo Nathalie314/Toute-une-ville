@@ -363,6 +363,7 @@ type Place struct {
 	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
 	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
 	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
+	Jap            *Japon    // le restaurant japonais : chefs, tapis roulant, clients
 
 	spawnT   float64
 	queueSeq int
@@ -496,6 +497,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Bij != nil {
 		p.stepBijou(dt, active)
+		return
+	}
+	if p.Jap != nil {
+		p.stepJapon(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -1138,7 +1143,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil || p.Jap != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1528,6 +1533,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	}
 	if p.Bij != nil {
 		return p.bijSpotVisible(sp)
+	}
+	if p.Jap != nil {
+		return p.japSpotVisible(sp)
 	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]

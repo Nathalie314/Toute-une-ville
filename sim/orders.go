@@ -166,10 +166,14 @@ func (g *Game) eventGroups(id string) []eventGroup {
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.farmOrder})
 	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie", "palais":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
+	case "japon": // (13/12 : des plats du restaurant japonais, dès qu'il en propose deux)
+		if g.japOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.japOrder})
+		}
 	}
 	if owned("ecole") { // la cantine de l'école
 		switch id {
-		case "boulangerie", "cremerie", "glacier", "creperie", "palais": // (au palais : la fête de l'école)
+		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon": // (au palais : la fête de l'école)
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
 		}
 	}
@@ -391,6 +395,8 @@ func placeTo(id string) string {
 		return "la mine"
 	case "bijouterie":
 		return "la bijouterie"
+	case "japon":
+		return "au restaurant japonais"
 	}
 	return "la ferme"
 }
@@ -491,7 +497,8 @@ func (g *Game) schoolOrder(at string) *Order {
 		"boulangerie": {Pain, Brioche, Croissant, PainChoco, PainMele},
 		"cremerie":    {Lait, FromageBlanc, Yaourt, Fromage, Beurre},
 		"glacier":     {SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe},
-		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir}, // (la fête de l'école : des douceurs)
+		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},     // (la fête de l'école : des douceurs)
+		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)}, // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 	}[at]
 	sc := g.Place("ecole")
 	n := map[Item]int{}

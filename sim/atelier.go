@@ -80,8 +80,8 @@ var cremerieSpec = workshopSpec{
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000}, upBase: 7000,
 	sign: "Vitrine", bio: "Fermier",
-	w: 3300, perRow: 5, docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais"}, shift2: true, tall: true, dockNear: true,
-	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses cinq quais)
+	w: 4150, perRow: 5, docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon"}, shift2: true, tall: true, dockNear: true,
+	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses quais : 4150 de large pour le 8e, 13/12)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }
 
@@ -338,7 +338,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.

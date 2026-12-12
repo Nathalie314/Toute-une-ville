@@ -2924,3 +2924,29 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
 - Mine : points du primaire « Drones : vitesse » (+3 % par point) et « Drones : charge » (+1 lingot ou pierre par point,
   10 au départ ; MineDroneCapAt), pour les drones de l'entrepôt (pts_dr_vit, pts_dr_cap). Le bas du tableau des points
   de la mine passe sur deux rangées (fonte et lavage ; trains et drones).
+
+## 12/12 (suite) — Restaurant japonais (23e lieu) ; tapis de la mine ; cartes des points
+
+- Demande : « ni entrée, ni dessert. Les clients choisissent [étoiles] plats parmi ceux proposés » ; un ordre de
+  préférence au hasard parmi les 15 plats ; le client attend ses N premiers ; trop long : il oublie sa préférence et
+  passe à la suivante (il paie, mais il est moins content) ; moins de N plats : il prend deux fois le même. Clients =
+  5 + 5 × étoiles (30 au plus). Ni serveurs ni commis : les chefs vont chercher leurs ingrédients, les plats partent
+  en salle sur des tapis roulants. Cuiseur à riz toujours allumé, branché sur la réserve de riz (les chefs prennent le
+  riz cuit à sa sortie) ; distillerie de saké branchée sur la réserve, qui pose le saké sur le tapis.
+  Réponses : comptoirs à tabourets ; un chef par plat ; le saké, une boisson en plus ; caisse à la sortie.
+  « Il brûle, il peut se faire voler, il reçoit des commandes des particuliers, de l'école, du commissariat, de la
+  caserne et de la prison. »
+- sim/japon.go : 16 palettes « réserve » (quais depuis la ferme, la ferme exotique, la crèmerie, le port, la
+  boucherie), 15 plans de travail, le tapis en boucle (un plat qui a fait 3 tours est jeté), 30 tabourets autour de
+  5 doigts du tapis (6 au départ, case « Tabourets »), caisse à la sortie (caissière ou toi ; 2 min sans personne :
+  le client part fâché sans payer). Plat préféré servi : +bonheur ; plat de repli : −bonheur ; le bonheur fait la
+  réputation. Prix : plat k = 1,2·10⁷ × 1,13^k, saké 5·10⁶ (≈ 2 fois la bijouterie complète). Paliers : 5,573·10⁴.
+- Zones chaudes : cuiseur, distillerie, chefs des plats cuits (brochettes, canard, nems). Commandes : particuliers,
+  cantine (5 plats), commissariat, caserne, prison. 20e lieu surveillé : pas de bureau de plus, mais une 6e voiture.
+- Quais : la crèmerie s'élargit (4150) pour 8 quais ; le compost du port passe à gauche du 6e quai. Les quais
+  affichent « → restaurant japonais » (et crêperie, pizzeria, zoo, qui s'affichaient avec leur identifiant).
+- Aide d'un lieu : le texte rapetisse (jusqu'à 17) s'il déborde.
+- Mine : « la vitesse des tapis roulants doit accélérer en même temps que la vitesse de fonte » : les tapis des
+  fonderies (et de la laverie) vont à la vitesse de leur machine.
+- Points : sur une carte étroite, la valeur verte (rentabilité de la bijouterie) n'affiche plus que « → nouvelle
+  valeur » quand l'ancienne et la nouvelle ne tiennent pas ensemble.

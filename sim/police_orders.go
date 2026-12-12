@@ -106,6 +106,8 @@ func (g *Game) policeOrder(at string) *Order {
 		return g.crewOrder(whoPolice, at, [][2]int{{int(Truffes), c}, {int(Pralines), k}, {int(CaramelMou), l}, {int(SucreOrge), g.InCustody()}})
 	case "pizzeria": // une pizza par personne, selon son rang (les voleurs en garde à vue aussi)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), k}, {int(Pizza3Fromages), l}, {int(PizzaCremeSaumon), g.InCustody()}})
+	case "japon": // canard laqué (commissaire), brochette de bœuf (capitaines), sushi de thon (lieutenants), nems au porc (garde à vue)
+		return g.crewOrder(whoPolice, at, [][2]int{{int(JapDish(7)), c}, {int(JapDish(6)), k}, {int(JapDish(4)), l}, {int(JapDish(12)), g.InCustody()}})
 	}
 	return nil
 }
@@ -128,6 +130,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(SucreOrge), in}, {int(Nougat), st}, {int(Truffes), w}})
 	case "pizzeria": // une pizza par personne : détenus, personnel, directeur
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
+	case "japon": // brochette de poulet (détenus), sushi de saumon (personnel), sashimi de thon (directeur)
+		return g.crewOrder(whoPrison, at, [][2]int{{int(JapDish(2)), in}, {int(JapDish(3)), st}, {int(JapDish(1)), w}})
 	case "boucherie":
 		if cantine {
 			return g.crewOrder(whoPrison, at, [][2]int{{int(SteakHache), in}, {int(RotiBoeuf), st}, {int(FoieGras), w}})
@@ -206,6 +210,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Mendiants), c}, {int(Orangettes), pv}, {int(RocherCoco), d}})
 	case "pizzeria": // une pizza par pompier, selon son rang
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
+	case "japon": // canard laqué (commandant), maki thon-avocat (prévention), brochette de bœuf (pompiers)
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(JapDish(7)), c}, {int(JapDish(10)), pv}, {int(JapDish(6)), d}})
 	}
 	return nil
 }

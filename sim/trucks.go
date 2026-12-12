@@ -87,6 +87,9 @@ func (g *Game) dockAccepts(dock *Station, it Item) bool {
 	if to.Zoo != nil {
 		return to.zooNeeds(it) // (le foin, les carcasses, les sardines : si un enclos ouvert les mange)
 	}
+	if to.Jap != nil {
+		return to.japUses(it) // (le restaurant japonais : un chef embauché, le cuiseur ou le distilleur s'en sert)
+	}
 	if to.Crep != nil && to.Crep.isFridge(it) {
 		return true // (les frigos du cidre et des salades de la crêperie : les serveurs s'y servent)
 	}

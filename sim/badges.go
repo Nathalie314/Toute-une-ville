@@ -414,6 +414,14 @@ func staffFull(p *Place) bool {
 		return false
 	}
 	g := p.g
+	if p.Jap != nil { // (au restaurant japonais : les quinze chefs et la caissière)
+		for k := range JapDishes {
+			if !p.JapHas(k) {
+				return false
+			}
+		}
+		return p.JapCashierHired()
+	}
 	for _, u := range p.PlaceUpgrades() {
 		if p.Parc != nil && (strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("operateur_"))) && g.Levels[u.Key] < u.Max {
 			return false // (au parc : toutes les caissières et tous les employés des attractions)
@@ -609,6 +617,11 @@ func init() {
 				}
 				return true
 			}})
+	// le restaurant japonais
+	B(placeBadges("japon", "restaurant japonais", "Irasshaimase !", "Tous les plats", "Cuisine au complet", "Restaurant étoilé", 1000, IconStar)...)
+	B(madeBadge("japon_sushis", "japon", "Maître sushi", "Préparer 500 sushis de saumon.", JapDish(3), 500, IconHeart),
+		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
+		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar))
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

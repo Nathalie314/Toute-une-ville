@@ -947,6 +947,11 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_comptable", "comptable", "Comptables", "Gains", "Les entrées rapportent plus (+1 % par point).", pctVal)
 		return ks
 	}
+	if p.Jap != nil {
+		p.japPointKinds(add)
+		insure()
+		return ks
+	}
 	if p.Bij != nil { // (pas d'incendie, pas de commande : ni assurance, ni réclame)
 		p.bijPointKinds(add)
 		for i := range ks {

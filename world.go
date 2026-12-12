@@ -285,6 +285,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Bij != nil {
 		ds = g.bijouDrawables(dst, p, ds)
 	}
+	if p.Jap != nil {
+		ds = g.japonDrawables(dst, p, ds)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -570,7 +573,7 @@ func pileGrid(dst *ebiten.Image, it sim.Item, n int, r sim.Rect) {
 }
 
 func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
-	if p.Mine != nil || p.Bij != nil {
+	if p.Mine != nil || p.Bij != nil || (p.Jap != nil && s.Kind != sim.OrderBox) {
 		return // (la mine : personne ne dépose ni ne ramasse rien ; la bijouterie non plus)
 	}
 	pl := g.sim.Player
@@ -764,6 +767,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.Bij != nil && bijOwnStation(s) {
 		return // (la bijouterie dessine ses meubles elle-même : bijouDrawables)
+	}
+	if p.Jap != nil && japOwnStation(s) {
+		return // (le restaurant japonais aussi : japonDrawables)
 	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
@@ -1203,6 +1209,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	}
 	if place == "bijouterie" {
 		return bijouLook(n)
+	}
+	if place == "japon" {
+		return japonLook(n)
 	}
 	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
 		lk := lookFrom(n)
@@ -2380,6 +2389,14 @@ func placeShort(id string) string {
 		return "huilerie"
 	case "palais":
 		return "Palais des Douceurs"
+	case "creperie":
+		return "crêperie"
+	case "pizzeria":
+		return "pizzeria"
+	case "zoo":
+		return "zoo"
+	case "japon":
+		return "restaurant japonais"
 	}
 	return id
 }

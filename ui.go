@@ -285,6 +285,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.Bij != nil {
 		return g.bijouHint(p)
 	}
+	if p.Jap != nil {
+		return g.japonHint(p)
+	}
 	if p.ID == "pizzeria" {
 		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
 			return txt, at, arrow
@@ -493,7 +496,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1404,6 +1407,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("palais", "Palais des Douceurs", 0xf49ac1),
 		g.placeTile("mine", "La mine", 0x7d6a55),
 		g.placeTile("bijouterie", "Bijouterie", 0x9b59b6),
+		g.placeTile("japon", "Restaurant japonais", 0xb8322a),
 		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
@@ -1800,7 +1804,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2071,10 +2075,17 @@ func (g *game) drawPlaceHelp(dst *ebiten.Image) {
 		tr.Seen(l)
 		help = append(help, l)
 	}
-	for _, t := range help {
-		tip := strings.HasPrefix(t, "Conseil")
-		ps = append(ps, para{wrap(t, size, w-140, tip), tip})
-		hh += float64(len(ps[len(ps)-1].lines))*lh + gap
+	for {
+		ps, hh = nil, 0
+		for _, t := range help {
+			tip := strings.HasPrefix(t, "Conseil")
+			ps = append(ps, para{wrap(t, size, w-140, tip), tip})
+			hh += float64(len(ps[len(ps)-1].lines))*lh + gap
+		}
+		if 90+40+hh+110 <= scr.VH-40 || size <= 17 { // (13/12 : une aide trop longue rapetisse au lieu de déborder)
+			break
+		}
+		size, lh = size-1, lh*(size-1)/size
 	}
 	h := math.Min(scr.VH-40, 90+40+hh+110)
 	x, y := g.panelFrame(dst, p.Name, w, h)
@@ -2139,6 +2150,8 @@ func placeDesc(id string) string {
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
 		txt = "La bijouterie a six zones : l'argent, l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+	case "japon":
+		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":
 		txt = "Le centre aquatique a 13 zones, toutes achetables dès le départ : bassins, toboggans, plongeoir, sauna, hammam, jacuzzi, massages, transats… Il ne consomme rien : les visiteurs paient l'entrée, se changent au vestiaire (il en faut au moins une cabine) et vont d'une zone à l'autre. Chaque zone s'agrandit."
 	}

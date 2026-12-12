@@ -267,6 +267,9 @@ func (p *Place) stepVehicles(dt float64) {
 	if p.Bij != nil {
 		xs = bijCrossXs()
 	}
+	if p.Jap != nil {
+		xs = []float64{JapDoorX}
+	}
 	busy := map[float64]bool{}
 	onCross := func(q V) bool {
 		for _, x := range xs {
@@ -306,6 +309,13 @@ func (p *Place) stepVehicles(dt float64) {
 				if c.Visible() && onCross(c.Pos) {
 					crossing = true
 				}
+			}
+		}
+	}
+	if p.Jap != nil {
+		for _, c := range p.Jap.Clients {
+			if c.Visible() && onCross(c.Pos) {
+				crossing = true
 			}
 		}
 	}
