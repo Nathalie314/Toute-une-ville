@@ -446,28 +446,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.argent"] = 1
 	}
-	if g.Levels["migr.bijtrain"] == 0 { // (12/12 : le train des bijoux remplace le camion de la mine : une bijouterie
-		// déjà achetée reçoit les drones des cases de l'entrepôt dont la machine est achetée, pour être livrée comme avant)
-		if p, m := g.Place("bijouterie"), g.Place("mine"); p != nil && p.Owned && m != nil {
-			for i := range MineOres {
-				if MineToBij(i) && m.stationBuilt(MineOres[i].Mach) {
-					g.Levels[m.key(MineDroneKey(i))] = 1
-				}
-			}
-		}
-		g.Levels["migr.bijtrain"] = 1
-	}
-	if g.Levels["migr.citydrones"] == 0 { // (12/12 : des drones chargent aussi le train de la ville : offerts aux fonderies
-		// du fer et du cuivre déjà construites, pour qu'il parte chargé comme avant)
-		if m := g.Place("mine"); m != nil && m.Owned {
-			for i := range MineOres {
-				if MineToCity(i) && m.stationBuilt(MineOres[i].Mach) {
-					g.Levels[m.key(MineDroneKey(i))] = 1
-				}
-			}
-		}
-		g.Levels["migr.citydrones"] = 1
-	}
+	// (12/12 : les drones de l'entrepôt de la mine s'achètent, aucun n'est offert : « Les drones doivent être
+	// achetables, pas donnés ». migr.bijtrain en offrait à la bijouterie déjà achetée, en version 99.)
+	g.Levels["migr.bijtrain"] = 1
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {
 		if p.Crep != nil && s.Places[p.ID] != nil {

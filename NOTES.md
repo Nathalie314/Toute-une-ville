@@ -2891,8 +2891,9 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   les deux trains ; mineCityLoad : la commande de la ville d'abord, sinon vendu). Les rampes (tapis) des entrepôts
   jusqu'au quai sont retirées (« Des drones transportent les marchandises »).
 - Les cases « Drone » se voient dès que la machine est construite ; celles du train des bijoux restent grisées
-  (« Il faut la bijouterie », DroneLock) tant qu'elle n'est pas achetée. Les parties en cours reçoivent les drones du
-  fer et du cuivre si la fonderie est construite (migr.citydrones), pour que le train parte chargé comme avant.
+  (« Il faut la bijouterie », DroneLock) tant qu'elle n'est pas achetée. « Les drones doivent être achetables, pas
+  donnés » : aucun n'est offert (la migration migr.bijtrain, qui en offrait en version 99, n'en donne plus ; ceux
+  déjà reçus restent). Sans drone, le train de la ville repart vide.
 - « Les trains doivent rester un peu en gare pour laisser le temps aux drones de les remplir » : ils restent au moins
   20 s à quai (TrainDwell), partent plus tôt s'ils sont pleins, plus tard tant qu'un drone vole vers eux.
 - La case « Train de la ville : wagon +1 niv. 2 » était illisible (titre trop long, écrit tout petit) : un titre
