@@ -2838,3 +2838,47 @@ cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout
   et bijouterie) : 90 lingots/min, les cinq zones à 5 étoiles, ≈ 1,1 × 10⁸/s. Comme au palais : c'est l'école qui
   fait tourner la bijouterie (rien changé aux quantités d'or).
 - Aide (13/12, « je ne comprends pas : une patrouille de police protège la bijouterie ») : la phrase dit maintenant comment faire (au commissariat, envoyer une voiture patrouiller à la bijouterie, menu des patrouilles).
+
+## La mine d'argent, le train des bijoux, les trains à wagons (13/12)
+
+Demande : « Il faut des drones à la fonderie, qui remplissent des trains, qui livrent à la bijouterie. Ça peut être une
+seconde voie, spécialement faite pour ça. Ajouter la mine d'argent (entre le cuivre et l'or) et une zone entière dédiée
+à l'argent dans la bijouterie. De plus, les bijoux de haute qualité sont composés d'un mélange d'or, d'argent et de la
+pierre précieuse de la zone. Cases d'agrandissement des fonderies comme les machines dans les autres lieux. Case pour
+agrandir le train (plus de wagons : d'abord un seul, cinq maximum). Points primaires pour agrandir la contenance des
+wagons et la vitesse du train. » Puis : « La route à la mine ne sert à rien, du coup. »
+Décisions : les deux trains marchent ainsi ; la zone de l'argent d'abord, puis l'or, puis les pierres ; les 5 plus
+beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train (le camion disparaît).
+
+- Sa question : « À quoi servent les cases "wagon +1" vu que des points primaires agrandissent déjà la charge et la
+  vitesse des wagons ? » Les points des wagonnets (grottes → fonderies) n'ont rien à voir avec le train de la ville ;
+  la case s'appelle maintenant « Train de la ville : wagon +1 ».
+- La mine d'argent : 9e grotte, entre le cuivre et l'or (MineSilver = 3 ; l'or 4, les pierres à partir de 5). Mine
+  plus large (10 900). Ses produits (minerai, lingot d'argent) et les 10 bijoux d'argent ont leurs numéros APRÈS les
+  50 bijoux (items.go) : les numéros des anciens produits ne bougent pas (sauvegardes). Le charbon dessert quatre
+  fonderies (mineSmelters ; la part de chacune à l'aller était calculée pour 3 : corrigé), la ligne passe sous trois
+  ponts. L'or demande d'abord la fonderie d'argent. Prix : extension["mine"] (les anciens prix ne bougent pas).
+  Badge « Vif-argent » (500 lingots d'argent).
+- Fonderies : une case « Stock » (comme les machines ailleurs ; depuis 4.1 il n'y a plus de niveaux) : +20 minerais
+  et +20 charbons par niveau.
+- Les trains : d'abord 1 wagon, 5 au plus (TrainCars) ; points du primaire : contenance (30 par wagon, +1 par point)
+  et vitesse (+3 % par point : il roule plus vite et revient plus tôt). Train de la ville : points pts_train_vit et
+  pts_train_cap à la mine ; ses anciens wagons au-delà de 5 sont remboursés au chargement (au niveau 8 il emportait
+  150 lingots, autant qu'avec 5 wagons de 30).
+- Le train des bijoux (sim/bijtrain.go, bijtrain_draw.go) : à la mine, la route est remplacée par la seconde voie. Un
+  drone par case de l'entrepôt (argent, or, pierres : case d'achat sous la case) charge le train à quai, seulement ce
+  dont les réserves ont besoin. Plein, ou quand les drones n'apportent plus rien (5 s), il part ; il arrive par une
+  voie derrière la bijouterie, s'arrête à la trappe de chaque zone (une goulotte descend à la réserve) et y laisse sa
+  part (partagée avec les zones suivantes), puis revient. Case « Train des bijoux : wagon +1 » au début de cette voie.
+  Les anciens points des camions de la bijouterie (mêmes clés) sont devenus ceux du train. Pendant un vol, il attend.
+  À la sauvegarde, ce que portent le train et les drones retourne à l'entrepôt de la mine.
+- La zone de l'argent (bijouterie) : la première (offerte à l'achat), puis l'or (à acheter), puis les pierres. Les
+  parties en cours gardent leur zone de l'or (migr.argent) et reçoivent les drones des machines déjà achetées
+  (migr.bijtrain), pour être livrées comme avant. Dans les zones de pierres, la réserve a trois palettes (or, argent,
+  pierre) ; broche, collier, montre, diadème et parure y demandent autant d'argent que d'or (BijNeeds, BijFine), leur
+  prix monte d'autant. Les numéros des bijoux passent par BijZones[z].Base. Badges : « Argenterie » (200 bagues en
+  argent) ; « Cinq écrins » devient « Six écrins ». Prix : extension["bijouterie"].
+- Au passage : les vendeurs de la zone du diamant étaient habillés comme des bijoutiers (numéros de tenue qui se
+  chevauchaient) ; les cases de l'entrepôt de la mine étaient coupées à 40 au chargement d'une partie. Corrigés.
+- Mesure (tout équipé, sans points d'école) : le train fait un tour en 2 min 20 environ et apporte 55 à 70 lingots et
+  pierres ; c'est la production d'or de la mine (le charbon) qui limite, comme avant.

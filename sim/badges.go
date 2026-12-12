@@ -588,13 +588,15 @@ func init() {
 	B(mb...)
 	B(madeBadge("mine_fer", "mine", "Âge du fer", "Fondre 1 000 lingots de fer.", LingotFer, 1000, IconCoin),
 		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
+		madeBadge("mine_argent", "mine", "Vif-argent", "Fondre 500 lingots d'argent.", LingotArgent, 500, IconCoin),
 		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
 			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
 	// la bijouterie
 	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
-	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(0, 0), 500, IconHeart),
-		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(4, 9), 1, IconStar),
-		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Cinq écrins", Desc: "Avoir les cinq zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
+	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(BijZoneOf("or"), 0), 500, IconHeart),
+		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(BijZoneOf("diamant"), 9), 1, IconStar),
+		madeBadge("bijouterie_argenterie", "bijouterie", "Argenterie", "Fabriquer 200 bagues en argent.", BijItem(BijZoneOf("argent"), 0), 200, IconHeart),
+		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Six écrins", Desc: "Avoir les six zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
 			Check: func(g *Game) bool {
 				p := g.Place("bijouterie")
 				if p == nil || !p.Owned {

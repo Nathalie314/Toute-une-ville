@@ -37,7 +37,7 @@ var hotIDs = map[string][]string{
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
 	"palais":      nil,                                                // (9/12, demande : toutes les machines)
-	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_or"}, // (les fours ; la laverie, c'est de l'eau)
+	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_argent", "fonderie_or"}, // (les fours ; la laverie, c'est de l'eau)
 }
 
 // HotZones : les zones chaudes achetées de ce lieu.

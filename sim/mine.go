@@ -3,14 +3,16 @@ package sim
 import (
 	"math"
 	"math/rand"
+
+	"ville/tr"
 )
 
 // LA MINE (21e lieu de la carte, après le Palais des Douceurs ; demande du 11/12).
 //
 // Sa particularité : aucun être humain. Ni employé, ni client : tout est automatique.
 //
-// En haut, une falaise et huit grottes, une par minerai : charbon, fer, cuivre, or, jade,
-// émeraude, rubis, diamant. Chaque grotte a trois sources (la première source de charbon est
+// En haut, une falaise et neuf grottes, une par minerai : charbon, fer, cuivre, argent (12/12), or,
+// jade, émeraude, rubis, diamant. Chaque grotte a trois sources (la première source de charbon est
 // offerte, tout le reste s'achète). Sur chaque source, une foreuse (à acheter, même la
 // première) creuse et remplit un tas ; un wagonnet (à acheter aussi) vient s'y charger.
 //
@@ -18,10 +20,10 @@ import (
 // sources se rejoignent par des aiguillages. Les wagonnets d'une même grotte se suivent sur la
 // voie commune sans se rentrer dedans (mineMain).
 //
-//   - Le fer, le cuivre et l'or descendent chacun à sa fonderie ; il faut aussi du charbon :
+//   - Le fer, le cuivre, l'argent et l'or descendent chacun à sa fonderie ; il faut aussi du charbon :
 //     1 minerai + 1 charbon = 1 lingot.
 //   - Le charbon ne se vend pas : son wagonnet longe les trois fonderies (ligne du charbon, sous
-//     des ponts) et décharge dans chacune ce dont elle a besoin. Ce qui reste à l'aller se vide
+//     des ponts) et décharge dans chacune (12/12 : quatre fonderies) ce dont elle a besoin. Ce qui reste à l'aller se vide
 //     au retour ; un wagonnet vide rentre sans s'arrêter.
 //   - Les pierres (jade, émeraude, rubis, diamant) vont à la laverie : une machine par pierre
 //     lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis,
@@ -35,7 +37,7 @@ import (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	MineW       = 9800.0
+	MineW       = 10900.0 // (9800 avant l'argent)
 	MineTop     = -2050.0
 	MineGX0     = 1200.0  // l'axe de la première grotte (le charbon)
 	MineGDX     = 1100.0  // d'une grotte à la suivante
@@ -50,7 +52,7 @@ const (
 	MineLaneDX  = 30.0    // demi-écart des deux voies (aller à gauche, retour à droite)
 	MineCoalA   = -250.0  // la ligne du charbon : l'aller (en bas)
 	MineCoalR   = -330.0  // (le retour, au-dessus)
-	MineCoalEnd = 4400.0  // le bout de la ligne du charbon (avant les voies de l'or)
+	MineCoalEnd = 5500.0  // le bout de la ligne du charbon (avant les voies de l'or)
 	MineCoalDX  = 200.0   // la trémie à charbon : à gauche de l'axe de la fonderie
 	MineBldY    = 20.0    // les fonderies et les machines de la laverie
 	MineBldH    = 380.0
@@ -74,7 +76,7 @@ func MineCave(i int) Rect {
 
 // MineLaverie : le bâtiment de la laverie (les quatre machines des pierres).
 func MineLaverie() Rect {
-	return Rect{MineGX(4) - 380, MineBldY - 60, MineGX(7) - MineGX(4) + 760, MineBldH + 120}
+	return Rect{MineGX(MineGem0) - 380, MineBldY - 60, MineGX(len(MineOres)-1) - MineGX(MineGem0) + 760, MineBldH + 120}
 }
 
 // MineTrainStop : où s'arrête l'avant du train (le quai, sous les entrepôts du fer et du cuivre).
@@ -84,7 +86,7 @@ func MineTrainStop() float64 { return MineGX(2) + 520 }
 
 const (
 	mineCoal  = iota // le charbon : pour les fonderies
-	mineSmelt        // fer, cuivre, or : une fonderie
+	mineSmelt        // fer, cuivre, argent, or : une fonderie
 	mineGem          // les pierres : une machine de la laverie
 )
 
@@ -105,7 +107,7 @@ type MineOre struct {
 	DrillName string
 }
 
-// MineOres : les huit grottes, de gauche à droite (et dans l'ordre d'achat).
+// MineOres : les neuf grottes, de gauche à droite (et dans l'ordre d'achat).
 var MineOres = []MineOre{
 	{ID: "charbon", Name: "Charbon", Raw: Charbon, Out: -1, Kind: mineCoal, Drill: 2.2, Cost: 2000,
 		SrcName: [3]string{"Source de charbon", "2e source de charbon", "3e source de charbon"}},
@@ -115,8 +117,11 @@ var MineOres = []MineOre{
 	{ID: "cuivre", Name: "Cuivre", Raw: MineraiCuivre, Out: LingotCuivre, Kind: mineSmelt, Drill: 4.5, Cost: 15000, MCost: 22000,
 		Mach: "fonderie_cuivre", MachName: "Fonderie de cuivre", Locked: "D'abord la fonderie de fer",
 		SrcName: [3]string{"Source de cuivre", "2e source de cuivre", "3e source de cuivre"}},
+	{ID: "argent", Name: "Argent", Raw: MineraiArgent, Out: LingotArgent, Kind: mineSmelt, Drill: 5, Cost: 25000, MCost: 38000,
+		Mach: "fonderie_argent", MachName: "Fonderie d'argent", Locked: "D'abord la fonderie de cuivre",
+		SrcName: [3]string{"Source d'argent", "2e source d'argent", "3e source d'argent"}},
 	{ID: "or", Name: "Or", Raw: MineraiOr, Out: LingotOr, Kind: mineSmelt, Drill: 6, Cost: 40000, MCost: 60000,
-		Mach: "fonderie_or", MachName: "Fonderie d'or", Locked: "D'abord la fonderie de cuivre",
+		Mach: "fonderie_or", MachName: "Fonderie d'or", Locked: "D'abord la fonderie d'argent",
 		SrcName: [3]string{"Source d'or", "2e source d'or", "3e source d'or"}},
 	{ID: "jade", Name: "Jade", Raw: JadeBrute, Out: Jade, Kind: mineGem, Ratio: 2, Floor: 1, Drill: 6, Cost: 100000, MCost: 140000,
 		Mach: "laverie_jade", MachName: "Laverie : jade", Locked: "D'abord la fonderie d'or",
@@ -134,6 +139,24 @@ var MineOres = []MineOre{
 
 var mineSrcMult = [3]float64{1, 1.8, 3}
 
+// MineSilver, MineGold, MineGem0 : la grotte de l'argent, celle de l'or, la première des pierres.
+const (
+	MineSilver = 3
+	MineGold   = 4
+	MineGem0   = 5
+)
+
+// mineSmelters : les grottes qui ont une fonderie (fer, cuivre, argent, or).
+func mineSmelters() []int {
+	var r []int
+	for i, o := range MineOres {
+		if o.Kind == mineSmelt {
+			r = append(r, i)
+		}
+	}
+	return r
+}
+
 // mineItems : les minerais, les lingots, les pierres (prix de vente : seuls les lingots de fer et
 // de cuivre se vendent, à la ville ; l'or et les pierres serviront au bijoutier).
 var mineItems = map[Item]ItemInfo{
@@ -142,6 +165,7 @@ var mineItems = map[Item]ItemInfo{
 	LingotOr: {"Lingot d'or", 6000000}, JadeBrute: {"Jade brute", 1000000}, Jade: {"Jade", 5000000},
 	EmeraudeBrute: {"Émeraude brute", 1500000}, Emeraude: {"Émeraude", 9000000}, RubisBrut: {"Rubis brut", 1800000},
 	Rubis: {"Rubis", 14000000}, DiamantBrut: {"Diamant brut", 2000000}, Diamant: {"Diamant", 25000000},
+	MineraiArgent: {"Minerai d'argent", 550000}, LingotArgent: {"Lingot d'argent", 4300000},
 }
 
 func init() {
@@ -158,6 +182,7 @@ var MineCitySold = []Item{LingotFer, LingotCuivre}
 // Mine : les wagonnets, les tapis, le train.
 type Mine struct {
 	Wagons []*Wagon
+	Drones []*MineDrone // les drones de l'entrepôt, vers le train des bijoux (bijtrain.go)
 	Belts  map[string][]float64 // par machine : la position des objets sur le tapis (0 : sortie de la machine)
 	Train  MineTrain
 	Sold   int // lingots vendus à la ville
@@ -211,13 +236,15 @@ func MineRouteMain(i int) ([]V, []V) {
 	if o.Kind == mineCoal {
 		pts := []V{{gx - MineLaneDX, MineJoinY}, {gx - MineLaneDX, MineCoalA}}
 		var stops []V
-		for j := 1; j <= 3; j++ {
+		sm := mineSmelters()
+		for _, j := range sm {
 			q := V{MineGX(j) - MineCoalDX, MineCoalA}
 			pts = append(pts, q)
 			stops = append(stops, q)
 		}
 		pts = append(pts, V{MineCoalEnd, MineCoalA}, V{MineCoalEnd, MineCoalR})
-		for j := 3; j >= 1; j-- {
+		for n := len(sm) - 1; n >= 0; n-- {
+			j := sm[n]
 			q := V{MineGX(j) - MineCoalDX, MineCoalR}
 			pts = append(pts, q)
 			stops = append(stops, q)
@@ -281,7 +308,7 @@ func (m *Mine) route(i, k int) *mineRoute {
 
 // coalStopOre : la fonderie desservie par cet arrêt de la ligne du charbon.
 func coalStopOre(q V) int {
-	for j := 1; j <= 3; j++ {
+	for _, j := range mineSmelters() {
 		if math.Abs(q.X-(MineGX(j)-MineCoalDX)) < 1 {
 			return j
 		}
@@ -371,6 +398,7 @@ func newMine(g *Game) *Place {
 		if o.Kind == mineSmelt {
 			u.Hint = "Elle fond le minerai avec du charbon : un minerai et un charbon pour un lingot."
 			m.Inputs = append(m.Inputs, Charbon)
+			m.BaseCost = o.MCost // (le prix de sa case « Stock »)
 			m.Time = 2.5
 			m.Body = Rect{gx - 280, MineBldY, 560, MineBldH}
 		} else {
@@ -385,6 +413,15 @@ func newMine(g *Game) *Place {
 		sto.Body = Rect{gx - 250, MineStoreY, 500, MineStoreH}
 		sto.Zone = Rect{-1000, -1000, 0, 0}
 		p.Stations = append(p.Stations, sto)
+		if MineToBij(i) { // son drone, vers le train des bijoux (12/12)
+			dk := MineDroneKey(i)
+			p.ups = append(p.ups, &Upgrade{Key: k(dk), Name: "Drone", Max: 1, Costs: []float64{math.Round(o.MCost * 0.5)},
+				Desc: func(int) string {
+					return tr.F("Quand le train des bijoux est à quai, il prend à l'entrepôt des « {produit} » et les charge dans un wagon.", "produit", tr.T(Items[o.Out].Name))
+				}})
+			pad := MineDronePad(i)
+			spot(dk, "Drone", Rect{pad.X - 5, pad.Y - 10, 130, 124}, func(int) string { return "Nouveau drone : il chargera le train des bijoux !" })
+		}
 	}
 	// la première source de charbon est offerte
 	first := p.Unlocks[0]
@@ -396,14 +433,15 @@ func newMine(g *Game) *Place {
 			Desc: func(l int) string {
 				return "Chaque case de l'entrepôt contient " + itoa(MineStoreMax(l)) + " lingots ou pierres."
 			}},
-		&Upgrade{Key: k("train"), Name: "Wagon du train", Max: 8, Base: 20000, Mult: 1.8,
+		&Upgrade{Key: k("train"), Name: "Train de la ville : wagon", Max: TrainWagonsMax - 1, Base: 20000, Mult: 1.8,
 			Desc: func(l int) string {
-				return "Le train de la ville emporte " + itoa(MineTrainCap(l)) + " lingots à chaque passage."
+				return tr.F("Le train de la ville a {n} wagon(s) (5 au plus) : il emporte {m} lingots à chaque passage.",
+					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
 			}})
 	spot("entrepot", "Entrepôt +", Rect{MineGX(0) - 140, MineStoreY + 40, 130, 124}, func(l int) string {
 		return "Entrepôt agrandi : " + itoa(MineStoreMax(l)) + " par case !"
 	})
-	spot("train", "Wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train !" })
+	spot("train", "Train de la ville : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train de la ville !" })
 	p.setupYard(-620)
 	// la caisse des commandes de la ville : à la gare (c'est le train qui livre ; rien à y déposer)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -427,11 +465,31 @@ func (p *Place) unlockDone(id string) bool {
 // MineStoreMax : une case de l'entrepôt au niveau l.
 func MineStoreMax(l int) int { return 40 + 20*l }
 
-// MineTrainCap : ce qu'emporte le train au niveau l.
-func MineTrainCap(l int) int { return 30 + 15*l }
+// LES TRAINS (12/12) : le train de la ville et celui de la bijouterie ont d'abord un seul wagon,
+// cinq au plus (une case par wagon) ; des points du primaire agrandissent la contenance de chaque
+// wagon et la vitesse du train.
+const TrainWagonsMax = 5
 
-// MineTrainCars : les wagons du train (pour le dessin).
-func (p *Place) MineTrainCars() int { return 2 + p.g.Levels[p.key("train")] }
+// TrainCars : les wagons d'un train dont la case « wagon » est au niveau l.
+func TrainCars(l int) int { return 1 + max(0, min(l, TrainWagonsMax-1)) }
+
+// TrainWagonCapAt : la contenance d'un wagon avec n points (30, +1 par point).
+func TrainWagonCapAt(n int) int { return 30 + n }
+
+// TrainSpeedAt : la vitesse d'un train avec n points (+3 % par point).
+func TrainSpeedAt(n int) float64 { return 1 + 0.03*float64(n) }
+
+// MineWagonTrainCap : la contenance d'un wagon du train de la ville.
+func (p *Place) MineWagonTrainCap() int { return TrainWagonCapAt(p.g.Levels[p.key("pts_train_cap")]) }
+
+// MineTrainCap : ce qu'emporte le train de la ville.
+func (p *Place) MineTrainCap() int { return p.MineTrainCars() * p.MineWagonTrainCap() }
+
+// MineTrainSpeed : la vitesse du train de la ville (points du primaire).
+func (p *Place) MineTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels[p.key("pts_train_vit")]) }
+
+// MineTrainCars : les wagons du train de la ville.
+func (p *Place) MineTrainCars() int { return TrainCars(p.g.Levels[p.key("train")]) }
 
 func (p *Place) mineLv(id string) int { return p.g.Levels[p.key(id)] }
 
@@ -455,6 +513,9 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 		return false
 	}
 	for i := range MineOres {
+		if MineToBij(i) && sp.ID == MineDroneKey(i) { // (le drone : la machine et la bijouterie achetées)
+			return p.stationBuilt(MineOres[i].Mach) && p.mineBij() != nil
+		}
 		for k := 0; k < 3; k++ {
 			switch sp.ID {
 			case MineDrillKey(i, k):
@@ -577,6 +638,7 @@ func (p *Place) stepMine(dt float64, active bool) {
 		p.stepBelt(mc, sto, dt)
 	}
 	p.stepTrain(dt)
+	p.stepMineDrones(dt)
 }
 
 // syncWagons : un wagonnet par source dont le wagonnet est acheté (achat, sauvegarde).
@@ -600,7 +662,7 @@ func (m *Mine) syncWagons(p *Place) {
 // mineDestOK : la machine où va ce wagonnet existe-t-elle (le charbon : au moins une fonderie) ?
 func (p *Place) mineDestOK(i int) bool {
 	if MineOres[i].Kind == mineCoal {
-		for j := 1; j <= 3; j++ {
+		for _, j := range mineSmelters() {
 			if st := p.Station(MineOres[j].Mach); st != nil && st.Built {
 				return true
 			}
@@ -653,11 +715,11 @@ func (p *Place) stepWagon(w *Wagon, dt float64) {
 		w.S = math.Max(w.S, target)
 		if stopAt >= 0 && w.S >= stopAt-0.01 {
 			w.Phase, w.moveT, w.quota = 2, 0, -1
-			if o.Kind == mineCoal && w.next < 3 {
+			if na := len(r.stops) / 2; o.Kind == mineCoal && w.next < na { // (les arrêts de l'aller : un par fonderie)
 				// à l'aller, chaque fonderie reçoit sa part (l'or n'attend pas que le fer soit plein) ;
 				// au retour, ce qui reste va à qui en veut
 				n := 0
-				for j := w.next; j < 3; j++ {
+				for j := w.next; j < na; j++ {
 					if p.coalWanted(r.stops[j].st) {
 						n++
 					}
@@ -828,20 +890,20 @@ func (p *Place) stepTrain(dt float64) {
 	}
 	switch t.State {
 	case 0:
-		t.T -= dt
+		t.T -= dt * p.MineTrainSpeed() // (plus rapide : il revient plus tôt)
 		if t.T <= 0 {
-			t.State, t.X, t.Load, t.idle, t.speed = 1, p.MineTrainStart(), 0, 0, mineTrainV
+			t.State, t.X, t.Load, t.idle, t.speed = 1, p.MineTrainStart(), 0, 0, mineTrainV*p.MineTrainSpeed()
 		}
 	case 1:
 		left := MineTrainStop() - t.X
-		t.speed = math.Min(mineTrainV, 40+math.Sqrt(2*260*math.Max(0, left)))
+		t.speed = math.Min(mineTrainV*p.MineTrainSpeed(), 40+math.Sqrt(2*260*math.Max(0, left)))
 		t.X = math.Min(MineTrainStop(), t.X+t.speed*dt)
 		if t.X >= MineTrainStop()-0.5 {
 			t.State, t.T, t.speed = 2, 0, 0
 		}
 	case 2:
 		t.T += dt
-		capa := MineTrainCap(p.mineLv("train"))
+		capa := p.MineTrainCap()
 		for t.T >= mineTrainLoad && t.Load < capa {
 			it, ok := p.mineTake()
 			if !ok {
@@ -872,7 +934,7 @@ func (p *Place) stepTrain(dt float64) {
 			t.State, t.speed = 3, 60
 		}
 	case 3:
-		t.speed = math.Min(mineTrainV, t.speed+300*dt)
+		t.speed = math.Min(mineTrainV*p.MineTrainSpeed(), t.speed+300*dt)
 		t.X += t.speed * dt
 		if t.X > p.MaxX()+400+p.MineTrainLen() {
 			t.State, t.T = 0, mineTrainEvery
@@ -936,7 +998,7 @@ func (g *Game) cityOrder() *Order {
 	if p == nil || !p.Owned || !p.stationBuilt("fonderie_fer") {
 		return nil
 	}
-	capa := MineTrainCap(p.MineTrainLvl())
+	capa := p.MineTrainCap()
 	n := func() int { return max(10, int(float64(capa)*(0.3+0.4*g.rng.Float64())/5)*5) }
 	o := &Order{Who: WhoVille, At: "mine", Left: schoolTime, Total: schoolTime, Fast: 180,
 		Lines: []OrderLine{{It: LingotFer, N: n()}}}
@@ -954,6 +1016,7 @@ func (p *Place) MineBelt(id string) []float64 { return p.Mine.Belts[id] }
 // mineFlush : avant d'écrire la sauvegarde, le chargement des wagonnets retourne au tas de sa
 // source et ce qui roule sur les tapis à la machine (rien ne se perd).
 func (p *Place) mineFlush(ps *PlaceSave) {
+	p.mineDroneFlush(ps)
 	for _, w := range p.Mine.Wagons {
 		if w.Cargo > 0 {
 			ps.Pile[mineSrcID(w.Ore, w.K)] += w.Cargo
@@ -982,6 +1045,9 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 		add("pts_"+o.ID+"_cap", "ouvrier", o.Name, "Wagonnets : charge", "Un minerai de plus par wagonnet tous les 2 points (10 au départ).",
 			func(n int) string { return itoa(MineWagonCapAt(n)) + " par voyage" })
 	}
+	add("pts_train_vit", "ouvrier", "Train de la ville", "Train de la ville : vitesse", "Le train de la ville roule plus vite et revient plus tôt (+3 % par point).", pct3)
+	add("pts_train_cap", "ouvrier", "Train de la ville", "Train de la ville : wagons", "Chaque wagon du train de la ville emporte un lingot de plus par point (30 au départ).",
+		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
 	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)
 	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite (+3 % par point).", pct3)
@@ -1017,7 +1083,7 @@ func (p *Place) MineAnyGem() bool {
 	return false
 }
 
-// MineTrainLvl : le niveau de l'amélioration « Wagon du train ».
+// MineTrainLvl : le niveau de l'amélioration « Train de la ville : wagon ».
 func (p *Place) MineTrainLvl() int { return p.mineLv("train") }
 
 // MineShowcase : une mine pour les captures d'écran : 1 toute équipée, 2 tout juste achetée,

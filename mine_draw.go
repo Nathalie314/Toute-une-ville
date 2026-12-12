@@ -14,7 +14,7 @@ import (
 // ponts), les foreuses, les wagonnets, les fonderies, la laverie, l'entrepôt, le train de la ville.
 
 // mineOreCol : la couleur de chaque minerai (le tas, le chargement du wagonnet, l'enseigne).
-var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "or": 0xe0b53a,
+var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "argent": 0xbfc7cf, "or": 0xe0b53a,
 	"jade": 0x4fae7a, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
 
 // ---------------------------------------------------------------- les objets
@@ -65,6 +65,10 @@ func drawItemMine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		rock(0x6f6a62, 0xd9823c)
 	case sim.MineraiOr:
 		rock(0x6f6a62, 0xf2cf4a)
+	case sim.MineraiArgent:
+		rock(0x66625c, 0xe4e9ee)
+	case sim.LingotArgent:
+		ingot(0xc7cfd6)
 	case sim.LingotFer:
 		ingot(0x9aa4ae)
 	case sim.LingotCuivre:
@@ -253,7 +257,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		roundRect(dst, sx-150, sy-28, 300, 56, 12, rgb(0x5b3a22))
 		roundRect(dst, sx-144, sy-22, 288, 44, 10, rgb(col))
 		txt := uint32(0xffffff)
-		if o.ID == "diamant" || o.ID == "or" {
+		if o.ID == "diamant" || o.ID == "or" || o.ID == "argent" {
 			txt = 0x3a2a10
 		}
 		say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(o.Name))), sx, sy, 26, true, 0, rgb(txt))
@@ -383,7 +387,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	rails(0)
 	if p.MineSrcOpen(0, 0) {
-		for i := 1; i <= 2; i++ {
+		for i := 1; i < sim.MineGold; i++ { // (fer, cuivre, argent : la ligne passe sous leurs voies)
 			if !p.MineSrcOpen(i, 0) {
 				continue
 			}
@@ -399,7 +403,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			rect(dst, gx+60, y0, 10, y1-y0, rgb(0x4a5560))
 		}
 		// les trémies à charbon et leur goulotte vers chaque fonderie
-		for i := 1; i <= 3; i++ {
+		for i := 1; i <= sim.MineGold; i++ {
 			m := p.Station(sim.MineOres[i].Mach)
 			if m == nil || !m.Built {
 				continue
@@ -444,7 +448,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	roundRect(dst, gx1+196, sim.MineGareY-74, 48, 74, 6, rgb(0x6a3a2a))
 	// la route, et l'enseigne de la mine
-	road(dst, tl, br, sim.RoadY)
+	g.mineBijGround(dst, p, tl, br) // (12/12 : à la place de la route, la seconde voie : le train des bijoux)
 	roundRect(dst, sim.MineGX(0)-170, sim.MineGareY-150, 340, 60, 12, rgb(0x5b3a22))
 	say(dst, "LA MINE", sim.MineGX(0), sim.MineGareY-120, 30, true, 0, rgb(0xffd36b))
 }
@@ -801,7 +805,7 @@ func drawMineTrain(dst *ebiten.Image, p *sim.Place, t float64) {
 	say(dst, "Clairbourg", x-150, y-48, 22, true, 0, rgb(0xffffff))
 	// les wagons (remplis au fur et à mesure du chargement)
 	n := p.MineTrainCars()
-	capa := float64(sim.MineTrainCap(p.MineTrainLvl()))
+	capa := float64(p.MineTrainCap())
 	full := float64(tr0.Load) / math.Max(1, capa)
 	for c := 0; c < n; c++ {
 		x0 := x - 300 - 10 - float64(c+1)*230
@@ -873,7 +877,7 @@ func (g *game) mineDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 		add(w.Pos.X, w.Pos.Y+30, func() { drawMineCart(dst, w.Pos, w.Dir, w.Cargo, capa, col) })
 	}
 	add(p.Mine.Train.X, sim.MineTrainY+40, func() { drawMineTrain(dst, p, t) })
-	return ds
+	return g.mineBijDrawables(dst, p, ds)
 }
 
 // mineHint : les premiers pas à la mine (tout y est automatique).
@@ -954,7 +958,7 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 		col := mineOreCol[o.ID]
 		roundRect(dst, rx+3, ry+2, lw-10, rh-4, 10, rgb(col))
 		tc := rgb(0xffffff)
-		if o.ID == "diamant" { // (pierre claire : texte foncé)
+		if o.ID == "diamant" || o.ID == "argent" { // (pierre ou métal clair : texte foncé)
 			tc = rgb(0x2a4a6a)
 		}
 		sayFit(dst, strings.ToUpper(tr.T(o.Name)), rx+lw/2-2, ry+rh/2, 16, true, 0, lw-24, tc)
@@ -966,9 +970,9 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 	}
 	y += float64(rows)*rh + 8
 	n := 0
-	for _, key := range []string{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"} {
+	for _, key := range []string{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit", "pts_train_vit", "pts_train_cap"} {
 		if k, ok := byKey[key]; ok {
-			cell(k, rx+float64(n)*rw/3, y, rw/3, math.Min(70, by-20-y), true)
+			cell(k, rx+float64(n)*rw/5, y, rw/5, math.Min(70, by-20-y), true)
 			n++
 		}
 	}
