@@ -245,6 +245,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_pizzeria", "pizzeria", 5600)     // (farine, œufs, tomates, figues)
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
 	p.dock("quai_palais", "palais", 6300)         // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
+	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}

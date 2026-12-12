@@ -37,6 +37,7 @@ var hotIDs = map[string][]string{
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
 	"palais":      nil,                                                                   // (9/12, demande : toutes les machines)
+	"japon":       {},                                                                    // (13/12 : le cuiseur, le distilleur, les grillades : JapHot)
 	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_argent", "fonderie_or"}, // (les fours ; la laverie, c'est de l'eau)
 }
 
@@ -46,6 +47,9 @@ func (g *Game) HotZones(id string) int {
 	p := g.Place(id)
 	if !ok || p == nil || !p.Owned {
 		return 0
+	}
+	if p.Jap != nil {
+		return p.JapHot()
 	}
 	n := 0
 	for _, s := range p.Stations {
@@ -489,14 +493,19 @@ func (g *Game) burn(p *Place) {
 		s.claim = [NItems]int{} // (les livraisons promises par les employés partis : plus personne ne les fera)
 		s.Drones = nil
 	}
+	if p.Jap != nil {
+		p.japBurn()
+	}
 	if m := p.Mine; m != nil { // (les wagonnets brûlés disparaissent ; les tapis se vident)
 		m.Wagons = nil
 		m.Belts = map[string][]float64{}
 	}
 	// les employés partent, traumatisés (ceux qui sont sauvés reviennent)
 	p.Workers = nil
-	for _, r := range p.Registers() {
-		r.Cashier = nil
+	for _, r := range p.Stations { // (toutes les caisses, même brûlées : 12/12, signalé au Palais des Douceurs — la
+		if r.Kind == Register { // caissière sauvée d'une caisse brûlée restait cachée au vestiaire, et la caisse
+			r.Cashier = nil // rachetée encaissait toute seule, sans personne)
+		}
 	}
 	if cp := p.Crep; cp != nil {
 		if len(cp.Waiters) > g.Levels[p.key("serveurs")] {

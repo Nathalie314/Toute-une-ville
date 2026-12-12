@@ -2924,3 +2924,60 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
 - Mine : points du primaire « Drones : vitesse » (+3 % par point) et « Drones : charge » (+1 lingot ou pierre par point,
   10 au départ ; MineDroneCapAt), pour les drones de l'entrepôt (pts_dr_vit, pts_dr_cap). Le bas du tableau des points
   de la mine passe sur deux rangées (fonte et lavage ; trains et drones).
+
+## 12/12 (suite) — Restaurant japonais (23e lieu) ; tapis de la mine ; cartes des points
+
+- Demande : « ni entrée, ni dessert. Les clients choisissent [étoiles] plats parmi ceux proposés » ; un ordre de
+  préférence au hasard parmi les 15 plats ; le client attend ses N premiers ; trop long : il oublie sa préférence et
+  passe à la suivante (il paie, mais il est moins content) ; moins de N plats : il prend deux fois le même. Clients =
+  5 + 5 × étoiles (30 au plus). Ni serveurs ni commis : les chefs vont chercher leurs ingrédients, les plats partent
+  en salle sur des tapis roulants. Cuiseur à riz toujours allumé, branché sur la réserve de riz (les chefs prennent le
+  riz cuit à sa sortie) ; distillerie de saké branchée sur la réserve, qui pose le saké sur le tapis.
+  Réponses : comptoirs à tabourets ; un chef par plat ; le saké, une boisson en plus ; caisse à la sortie.
+  « Il brûle, il peut se faire voler, il reçoit des commandes des particuliers, de l'école, du commissariat, de la
+  caserne et de la prison. »
+- sim/japon.go : 16 palettes « réserve » (quais depuis la ferme, la ferme exotique, la crèmerie, le port, la
+  boucherie), 15 plans de travail, le tapis en boucle (un plat qui a fait 3 tours est jeté), 30 tabourets autour de
+  5 doigts du tapis (6 au départ, case « Tabourets »), caisse à la sortie (caissière ou toi ; 2 min sans personne :
+  le client part fâché sans payer). Plat préféré servi : +bonheur ; plat de repli : −bonheur ; le bonheur fait la
+  réputation. Prix : plat k = 1,2·10⁷ × 1,13^k, saké 5·10⁶ (≈ 2 fois la bijouterie complète). Paliers : 5,573·10⁴.
+- Zones chaudes : cuiseur, distillerie, chefs des plats cuits (brochettes, canard, nems). Commandes : particuliers,
+  cantine (5 plats), commissariat, caserne, prison. 20e lieu surveillé : pas de bureau de plus, mais une 6e voiture.
+- Quais : la crèmerie s'élargit (4150) pour 8 quais ; le compost du port passe à gauche du 6e quai. Les quais
+  affichent « → restaurant japonais » (et crêperie, pizzeria, zoo, qui s'affichaient avec leur identifiant).
+- Aide d'un lieu : le texte rapetisse (jusqu'à 17) s'il déborde.
+- Mine : « la vitesse des tapis roulants doit accélérer en même temps que la vitesse de fonte » : les tapis des
+  fonderies (et de la laverie) vont à la vitesse de leur machine.
+- Points : sur une carte étroite, la valeur verte (rentabilité de la bijouterie) n'affiche plus que « → nouvelle
+  valeur » quand l'ancienne et la nouvelle ne tiennent pas ensemble.
+
+## 12/12 (suite) — Case « wagon » du train des bijoux à la mine ; chemin des pompiers
+
+- « Déplace l'autre case à la mine, c'est plus logique de l'agrandir là-bas » : la case « Train des bijoux : wagon +1 »
+  quitte la bijouterie pour la mine, juste sous celle du train de la ville (clé mine.train_bijoux ; elle n'apparaît
+  qu'une fois la bijouterie achetée). Les wagons déjà achetés passent à la mine au chargement (migr.bijwagon). Prix
+  inchangé (base 14 000 au barème de la mine : ≈ 8,9·10⁷ le premier wagon, contre 8,8·10⁷ avant).
+- « Puisqu'il n'y a pas de route à la mine, par où arrivent les camions de pompiers ? » (ils apparaissaient sur les
+  voies) — « un chemin de terre réservé aux pompiers (car le joueur a amélioré ses camions) » : MineFireBot,
+  MineFireLane, MineFirePad (sim/mine.go). Le chemin vient d'en bas à gauche, traverse les deux voies par un passage à
+  niveau et finit sur une aire au-dessus de l'enseigne « LA MINE », avec un panneau « Réservé aux pompiers » ; les
+  camions s'y garent et arrosent (fireDrawables). Captures : CAPFEUT=10 laisse brûler 10 s (les camions arrivent à 8 s).
+
+## 12/12 (suite) — Le saphir remplace le jade (mine et bijouterie)
+
+- « Remplace à la mine et à la bijouterie la jade par des saphirs » : grotte, sources, laverie (« Laverie : saphirs »),
+  pierre brute et pure (SaphirBrut, Saphir : mêmes places dans la liste des objets, mêmes prix), points
+  (« Saphirs : rentabilité »), zone de la bijouterie et ses dix bijoux (« Bague saphir »…), aides, README, en.txt.
+  Couleur bleu saphir (0x2f5fc8 ; la zone : 0x23489a / 0x4a7fe0 / 0xe6ecf7) ; la pierre pure est taillée en facettes
+  comme les autres (le cabochon du jade n'est plus utilisé). L'identifiant interne reste « jade » (clés zone_jade,
+  laverie_jade, pts_jade_…) : les sauvegardes se chargent sans rien perdre.
+
+## 12/12 (suite) — Incendie : la caissière d'une caisse brûlée puis rachetée
+
+- Signalé au Palais des Douceurs : « les caissières sont sauvées […] mais lorsqu'on rachète les caisses, elles
+  fonctionnent sans qu'une caissière n'apparaisse ». Pendant l'incendie, la caissière se cache au vestiaire ; à la fin,
+  burn() renvoyait les caissières (Cashier = nil, puis réembauche visible) seulement aux caisses encore debout
+  (Registers() ne liste que les caisses construites). Celle d'une caisse brûlée restait cachée : la caisse rachetée
+  encaissait avec une caissière invisible. burn() remet maintenant à zéro les caissières de toutes les caisses.
+  Test : TestIncendieCaisseRachetee. (Une partie déjà touchée se répare en la rechargeant : les caissières ne sont
+  pas enregistrées, elles reviennent au chargement.)

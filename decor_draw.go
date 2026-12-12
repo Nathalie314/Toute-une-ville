@@ -308,6 +308,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.mineGround(dst, p, tl, br)
 	case "bijouterie":
 		g.bijouGround(dst, p, tl, br)
+	case "japon":
+		g.japonGround(dst, p, tl, br)
 	case "huilerie":
 		g.huilerieGround(dst, p, tl, br)
 	case "commissariat":

@@ -109,13 +109,10 @@ func MineToBij(i int) bool {
 	return o.Out == LingotArgent || o.Out == LingotOr || o.Kind == mineGem
 }
 
-// BijWagonSpot : la case « wagon » du train des bijoux (au début de la voie, derrière la bijouterie).
-func BijWagonSpot() Rect { return Rect{BijZoneX(0) + 40, BijTrainY + 70, 130, 124} }
-
 // ---------------------------------------------------------------- le train
 
 // BijTrainCars : les wagons du train des bijoux (1 à 5).
-func (p *Place) BijTrainCars() int { return TrainCars(p.g.Levels[p.key("train")]) }
+func (p *Place) BijTrainCars() int { return TrainCars(p.g.Levels["mine.train_bijoux"]) } // (sa case est à la mine)
 
 // BijWagonCap : la contenance d'un wagon (points du primaire).
 func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels["mine.pts_train_cap"]) } // (les points des trains, à la mine)

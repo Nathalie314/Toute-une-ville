@@ -105,6 +105,10 @@ func newSaveShots(dir, file string) *saveShots {
 			n, _ := strconv.Atoi(v)
 			g.sim.BijShowcase(n)
 		}
+		if v := os.Getenv("CAPJAPON"); v != "" { // CAPJAPON=1 : un restaurant japonais tout équipé (2 : tout juste acheté)
+			n, _ := strconv.Atoi(v)
+			g.sim.JapShowcase(n)
+		}
 		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
 			if pl := g.sim.Place("palais"); !pl.Owned {
 				g.sim.Money += g.sim.PriceOf(pl)
@@ -325,6 +329,9 @@ func newSaveShots(dir, file string) *saveShots {
 						}
 						if k == 0 && os.Getenv("CAPFEU") != "" { // CAPFEU=1 : le lieu prend feu
 							g.sim.StartFire(p.ID)
+							for t := 0.0; t < envF("CAPFEUT", 0); t += 1.0 / 30 { // CAPFEUT=10 : quelques secondes d'incendie (les camions)
+								g.sim.Step(1.0 / 30)
+							}
 						}
 						if k > 0 {
 							for t := 0.0; t < envF("CAPDT", 3); t += 1.0 / 30 {

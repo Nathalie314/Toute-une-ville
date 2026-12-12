@@ -12,7 +12,7 @@ import (
 // Sa particularité : aucun être humain. Ni employé, ni client : tout est automatique.
 //
 // En haut, une falaise et neuf grottes, une par minerai : charbon, fer, cuivre, argent (12/12), or,
-// jade, émeraude, rubis, diamant. Chaque grotte a trois sources (la première source de charbon est
+// saphir, émeraude, rubis, diamant. Chaque grotte a trois sources (la première source de charbon est
 // offerte, tout le reste s'achète). Sur chaque source, une foreuse (à acheter, même la
 // première) creuse et remplit un tas ; un wagonnet (à acheter aussi) vient s'y charger.
 //
@@ -25,8 +25,8 @@ import (
 //   - Le charbon ne se vend pas : son wagonnet longe les trois fonderies (ligne du charbon, sous
 //     des ponts) et décharge dans chacune (12/12 : quatre fonderies) ce dont elle a besoin. Ce qui reste à l'aller se vide
 //     au retour ; un wagonnet vide rentre sans s'arrêter.
-//   - Les pierres (jade, émeraude, rubis, diamant) vont à la laverie : une machine par pierre
-//     lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis,
+//   - Les pierres (saphir, émeraude, rubis, diamant) vont à la laverie : une machine par pierre
+//     lave et tamise les pierres brutes. Il en faut 2 de saphir, 4 d'émeraude, 6 de rubis,
 //     10 de diamant pour une pierre pure (moins avec les points de rentabilité de la machine).
 //
 // Un tapis roulant porte lingots et pierres pures à l'entrepôt. Les lingots de fer et de cuivre
@@ -61,6 +61,15 @@ const (
 	MineGareY   = 1500.0 // le quai de la gare
 	MineTrainY  = 1625.0 // la voie du train de la ville
 	mineGap     = 150.0  // écart entre deux wagonnets sur la voie commune
+)
+
+// Le chemin de terre des pompiers (12/12 : « puisqu'il n'y a pas de route à la mine, par où arrivent les camions
+// de pompiers ? » — « un chemin de terre réservé aux pompiers ») : il vient d'en bas à gauche, traverse les deux voies
+// et finit sur une aire où les camions se garent pour arroser.
+var (
+	MineFireLane = Rect{330, 1160, 110, 940}    // la montée, à travers les voies
+	MineFireBot  = Rect{-3000, 1990, 3440, 110} // le chemin, en bas
+	MineFirePad  = Rect{330, 1160, 1560, 150}   // l'aire des camions
 )
 
 // MineGX : l'axe de la grotte n° i.
@@ -123,11 +132,12 @@ var MineOres = []MineOre{
 	{ID: "or", Name: "Or", Raw: MineraiOr, Out: LingotOr, Kind: mineSmelt, Drill: 6, Cost: 40000, MCost: 60000,
 		Mach: "fonderie_or", MachName: "Fonderie d'or", Locked: "D'abord la fonderie d'argent",
 		SrcName: [3]string{"Source d'or", "2e source d'or", "3e source d'or"}},
-	{ID: "jade", Name: "Jade", Raw: JadeBrute, Out: Jade, Kind: mineGem, Ratio: 2, Floor: 1, Drill: 6, Cost: 100000, MCost: 140000,
-		Mach: "laverie_jade", MachName: "Laverie : jade", Locked: "D'abord la fonderie d'or",
-		SrcName: [3]string{"Source de jade", "2e source de jade", "3e source de jade"}},
+	{ID: "jade", Name: "Saphir", Raw: SaphirBrut, Out: Saphir, // (12/12 : le saphir remplace le jade ; l'identifiant reste « jade », pour les sauvegardes)
+		Kind: mineGem, Ratio: 2, Floor: 1, Drill: 6, Cost: 100000, MCost: 140000,
+		Mach: "laverie_jade", MachName: "Laverie : saphirs", Locked: "D'abord la fonderie d'or",
+		SrcName: [3]string{"Source de saphir", "2e source de saphir", "3e source de saphir"}},
 	{ID: "emeraude", Name: "Émeraude", Raw: EmeraudeBrute, Out: Emeraude, Kind: mineGem, Ratio: 4, Floor: 1.5, Drill: 7, Cost: 220000, MCost: 300000,
-		Mach: "laverie_emeraude", MachName: "Laverie : émeraudes", Locked: "D'abord la laverie du jade",
+		Mach: "laverie_emeraude", MachName: "Laverie : émeraudes", Locked: "D'abord la laverie des saphirs",
 		SrcName: [3]string{"Source d'émeraudes", "2e source d'émeraudes", "3e source d'émeraudes"}},
 	{ID: "rubis", Name: "Rubis", Raw: RubisBrut, Out: Rubis, Kind: mineGem, Ratio: 6, Floor: 2, Drill: 8, Cost: 450000, MCost: 600000,
 		Mach: "laverie_rubis", MachName: "Laverie : rubis", Locked: "D'abord la laverie des émeraudes",
@@ -162,7 +172,7 @@ func mineSmelters() []int {
 var mineItems = map[Item]ItemInfo{
 	Charbon: {"Charbon", 60000}, MineraiFer: {"Minerai de fer", 300000}, MineraiCuivre: {"Minerai de cuivre", 400000},
 	MineraiOr: {"Minerai d'or", 800000}, LingotFer: {"Lingot de fer", 2500000}, LingotCuivre: {"Lingot de cuivre", 3200000},
-	LingotOr: {"Lingot d'or", 6000000}, JadeBrute: {"Jade brute", 1000000}, Jade: {"Jade", 5000000},
+	LingotOr: {"Lingot d'or", 6000000}, SaphirBrut: {"Saphir brut", 1000000}, Saphir: {"Saphir", 5000000},
 	EmeraudeBrute: {"Émeraude brute", 1500000}, Emeraude: {"Émeraude", 9000000}, RubisBrut: {"Rubis brut", 1800000},
 	Rubis: {"Rubis", 14000000}, DiamantBrut: {"Diamant brut", 2000000}, Diamant: {"Diamant", 25000000},
 	MineraiArgent: {"Minerai d'argent", 550000}, LingotArgent: {"Lingot d'argent", 4300000},
@@ -446,11 +456,18 @@ func newMine(g *Game) *Place {
 			Desc: func(l int) string {
 				return tr.F("Le train de la ville a {n} wagon(s) (5 au plus) : il emporte {m} lingots à chaque passage.",
 					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
+			}},
+		// (12/12 : « c'est plus logique de l'agrandir là-bas » : la case était à la bijouterie)
+		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 14000, Mult: 1.8,
+			Desc: func(l int) string {
+				return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
+					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
 			}})
 	spot("entrepot", "Entrepôt +", Rect{MineGX(0) - 140, MineStoreY + 40, 130, 124}, func(l int) string {
 		return "Entrepôt agrandi : " + itoa(MineStoreMax(l)) + " par case !"
 	})
 	spot("train", "Train de la ville : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train de la ville !" })
+	spot("train_bijoux", "Train des bijoux : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 184, 130, 124}, func(l int) string { return "Un wagon de plus au train des bijoux !" })
 	p.setupYard(-620)
 	// la caisse des commandes de la ville : à la gare (c'est le train qui livre ; rien à y déposer)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -538,6 +555,9 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 		if st := p.Station(MineOres[i].Mach); st != nil && st.Built {
 			if sp.ID == "train" {
 				return p.mineCityOpen()
+			}
+			if sp.ID == "train_bijoux" { // (une fois la bijouterie achetée)
+				return p.mineBij() != nil
 			}
 			return true
 		}
@@ -644,7 +664,8 @@ func (p *Place) stepMine(dt float64, active bool) {
 		}
 		sto.StockMax = MineStoreMax(sm)
 		p.stepMineMachine(i, mc, dt)
-		p.stepBelt(mc, sto, dt)
+		spd, _ := p.mineMachSpeed(o) // (13/12, demande : le tapis accélère avec sa machine)
+		p.stepBelt(mc, sto, dt*spd)
 	}
 	p.stepTrain(dt)
 	p.stepMineDrones(dt)
@@ -857,7 +878,8 @@ func MineBeltLen() float64 { return MineStoreY - (MineBldY + MineBldH) }
 
 const mineBeltV, mineBeltGap = 110.0, 46.0
 
-// stepBelt : le tapis roulant porte ce qui sort de la machine jusqu'à l'entrepôt.
+// stepBelt : le tapis roulant porte ce qui sort de la machine jusqu'à l'entrepôt (dt : multiplié par la vitesse
+// de la machine, points « Fonte : vitesse » ou « Lavage : vitesse »).
 func (p *Place) stepBelt(s, sto *Station, dt float64) {
 	b := p.Mine.Belts[s.ID]
 	L := MineBeltLen()
@@ -1017,10 +1039,10 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_dr_vit", "ouvrier", "Drones", "Drones : vitesse", "Les drones de l'entrepôt volent plus vite (+3 % par point).", pct3)
 	add("pts_dr_cap", "ouvrier", "Drones", "Drones : charge", "Chaque drone de l'entrepôt emporte un lingot ou une pierre de plus par point (10 au départ).",
 		func(n int) string { return tr.F("{n} par voyage", "n", itoa(MineDroneCapAt(n))) })
-	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite (+3 % par point ; elles consomment autant).", pct3)
+	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite, et leurs tapis roulants vont plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)
-	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite (+3 % par point).", pct3)
-	names := map[string]string{"jade": "Jade : rentabilité", "emeraude": "Émeraudes : rentabilité", "rubis": "Rubis : rentabilité", "diamant": "Diamants : rentabilité"}
+	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite, et leurs tapis roulants vont plus vite (+3 % par point).", pct3)
+	names := map[string]string{"jade": "Saphirs : rentabilité", "emeraude": "Émeraudes : rentabilité", "rubis": "Rubis : rentabilité", "diamant": "Diamants : rentabilité"}
 	for i, o := range MineOres {
 		if o.Kind != mineGem {
 			continue
