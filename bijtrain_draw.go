@@ -99,7 +99,7 @@ func (g *game) mineBijGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	say(dst, "Train des bijoux", sx, y-120, 22, true, 0, rgb(0x7a1f3a))
 	// les bases des drones, sous les cases de l'entrepôt
 	for i := range sim.MineOres {
-		if !sim.MineToBij(i) || !p.MineDroneOn(i) {
+		if !sim.MineHasDrone(i) || !p.MineDroneOn(i) {
 			continue
 		}
 		b := sim.MineDronePad(i)

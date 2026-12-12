@@ -305,6 +305,14 @@ func (p *Place) dockServes(q *Station, s *Station) bool {
 // DroneLock : (deux lignes séparées par « | ») pourquoi le drone de cet étal n'est pas encore proposé ("" s'il l'est,
 // s'il est déjà acheté, ou s'il est trop tôt pour en parler).
 func (p *Place) DroneLock(sp *Spot) string {
+	if p.ID == "mine" { // (les drones de l'entrepôt vers le train des bijoux : il faut la bijouterie)
+		for i := range MineOres {
+			if MineToBij(i) && sp.ID == MineDroneKey(i) && p.g.Levels[p.key(sp.ID)] == 0 && p.mineBij() == nil {
+				return "Il faut la|bijouterie"
+			}
+		}
+		return ""
+	}
 	s := sp.Shelf
 	if s == nil || !s.Built || p.g.Levels[p.key(sp.ID)] > 0 || p.droneUseful(s) || !p.droneDest() {
 		return ""

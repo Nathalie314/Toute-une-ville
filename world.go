@@ -181,6 +181,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 			// pas encore achetable : on dit pourquoi
 			if why == "" {
 				why, title = p.HireLock(sp), "Ouvrier"
+				if p.ID == "bijouterie" {
+					title = "Vendeur"
+				}
 			}
 			r := sp.Zone
 			roundRect(dst, r.X, r.Y, r.W, r.H, 14, rgba(0x000000, 0.10))
@@ -1936,9 +1939,14 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		if p.ID == "salon" {
 			title = "Coiffeur +1"
 		}
+		if p.ID == "bijouterie" {
+			title = "Vendeur +1"
+		}
 		if sim.TeamZones(p.ID) != nil {
 			title = sp.Label + " +1" // (« Bovins +1 »)
 		}
+	case p.ID == "bijouterie" && strings.HasPrefix(sp.ID, "arriere_"):
+		title = "Ouvrier +1" // (l'arrière-boutique de la bijouterie)
 	case sp.Shelf != nil && l > 0:
 		title = "Drone +1" // (ferme : un 2e, un 3e drone pour l'étal)
 	case sp.Room != nil && strings.HasPrefix(sp.ID, "tables_"):
@@ -1946,7 +1954,17 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	case u.Max > 1:
 		title += " niv. " + itoa(l+1)
 	}
-	sayFit(dst, title, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	if textWidth(title, 19, true) > r.W-8 && strings.Contains(title, " : ") {
+		// trop long pour la case (« Train de la ville : wagon +1 niv. 2 ») : sur deux lignes
+		head, tail, _ := strings.Cut(title, " : ")
+		if rs := []rune(tail); len(rs) > 0 {
+			tail = strings.ToUpper(string(rs[:1])) + string(rs[1:]) // (« Wagon +1 niv. 2 »)
+		}
+		sayFit(dst, head, r.C().X, r.Y+r.H-66, 15, true, 0, r.W-8, rgb(0xffffff))
+		sayFit(dst, tail, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	} else {
+		sayFit(dst, title, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	}
 	if u.Pts != "" {
 		pricePill(dst, ptsPrice(u.Pts, int(cost)), r.C().X, r.Y+r.H-4, r.W+60)
 		return

@@ -446,16 +446,15 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.argent"] = 1
 	}
-	if g.Levels["migr.bijtrain"] == 0 { // (12/12 : le train des bijoux remplace le camion de la mine : une bijouterie
-		// déjà achetée reçoit les drones des cases de l'entrepôt dont la machine est achetée, pour être livrée comme avant)
-		if p, m := g.Place("bijouterie"), g.Place("mine"); p != nil && p.Owned && m != nil {
-			for i := range MineOres {
-				if MineToBij(i) && m.stationBuilt(MineOres[i].Mach) {
-					g.Levels[m.key(MineDroneKey(i))] = 1
-				}
-			}
+	// (12/12 : les drones de l'entrepôt de la mine s'achètent, aucun n'est offert : « Les drones doivent être
+	// achetables, pas donnés ». migr.bijtrain en offrait à la bijouterie déjà achetée, en version 99.)
+	g.Levels["migr.bijtrain"] = 1
+	if g.Levels["migr.trainpts"] == 0 { // (12/12 : les points du train des bijoux rejoignent ceux des trains, à la mine)
+		for _, k := range []string{"vit", "cap"} {
+			g.Levels["mine.pts_train_"+k] += g.Levels["bijouterie.pts_cam_"+k]
+			delete(g.Levels, "bijouterie.pts_cam_"+k)
 		}
-		g.Levels["migr.bijtrain"] = 1
+		g.Levels["migr.trainpts"] = 1
 	}
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {

@@ -70,11 +70,29 @@ func BijTrainLen(cars int) float64 { return 300 + 230*float64(cars) }
 // BijWagonX : le milieu du wagon n° c d'un train dont l'avant est en x.
 func BijWagonX(x float64, c int) float64 { return x - 310 - 230*float64(c) - 115 }
 
+// TrainDwell : (12/12) combien de secondes un train reste au moins à quai, le temps que les drones le remplissent
+// (il part plus tôt s'il est plein ; plus tard tant qu'un drone vole vers lui).
+const TrainDwell = 20.0
+
 // MineDronePad : la base du drone d'une case de l'entrepôt (sous la case).
 func MineDronePad(i int) Rect { return Rect{MineGX(i) - 60, mineDroneY, 120, 104} }
 
 // MineDroneKey : l'achat du drone d'une case de l'entrepôt.
 func MineDroneKey(i int) string { return "drone_" + MineOres[i].ID }
+
+// MineHasDrone : cette case de l'entrepôt a-t-elle un drone (toutes : le fer et le cuivre vers le train de la ville,
+// le reste vers le train des bijoux) ?
+func MineHasDrone(i int) bool { return MineToCity(i) || MineToBij(i) }
+
+// MineToCity : cette case de l'entrepôt fournit-elle le train de la ville (fer, cuivre) ?
+func MineToCity(i int) bool {
+	for _, it := range MineCitySold {
+		if MineOres[i].Out == it {
+			return true
+		}
+	}
+	return false
+}
 
 // MineToBij : cette case de l'entrepôt fournit-elle la bijouterie (argent, or, pierres) ?
 func MineToBij(i int) bool {
@@ -91,13 +109,13 @@ func BijWagonSpot() Rect { return Rect{BijZoneX(0) + 40, BijTrainY + 70, 130, 12
 func (p *Place) BijTrainCars() int { return TrainCars(p.g.Levels[p.key("train")]) }
 
 // BijWagonCap : la contenance d'un wagon (points du primaire).
-func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels[p.key("pts_cam_cap")]) }
+func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels["mine.pts_train_cap"]) } // (les points des trains, à la mine)
 
 // BijTrainCap : ce qu'emporte le train des bijoux.
 func (p *Place) BijTrainCap() int { return p.BijTrainCars() * p.BijWagonCap() }
 
 // BijTrainSpeed : la vitesse du train des bijoux (points du primaire).
-func (p *Place) BijTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels[p.key("pts_cam_vit")]) }
+func (p *Place) BijTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels["mine.pts_train_vit"]) }
 
 // BijTrainLoad : ce que porte le train.
 func (p *Place) BijTrainLoad() int {
@@ -174,7 +192,7 @@ func (p *Place) stepBijTrain(dt float64) {
 		t.T += dt
 		t.idle += dt
 		load := p.BijTrainLoad()
-		if load >= p.BijTrainCap() || (load > 0 && t.idle >= 5) {
+		if load >= p.BijTrainCap() || (load > 0 && t.T >= TrainDwell && t.idle >= 3) {
 			t.State, t.speed = 3, 60
 		}
 	case 3:
@@ -313,32 +331,40 @@ func (p *Place) stepMineDrones(dt float64) {
 		have[d.Ore] = true
 	}
 	for i := range MineOres {
-		if !have[i] && MineToBij(i) && p.MineDroneOn(i) && p.stationBuilt(MineOres[i].Mach) {
+		if !have[i] && MineHasDrone(i) && p.MineDroneOn(i) && p.stationBuilt(MineOres[i].Mach) {
 			m.Drones = append(m.Drones, &MineDrone{Ore: i, Pos: MineDronePad(i).C()})
 		}
 	}
+	// les deux trains : à quai ? combien de place ? (ce que les drones portent déjà est réservé)
+	ct := &m.Train
+	cityLoading := ct.State == 2
+	cityRoom := p.MineTrainCap() - ct.Load
 	b := p.mineBij()
-	loading := b != nil && b.Bij.Train.State == 2
-	var t *BijTrain
-	room := 0
+	bijLoading := b != nil && b.Bij.Train.State == 2
+	var bt *BijTrain
+	bijRoom := 0
 	need := map[Item]int{}
-	if loading {
-		t = &b.Bij.Train
-		room = b.BijTrainCap() - b.BijTrainLoad()
+	if bijLoading {
+		bt = &b.Bij.Train
+		bijRoom = b.BijTrainCap() - b.BijTrainLoad()
 		for _, d := range m.Drones {
-			it := MineOres[d.Ore].Out
-			if _, ok := need[it]; !ok {
-				need[it] = b.bijNeed(it)
+			if it := MineOres[d.Ore].Out; MineToBij(d.Ore) {
+				if _, ok := need[it]; !ok {
+					need[it] = b.bijNeed(it)
+				}
 			}
 		}
-		for _, d := range m.Drones { // (ce que les drones portent déjà : réservé)
-			it := MineOres[d.Ore].Out
-			c := d.N
-			if d.Phase == 1 {
-				c = MineDroneCarry
-			}
-			room -= c
-			need[it] -= c
+	}
+	for _, d := range m.Drones {
+		c := d.N
+		if d.Phase == 1 {
+			c = MineDroneCarry
+		}
+		if MineToBij(d.Ore) {
+			bijRoom -= c
+			need[MineOres[d.Ore].Out] -= c
+		} else {
+			cityRoom -= c
 		}
 	}
 	fly := func(d *MineDrone, to V) bool {
@@ -357,6 +383,11 @@ func (p *Place) stepMineDrones(dt float64) {
 		it := MineOres[i].Out
 		sto := p.Station(MineStoreID(i))
 		pad := MineDronePad(i).C()
+		bij := MineToBij(i)
+		loading, room, want := cityLoading, &cityRoom, MineDroneCarry
+		if bij {
+			loading, room, want = bijLoading, &bijRoom, need[it]
+		}
 		switch d.Phase {
 		case 0: // posé
 			d.Pos = pad
@@ -364,18 +395,21 @@ func (p *Place) stepMineDrones(dt float64) {
 			case !loading:
 			case d.N > 0: // (il avait gardé son chargement : le train était parti)
 				d.Phase = 2
-			case sto.Stock > 0 && room > 0 && need[it] > 0:
+			case sto.Stock > 0 && *room > 0 && want > 0:
 				d.Phase = 1
-				room -= MineDroneCarry
-				need[it] -= MineDroneCarry
+				*room -= MineDroneCarry
+				if bij {
+					need[it] -= MineDroneCarry
+				}
 			}
 		case 1: // vers l'entrepôt
 			if fly(d, V{MineGX(i), MineStoreY + MineStoreH - 40}) {
-				n := min(MineDroneCarry, sto.Stock)
+				n := 0
 				if loading {
-					n = min(n, max(0, room+MineDroneCarry), max(0, need[it]+MineDroneCarry))
-				} else {
-					n = 0
+					n = min(MineDroneCarry, sto.Stock, max(0, *room+MineDroneCarry))
+					if bij {
+						n = min(n, max(0, need[it]+MineDroneCarry))
+					}
 				}
 				sto.Stock -= n
 				d.N = n
@@ -389,19 +423,33 @@ func (p *Place) stepMineDrones(dt float64) {
 				d.Phase = 3 // (le train est parti : il garde son chargement pour le prochain)
 				break
 			}
-			c := max(0, min(b.BijTrainCars()-1, int(math.Round((t.X-425-MineGX(i))/230))))
-			if fly(d, V{BijWagonX(t.X, c), MineTrain2Y - 90}) {
-				t.Cargo[it] += d.N
-				d.N = 0
-				d.Phase = 3
+			if bij {
+				c := max(0, min(b.BijTrainCars()-1, int(math.Round((bt.X-425-MineGX(i))/230))))
+				if fly(d, V{BijWagonX(bt.X, c), MineTrain2Y - 90}) {
+					bt.Cargo[it] += d.N
+					d.N = 0
+					d.Phase = 3
+				}
+			} else {
+				c := max(0, min(p.MineTrainCars()-1, int(math.Round((ct.X-425-MineGX(i))/230))))
+				if fly(d, V{BijWagonX(ct.X, c), MineTrainY - 90}) {
+					for ; d.N > 0; d.N-- {
+						p.mineCityLoad(it)
+					}
+					d.Phase = 3
+				}
 			}
 		case 3: // retour à sa base
 			if fly(d, pad) {
 				d.Phase = 0
 			}
 		}
-		if loading && (d.Phase == 1 || d.Phase == 2) {
-			t.idle = 0 // (le train attend les drones en vol)
+		if loading && (d.Phase == 1 || d.Phase == 2) { // (le train attend les drones en vol)
+			if bij {
+				bt.idle = 0
+			} else {
+				ct.idle = 0
+			}
 		}
 	}
 }

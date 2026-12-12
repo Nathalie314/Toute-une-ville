@@ -40,9 +40,13 @@ func bijOwnStation(s *sim.Station) bool {
 	return false // (la zone du joueur : vestiaire, kiosque)
 }
 
-// bijouLook : la tenue des employés (bijoutiers : blouse grise ; vendeurs : costume sombre).
+// bijouLook : la tenue des employés (bijoutiers : blouse grise ; vendeurs : costume sombre ; ouvriers : salopette).
 func bijouLook(n int) look {
 	lk := lookFrom(n)
+	if n >= 20000 { // un ouvrier de l'arrière-boutique : salopette bleue
+		lk.shirt, lk.pants, lk.apron = 0x5d7fa3, 0x34506e, 0x34506e
+		return lk
+	}
 	if n >= 9000 { // un vendeur
 		z := (n - 9000) / 100
 		lk.shirt, lk.pants, lk.vest = 0x2b2b33, 0x2b2b33, bijThemes[min(len(bijThemes)-1, max(0, z))].accent
@@ -232,6 +236,10 @@ func (g *game) bijouDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 					drawBijProgress(dst, a.Pos.X, a.Pos.Y-150, s.Prog(p), p.BijVit(s.Z, s.K).Item, th.accent)
 				}})
 			}
+		}
+		for _, w := range p.BijWorkers(z) { // (les ouvriers de l'arrière-boutique)
+			a := w.A
+			ds = append(ds, drawable{x: a.Pos.X, y: a.Pos.Y, fn: func() { drawAgent(dst, p.ID, a, t) }})
 		}
 		for _, w := range p.BijSellers(z) {
 			w := w
@@ -547,6 +555,12 @@ func (g *game) bijouHint(p *sim.Place) (string, V, bool) {
 			return "Reste immobile sur la case : l'argent s'y verse…", V{}, false
 		}
 		return "Embauche un vendeur : il montre les bijoux aux clients.", sp.Zone.C(), true
+	}
+	if sp := p.Spot(sim.BijWorkerKey(0)); sp != nil && p.SpotVisible(sp) && g.sim.Levels["bijouterie."+sim.BijWorkerKey(0)] == 0 {
+		if sp.Zone.Has(pl.Pos) {
+			return "Reste immobile sur la case : l'argent s'y verse…", V{}, false
+		}
+		return "Embauche un ouvrier : il apporte l'argent de la réserve au bijoutier.", sp.Zone.C(), true
 	}
 	if p.BijReserve(0)[0].Pile == 0 && p.BijVit(0, 0).Stock == 0 {
 		if m := g.sim.Place("mine"); m == nil || !m.Owned || !m.MineSrcOpen(sim.MineSilver, 0) {

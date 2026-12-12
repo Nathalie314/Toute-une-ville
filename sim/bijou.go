@@ -22,8 +22,9 @@ import (
 //
 // Les dix bijoux d'une zone (bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville,
 // broche, collier, montre, diadème, parure) s'ouvrent un par un : acheter le bijoutier d'un bijou
-// installe son établi et sa vitrine. Le bijoutier prend à la réserve l'or (et les pierres) qu'il
-// lui faut, fabrique le bijou à son établi, puis va le poser dans sa vitrine (5 au plus).
+// installe son établi et sa vitrine. Le bijoutier ne quitte pas son établi : les ouvriers de l'arrière-boutique
+// (5 par zone, à embaucher ; 12/12) lui apportent l'or (l'argent, les pierres) de la réserve, puis portent le
+// bijou fini dans sa vitrine (5 au plus). Sans ouvrier, rien n'est fabriqué.
 //
 // Les lingots d'argent et d'or et les pierres pures viennent de l'entrepôt de la mine, par le train des bijoux
 // (12/12 ; avant, par camion) : des drones l'y chargent, il les décharge derrière la bijouterie (bijtrain.go).
@@ -153,6 +154,7 @@ const (
 	BijWaitY    = 1200.0 // les chaises de la salle d'attente
 	BijVitMax   = 5      // bijoux par vitrine
 	BijVendCap  = 5      // vendeurs par zone
+	BijWorkCap  = 5      // ouvriers de l'arrière-boutique par zone
 	BijWaitN    = 6      // chaises de la salle d'attente (6 clients au plus)
 	BijShow     = 4.0    // secondes pour présenter un bijou
 	BijPatience = 180.0  // attente au-delà de laquelle un client s'en va
@@ -225,6 +227,15 @@ func BijWaitAt(z, k int) V { return V{BijZoneX(z) + 200 + float64(k)*170, BijWai
 
 // BijRestAt : où attend le vendeur n° i (à droite, entre les vitrines et la caisse).
 func BijRestAt(z, i int) V { return V{BijZoneX(z) + 1500 + float64(i)*55, 700} }
+
+// BijWorkerRest : où attend l'ouvrier n° i (dans l'arrière-boutique, à droite des établis du bas).
+func BijWorkerRest(z, i int) V { return V{BijZoneX(z) + 1250 + float64(i)*38, 60} }
+
+// BijHandAt : où l'ouvrier donne ses matières au bijoutier n° k, et reprend le bijou (à côté de lui).
+func BijHandAt(z, k int) V { s := BijSeatAt(z, k); return V{s.X + 70, s.Y} }
+
+// BijWorkerHire : la case d'embauche des ouvriers (dans l'arrière-boutique, à gauche de la réserve).
+func BijWorkerHire(z int) Rect { return Rect{BijZoneX(z) + 1255, -345, 140, 124} }
 
 // BijHireZone : la case d'embauche des vendeurs.
 func BijHireZone(z int) Rect { return Rect{BijZoneX(z) + 1460, 1180, 140, 124} }
@@ -309,6 +320,7 @@ type BijZone struct {
 	Gem     *Station // la palette de pierres (nil : zones de l'argent et de l'or)
 	Reg     *Station
 	Staff   []*BijSeller
+	Workers []*BijWorker // les ouvriers de l'arrière-boutique (12/12)
 	Clients []*BijClient
 	spawnT  float64
 	seq     int
@@ -318,8 +330,18 @@ type BijZone struct {
 type BijSmith struct {
 	A     *Agent
 	Z, K  int
-	State int // 0 à son établi, 1 vers la réserve, 2 retour, 3 fabrique, 4 vers la vitrine, 5 retour
+	State int // 0 attend de quoi travailler, 1 un ouvrier lui apporte l'or (et les pierres), 3 fabrique, 4 le bijou attend un ouvrier
 	T     float64
+	taken bool // (état 4) un ouvrier vient chercher le bijou
+}
+
+// BijWorker : un ouvrier de l'arrière-boutique (12/12) : il apporte aux bijoutiers ce qu'il leur faut, pris à la
+// réserve, puis porte leurs bijoux dans les vitrines. Les bijoutiers ne quittent plus leur établi.
+type BijWorker struct {
+	A     *Agent
+	Z, I  int
+	State int // 0 libre, 1 vers la réserve, 2 vers l'établi (les matières), 3 vers l'établi (le bijou), 4 vers la vitrine
+	K     int // le bijoutier servi
 	path  []V
 }
 
@@ -491,7 +513,7 @@ func newBijou(g *Game) *Place {
 			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: Items[it].Name, Cost: bijSmithCost * math.Pow(1.5, float64(kk)) * zd.Cost,
 				Zone: Rect{db.X - 10, ty, 180, 130}, Secret: true,
 				Requires: func() bool { return zoneOpen() && (prev == "" || p.unlockDone(prev)) },
-				Hint:     "Un bijoutier et son établi : il fabrique ce bijou avec l'or et les pierres de la réserve, puis le pose dans sa vitrine."})
+				Hint:     "Un bijoutier et son établi : il fabrique ce bijou avec ce que les ouvriers lui apportent de la réserve ; ils le portent ensuite dans sa vitrine."})
 			bz.Smiths[kk] = &BijSmith{Z: z, K: kk,
 				A: &Agent{Kind: WorkerAgent, Pos: BijSeatAt(z, kk), Face: V{0, -1}, Look: 7000 + z*100 + kk*37, Team: zd.ID}}
 		}
@@ -506,6 +528,13 @@ func newBijou(g *Game) *Place {
 			}})
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(zd.ID), Label: "Vendeur", Team: zd.ID, Zone: BijHireZone(z),
 			Done: func(int) string { return "Nouveau vendeur : +1 !" }})
+		// les ouvriers de l'arrière-boutique (5 au plus ; 12/12)
+		p.ups = append(p.ups, &Upgrade{Key: k(BijWorkerKey(z)), Name: "Ouvrier", Max: BijWorkCap, Costs: hc, Now: true,
+			Desc: func(l int) string {
+				return tr.F("Ils apportent aux bijoutiers l'or, l'argent et les pierres de la réserve, puis portent les bijoux dans les vitrines. Embauchés : {n}.", "n", itoa(l))
+			}})
+		p.Spots = append(p.Spots, &Spot{ID: BijWorkerKey(z), Label: "Ouvrier", Zone: BijWorkerHire(z),
+			Done: func(int) string { return "Nouvel ouvrier : +1 !" }})
 	}
 	// le parking : sous la route, une partie devant chaque zone (on traverse en face de sa porte)
 	p.parkHalf = W/2 - 60
@@ -630,6 +659,13 @@ func (p *Place) stepBijou(dt float64, active bool) {
 			}
 			p.bijSmithStep(s, dt)
 		}
+		for _, w := range bz.Workers {
+			if robbed {
+				w.A.Moving = false
+				continue
+			}
+			p.bijWorkerStep(w, dt)
+		}
 		// un nouveau client (s'il y a des bijoux à lui montrer)
 		bz.spawnT -= dt
 		if robbed {
@@ -674,7 +710,13 @@ func (p *Place) stepBijou(dt float64, active bool) {
 	}
 }
 
-// bijSyncStaff : les vendeurs embauchés arrivent.
+// BijWorkerKey : l'embauche des ouvriers de l'arrière-boutique de la zone n° z.
+func BijWorkerKey(z int) string { return "arriere_" + BijZones[z].ID }
+
+// BijWorkers : les ouvriers de l'arrière-boutique de la zone.
+func (p *Place) BijWorkers(z int) []*BijWorker { return p.Bij.Zones[z].Workers }
+
+// bijSyncStaff : les vendeurs et les ouvriers embauchés arrivent.
 func (p *Place) bijSyncStaff(z int) {
 	g := p.g
 	bz := p.Bij.Zones[z]
@@ -683,6 +725,13 @@ func (p *Place) bijSyncStaff(z int) {
 		i := len(bz.Staff)
 		a := &Agent{Kind: WorkerAgent, Pos: BijRestAt(z, i), Face: V{0, 1}, Look: 9000 + z*100 + i*13, Team: BijZones[z].ID} // (9000 : au-dessus des bijoutiers, 7000 à 7833)
 		bz.Staff = append(bz.Staff, &BijSeller{A: a, Z: z, I: i, K: -1})
+		g.emit(Event{Kind: EvHire, Pos: a.Pos})
+	}
+	n = min(g.Levels[p.key(BijWorkerKey(z))], BijWorkCap)
+	for len(bz.Workers) < n {
+		i := len(bz.Workers)
+		a := &Agent{Kind: WorkerAgent, Pos: BijWorkerRest(z, i), Face: V{0, 1}, Look: 20000 + z*50 + i*7, Team: BijZones[z].ID} // (20000 : les ouvriers, dessinés en tenue de travail)
+		bz.Workers = append(bz.Workers, &BijWorker{A: a, Z: z, I: i, K: -1})
 		g.emit(Event{Kind: EvHire, Pos: a.Pos})
 	}
 }
@@ -718,58 +767,125 @@ func (p *Place) bijMove(a *Agent, path *[]V, dt float64) bool {
 func (p *Place) bijSmithStep(s *BijSmith, dt float64) {
 	z, k := s.Z, s.K
 	vit := p.BijVit(z, k)
-	seat := BijSeatAt(z, k)
+	s.A.Pos, s.A.Moving = BijSeatAt(z, k), false // (il ne quitte plus son établi : les ouvriers le servent)
+	s.A.Face = V{0, -1}
+	if k >= 5 {
+		s.A.Face = V{0, 1}
+	}
 	switch s.State {
-	case 0: // à son établi : de quoi faire un bijou, et de la place dans la vitrine ?
-		s.A.Face = V{0, -1}
-		if k >= 5 {
-			s.A.Face = V{0, 1}
-		}
-		s.A.Moving = false
-		if vit.Stock < vit.StockMax && p.bijEnough(z, k) {
-			s.State, s.path = 1, bijRoute(z, s.A.Pos, BijTakeAt(z))
-		}
-	case 1: // vers la réserve
-		if !p.bijMove(s.A, &s.path, dt) {
-			return
-		}
-		if !p.bijEnough(z, k) { // (un autre a été plus rapide)
-			s.State, s.path = 5, bijRoute(z, s.A.Pos, seat)
-			return
-		}
-		// rentabilité (collège) : de temps en temps, rien n'est pris à la réserve
-		save := p.rand() < RentSave(p.g.Levels[p.key("pts_"+BijZones[z].ID+"_rent")])
-		s.A.Carry = nil
-		for _, n := range BijNeeds(z, k) {
-			if !save {
-				p.bijPalletOf(z, n.It).Pile -= n.N
-			}
-			s.A.Carry = append(s.A.Carry, n.It)
-		}
-		s.State, s.path = 2, bijRoute(z, s.A.Pos, seat)
-	case 2: // retour à l'établi
-		if p.bijMove(s.A, &s.path, dt) {
-			s.State, s.T = 3, 0
-			s.A.Carry = nil
-		}
+	case 2: // (ancien état : il revenait de la réserve)
+		s.State, s.T = 3, 0
+	case 5:
+		s.State = 0
 	case 3: // fabrique
 		s.T += dt
 		if s.T >= p.BijCraftT(z, k) {
 			p.g.made(vit.Item)
 			s.A.Carry = []Item{vit.Item}
-			s.State, s.path = 4, bijRoute(z, s.A.Pos, BijVitBack(z, k))
-		}
-	case 4: // vers la vitrine
-		if p.bijMove(s.A, &s.path, dt) {
-			vit.Stock = min(vit.StockMax, vit.Stock+1)
-			s.A.Carry = nil
-			s.State, s.path = 5, bijRoute(z, s.A.Pos, seat)
-		}
-	case 5: // retour à l'établi
-		if p.bijMove(s.A, &s.path, dt) {
-			s.State = 0
+			s.State, s.taken = 4, false
 		}
 	}
+}
+
+// bijWorkerStep : un ouvrier de l'arrière-boutique.
+func (p *Place) bijWorkerStep(w *BijWorker, dt float64) {
+	z := w.Z
+	bz := p.Bij.Zones[z]
+	switch w.State {
+	case 0: // libre : un bijou à porter, ou un bijoutier à servir ? sinon, à sa place
+		if p.bijWorkerJob(w) {
+			return
+		}
+		if !p.bijMove(w.A, &w.path, dt) {
+			return
+		}
+		if w.A.Pos.Sub(BijWorkerRest(z, w.I)).Len() > 2 {
+			w.path = bijRoute(z, w.A.Pos, BijWorkerRest(z, w.I))
+			return
+		}
+		w.A.Face = V{0, 1}
+	case 1: // vers la réserve
+		if !p.bijMove(w.A, &w.path, dt) {
+			return
+		}
+		s := bz.Smiths[w.K]
+		if !p.bijEnough(z, w.K) { // (il n'y a plus de quoi faire ce bijou)
+			s.State, w.State, w.K = 0, 0, -1
+			return
+		}
+		// rentabilité (collège) : de temps en temps, rien n'est pris à la réserve
+		save := p.rand() < RentSave(p.g.Levels[p.key("pts_"+BijZones[z].ID+"_rent")])
+		w.A.Carry = nil
+		for _, n := range BijNeeds(z, w.K) {
+			if !save {
+				p.bijPalletOf(z, n.It).Pile -= n.N
+			}
+			w.A.Carry = append(w.A.Carry, n.It)
+		}
+		w.State, w.path = 2, bijRoute(z, w.A.Pos, BijHandAt(z, w.K))
+	case 2: // vers le bijoutier, avec ses matières
+		if p.bijMove(w.A, &w.path, dt) {
+			s := bz.Smiths[w.K]
+			s.State, s.T = 3, 0
+			w.A.Carry, w.State, w.K = nil, 0, -1
+		}
+	case 3: // vers le bijoutier, chercher son bijou
+		if p.bijMove(w.A, &w.path, dt) {
+			s := bz.Smiths[w.K]
+			w.A.Carry = s.A.Carry
+			s.A.Carry, s.State, s.taken = nil, 0, false
+			w.State, w.path = 4, bijRoute(z, w.A.Pos, BijVitBack(z, w.K))
+		}
+	case 4: // vers la vitrine
+		if p.bijMove(w.A, &w.path, dt) {
+			vit := p.BijVit(z, w.K)
+			vit.Stock = min(vit.StockMax, vit.Stock+1)
+			w.A.Carry, w.State, w.K = nil, 0, -1
+		}
+	}
+}
+
+// bijWorkerJob : (ouvrier libre) un bijou fini à porter en vitrine d'abord, sinon un bijoutier qui attend de quoi
+// travailler (s'il y a de la place dans sa vitrine pour ce qu'il fera) ; le plus proche. Faux : rien à faire.
+func (p *Place) bijWorkerJob(w *BijWorker) bool {
+	z := w.Z
+	bz := p.Bij.Zones[z]
+	best, bestD, kind := -1, math.Inf(1), 0
+	for _, s := range p.BijSmiths(z) {
+		d := w.A.Pos.Sub(BijSeatAt(z, s.K)).Len()
+		switch {
+		case s.State == 4 && !s.taken:
+			if kind < 2 || d < bestD {
+				best, bestD, kind = s.K, d, 2
+			}
+		case s.State == 0 && kind < 2 && d < bestD && p.bijEnough(z, s.K) && p.bijRoom(z, s.K):
+			best, bestD, kind = s.K, d, 1
+		}
+	}
+	if best < 0 {
+		return false
+	}
+	s := bz.Smiths[best]
+	w.K = best
+	if kind == 2 {
+		s.taken = true
+		w.State, w.path = 3, bijRoute(z, w.A.Pos, BijHandAt(z, best))
+	} else {
+		s.State = 1
+		w.State, w.path = 1, bijRoute(z, w.A.Pos, BijTakeAt(z))
+	}
+	return true
+}
+
+// bijRoom : la vitrine du bijou n° k a-t-elle encore de la place, en comptant ceux qu'on y porte ?
+func (p *Place) bijRoom(z, k int) bool {
+	n := p.BijVit(z, k).Stock
+	for _, w := range p.Bij.Zones[z].Workers {
+		if w.State == 4 && w.K == k {
+			n++
+		}
+	}
+	return n < BijVitMax
 }
 
 // bijEnough : la réserve a-t-elle de quoi faire le bijou n° k ?
@@ -1060,7 +1176,7 @@ func (p *Place) bijSpotVisible(sp *Spot) bool {
 		return u != nil && p.g.Levels[u.Key] < u.Max
 	}
 	for z, zd := range BijZones {
-		if sp.ID == teamKey(zd.ID) {
+		if sp.ID == teamKey(zd.ID) || sp.ID == BijWorkerKey(z) {
 			u := p.SpotUpgrade(sp)
 			return p.BijZoneOpen(z) && p.BijHas(z, 0) && u != nil && p.g.Levels[u.Key] < u.Max
 		}
@@ -1071,18 +1187,14 @@ func (p *Place) bijSpotVisible(sp *Spot) bool {
 // BijVenteMax : les points du lycée d'une zone (10 % + 90 points : le client achète tout).
 const BijVenteMax = 90
 
-// bijPointKinds : au primaire, la caisse de chaque zone, l'arrière-boutique et le train des
-// bijoux ; au collège, les bijoutiers de chaque zone (vitesse, rentabilité) ; au lycée, les
+// bijPointKinds : au primaire, la caisse de chaque zone et l'arrière-boutique ; au collège, les bijoutiers de chaque zone (vitesse, rentabilité) ; au lycée, les
 // vendeurs de chaque zone.
 func (p *Place) bijPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
 	for _, zd := range BijZones {
 		add("pts_caisse_"+zd.ID, "ouvrier", zd.Name, "Caisse", "Les vendeurs encaissent plus vite à la caisse de la zone (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	}
-	add("pts_arriere", "ouvrier", "Arrière-boutique", "Vitesse de marche", "Bijoutiers et vendeurs marchent plus vite, dans toute la bijouterie (+1 % par point).", pctVal)
-	// (12/12 : les anciens points des camions de la mine sont devenus ceux du train des bijoux, mêmes clés)
-	add("pts_cam_vit", "ouvrier", "Train des bijoux", "Train des bijoux : vitesse", "Le train des bijoux roule plus vite et revient plus tôt (+3 % par point).", func(n int) string { return pctVal(3 * n) })
-	add("pts_cam_cap", "ouvrier", "Train des bijoux", "Train des bijoux : wagons", "Chaque wagon du train des bijoux emporte un lingot ou une pierre de plus par point (30 au départ).",
-		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
+	add("pts_arriere", "ouvrier", "Arrière-boutique", "Vitesse de marche", "Ouvriers et vendeurs marchent plus vite, dans toute la bijouterie (+1 % par point).", pctVal)
+	// (12/12 : le train des bijoux part de la mine : ses points sont ceux des trains, à la mine — migr.trainpts)
 	for _, zd := range BijZones {
 		add("pts_"+zd.ID+"_vit", "marketing", zd.Name, "Bijoutiers : vitesse", "Les bijoutiers de la zone fabriquent plus vite (+1 % par point).", pctVal)
 	}

@@ -2867,7 +2867,7 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   150 lingots, autant qu'avec 5 wagons de 30).
 - Le train des bijoux (sim/bijtrain.go, bijtrain_draw.go) : à la mine, la route est remplacée par la seconde voie. Un
   drone par case de l'entrepôt (argent, or, pierres : case d'achat sous la case) charge le train à quai, seulement ce
-  dont les réserves ont besoin. Plein, ou quand les drones n'apportent plus rien (5 s), il part ; il arrive par une
+  dont les réserves ont besoin. Plein, ou quand les drones n'apportent plus rien (après 20 s au moins à quai), il part ; il arrive par une
   voie derrière la bijouterie, s'arrête à la trappe de chaque zone (une goulotte descend à la réserve) et y laisse sa
   part (partagée avec les zones suivantes), puis revient. Case « Train des bijoux : wagon +1 » au début de cette voie.
   Les anciens points des camions de la bijouterie (mêmes clés) sont devenus ceux du train. Pendant un vol, il attend.
@@ -2882,3 +2882,42 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   chevauchaient) ; les cases de l'entrepôt de la mine étaient coupées à 40 au chargement d'une partie. Corrigés.
 - Mesure (tout équipé, sans points d'école) : le train fait un tour en 2 min 20 environ et apporte 55 à 70 lingots et
   pierres ; c'est la production d'or de la mine (le charbon) qui limite, comme avant.
+
+## 12/12 (suite) — Des drones chargent aussi le train de la ville
+
+- Elle ne voyait pas les drones (« Où sont les drones qui transportent les marchandises des machines aux trains ? ») :
+  leurs cases n'apparaissaient qu'avec la bijouterie. Maintenant : « on devrait les voir depuis le début ».
+- Le train de la ville est chargé par les drones du fer et du cuivre (MineToCity, MineHasDrone ; stepMineDrones sert
+  les deux trains ; mineCityLoad : la commande de la ville d'abord, sinon vendu). Les rampes (tapis) des entrepôts
+  jusqu'au quai sont retirées (« Des drones transportent les marchandises »).
+- Les cases « Drone » se voient dès que la machine est construite ; celles du train des bijoux restent grisées
+  (« Il faut la bijouterie », DroneLock) tant qu'elle n'est pas achetée. « Les drones doivent être achetables, pas
+  donnés » : aucun n'est offert (la migration migr.bijtrain, qui en offrait en version 99, n'en donne plus ; ceux
+  déjà reçus restent). Sans drone, le train de la ville repart vide.
+- « Les trains doivent rester un peu en gare pour laisser le temps aux drones de les remplir » : ils restent au moins
+  20 s à quai (TrainDwell), partent plus tôt s'ils sont pleins, plus tard tant qu'un drone vole vers eux.
+- La case « Train de la ville : wagon +1 niv. 2 » était illisible (titre trop long, écrit tout petit) : un titre
+  trop long avec « : » s'écrit sur deux lignes (« Train de la ville » / « Wagon +1 niv. 2 »).
+- Captures : CAPMINE=5 = la mine équipée, sans drones (leurs cases), entrepôt et wagons à moitié.
+- Bijouterie : la case d'embauche s'appelle « Vendeur +1 » (et non « Ouvrier +1 »), comme « Coiffeur +1 » au salon.
+
+## 12/12 (suite) — Bijouterie : les ouvriers de l'arrière-boutique ; points des trains ; lisibilité
+
+- Demande : « il y a les vendeurs, qui accueillent les clients, tentent de leur vendre des choses et les encaissent, et
+  les ouvriers, dans l'arrière-boutique, qui apportent les matières premières aux bijoutiers et remplissent les
+  vitrines ». Décisions : 5 ouvriers par zone ; sans ouvrier, les bijoutiers attendent ; rien n'est offert aux parties
+  en cours.
+- BijWorker (sim/bijou.go) : libre, il porte d'abord un bijou fini à sa vitrine (le plus proche), sinon il sert un
+  bijoutier qui attend (de quoi le faire à la réserve, de la place dans la vitrine en comptant ce qu'on y porte) :
+  réserve → à côté du bijoutier (BijHandAt) ; le bijoutier fabrique sans quitter son établi, puis garde le bijou en
+  main jusqu'à ce qu'un ouvrier vienne le chercher. La rentabilité (collège) joue toujours à la réserve.
+- Case « Ouvrier +1 » (clé arriere_<zone> : « ouvriers_<zone> » était déjà celle des vendeurs, teamKey) en haut de
+  l'arrière-boutique, à gauche de la réserve ; mêmes prix que les vendeurs. Ils attendent entre les établis du bas et
+  la réserve (BijWorkerRest), en salopette bleue (Look ≥ 20000, bijouLook).
+- « Les points Train des bijoux, vu que rien ne part de la bijouterie » : ils rejoignent ceux de la mine, renommés
+  « Trains : vitesse / wagons » (demande), qui valent pour les deux trains. Les points déjà placés à la bijouterie
+  s'ajoutent à ceux de la mine au chargement (migr.trainpts) : rien n'est perdu.
+- Page des points : une phrase trop longue pour deux lignes (cartes étroites de la bijouterie, « Chaque bijou présenté a
+  plus… » illisible) passe sur 3 à 5 lignes, le nom et la valeur remontent ; les cartes de la bijouterie montent
+  jusqu'à 200 de haut (le texte ne grossit pas au-delà de 150/128).
+- Dézoom : la bijouterie recule jusqu'à 0,2 comme le parc, le zoo, le centre aquatique et la mine.
