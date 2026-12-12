@@ -2651,3 +2651,190 @@ marchant. Vérifié sur 30 minutes, tout ouvert : plus aucun pas où un client a
 - Comme au supermarché : pts_caddie (+1 % de vitesse de marche des clients par point), ajoutée au palais
   (school.go) ; dans customerStep, la vitesse du palais (230, il est très long) est multipliée par superCustSpeed.
   Textes déjà traduits (ceux du supermarché).
+
+## La mine (21e lieu, après le Palais), étape 1 (demande : « tout automatique… pas d'humains »)
+
+- Décisions (discussion) : aucun humain, ni employé ni client ; incendies oui (étape 3), vols non (NoThieves, theft.go) ;
+  rien au supermarché ; la ville (« l'État ») achète fer et cuivre par un train de livraison ; commandes spéciales de
+  la ville en fer/cuivre de temps en temps (étape 3). L'or et les pierres serviront à la bijouterie (22e lieu).
+- sim/mine.go : 8 grottes (charbon, fer, cuivre, or, jade, émeraude, rubis, diamant), 3 sources chacune
+  (unlocks src_<minerai>_<k>). La 1re source de charbon est offerte ; tout le reste s'achète, y compris chaque foreuse
+  et chaque wagonnet (cases au sol, niveaux mine.foreuse_<m>_<k> / mine.wagonnet_<m>_<k>).
+- Voies doubles : chaque source a sa voie (aller à gauche, retour à droite) jusqu'à l'aiguillage ; sur la voie commune
+  d'une grotte, les wagonnets restent à 150 l'un de l'autre (mineClamp) et attendent pour entrer. Le charbon longe les
+  fonderies (MineCoalA à l'aller, MineCoalR au retour) ; fer et cuivre passent dessus par des ponts.
+- Fonderies (fer, cuivre, or) : 1 minerai + 1 charbon = 1 lingot. Le wagonnet de charbon donne à l'aller à chaque
+  fonderie sa part (son chargement divisé par les fonderies qui en veulent encore), puis vide le reste au retour :
+  sans ça, le fer prenait tout et l'or n'en avait jamais.
+- Laverie (jade, émeraude, rubis, diamant) : 2/4/6/10 pierres brutes pour une pure ; avec les points de rentabilité de
+  chaque machine (pts_<pierre>_tri), jusqu'à 1 / 1,5 / 2 / 3 ; une valeur à virgule se tire au sort (floor/ceil).
+  (Clé « _tri » et non « _rent » : la règle d'affichage des « _rent » parle de fabrications gratuites.)
+- Tapis roulants vers l'entrepôt (une case par produit, « Entrepôt + » : 40 + 20 par niveau). Le train de la ville
+  passe toutes les 50 s (dès qu'une fonderie de fer ou de cuivre existe), charge les lingots de fer et de cuivre et les
+  paie (gains « mine » ; « Wagon +1 » : 30 + 15 par niveau).
+- Points d'école : au primaire, pour chaque grotte, vitesse des foreuses, vitesse et charge des wagonnets ; fonte
+  (vitesse, rentabilité), lavage (vitesse), rentabilité de chaque machine de la laverie ; au lycée « Vente à la ville ».
+  31 cartes ne tenaient pas : la mine a son tableau (drawMinePoints, mine_draw.go), une ligne par grotte.
+- À la sauvegarde, le chargement des wagonnets revient au tas de leur source et ce qui roule sur les tapis à la
+  machine (mineFlush) : rien de nouveau dans le fichier, SaveVersion inchangée.
+- Prix : rang 20, coefficient ≈ 6352 (TestPaliers) ; TestCommissariat : 20 lieux en haut de la carte.
+- Captures : CAPMINE=1 (mine tout équipée), CAPMINE=2 (tout juste achetée). Textes anglais ajoutés (en.txt).
+- À venir : étape 2 (dessins), étape 3 (incendies, commandes de la ville, badges, README, équilibrage), puis la bijouterie.
+
+## La mine, étape 2 : les dessins
+
+- Foreuse : socle rayé jaune et noir, tour en treillis, poulie, moteur rouge (grille, fumée), vis qui tourne, poussière.
+- Sous chaque foreuse, un petit tapis descend le minerai du tas jusqu'à la goulotte du wagonnet (il défile quand la
+  foreuse tourne et que le tas n'est pas vide).
+- Grottes : pointes de roche sous la voûte, cailloux au sol, câble des lampes. Voies posées sur un lit de gravier
+  (mineBallast, tout le gravier d'abord, puis les rails).
+- Wagonnets : planches cerclées de fer, rivets, moyeux, chargement en morceaux de la couleur du minerai.
+- Fonderies : fenêtres qui rougeoient, poche de métal fondu qui verse dans la lingotière, compteurs sur une plaque.
+- Laverie : carrelage du hall, tuyau et douche d'eau sur le tambour, nervures qui défilent, tamis, vaguelettes du bac.
+- Entrepôts : tôle ondulée, palettes. Gare : toit, horloge, fenêtres, porte, auvent de verre sur le quai.
+- Locomotive : chaudière à bande jaune, dôme, cheminée, phare, chasse-pierres, roues et bielle qui tournent.
+- Objets au sol entre les voies (mineProp : caisses, tonneaux, bois d'étai, lampadaires, rochers), jamais sur un rail
+  ni sur une case d'achat.
+
+## La mine, étape 3 : incendies, commandes de la ville, badges
+
+- Incendies : hotIDs["mine"] = les trois fonderies (la laverie, c'est de l'eau). 10 points par fonderie achetée dans le
+  tirage, comme ailleurs ; pendant le feu, toute la mine s'arrête (train compris). Les sources ne brûlent pas (outdoor :
+  « src_… », c'est la roche) ; foreuses, wagonnets, fonderies, laverie, entrepôt et wagons du train sont des éléments
+  à sauver, du plus cher au moins cher. Les wagonnets brûlés disparaissent, les tapis se vident. Assurance incendie
+  au lycée (comme dans les autres lieux qui brûlent).
+- Commandes spéciales de la ville (WhoVille, « la ville de Clairbourg ») : des lingots de fer (et de cuivre si sa fonderie
+  est achetée), de 30 à 70 % d'un train plein chacun, 10 minutes (express : 3 minutes). C'est le train qui livre : il
+  charge d'abord ce que demande la commande (sans le payer), puis vend le reste comme d'habitude. Cadeau : « la ville paie les
+  lingots 2 fois plus cher » (×4 en express). Elle s'affiche sur un tableau bleu à la gare (station « commande », OrderBox, sans case : rien à y déposer ; elle
+  ne brûle pas). Essai : livrée en 4 min 46 avec la mine toute équipée.
+- Corrigé au passage : placeTo ne connaissait ni le Palais, ni le centre aquatique, ni la mine (« ventes ×2 à la ferme »
+  pour une commande du Palais).
+- Badges : Coup de pioche (acheter la mine), Toute la mine, Tout roule (toutes les foreuses et tous les wagonnets, à la
+  place des employés), Âge du fer (1 000 lingots de fer), Éclat (un diamant), Au service de la ville (10 commandes de la
+  ville : Levels « mine.commandes »). Section « La mine » dans la page des badges.
+- README FR/EN, aide du lieu, textes anglais. Captures : CAPMINE=3 (avec une commande), CAPMINE=4 (en feu).
+
+## La mine : cadeau de la commande de la ville
+
+« Il n'y a pas de vente à la mine… » : le cadeau « ventes ×2 à la mine » ne voulait rien dire pour elle (c'est le train
+qui vend les lingots à la ville). Nouveau cadeau « ville » (giftOf(WhoVille)) : « la ville paie les lingots 2 fois plus
+cher » (bandeau « Lingots ×2 », ×4 en express) ; earn() le compte pour tout argent gagné par la mine (le train).
+
+## Palais des Douceurs : caddies et parking comme au supermarché (12/12, demande)
+
+- « Il faut autant de caddies que de places de parking » : jusqu'à 128 caddies (palaisParkMax, les 128 places du
+  parking ; 24 achats « Caddies +5 » au lieu de 16). Les 16 premiers gardent leur prix (×1,55), les suivants ×1,2.
+- Plus de place au parking ou plus de caddie : le client repart aussitôt, mécontent (réputation −0,02, comme au
+  supermarché), sauf si tout est déjà acheté. Le conseil « Parking plein / Plus de caddies » s'affiche aussi au palais
+  (compteurs par lieu).
+
+## La bijouterie (22e lieu, après la mine), étape 1 (simulation et dessin simple)
+
+- Décisions (discussion) : 5 zones (or, jade, émeraude, rubis, diamant), seule celle de l'or ouverte à l'achat, vide ;
+  10 bijoux par zone (bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville, broche, collier, montre,
+  diadème, parure) : un bijoutier par bijou (son déblocage installe son établi et sa vitrine, l'un après l'autre) ;
+  5 vendeurs par zone ; chaque zone a sa caisse (le vendeur encaisse son client) ; pas d'incendie, pas de commandes,
+  rien au supermarché ; les voleurs (+50, avec un avertissement à l'achat) à l'étape 3.
+- sim/bijou.go : en haut de chaque zone, l'arrière-boutique (deux rangées de 5 établis, couloir au milieu ; la réserve
+  à droite : palette d'or, palette de la pierre) ; une cloison avec une porte face à l'allée de service ; en bas, la
+  boutique (deux rangées de 5 vitrines, la caisse, 6 chaises), la porte des clients face à l'allée, le parking de la
+  zone dessous. Tout le monde se déplace par les couloirs et l'allée (bijRoute).
+- Bijoutier : s'il y a de la place dans sa vitrine (5) et de quoi faire son bijou, il va à la réserve, revient,
+  fabrique (20 à 90 s), pose le bijou dans sa vitrine. Or : 1 à 4 lingots ; pierres (sauf zone de l'or) : 1 à 5.
+- Client : sa voiture, la porte, une chaise. Un vendeur libre prend le client qui attend depuis le plus longtemps (s'il y
+  a quelque chose en vitrine) et lui présente chaque vitrine non vide (4 s) : 10 % de chances d'acheter chacun (lycée :
+  +1 %/pt, 90 pts au plus). Acheté quelque chose : caisse de la zone, encaissement 5 s, +1 étoile ; rien : −1 étoile ;
+  3 min sans vendeur : il part fâché, −1 étoile. Étoiles 0 à 5 → 1 à 6 clients à la fois.
+- Le camion de la mine (bijTruck, toutes les 25 s, 60 objets ; points de mécaniciens de la bijouterie) prend l'or et les
+  pierres pures dans l'entrepôt de la mine et remplit la palette la moins pleine qui en veut.
+- Prix d'un bijou : ce qu'il contient (prix des lingots et pierres de la mine) × 3 × (1 + 0,06 × rang). 50 produits
+  ajoutés à la fin de la liste (BijFirst ; NItems = BijFirst + 50).
+- Points (déjà en place, la page de l'école sera revue à l'étape 3) : primaire : caisse de chaque zone (+2 %), arrière-
+  boutique (marche), camions de la mine ; collège : bijoutiers de chaque zone (vitesse, rentabilité) ; lycée : vendeurs.
+- Prix : rang 21, coefficient ≈ 2,946 × 10⁶ (TestPaliers) ; 21 lieux en haut de la carte ; le commissariat a un 9e
+  bureau (la bijouterie est un lieu à surveiller).
+- Essai (mine et bijouterie toutes équipées, 10 min après 20 min) : les zones montent à 4-5 étoiles, ~37 % des clients
+  repartent sans rien (0,9¹⁰) ; l'or de la mine est le facteur limitant (tout est fabriqué dès qu'il arrive).
+- Captures : CAPBIJOU=1 (tout équipée, avec sa mine), 2 (tout juste achetée). Dans ce conteneur : Xvfb et un
+  ~/.asoundrc « pcm null » (sinon le son fait quitter le jeu ; main.go affiche maintenant l'erreur).
+- À venir : étape 2 (dessins), étape 3 (voleurs, page de l'école, badges, aide, README, équilibrage).
+
+## Commissariat : menu des patrouilles plus lisible, avec ascenseur (13/12, demande)
+
+- Les cartes des voitures ont une hauteur fixe (172) au lieu de rétrécir avec leur nombre (avec 5 voitures, les boutons
+  débordaient sur la carte suivante) : 3 visibles, un ascenseur (molette, « Haut » / « Bas », glissière) pour les
+  autres et pour les voitures à venir. La voiture choisie est entourée de bleu ; l'état est en couleur (vert : en
+  patrouille, rouge : sans lieutenant) ; « Lieu 1 / Lieu 2 » sous ses cases.
+- Les lieux sont sur 4 colonnes (19 lieux surveillés aujourd'hui) ; s'ils ne tiennent plus, la grille a son propre
+  ascenseur. « Rentrer au parking » ne chevauche plus la grille.
+- scrollCol (police_ui.go) : l'ascenseur réutilisable. Capture : CAPPOL=4 (tous les lieux et toutes les voitures).
+
+## Palais des Douceurs : plus de clients avec les étals ; les files des caisses (13/12, demande)
+
+- « Tous les étals ouverts, 5 étoiles, et une trentaine de clients » : la limite était fixe (40 + marketing/5), et ceux
+  qui retournaient à leur voiture n'étaient pas comptés. Maintenant, comme au supermarché, elle suit les étals ouverts :
+  2 clients par étal (PalaisCustPerShelf) × (1 + marketing), au plus 128 (le parking), et tous les clients comptent
+  (jusque dans leur voiture), pour ne pas remplir le parking au point de fâcher les suivants. 53 étals : 106 clients.
+  Essai (tout équipé, 5 étoiles) : ~65 → ~106 clients, gains +20 %.
+- « Augmenter la vitesse des caisses ne change rien » : les points marchent (1,2 s → 0,63 s par article avec 45 pts),
+  mais un client n'achète que quelques articles et les 8 caisses n'encaissaient qu'à moitié du temps : la visite (près
+  de 2 min de marche dans un palais immense) décide du débit, pas la caisse. Les points ne font gagner que ~2 %.
+- Corrigé au passage : le client prenait son ticket de file en choisissant sa caisse, parfois au fond du magasin
+  (jusqu'à 9 000 pas) ; la caissière et toute la file attendaient sa traversée. Au palais, il prend maintenant son
+  ticket en arrivant au bout de la file (ticket 0 = en route ; ai.go, cQueue). File + traversée : 35 s → 26 s.
+
+## Caisses : le ticket de file partout ; pourquoi les points « Caisses » comptent peu au palais (13/12, question)
+
+- Le ticket de file pris en arrivant au bout de la file (correction du palais) vaut maintenant pour tous les lieux : les
+  clients le prenaient de loin (~1 500-1 900 pas dans les petits magasins, ~9 000 au supermarché), et la caissière
+  attendait leur traversée.
+- Mesures (tout équipé, 0 puis 45 pts « Caisses ») : crèmerie, boulangerie, glacier : une caisse occupée 90-95 % du
+  temps, gains +30 à +60 % ; supermarché : 43 articles par client, +90 % ; palais : 7 articles par client, 8 caisses
+  occupées à moitié, +6 %. Avec le panier du supermarché au palais (essai, étals remplis à la main) : caisses à 100 %,
+  gains ×2 ; mais dans le vrai palais (sa propre fabrication), les étals se vident, les visites s'allongent et les
+  gains baissent (5,1 → 4,3 M/s) : question posée avant de le garder (patch de côté).
+- Sa réponse : « le joueur n'a qu'à améliorer la vitesse des machines. À ce niveau, son école fonctionne à plein
+  régime. » Gardé : un client veut entre 3 et (étals ouverts × 2) articles (53 étals : 55 en moyenne, au lieu de 2 à 6
+  produits et 16 objets), 1 à 4 par étal (+ panier moyen), dans un espace puis ses voisins de proche en proche ; le
+  reste sans réserver, comme au supermarché. TestPalais donne 100 pts de vitesse aux machines (≈ 9 M/s) et vérifie
+  que chaque produit est fabriqué (les vitrines vides sont maintenant normales : tout part).
+
+## La bijouterie, étape 2 : les dessins (13/12)
+
+- Arrière-boutique : établis vus d'un peu au-dessus (plateau, chant et tiroir, pieds, cuir vert, lampe articulée qui
+  s'allume quand le bijoutier travaille, loupe sur pied, bigorne, pince, plateau avec un lingot et la pierre de la
+  zone ; le bijou en cours scintille sur le cuir). La réserve devient une salle forte : sol d'acier riveté, porte ronde
+  du coffre dans le mur du haut ; l'or en lingots empilés en briques, les pierres dans trois plateaux de velours.
+- Boutique : vitrines en verre sur un meuble sombre filet d'or, cinq coussins de velours (la couleur de la zone), un
+  bijou par coussin qui scintille, reflets et cadre doré ; comptoir de caisse au plateau de marbre (caisse enregistreuse,
+  terminal de carte, paquets-cadeaux, bouquet) ; fauteuils de velours capitonnés aux pieds dorés et deux guéridons de
+  marbre (fleurs, coupes) ; une pièce maîtresse sous cloche de verre (le diadème de la zone sur une colonne), à droite,
+  hors des passages ; tapis rouge de la porte à la caisse ; halos de lustres discrets ; miroirs dorés au mur de droite.
+- Côté rue : un auvent à rayures de la couleur de la zone au-dessus de chaque porte, deux jardinières, un lampadaire.
+- bijou_draw.go (drawBijDesk, drawBijVitrine, drawBijPallet, drawBijCounter, drawBijChair, drawBijSideTable,
+  drawBijCentrepiece, bijShopDecor, bijVault, bijFacade, bijStreetDrawables). Rien de changé dans la simulation.
+
+## La bijouterie, étape 3 : voleurs, école, badges, aide, README, équilibrage (13/12)
+
+- Voleurs (décision : « +50 voleurs avec avertissement ») : la bijouterie compte pour 50 voleurs en ville au lieu de 5
+  (BijThieves, bijThieves dans Thieves). Ils y viennent dès le premier bijoutier (eventGroups). Pendant un vol : les
+  clients s'en vont sans toucher aux étoiles, bijoutiers et vendeurs lèvent les bras sur place, aucun client ne vient ;
+  les voleurs (par la rue, puis la porte de chaque zone : bijRobberRoute) vident la caisse de chaque zone ouverte (une
+  minute de gains, comme ailleurs) et raflent les bijoux de chaque vitrine (robBijVit : ce qu'ils auraient rapporté ;
+  la vitrine est vide). Bandeau : « Volé (caisses et vitrines) ». Avertissement rouge dans la fenêtre d'achat :
+  « Attention : une bijouterie attire les voleurs (50 de plus en ville) ! ». Une patrouille la protège. Test
+  TestBijouterieVol (55 cibles quand tout est équipé : 5 caisses et 50 vitrines).
+- Page de l'école : une colonne par zone (son nom sur un bandeau de sa couleur), sur les trois onglets : primaire, la
+  caisse de chaque zone, puis « TOUTE LA BIJOUTERIE » (marche, camions de la mine : départs, charge) ; collège, vitesse
+  puis rentabilité des bijoutiers ; lycée, les vendeurs. BijPointZone ; icônes (bijoutiers : cuisine ; vendeurs :
+  clients ; marche : gens).
+- Badges : placeBadges (Premier éclat, Toutes les vitrines, Vendeurs au complet, Premier client, Bonne adresse — 1 000
+  clients —, Bijouterie étoilée) et trois à elle : Bague au doigt (500 bagues en or), Parure de diamants (une),
+  Cinq écrins (les cinq zones à 5 étoiles en même temps). Section déjà dans la page des badges, gains déjà là.
+- Aide (place_help.go), README FR/EN (après la mine), anglais (dont les noms de zones en majuscules).
+- Équilibrage (tout équipé, 10 min) : sans points d'école, l'or de la mine (15 lingots/min) ne suffit pas aux 50
+  bijoutiers (environ 125/min) : bijouterie + mine ≈ 7,5 M/s, des zones à 0-1 étoile. Avec 100 points partout (mine
+  et bijouterie) : 90 lingots/min, les cinq zones à 5 étoiles, ≈ 1,1 × 10⁸/s. Comme au palais : c'est l'école qui
+  fait tourner la bijouterie (rien changé aux quantités d'or).
+- Aide (13/12, « je ne comprends pas : une patrouille de police protège la bijouterie ») : la phrase dit maintenant comment faire (au commissariat, envoyer une voiture patrouiller à la bijouterie, menu des patrouilles).

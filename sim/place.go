@@ -361,6 +361,8 @@ type Place struct {
 	Salon          *Salon    // salon de coiffure : zones, clients, coiffeurs
 	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
 	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
+	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
+	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
 
 	spawnT   float64
 	queueSeq int
@@ -486,6 +488,14 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Aq != nil {
 		p.stepAqua(dt, active)
+		return
+	}
+	if p.Mine != nil {
+		p.stepMine(dt, active)
+		return
+	}
+	if p.Bij != nil {
+		p.stepBijou(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -642,7 +652,11 @@ func (p *Place) step(dt float64, active bool) {
 				here++
 			}
 		}
-		if here < min(p.ShopMaxCust(), 3+2*n) {
+		lim := min(p.ShopMaxCust(), 3+2*n)
+		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
+			here, lim = len(p.Customers), p.ShopMaxCust()
+		}
+		if here < lim {
 			p.spawnCustomer()
 		}
 	}
@@ -665,14 +679,20 @@ func (p *Place) step(dt float64, active bool) {
 // NoRep : pas de réputation ici (pas de clients : la ferme d'élevage ; un restaurant,
 // où la jauge de bonheur décide des pourboires : la crêperie ; le zoo, où elle ne servait à rien).
 func (p *Place) NoRep() bool {
-	return p.Crep != nil || p.Salon != nil || p.Zoo != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
+	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil
 }
 
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
 // (+1 tous les 10 % de marketing).
 func (p *Place) ShopMaxCust() int {
-	if p.ID == "palais" {
-		return 40 + p.g.Levels[p.key("pts_marketing")]/5 // (un très grand magasin ; les caddies et le parking limitent)
+	if p.ID == "palais" { // (13/12, demande : comme au supermarché, la limite suit les étals ouverts ; au plus, le parking)
+		n := 0
+		for _, s := range p.Stations {
+			if s.Kind == Shelf && s.Built {
+				n++
+			}
+		}
+		return max(10, min(palaisParkMax, int(float64(PalaisCustPerShelf*n)*(1+p.ptsF("pts_marketing")))))
 	}
 	return 10 + p.g.Levels[p.key("pts_marketing")]/10
 }
@@ -1118,7 +1138,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1503,6 +1523,12 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	if p.Aq != nil {
 		return p.aqSpotVisible(sp)
 	}
+	if p.Mine != nil {
+		return p.mineSpotVisible(sp)
+	}
+	if p.Bij != nil {
+		return p.bijSpotVisible(sp)
+	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]
 		switch sp.ID {
@@ -1560,6 +1586,9 @@ func (p *Place) reputation(d float64) {
 
 // Stockable : bâtiments dont on peut agrandir le stock (entrée et sortie).
 func (s *Station) Stockable() bool {
+	if s.place == "mine" {
+		return false // (la mine : ni stock à acheter ni ouvriers)
+	}
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
 	}

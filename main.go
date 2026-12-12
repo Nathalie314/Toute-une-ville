@@ -84,6 +84,8 @@ type game struct {
 	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
 	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
 	polSlot    int       // … et sa case (0 ou 1)
+	polScroll  int       // … l'ascenseur des voitures
+	polScrollR int       // … celui des lieux (quand ils ne tiennent plus)
 	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
 	polTab     int       // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
 	vidSel     int       // … le bureau de capitaine choisi (1, 2…)
@@ -121,7 +123,7 @@ type game struct {
 	casScroll            int            // ascenseur de la liste des lieux (caserne, prévention)
 	gainScroll           int            // ascenseur du tableau des gains
 	ambiT                float64        // écran Personnage : temps appuyé sur « Ambidextre »
-	seenPark, seenCart   int            // supermarché : clients refusés déjà signalés
+	seenPark, seenCart   map[string]int // supermarché, Palais : clients refusés déjà signalés
 	refusedAt            float64
 	refusedWhat          string
 	busT                 float64   // attente sur un téléporteur de l'hélicoptère
@@ -282,7 +284,7 @@ func (g *game) input(dt float64) {
 			wy--
 		}
 		minZ := 0.6
-		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua") {
+		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine") {
 			minZ = 0.2 // (le parc et le zoo sont immenses : on peut reculer bien plus)
 		}
 		g.zoom = math.Max(minZ, math.Min(1.9, g.zoom*math.Pow(1.1, wy)))
@@ -571,6 +573,7 @@ func main() {
 		}
 	}
 	if err != nil && err != errQuit && err != errDone {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

@@ -318,7 +318,7 @@ func (g *game) fireDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 	el := th.Total - th.Left
 	k := 0
 	for _, s := range p.Stations {
-		if !s.Built || s.Kind == sim.Field || (p.Yard.W > 0 && p.Yard.Has(s.Body.C())) {
+		if !s.Built || s.Kind == sim.Field || s.Kind == sim.OrderBox || (p.Yard.W > 0 && p.Yard.Has(s.Body.C())) {
 			continue // (la zone du joueur ne brûle pas)
 		}
 		k++

@@ -819,6 +819,16 @@ func (p *Place) pointIcon(key, name string) string {
 		}
 		return false
 	}
+	if p.ID == "bijouterie" { // (les bijoutiers fabriquent, les vendeurs servent les clients, l'arrière-boutique : les gens)
+		switch {
+		case strings.HasSuffix(key, "_vit") && !has("pts_cam_"), strings.HasSuffix(key, "_rent"):
+			return "cuisine"
+		case has("pts_vente_"):
+			return "clients"
+		case has("pts_arriere"):
+			return "gens"
+		}
+	}
 	switch {
 	case name == "Cadeaux" || has("pts_logist", "pts_fournisseur"):
 		return "commande"
@@ -827,8 +837,11 @@ func (p *Place) pointIcon(key, name string) string {
 		return "gens"
 	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_", "pts_pectine_"):
 		return "cuisine"
-	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_"):
+	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_", "pts_fonte_", "pts_lave_"),
+		p.ID == "mine" && (strings.HasSuffix(key, "_for") || strings.HasSuffix(key, "_tri")):
 		return "machine"
+	case p.ID == "mine" && (strings.HasSuffix(key, "_wag") || strings.HasSuffix(key, "_cap")):
+		return "vehicule"
 	case has("pts_agro", "pts_serre", "pts_verger", "pts_arbres"):
 		return "plante"
 	case has("pts_soin", "pts_faim_"):
@@ -878,16 +891,17 @@ func (p *Place) cooks() bool {
 
 // sells : lieux qui reçoivent des clients.
 func (p *Place) sells() bool {
-	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
 }
 
 // EarnsMoney : le lieu gagne-t-il de l'argent (des clients) ? L'école, la ferme
 // d'élevage et l'huilerie, non : elles n'apparaissent pas dans le tableau des gains.
-func (p *Place) EarnsMoney() bool { return p.sells() }
+// La mine, oui : sans client, mais la ville lui achète ses lingots de fer et de cuivre.
+func (p *Place) EarnsMoney() bool { return p.sells() || p.ID == "mine" }
 
 // hasStaff : lieux qui ont des employés (marche, charge).
 func (p *Place) hasStaff() bool {
-	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
 } // (au parc, personne ne marche)
 
 // hasOrders : lieux où l'on livre des commandes.
@@ -931,6 +945,25 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_repar", "ouvrier", "Réparateurs", "Réparations", "Les réparateurs réparent les pannes plus vite (+1 % par point).", pctVal)
 		add("pts_caisse", "ouvrier", "Mécaniciens", "Accueil", "L'accueil encaisse les entrées plus vite (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 		add("pts_comptable", "comptable", "Comptables", "Gains", "Les entrées rapportent plus (+1 % par point).", pctVal)
+		return ks
+	}
+	if p.Bij != nil { // (pas d'incendie, pas de commande : ni assurance, ni réclame)
+		p.bijPointKinds(add)
+		for i := range ks {
+			if strings.HasPrefix(ks[i].Key, "pts_vente_") {
+				ks[i].Max = BijVenteMax
+			}
+		}
+		return ks
+	}
+	if p.Mine != nil { // (personne à former : tout au primaire, sauf la vente à la ville)
+		p.minePointKinds(add)
+		insure()
+		for i := range ks {
+			if strings.HasSuffix(ks[i].Key, "_tri") {
+				ks[i].Max = MineTriMax
+			}
+		}
 		return ks
 	}
 	if p.Zoo != nil { // (pas d'incendie au zoo : pas d'assurance)

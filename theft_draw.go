@@ -63,6 +63,8 @@ func (g *game) drawTheftHUD(dst *ebiten.Image, x, y float64) {
 		sayFit(dst, tr.F("Les pompiers sauveront {n} élément(s).", "n", itoa(g.sim.SaveCapacity())), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	case th.Spotted:
 		sayFit(dst, "Repérés par la vidéosurveillance : la police les attend !", x+20, y+82, 15, true, -1, w-40, rgb(0x9fe0ff))
+	case th.Stolen > 0 && th.Place == "bijouterie": // (les caisses et les bijoux des vitrines)
+		sayFit(dst, tr.F("Volé (caisses et vitrines) : {prix}", "prix", money(th.Stolen)), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	case th.Stolen > 0:
 		sayFit(dst, tr.F("Volé dans les caisses : {prix}", "prix", money(th.Stolen)), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	}

@@ -530,7 +530,7 @@ func (p *Place) spawnCustomer() {
 		return
 	}
 	if p.ID == "palais" && !p.palaisCanSpawn() {
-		return // (plus de caddie ou plus de place sur le parking)
+		return // (plus de caddie ou plus de place sur le parking : il repart, mécontent)
 	}
 	c := &Customer{Look: p.rng.Intn(1 << 20)}
 	from := p.SpawnL
@@ -539,7 +539,7 @@ func (p *Place) spawnCustomer() {
 	}
 	c.Pos = from
 	if p.ID == "palais" {
-		p.palaisWants(c, shelves) // (avec un caddie : plus de produits, dans un ou deux espaces)
+		p.palaisWants(c, shelves) // (avec un caddie : une liste comme au supermarché)
 		if len(c.Wants) == 0 {
 			return
 		}
@@ -713,8 +713,10 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 			if p.ID == "super" {
 				c.reg = p.superRegister(c)
 			}
-			p.queueSeq++
-			c.ticket = p.queueSeq // ordre d'arrivée à la caisse
+			// (13/12 : celui qui prenait son ticket au fond du magasin — jusqu'à 9 000 pas au palais et au
+			// supermarché — faisait attendre la caissière et toute sa file pendant sa traversée. Partout, il le
+			// prend maintenant en arrivant au bout de la file : 0 = en route.)
+			c.ticket = 0
 			c.Wait = 0
 			return
 		}
@@ -779,13 +781,17 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		reg := c.reg
 		pos := 0
 		for _, o := range p.Customers {
-			if o != c && o.State == cQueue && o.reg == reg && o.ticket < c.ticket {
+			if o != c && o.State == cQueue && o.reg == reg && o.ticket > 0 && (c.ticket == 0 || o.ticket < c.ticket) {
 				pos++
 			}
 		}
 		c.slot = pos
 		if !p.cWalk(c, p.queueSlot(reg, pos), speed, dt) {
 			return
+		}
+		if c.ticket == 0 { // (arrivé au bout de la file, il prend son ticket)
+			p.queueSeq++
+			c.ticket = p.queueSeq
 		}
 		c.Face = V{0, -1}
 		c.Wait += dt

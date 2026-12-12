@@ -31,6 +31,7 @@ const (
 	EvOrder // une nouvelle commande arrive (Text : le message)
 	EvZoo   // zoo : un bébé est né (Amount 1) ou un animal est mort (−1) ; Text : son espèce
 	EvSalon // salon de coiffure : une action réussie (Amount 1) ou ratée (−1), au-dessus du client
+	EvBijou // bijouterie : un bijou acheté (It), une étoile gagnée (Amount 1) ou perdue (−1) ; Text : la raison
 )
 
 type Event struct {
@@ -221,7 +222,7 @@ func NewGame() *Game {
 	g.Levels["migr.fav2"] = 1
 	g.Levels["migr.salpts"] = 1
 	g.Levels["migr.agro3"] = 1 // (une nouvelle partie : la serre et le verger ont déjà leurs points)
-	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newPolice(g), newPrison(g), newCaserne(g)}
+	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newPolice(g), newPrison(g), newCaserne(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
 		p.applyCaps()
@@ -264,7 +265,7 @@ func NewGame() *Game {
 // MapOrder : les lieux dans l'ordre de la carte de la ville (ui.go, drawMap). Il
 // fixe l'ordre des listes (points d'école…) ; les prix suivent PriceRank (la rangée
 // du haut, sans l'école). Un nouveau lieu se met ici, à sa place sur la carte.
-var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "parc", "huilerie", "pizzeria", "salon", "zoo", "aqua", "palais", "commissariat", "prison", "caserne"}
+var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "parc", "huilerie", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "commissariat", "prison", "caserne"}
 
 // PriceRank : le rang du lieu dans la rangée du haut de la carte (les lieux qui rapportent ou
 // produisent : 1 ma ferme, 2 le supermarché, 3 la crèmerie…) ; c'est lui qui fixe les prix.
@@ -333,6 +334,9 @@ func (g *Game) earn(a float64, at V, place string) {
 	a = math.Round(a)
 	pre := a
 	a *= g.boostF("ventes", place) // cadeau : ventes ×2 dans ce lieu
+	if place == "mine" {
+		a *= g.boostF("ville", "") // commande de la ville livrée : ses lingots payés ×2
+	}
 	if place == "parc" {
 		a *= g.boostF("parc", "") // commande du parc livrée : ses gains ×2
 		if g.Boosted("parc_malus", "") {

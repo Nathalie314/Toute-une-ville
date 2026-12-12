@@ -306,7 +306,25 @@ const (
 	PFMangue
 	PFCitron
 	PFOrange
-	NItems
+	// la mine (11/12) : minerais, lingots, pierres (mine.go)
+	Charbon
+	MineraiFer
+	MineraiCuivre
+	MineraiOr
+	LingotFer
+	LingotCuivre
+	LingotOr
+	JadeBrute
+	Jade
+	EmeraudeBrute
+	Emeraude
+	RubisBrut
+	Rubis
+	DiamantBrut
+	Diamant
+	// la bijouterie (11/12) : 50 bijoux, 10 par zone (bijou.go, BijItem)
+	BijFirst
+	NItems = BijFirst + 50
 )
 
 type ItemInfo struct {

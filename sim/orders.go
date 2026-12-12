@@ -139,6 +139,21 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), seulement des cars de nageurs
 		return g.aqBusEvent()
 	}
+	if id == "mine" { // la mine : pas de vol (il n'y a personne) ; les commandes spéciales de la ville, les incendies
+		if g.cityOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.cityOrder})
+		}
+		if n := g.HotZones(id); n > 0 && g.firesActive() {
+			gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
+		}
+		return gs
+	}
+	if id == "bijouterie" { // la bijouterie : ni commande ni incendie ; les voleurs, dès son premier bijoutier
+		if q := g.Place(id); g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && q != nil && q.BijHas(0, 0) {
+			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
+		}
+		return nil
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -368,6 +383,14 @@ func placeTo(id string) string {
 		return "au salon de coiffure"
 	case "zoo":
 		return "au zoo"
+	case "aqua":
+		return "au centre aquatique"
+	case "palais":
+		return "au Palais des Douceurs"
+	case "mine":
+		return "la mine"
+	case "bijouterie":
+		return "la bijouterie"
 	}
 	return "la ferme"
 }

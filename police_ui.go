@@ -14,7 +14,7 @@ import (
 // mapNames : le nom des lieux comme sur la carte.
 var mapNames = map[string]string{"ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure", "zoo": "Le zoo", "aqua": "Le centre aquatique", "palais": "Le Palais des Douceurs"}
+	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure", "zoo": "Le zoo", "aqua": "Le centre aquatique", "palais": "Le Palais des Douceurs", "mine": "La mine", "bijouterie": "La bijouterie"}
 
 // policeHUD : au commissariat, le tutoriel la première fois ; la case et le parking ouvrent le menu.
 func (g *game) policeHUD(dst *ebiten.Image) {
@@ -81,33 +81,41 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 	if g.polSel < 1 || g.polSel > n {
 		g.polSel, g.polSlot = 1, 0
 	}
+	bottom := y + h - 90 // (le bas de la fenêtre : h compte encore l'en-tête)
+	// à gauche : une carte par voiture, assez grande pour être lisible ; un ascenseur quand elles ne tiennent plus
+	// (13/12, demande : « améliorer la lisibilité des patrouilles », en prévoyant les voitures à venir)
+	const ch, gap, sw = 172.0, 12.0, 80.0
 	lw := 560.0
 	lx, ly := x+30, y+80
-	ch := math.Min(230, (h-200)/float64(n)-10)
-	for k := 1; k <= n; k++ {
+	lbot := bottom - 56 // (dessous : l'avertissement du lieutenant)
+	vis := max(1, int((lbot-ly+gap)/(ch+gap)))
+	maxS := max(0, n-vis)
+	scrollCol(g, dst, lx, ly, lw+sw+10, lbot, x+30+lw+10, sw, &g.polScroll, maxS, vis, n)
+	for k := 1 + g.polScroll; k <= n && k <= g.polScroll+vis; k++ {
 		k := k
-		cy := ly + float64(k-1)*(ch+10)
+		cy := ly + float64(k-1-g.polScroll)*(ch+gap)
 		sel := g.polSel == k
 		bg := uint32(0xf1e6d2)
 		if sel {
 			bg = 0xd9e6f7
+			roundRect(dst, lx-4, cy-4, lw+8, ch+8, 22, rgb(0x2b6cd6))
 		}
 		roundRect(dst, lx, cy, lw, ch, 18, rgb(bg))
-		scaled(lx+60, cy+ch/2, 0.42, func() { drawPoliceCarTop(dst, lx+60, cy+ch/2, false, g.t) })
-		say(dst, tr.F("Voiture n° {n}", "n", itoa(k)), lx+120, cy+30, 24, true, -1, rgb(0x2b3a5a))
-		status := ""
+		scaled(lx+60, cy+60, 0.42, func() { drawPoliceCarTop(dst, lx+60, cy+60, false, g.t) })
+		say(dst, tr.F("Voiture n° {n}", "n", itoa(k)), lx+120, cy+28, 26, true, -1, rgb(0x2b3a5a))
+		status, scol := "", uint32(0x5a4a3a)
 		switch {
 		case !gs.PolCarOwned(k):
-			status = "Pas encore achetée (au parking)"
+			status, scol = "Pas encore achetée (au parking)", 0x8a7a6a
 		case !gs.PolLieutenant(k):
-			status = tr.F("Il lui faut son lieutenant (case sous la voiture n° {n})", "n", itoa(k))
+			status, scol = tr.F("Il lui faut son lieutenant (case sous la voiture n° {n})", "n", itoa(k)), 0xb03a3a
 		case gs.PolOnPatrol(k):
-			status = "En patrouille"
+			status, scol = "En patrouille", 0x2a8a4a
 		default:
 			status = "Au parking : choisis un lieu"
 		}
 		tr.Seen(status)
-		sayFit(dst, status, lx+120, cy+62, 18, false, -1, lw-140, rgb(0x5a4a3a))
+		sayFit(dst, status, lx+120, cy+60, 19, false, -1, lw-140, rgb(scol))
 		if !gs.PolCarOwned(k) {
 			continue
 		}
@@ -119,13 +127,13 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 				if s == 1 { // les mécaniciens : un deuxième lieu
 					c := sim.DoubleCost(k)
 					ok := gs.Points("ouvrier") >= c
-					g.btn(dst, ptsPrice("ouvrier", c), bx, by, bw, 56, 0x2fa86b, ok, func() {
+					g.btn(dst, ptsPrice("ouvrier", c), bx, by, bw, 52, 0x2fa86b, ok, func() {
 						if gs.BuyDouble(k) {
 							g.snd.play(sBuy)
 							g.polSel, g.polSlot = k, 1
 						}
 					})
-					sayFit(dst, "Mécaniciens : un 2e lieu", bx+bw/2, by+76, 15, false, 0, bw, rgb(0x5a4a3a))
+					sayFit(dst, "Mécaniciens : un 2e lieu", bx+bw/2, by+68, 15, false, 0, bw, rgb(0x5a4a3a))
 				}
 				continue
 			}
@@ -137,26 +145,43 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 			if sel && g.polSlot == s {
 				col = 0x2b6cd6
 			}
-			g.btn(dst, lbl, bx, by, bw, 56, col, true, func() { g.polSel, g.polSlot = k, s })
+			g.btn(dst, lbl, bx, by, bw, 52, col, true, func() { g.polSel, g.polSlot = k, s })
+			sayFit(dst, tr.F("Lieu {n}", "n", itoa(s+1)), bx+bw/2, by+68, 15, false, 0, bw, rgb(0x5a4a3a))
 		}
 	}
-	// à droite : les lieux de la rangée du haut (débloqués)
-	rx := lx + lw + 40
+	// à droite : les lieux de la rangée du haut (débloqués), sur 4 colonnes
+	rx := lx + lw + sw + 50
 	rw := x + w - 30 - rx
-	say(dst, tr.F("Voiture n° {n} : où patrouille-t-elle ?", "n", itoa(g.polSel)), rx+rw/2, ly+20, 22, true, 0, rgb(0x2b3a5a))
+	say(dst, tr.F("Voiture n° {n} : où patrouille-t-elle ?", "n", itoa(g.polSel)), rx+rw/2, ly+20, 24, true, 0, rgb(0x2b3a5a))
+	can := gs.PolCarOwned(g.polSel) && g.polSlot < gs.PolSlots(g.polSel)
+	if can && gs.PolPatrol(g.polSel, g.polSlot) != "" {
+		g.btn(dst, "Rentrer au parking", rx+rw/2-170, bottom-130, 340, 60, 0x8a7a6a, true, func() { gs.SetPatrol(g.polSel, g.polSlot, "") })
+	}
 	var ids []string
 	for _, id := range sim.TopRow() {
-		if q := gs.Place(id); q != nil && q.Owned && id != "aqua" { // (le centre aquatique : jamais de voleurs)
+		if q := gs.Place(id); q != nil && q.Owned && !sim.NoThieves(id) { // (le centre aquatique, la mine : jamais de voleurs)
 			ids = append(ids, id)
 		}
 	}
-	cols := 3
-	bw := (rw - float64(cols-1)*14) / float64(cols)
-	can := gs.PolCarOwned(g.polSel) && g.polSlot < gs.PolSlots(g.polSel)
+	const cols, rh = 4, 92.0
+	bw := (rw - float64(cols-1)*12) / float64(cols)
+	gtop, gbot := ly+56, bottom-150
+	nrows := (len(ids) + cols - 1) / cols
+	rvis := max(1, int((gbot-gtop)/rh))
+	if nrows > rvis { // (encore plus de lieux : l'ascenseur, à droite de la grille)
+		bw = (rw - sw - 10 - float64(cols-1)*12) / float64(cols)
+		scrollCol(g, dst, rx, gtop, rw, gtop+float64(rvis)*rh-12, x+w-30-sw, sw, &g.polScrollR, nrows-rvis, rvis, nrows)
+	} else {
+		g.polScrollR = 0
+	}
 	for i, id := range ids {
 		id := id
-		bx := rx + float64(i%cols)*(bw+14)
-		by := ly + 60 + float64(i/cols)*80
+		r := i/cols - g.polScrollR
+		if r < 0 || r >= rvis {
+			continue
+		}
+		bx := rx + float64(i%cols)*(bw+12)
+		by := gtop + float64(r)*rh
 		col := uint32(0x5b7fd6)
 		k := gs.PatrolOf(id)
 		mine := gs.PolPatrol(g.polSel, g.polSlot) == id
@@ -166,22 +191,47 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 		case k > 0 || g.patrolledBy(id) > 0:
 			col = 0x9a8ab8
 		}
-		g.btn(dst, mapNames[id], bx, by, bw, 64, col, can, func() {
+		g.btn(dst, mapNames[id], bx, by, bw, 60, col, can, func() {
 			if mine {
 				gs.SetPatrol(g.polSel, g.polSlot, "") // (re-cliquer : la voiture rentre)
 			} else {
 				gs.SetPatrol(g.polSel, g.polSlot, id)
 			}
 		})
-		if o := g.patrolledBy(id); o > 0 && !mine {
-			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(o)), bx+bw/2, by+76, 14, false, 0, bw, rgb(0x6a5a8a))
+		if o := g.patrolledBy(id); o > 0 {
+			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(o)), bx+bw/2, by+74, 15, mine, 0, bw, rgb(0x6a5a8a))
 		}
 	}
-	if can && gs.PolPatrol(g.polSel, g.polSlot) != "" {
-		g.btn(dst, "Rentrer au parking", rx+rw/2-170, y+h-200, 340, 64, 0x8a7a6a, true, func() { gs.SetPatrol(g.polSel, g.polSlot, "") })
-	}
 	if !gs.PolDriven(g.polSel) && gs.PolCarOwned(g.polSel) {
-		say(dst, "Sans son lieutenant, la voiture ne patrouille pas (le lieu choisi reste sans protection).", x+w/2, y+h-120, 18, false, 0, rgb(0xb03a3a))
+		say(dst, "Sans son lieutenant, la voiture ne patrouille pas (le lieu choisi reste sans protection).", x+w/2, bottom-28, 18, false, 0, rgb(0xb03a3a))
+	}
+}
+
+// scrollCol : la molette (sur la zone x0…x0+w, top…bot), les boutons « Haut » / « Bas » et une glissière dans la colonne
+// cx (largeur cw), comme le tableau des gains. p : la position (bornée ici).
+func scrollCol(g *game, dst *ebiten.Image, x0, top, w, bot, cx, cw float64, p *int, maxS, vis, n int) {
+	if maxS <= 0 {
+		*p = 0
+		return
+	}
+	pos := *p
+	if g.hover(x0, top, w, bot-top) {
+		if wy := g.wheelAcc; wy > 0 {
+			pos--
+		} else if wy < 0 {
+			pos++
+		}
+		g.wheelAcc = 0
+	}
+	pos = max(0, min(maxS, pos))
+	*p = pos
+	g.btn(dst, "Haut", cx, top, cw, 50, 0x8a6a3a, pos > 0, func() { *p = max(0, *p-1) })
+	g.btn(dst, "Bas", cx, bot-50, cw, 50, 0x8a6a3a, pos < maxS, func() { *p = min(maxS, *p+1) })
+	gy, gh := top+60, bot-50-10-(top+60)
+	if gh > 20 {
+		roundRect(dst, cx+cw/2-10, gy, 20, gh, 10, rgb(0xd8c8aa))
+		kh := math.Max(30, gh*float64(vis)/float64(n))
+		roundRect(dst, cx+cw/2-10, gy+(gh-kh)*float64(pos)/float64(maxS), 20, kh, 10, rgb(0x8a6a3a))
 	}
 }
 
@@ -313,7 +363,7 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	say(dst, tr.F("Bureau n° {n} : quel lieu surveille-t-il ?", "n", itoa(g.vidSel)), rx+rw/2, ly+10, 22, true, 0, rgb(0x2b3a5a))
 	var ids []string
 	for _, id := range sim.TopRow() {
-		if q := gs.Place(id); q != nil && q.Owned && id != "aqua" { // (le centre aquatique : jamais de voleurs)
+		if q := gs.Place(id); q != nil && q.Owned && !sim.NoThieves(id) { // (le centre aquatique, la mine : jamais de voleurs)
 			ids = append(ids, id)
 		}
 	}

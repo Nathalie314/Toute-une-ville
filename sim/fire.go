@@ -36,7 +36,8 @@ var hotIDs = map[string][]string{
 	"pizzeria":    {"four"}, // (le four seulement)
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
-	"palais":      nil, // (9/12, demande : toutes les machines)
+	"palais":      nil,                                                // (9/12, demande : toutes les machines)
+	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_or"}, // (les fours ; la laverie, c'est de l'eau)
 }
 
 // HotZones : les zones chaudes achetées de ce lieu.
@@ -409,7 +410,10 @@ func (g *Game) BuyTruckUp(k int) bool {
 // burn : la fin de l'incendie : ce qui n'est pas sauvé est détruit, le lieu revient à son point
 // de départ.
 // outdoor : un achat dehors, que le feu ne touche pas (les scooters de la pizzeria).
-func outdoor(u *Unlock) bool { return strings.HasPrefix(u.ID, "scooter_") }
+// (À la mine, les sources : de la roche, qui ne brûle pas ; foreuses et wagonnets, eux, brûlent.)
+func outdoor(u *Unlock) bool {
+	return strings.HasPrefix(u.ID, "scooter_") || strings.HasPrefix(u.ID, "src_")
+}
 
 func (g *Game) burn(p *Place) {
 	elems := p.fireElems()
@@ -484,6 +488,10 @@ func (g *Game) burn(p *Place) {
 		s.Buf = [NItems]int{}
 		s.claim = [NItems]int{} // (les livraisons promises par les employés partis : plus personne ne les fera)
 		s.Drones = nil
+	}
+	if m := p.Mine; m != nil { // (les wagonnets brûlés disparaissent ; les tapis se vident)
+		m.Wagons = nil
+		m.Belts = map[string][]float64{}
 	}
 	// les employés partent, traumatisés (ceux qui sont sauvés reviennent)
 	p.Workers = nil

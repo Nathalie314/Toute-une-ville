@@ -3,6 +3,7 @@ package main
 import (
 	"image/color"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -142,6 +143,22 @@ func (g *game) handleEvents() {
 				g.snd.play(sUnlock)
 				g.parts = append(g.parts, particle{pos: e.Pos.Add(V{Y: -60}), vel: V{Y: -60}, life: 2, max: 2, text: tr.F("+1 point {type}", "type", tr.T(e.Text)), col: 0xffd23f, size: 26})
 			}
+		case sim.EvBijou:
+			if g.scene == scenePlace && cur != nil && cur.ID == e.Place {
+				col, txt, size := uint32(0xf7d774), tr.T(sim.Items[e.It].Name), 20.0
+				switch e.Text {
+				case "vendu":
+					col, txt, size = 0x7ed957, tr.T("Vendu ! +1 ★"), 26
+					g.snd.play(sTick)
+				case "rien":
+					col, txt, size = 0xff6b5a, tr.T("Rien ne lui plaît… −1 ★"), 24
+					g.snd.play(sAngry)
+				case "attente":
+					col, txt, size = 0xff6b5a, tr.T("Trop d'attente… −1 ★"), 24
+					g.snd.play(sAngry)
+				}
+				g.parts = append(g.parts, particle{pos: e.Pos, vel: V{Y: -55}, life: 2.2, max: 2.2, text: txt, col: col, size: size})
+			}
 		case sim.EvSalon:
 			if g.scene == scenePlace {
 				col := uint32(0x7ed957)
@@ -262,12 +279,18 @@ func (g *game) hint() (string, V, bool) {
 	if p.Aq != nil {
 		return g.aquaHint(p)
 	}
+	if p.Mine != nil {
+		return g.mineHint(p)
+	}
+	if p.Bij != nil {
+		return g.bijouHint(p)
+	}
 	if p.ID == "pizzeria" {
 		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
 			return txt, at, arrow
 		}
 	}
-	if p.ID == "super" {
+	if p.ID == "super" || p.ID == "palais" { // (parking plein, plus de caddies)
 		if txt, at, arrow := g.superRefused(p); txt != "" {
 			return txt, at, arrow
 		}
@@ -470,7 +493,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1379,6 +1402,8 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("zoo", "Zoo", 0x7a9a2a),
 		g.placeTile("aqua", "Centre aquatique", 0x1f9fd8),
 		g.placeTile("palais", "Palais des Douceurs", 0xf49ac1),
+		g.placeTile("mine", "La mine", 0x7d6a55),
+		g.placeTile("bijouterie", "Bijouterie", 0x9b59b6),
 		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
@@ -1775,7 +1800,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -1931,12 +1956,15 @@ func spotIconOrStar(dst *ebiten.Image, icon int, x, y float64) {
 // arrivant au supermarché, on voit aussi les refus survenus pendant qu'on était ailleurs.
 func (g *game) superRefused(p *sim.Place) (string, V, bool) {
 	pl := g.sim.Player
-	if p.RefusedPark > g.seenPark {
-		g.seenPark, g.refusedAt = p.RefusedPark, g.t
+	if g.seenPark == nil {
+		g.seenPark, g.seenCart = map[string]int{}, map[string]int{}
+	}
+	if p.RefusedPark > g.seenPark[p.ID] {
+		g.seenPark[p.ID], g.refusedAt = p.RefusedPark, g.t
 		g.refusedWhat = "parking"
 	}
-	if p.RefusedCart > g.seenCart {
-		g.seenCart, g.refusedAt = p.RefusedCart, g.t
+	if p.RefusedCart > g.seenCart[p.ID] {
+		g.seenCart[p.ID], g.refusedAt = p.RefusedCart, g.t
 		g.refusedWhat = "caddies"
 	}
 	if g.t-g.refusedAt < 20 && g.refusedAt > 0 {
@@ -2107,6 +2135,10 @@ func placeDesc(id string) string {
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo et au Palais des Douceurs."
 	case "creperie":
 		txt = "La crêperie est un restaurant : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Les clients s'assoient à une table propre, des serveurs prennent les commandes et des commis aident les chefs. Ses ingrédients arrivent en camion de tes autres lieux. Elle n'est ouverte que quand tu joues."
+	case "mine":
+		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'or et les pierres partent en camion à la bijouterie."
+	case "bijouterie":
+		txt = "La bijouterie a cinq zones : l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'or et les pierres que les camions apportent de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "aqua":
 		txt = "Le centre aquatique a 13 zones, toutes achetables dès le départ : bassins, toboggans, plongeoir, sauna, hammam, jacuzzi, massages, transats… Il ne consomme rien : les visiteurs paient l'entrée, se changent au vestiaire (il en faut au moins une cabine) et vont d'une zone à l'autre. Chaque zone s'agrandit."
 	}
@@ -2120,6 +2152,9 @@ func (g *game) drawBuyPlace(dst *ebiten.Image) {
 		return
 	}
 	w, h := 940.0, 520.0
+	if p.ID == "bijouterie" { // (la place de l'avertissement des voleurs)
+		h = 610
+	}
 	x, y := g.panelFrame(dst, tr.F("Acheter {lieu} ?", "lieu", lowerTr(p.Name)), w, h)
 	txt := placeDesc(p.ID)
 	sz := 26.0 // (un texte long s'écrit plus petit : il ne doit pas toucher le prix)
@@ -2140,6 +2175,14 @@ func (g *game) drawBuyPlace(dst *ebiten.Image) {
 		say(dst, money(p.Price), ox, y+272, 28, true, 0, rgb(0x9a8a7a))
 		line(dst, ox-ow/2-6, y+272, ox+ow/2+6, y+272, 3, rgb(0xd9534f))
 		say(dst, map[bool]string{true: "Moitié prix : cadeau du maire !", false: "Quart du prix : cadeau du maire !"}[g.sim.Boost.Mul() == 2], x+w/2, y+320, 24, true, 0, rgb(0xd9534f))
+	}
+	if p.ID == "bijouterie" { // (demande : prévenir avant l'achat)
+		wy := y + 330
+		if price < p.Price {
+			wy = y + 366
+		}
+		roundRect(dst, x+50, wy-30, w-100, 60, 14, rgba(0xd9534f, 0.12))
+		sayFit(dst, tr.F("Attention : une bijouterie attire les voleurs ({n} de plus en ville) !", "n", itoa(sim.BijThieves)), x+w/2, wy, 24, true, 0, w-130, rgb(0xb03a3a))
 	}
 	ok := g.sim.Money >= price
 	label := "Acheter"
@@ -2587,9 +2630,63 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			}
 			y += 42
 		}
+		// à la bijouterie (étape 3) : une colonne par zone, sur les trois onglets ; ce qui vaut pour toute la
+		// bijouterie (marche, camions) vient dessous, sur une ligne à part
+		var bijPos []V
+		bijAll := -1.0
+		if cur.Bij != nil {
+			cols = len(sim.BijZones)
+			for z, zd := range sim.BijZones {
+				zx := rx + float64(z)*rw/float64(cols)
+				roundRect(dst, zx+5, y, rw/float64(cols)-10, 34, 12, rgb(bijThemes[z].accent))
+				say(dst, strings.ToUpper(zd.Name), zx+rw/float64(cols)/2, y+17, 18, true, 0, rgb(0xffffff))
+			}
+			y += 42
+			var zoned, global []sim.PointKind
+			var names []string
+			for _, k := range kinds {
+				if sim.BijPointZone(k.Key) >= 0 {
+					zoned = append(zoned, k)
+					if !slices.Contains(names, k.Name) {
+						names = append(names, k.Name)
+					}
+				} else {
+					global = append(global, k)
+				}
+			}
+			kinds = kinds[:0]
+			for r, n := range names {
+				for _, k := range zoned {
+					if k.Name == n {
+						kinds = append(kinds, k)
+						bijPos = append(bijPos, V{X: float64(sim.BijPointZone(k.Key)), Y: float64(r)})
+					}
+				}
+			}
+			if len(global) > 0 {
+				r := float64(len(names)) + 0.3 // (un peu d'écart : ce n'est plus une zone ; son titre)
+				bijAll = r
+				for i, k := range global {
+					kinds = append(kinds, k)
+					bijPos = append(bijPos, V{X: float64(i), Y: r})
+				}
+			}
+		}
+		if cur.Mine != nil && t == "ouvrier" {
+			av := left[t]
+			g.drawMinePoints(dst, cur, kinds, rx, y, rw, by, &av, levelColUI(tab))
+			kinds = nil
+		}
 		cw, ch := rw/float64(cols), 128.0
 		if rows := (len(kinds) + cols - 1) / cols; rows > 0 {
 			ch = math.Min(128, (by-20-y-float64(rows-1)*8)/float64(rows)) // (tout doit tenir au-dessus des boutons)
+		}
+		if len(bijPos) > 0 {
+			rows := bijPos[len(bijPos)-1].Y + 1
+			ch = math.Min(150, (by-20-y-(rows-1)*8)/rows)
+			if bijAll > 0 {
+				say(dst, "TOUTE LA BIJOUTERIE", rx+8, y+bijAll*(ch+8)-0.15*(ch+8), 16, true, -1, rgb(0x8a6a3a))
+			}
 		}
 		sc := ch / 128 // cartes plus petites quand il y en a beaucoup
 		fs := math.Max(0.8, sc)
@@ -2597,6 +2694,9 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			k := k
 			kx := rx + float64(i%cols)*cw
 			ky := y + float64(i/cols)*(ch+8)
+			if len(bijPos) > 0 {
+				kx, ky = rx+bijPos[i].X*cw, y+bijPos[i].Y*(ch+8)
+			}
 			key := cur.ID + "." + k.Key
 			have := g.sim.Levels[key]
 			pend := g.pending[key]
@@ -2612,6 +2712,9 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 						grpCol = rgb(salThemes[z].accent)
 					}
 				}
+			}
+			if z := sim.BijPointZone(k.Key); cur.Bij != nil && z >= 0 {
+				grpCol = rgb(bijThemes[z].accent)
 			}
 			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
 			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)

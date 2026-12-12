@@ -146,10 +146,32 @@ func placeHelp(id string) []string {
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
 			"Pour embaucher : les confiseurs, sur la ligne du haut de ta zone (sous la route, une case par espace) ; la caissière de chaque caisse, sur la case à droite de sa caisse, dès que la caisse est achetée.",
-			"Les clients se garent sur le parking (à droite), prennent un caddie dans sa colonne, font leurs courses dans un ou deux espaces, passent à une des huit caisses et rendent leur caddie. Sans caddie libre ou sans place sur le parking, personne ne vient : achète-en (cases dans la colonne des caddies et au-dessus du parking).",
+			"Les clients se garent sur le parking (à droite), prennent un caddie dans sa colonne et remplissent leur liste comme au supermarché (plus il y a d'étals, plus elle est longue), dans un espace puis ses voisins ; ils passent à une des huit caisses et rendent leur caddie. Plus d'étals ouverts : plus de clients à la fois. Sans caddie libre ou sans place sur le parking, ils repartent mécontents : achète-en (cases dans la colonne des caddies et au-dessus du parking).",
 			"Commandes (leur caisse est dans la colonne des caddies) : des habitants, la fête de l'école (une douceur par personne, selon sa classe), le commissariat, la caserne et la prison (chacun selon son rang), et le stand de barbe à papa du parc d'attractions.",
 			"Toutes les machines peuvent prendre feu : un incendie au palais peut tout détruire. Les voleurs peuvent vider ses caisses.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits).",
+		}
+	case "mine":
+		return []string{
+			"La mine n'a aucun être humain : ni employé, ni client. Tout y est automatique.",
+			"En haut, huit grottes : charbon, fer, cuivre, or, jade, émeraude, rubis, diamant. Chacune a trois sources ; la première source de charbon est offerte, tout le reste s'achète. Sur chaque source, achète une foreuse (même la première), puis un wagonnet : la foreuse remplit son tas, le wagonnet s'y charge.",
+			"Les voies sont doubles (on descend à gauche, on remonte à droite) ; les voies des trois sources d'une grotte se rejoignent aux aiguillages, et les wagonnets se suivent sans se rentrer dedans. Les voies du fer et du cuivre passent sur des ponts, au-dessus de la ligne du charbon.",
+			"Fonderies : un minerai et un charbon donnent un lingot. Le wagonnet de charbon longe les trois fonderies et donne à chacune sa part à l'aller ; ce qui reste se vide au retour. Une fonderie sans charbon s'arrête.",
+			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine).",
+			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre (achète des wagons pour qu'il en emporte plus). L'or et les pierres partent en camion à la bijouterie.",
+			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
+			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
+			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie. Au lycée : le prix payé par la ville et l'assurance incendie.",
+		}
+	case "bijouterie":
+		return []string{
+			"La bijouterie a cinq zones côte à côte : l'or, le jade, l'émeraude, le rubis et le diamant. Seule celle de l'or est ouverte au départ ; chaque zone ouvre la suivante. Chacune a sa porte, son parking et sa caisse.",
+			"Dix bijoux par zone : bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville, broche, collier, montre, diadème et parure. Un bijoutier par bijou : l'acheter installe son établi (dans l'arrière-boutique) et sa vitrine (dans la boutique).",
+			"Le bijoutier va chercher l'or (et, sauf dans la zone de l'or, la pierre de la zone) à la réserve, fabrique son bijou à l'établi et le pose dans sa vitrine (5 au plus). Le camion de la mine remplit les réserves avec les lingots d'or et les pierres pures de son entrepôt.",
+			"Les clients s'assoient dans la salle d'attente. Un vendeur (5 par zone) les accompagne de vitrine en vitrine et leur présente chaque bijou : 10 % de chances qu'il plaise (plus avec les points du lycée), jusqu'à 10 bijoux. Puis il les encaisse à la caisse de la zone.",
+			"Étoiles de chaque zone (0 à 5) : un client qui achète en fait gagner une ; un client qui repart sans rien, ou qui attend trop longtemps (3 min) un vendeur, en fait perdre une. Plus d'étoiles, plus de clients à la fois (1 à 6).",
+			"Pas d'incendie, pas de commande, rien au supermarché. Mais une bijouterie attire les voleurs : 50 de plus en ville. Ils vident les caisses et raflent les bijoux des vitrines. Pour l'éviter, comme pour les autres lieux : au commissariat, envoie une voiture de police patrouiller à la bijouterie (menu des patrouilles) ; tant qu'elle y patrouille, les voleurs n'y viennent plus.",
+			"Points d'école : au primaire, la caisse de chaque zone, la marche (toute la bijouterie) et les camions de la mine ; au collège, la vitesse et la rentabilité des bijoutiers de chaque zone ; au lycée, les vendeurs de chaque zone.",
 		}
 	case "aqua":
 		return []string{

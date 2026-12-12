@@ -168,7 +168,7 @@ func PolCars() int { return watchedN()/4 + 1 }
 func watchedN() int {
 	n := 0
 	for _, id := range TopRow() {
-		if id != "aqua" {
+		if !NoThieves(id) {
 			n++
 		}
 	}

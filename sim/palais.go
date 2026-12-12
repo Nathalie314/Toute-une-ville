@@ -9,7 +9,7 @@ import (
 // à côte (confitures et marmelades, bonbons, chocolats, pâtes de fruits). Comme au supermarché
 // (9/12, demande) : de haut en bas, les entrepôts, les machines (interdits aux clients), les
 // vitrines, puis une rangée de caisses près de l'entrée ; à droite, la colonne des caddies et
-// le parking (qui s'agrandit). Les clients font leurs courses dans un ou deux espaces.
+// le parking (qui s'agrandit). Les clients remplissent leur liste comme au supermarché, de proche en proche.
 //
 // Rien ne part vers les lieux d'avant (« ses produits iront ailleurs, mais dans les lieux
 // suivants ») : pas de quai. La difficulté : presque tout demande du sucre, du citron ou du
@@ -225,8 +225,8 @@ var palaisPtsNames = map[string][2]string{
 // PalaisGateX : l'entrée (le sas, sous les caddies).
 func PalaisGateX() float64 { return PalaisCartX + 150 }
 
-// PalaisCarts : caddies au niveau l (10 au départ, +5 par achat).
-func PalaisCarts(l int) int { return palaisCart0 + palaisCartUp*l }
+// PalaisCarts : caddies au niveau l (10 au départ, +5 par achat ; autant que de places de parking au plus).
+func PalaisCarts(l int) int { return min(palaisParkMax, palaisCart0+palaisCartUp*l) }
 
 // PalaisParks : places de parking au niveau l.
 func (p *Place) PalaisParks(l int) int { return min(len(p.Parks), palaisPark0+palaisParkUp*l) }
@@ -234,8 +234,23 @@ func (p *Place) PalaisParks(l int) int { return min(len(p.Parks), palaisPark0+pa
 const (
 	palaisCart0, palaisCartUp = 10, 5
 	palaisPark0, palaisParkUp = 10, 6
-	palaisCartMax             = 16 // niveaux de caddies
+	palaisParkMax             = palaisParkCols * 8                                              // places du parking (4 allées, deux rangées)
+	PalaisCustPerShelf        = 2                                                               // clients à la fois par étal ouvert (× marketing)
+	palaisCartMax             = (palaisParkMax - palaisCart0 + palaisCartUp - 1) / palaisCartUp // niveaux de caddies (12/12 : autant que de places ; 16 avant)
 )
+
+// palaisCartCosts : le prix des « Caddies +5 » (les 16 premiers comme avant, ×1,55 ; ensuite ×1,2).
+func palaisCartCosts() []float64 {
+	c := make([]float64, palaisCartMax)
+	for l := range c {
+		if l < 16 {
+			c[l] = math.Round(15000 * math.Pow(1.55, float64(l)))
+		} else {
+			c[l] = math.Round(c[l-1] * 1.2)
+		}
+	}
+	return c
+}
 
 func newPalais(g *Game) *Place {
 	W := PalaisW
@@ -375,7 +390,7 @@ func newPalais(g *Game) *Place {
 			Desc: func(int) string { return "Elle encaisse à ta place." }})
 	}
 	p.ups = append(p.ups,
-		&Upgrade{Key: k("caddies"), Name: "Caddies +5", Max: palaisCartMax, Base: 15000, Mult: 1.55,
+		&Upgrade{Key: k("caddies"), Name: "Caddies +5", Max: palaisCartMax, Costs: palaisCartCosts(),
 			Desc: func(l int) string { return itoa(PalaisCarts(l)) + " caddies." }},
 		&Upgrade{Key: k("parking"), Name: "Parking +6", Max: (len(p.Parks) - palaisPark0 + palaisParkUp - 1) / palaisParkUp, Base: 15000, Mult: 1.45,
 			Desc: func(l int) string { return itoa(p.PalaisParks(l)) + " places de parking." }},
@@ -552,8 +567,9 @@ func (p *Place) palaisZoneUses(team string, it Item) bool {
 	return false
 }
 
-// palaisWants : un client fait ses courses dans un ou deux espaces voisins (jusqu'à 6 produits,
-// 16 objets ; plus avec le panier moyen).
+// palaisWants : comme au supermarché (13/12, demande), un client veut entre 3 et (étals ouverts × 2) articles,
+// 1 à 4 par étal (plus avec le panier moyen). Pour ne pas traverser tout le palais, il fait ses courses dans
+// un espace, puis, s'il lui en faut plus, dans les espaces voisins, de proche en proche.
 func (p *Place) palaisWants(c *Customer, shelves []*Station) {
 	var open []string
 	for _, z := range palaisZones {
@@ -567,51 +583,115 @@ func (p *Place) palaisWants(c *Customer, shelves []*Station) {
 	if len(open) == 0 {
 		return
 	}
-	i := p.rng.Intn(len(open))
-	pick := map[string]bool{open[i]: true}
-	if len(open) > 1 && p.rand() < 0.45 {
-		j := i + 1
-		if j >= len(open) || (i > 0 && p.rand() < 0.5) {
-			j = i - 1
-		}
-		pick[open[j]] = true
-	}
-	var mine []*Station
-	for _, s := range shelves {
-		if pick[s.Team] {
-			mine = append(mine, s)
+	built := 0
+	for _, s := range p.Stations {
+		if s.Kind == Shelf && s.Built && !s.NoSale {
+			built++
 		}
 	}
-	p.rng.Shuffle(len(mine), func(a, b int) { mine[a], mine[b] = mine[b], mine[a] })
-	k := 2 + p.rng.Intn(5)
-	k = min(k, len(mine))
+	total := 3
+	if built*2 > 3 {
+		total = 3 + p.rng.Intn(built*2-2)
+	}
 	extra := p.ptsF("pts_panier")
-	left := 16 + int(extra*10)
-	for _, s := range mine[:k] {
-		n := 1 + p.rng.Intn(3) + int(extra)
-		if p.rand() < extra-math.Floor(extra) {
-			n++
+	i := p.rng.Intn(len(open))
+	order := []string{open[i]} // l'espace de départ, puis ses voisins, de plus en plus loin
+	for d := 1; d < len(open); d++ {
+		if j := i - d; j >= 0 {
+			order = append(order, open[j])
 		}
-		n = min(n, left, s.Stock-s.booked)
-		if n <= 0 {
-			continue
+		if j := i + d; j < len(open) {
+			order = append(order, open[j])
 		}
-		left -= n
-		s.booked += n
-		c.Wants = append(c.Wants, Want{It: s.Item, N: n, Booked: n})
+	}
+	if p.rand() < 0.5 && len(order) > 2 { // (à gauche ou à droite d'abord)
+		order[1], order[2] = order[2], order[1]
+	}
+	for _, z := range order {
+		if total <= 0 {
+			break
+		}
+		var mine []*Station
+		for _, s := range shelves {
+			if s.Team == z {
+				mine = append(mine, s)
+			}
+		}
+		p.rng.Shuffle(len(mine), func(a, b int) { mine[a], mine[b] = mine[b], mine[a] })
+		for _, s := range mine {
+			if total <= 0 {
+				break
+			}
+			n := 1 + p.rng.Intn(4) + int(extra)
+			if p.rand() < extra-math.Floor(extra) {
+				n++
+			}
+			n = min(n, total, s.Stock-s.booked)
+			if n <= 0 {
+				continue
+			}
+			total -= n
+			s.booked += n
+			c.Wants = append(c.Wants, Want{It: s.Item, N: n, Booked: n})
+		}
+	}
+	// le reste de sa liste, comme au supermarché : sur les étals ouverts des mêmes espaces (dans le même ordre),
+	// sans réserver ; il prendra ce qu'il trouve à son passage, ou attendra un peu qu'on remplisse
+	for pass := 0; total > 0 && pass < 50; pass++ {
+		for _, z := range order {
+			for _, s := range p.Stations {
+				if total <= 0 {
+					break
+				}
+				if s.Kind != Shelf || !s.Built || s.NoSale || s.Team != z {
+					continue
+				}
+				n := min(total, 1+p.rng.Intn(3))
+				total -= n
+				found := false
+				for i := range c.Wants {
+					if c.Wants[i].It == s.Item {
+						c.Wants[i].N += n
+						found = true
+					}
+				}
+				if !found {
+					c.Wants = append(c.Wants, Want{It: s.Item, N: n})
+				}
+			}
+		}
 	}
 }
 
-// palaisCartFree : un caddie et une place de parking libres (sinon personne ne vient).
+// palaisCanSpawn : un caddie et une place de parking libres ? Sinon, comme au supermarché, le
+// client repart aussitôt, mécontent (12/12, demande) ; sauf si tout est déjà acheté (ce n'est
+// plus la faute du joueur : personne de plus ne vient).
 func (p *Place) palaisCanSpawn() bool {
-	if p.CartsFree() <= 0 {
-		return false
-	}
+	park := false
 	for _, s := range p.Parks[:p.ParksBought()] {
 		if !s.used {
-			return true
+			park = true
+			break
 		}
 	}
+	cart := p.CartsFree() > 0
+	if park && cart {
+		return true
+	}
+	if (!park && p.ParksBought() >= len(p.Parks)) || (!cart && p.g.Levels[p.key("caddies")] >= palaisCartMax) {
+		return false
+	}
+	p.Refused++
+	p.g.Stats.Missed++
+	p.reputation(-0.02)
+	at := V{PalaisAccessX, 200}
+	if park {
+		at = V{PalaisCartX + 150, 1080}
+		p.RefusedCart++
+	} else {
+		p.RefusedPark++
+	}
+	p.g.emit(Event{Kind: EvAngry, Pos: at})
 	return false
 }
 
