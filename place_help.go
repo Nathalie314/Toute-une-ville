@@ -162,7 +162,7 @@ func placeHelp(id string) []string {
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
 			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
-			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des deux trains (celui de la ville et celui des bijoux) et la contenance de leurs wagons. Au lycée : le prix payé par la ville et l'assurance incendie.",
+			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des deux trains (celui de la ville et celui des bijoux) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
 		}
 	case "bijouterie":
 		return []string{
