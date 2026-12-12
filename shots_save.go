@@ -329,6 +329,9 @@ func newSaveShots(dir, file string) *saveShots {
 						}
 						if k == 0 && os.Getenv("CAPFEU") != "" { // CAPFEU=1 : le lieu prend feu
 							g.sim.StartFire(p.ID)
+							for t := 0.0; t < envF("CAPFEUT", 0); t += 1.0 / 30 { // CAPFEUT=10 : quelques secondes d'incendie (les camions)
+								g.sim.Step(1.0 / 30)
+							}
 						}
 						if k > 0 {
 							for t := 0.0; t < envF("CAPDT", 3); t += 1.0 / 30 {

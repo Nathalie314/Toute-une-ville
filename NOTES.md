@@ -2950,3 +2950,15 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   fonderies (et de la laverie) vont à la vitesse de leur machine.
 - Points : sur une carte étroite, la valeur verte (rentabilité de la bijouterie) n'affiche plus que « → nouvelle
   valeur » quand l'ancienne et la nouvelle ne tiennent pas ensemble.
+
+## 12/12 (suite) — Case « wagon » du train des bijoux à la mine ; chemin des pompiers
+
+- « Déplace l'autre case à la mine, c'est plus logique de l'agrandir là-bas » : la case « Train des bijoux : wagon +1 »
+  quitte la bijouterie pour la mine, juste sous celle du train de la ville (clé mine.train_bijoux ; elle n'apparaît
+  qu'une fois la bijouterie achetée). Les wagons déjà achetés passent à la mine au chargement (migr.bijwagon). Prix
+  inchangé (base 14 000 au barème de la mine : ≈ 8,9·10⁷ le premier wagon, contre 8,8·10⁷ avant).
+- « Puisqu'il n'y a pas de route à la mine, par où arrivent les camions de pompiers ? » (ils apparaissaient sur les
+  voies) — « un chemin de terre réservé aux pompiers (car le joueur a amélioré ses camions) » : MineFireBot,
+  MineFireLane, MineFirePad (sim/mine.go). Le chemin vient d'en bas à gauche, traverse les deux voies par un passage à
+  niveau et finit sur une aire au-dessus de l'enseigne « LA MINE », avec un panneau « Réservé aux pompiers » ; les
+  camions s'y garent et arrosent (fireDrawables). Captures : CAPFEUT=10 laisse brûler 10 s (les camions arrivent à 8 s).

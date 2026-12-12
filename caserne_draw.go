@@ -332,6 +332,10 @@ func (g *game) fireDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 		for i := 0; i < n; i++ {
 			x := p.Gate.X - float64(n-1)*145 + float64(i)*290
 			y := sim.RoadY + 130
+			if p.Mine != nil { // (pas de route à la mine : l'aire au bout du chemin de terre des pompiers)
+				x = sim.MineFirePad.C().X - float64(n-1)*145 + float64(i)*290
+				y = sim.MineFirePad.Y + sim.MineFirePad.H - 20
+			}
 			ds = append(ds, drawable{x: x, y: y + 20, fn: func() {
 				drawFireTruckSide(dst, x, y, 1, t, true) // (il arrose, avec sa lance)
 			}})

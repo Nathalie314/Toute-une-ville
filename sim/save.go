@@ -456,6 +456,11 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.trainpts"] = 1
 	}
+	if g.Levels["migr.bijwagon"] == 0 { // (12/12 : la case « wagon » du train des bijoux passe à la mine)
+		g.Levels["mine.train_bijoux"] = max(g.Levels["mine.train_bijoux"], g.Levels["bijouterie.train"])
+		delete(g.Levels, "bijouterie.train")
+		g.Levels["migr.bijwagon"] = 1
+	}
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {
 		if p.Crep != nil && s.Places[p.ID] != nil {

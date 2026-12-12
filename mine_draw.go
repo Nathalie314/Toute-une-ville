@@ -443,6 +443,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, gx1+196, sim.MineGareY-74, 48, 74, 6, rgb(0x6a3a2a))
 	// la route, et l'enseigne de la mine
 	g.mineBijGround(dst, p, tl, br) // (12/12 : à la place de la route, la seconde voie : le train des bijoux)
+	mineFireRoad(dst)
 	roundRect(dst, sim.MineGX(0)-170, sim.MineGareY-150, 340, 60, 12, rgb(0x5b3a22))
 	say(dst, "LA MINE", sim.MineGX(0), sim.MineGareY-120, 30, true, 0, rgb(0xffd36b))
 }
@@ -973,4 +974,41 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 			}
 		}
 	}
+}
+
+// mineFireRoad : le chemin de terre réservé aux pompiers : d'en bas à gauche, par un passage à niveau sur les deux
+// voies, jusqu'à l'aire où leurs camions se garent pendant un incendie.
+func mineFireRoad(dst *ebiten.Image) {
+	dirt, edge, rut := uint32(0xb08e62), uint32(0x8f7048), rgba(0x7a5c38, 0.5)
+	for _, r := range []sim.Rect{sim.MineFireBot, sim.MineFireLane, sim.MineFirePad} {
+		rect(dst, r.X-8, r.Y-8, r.W+16, r.H+16, rgb(edge))
+	}
+	for _, r := range []sim.Rect{sim.MineFireBot, sim.MineFireLane, sim.MineFirePad} {
+		rect(dst, r.X, r.Y, r.W, r.H, rgb(dirt))
+	}
+	// les ornières des roues
+	b, l, pd := sim.MineFireBot, sim.MineFireLane, sim.MineFirePad
+	for _, d := range []float64{30, 80} { // (le virage : l'ornière du dedans tourne plus court)
+		rect(dst, b.X, b.Y+d-4, l.X+d+4-b.X, 8, rut)
+		rect(dst, l.X+d-4, pd.Y+pd.H, 8, b.Y+d-(pd.Y+pd.H), rut)
+	}
+	for k := 0; k < 26; k++ { // des cailloux
+		x := pd.X + 40 + hash2(k, 3, 61)*(pd.W-80)
+		y := pd.Y + 20 + hash2(k, 4, 62)*(pd.H-40)
+		circle(dst, x, y, 4+5*hash2(k, 5, 63), rgba(0x8f7a5a, 0.55))
+	}
+	// le passage à niveau : des planches entre les rails
+	for _, ry := range []float64{sim.MineTrainY, sim.MineTrain2Y} {
+		rect(dst, l.X-6, ry-40, l.W+12, 80, rgb(0x8a6a44))
+		for y := ry - 36; y < ry+36; y += 18 {
+			rect(dst, l.X-6, y, l.W+12, 3, rgba(0x5a4028, 0.6))
+		}
+		mineRails(dst, []V{{X: l.X - 20, Y: ry}, {X: l.X + l.W + 20, Y: ry}}, 0xc7ced6)
+	}
+	// le panneau, à l'entrée de l'aire
+	x, y := l.X+l.W+70, pd.Y+pd.H+40
+	rect(dst, x-4, y, 8, 70, rgb(0x5d6166))
+	roundRect(dst, x-120, y-50, 240, 56, 10, rgb(0xd62d20))
+	roundRect(dst, x-114, y-44, 228, 44, 8, rgb(0xfdf6e6))
+	say(dst, "Réservé aux pompiers", x, y-22, 20, true, 0, rgb(0xb3221a))
 }

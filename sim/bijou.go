@@ -547,14 +547,7 @@ func newBijou(g *Game) *Place {
 			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
 		}
 	}
-	// le train des bijoux : la case « wagon », au début de la voie (12/12)
-	p.ups = append(p.ups, &Upgrade{Key: k("train"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 30, Mult: 1.8,
-		Desc: func(l int) string {
-			return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
-				"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.BijWagonCap()))
-		}})
-	p.Spots = append(p.Spots, &Spot{ID: "train", Label: "Train des bijoux : wagon +1", Zone: BijWagonSpot(),
-		Done: func(int) string { return "Un wagon de plus au train des bijoux !" }})
+	// (le train des bijoux : sa case « wagon » est à la mine, à côté de celle du train de la ville — 12/12)
 	p.setupYardH(W/2-1075+650, -1150)
 	return p
 }
@@ -1171,10 +1164,6 @@ func (w *BijSeller) Paying() bool { return w.State == 4 }
 
 // bijSpotVisible : les cases d'embauche des vendeurs (zone achetée, tant qu'il en manque).
 func (p *Place) bijSpotVisible(sp *Spot) bool {
-	if sp.ID == "train" {
-		u := p.SpotUpgrade(sp)
-		return u != nil && p.g.Levels[u.Key] < u.Max
-	}
 	for z, zd := range BijZones {
 		if sp.ID == teamKey(zd.ID) || sp.ID == BijWorkerKey(z) {
 			u := p.SpotUpgrade(sp)

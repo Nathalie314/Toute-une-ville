@@ -63,6 +63,15 @@ const (
 	mineGap     = 150.0  // écart entre deux wagonnets sur la voie commune
 )
 
+// Le chemin de terre des pompiers (12/12 : « puisqu'il n'y a pas de route à la mine, par où arrivent les camions
+// de pompiers ? » — « un chemin de terre réservé aux pompiers ») : il vient d'en bas à gauche, traverse les deux voies
+// et finit sur une aire où les camions se garent pour arroser.
+var (
+	MineFireLane = Rect{330, 1160, 110, 940}    // la montée, à travers les voies
+	MineFireBot  = Rect{-3000, 1990, 3440, 110} // le chemin, en bas
+	MineFirePad  = Rect{330, 1160, 1560, 150}   // l'aire des camions
+)
+
 // MineGX : l'axe de la grotte n° i.
 func MineGX(i int) float64 { return MineGX0 + float64(i)*MineGDX }
 
@@ -446,11 +455,18 @@ func newMine(g *Game) *Place {
 			Desc: func(l int) string {
 				return tr.F("Le train de la ville a {n} wagon(s) (5 au plus) : il emporte {m} lingots à chaque passage.",
 					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
+			}},
+		// (12/12 : « c'est plus logique de l'agrandir là-bas » : la case était à la bijouterie)
+		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 14000, Mult: 1.8,
+			Desc: func(l int) string {
+				return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
+					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
 			}})
 	spot("entrepot", "Entrepôt +", Rect{MineGX(0) - 140, MineStoreY + 40, 130, 124}, func(l int) string {
 		return "Entrepôt agrandi : " + itoa(MineStoreMax(l)) + " par case !"
 	})
 	spot("train", "Train de la ville : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train de la ville !" })
+	spot("train_bijoux", "Train des bijoux : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 184, 130, 124}, func(l int) string { return "Un wagon de plus au train des bijoux !" })
 	p.setupYard(-620)
 	// la caisse des commandes de la ville : à la gare (c'est le train qui livre ; rien à y déposer)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -538,6 +554,9 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 		if st := p.Station(MineOres[i].Mach); st != nil && st.Built {
 			if sp.ID == "train" {
 				return p.mineCityOpen()
+			}
+			if sp.ID == "train_bijoux" { // (une fois la bijouterie achetée)
+				return p.mineBij() != nil
 			}
 			return true
 		}
