@@ -2136,9 +2136,9 @@ func placeDesc(id string) string {
 	case "creperie":
 		txt = "La crêperie est un restaurant : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Les clients s'assoient à une table propre, des serveurs prennent les commandes et des commis aident les chefs. Ses ingrédients arrivent en camion de tes autres lieux. Elle n'est ouverte que quand tu joues."
 	case "mine":
-		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'or et les pierres partent en camion à la bijouterie."
+		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
-		txt = "La bijouterie a cinq zones : l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'or et les pierres que les camions apportent de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+		txt = "La bijouterie a six zones : l'argent, l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "aqua":
 		txt = "Le centre aquatique a 13 zones, toutes achetables dès le départ : bassins, toboggans, plongeoir, sauna, hammam, jacuzzi, massages, transats… Il ne consomme rien : les visiteurs paient l'entrée, se changent au vestiaire (il en faut au moins une cabine) et vont d'une zone à l'autre. Chaque zone s'agrandit."
 	}

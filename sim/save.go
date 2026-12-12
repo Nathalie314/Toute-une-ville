@@ -210,6 +210,20 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 			}
 			g.Levels["pizzeria.serveurs"] = PizzaWaitersMax
 		}
+		// mine : le train de la ville a 5 wagons au plus (12/12 ; la case allait au niveau 8) : les wagons en
+		// trop sont remboursés (sa contenance passe par les points du primaire)
+		if n := g.Levels["mine.train"]; n > TrainWagonsMax-1 {
+			if p := g.Place("mine"); p != nil {
+				for _, u := range p.PlaceUpgrades() {
+					if u.Key == "mine.train" {
+						for l := TrainWagonsMax - 1; l < n; l++ {
+							g.Money += u.Cost(l)
+						}
+					}
+				}
+			}
+			g.Levels["mine.train"] = TrainWagonsMax - 1
+		}
 		// zoo : 4 auges et 3 soigneurs par enclos au plus (20 et 20 avant le 8/12)
 		for k, n := range g.Levels {
 			if strings.HasPrefix(k, "zoo.auges_") && n > ZooTroughMax-1 {
@@ -419,6 +433,29 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if p.ID == "ecole" {
 			p.restoreStudents(ps.Eleves)
 		}
+	}
+	if g.Levels["migr.argent"] == 0 { // (12/12 : la zone de l'argent passe devant celle de l'or, qui était offerte :
+		// une bijouterie déjà achetée garde sa zone de l'or, et reçoit en plus celle de l'argent, vide)
+		if p := g.Place("bijouterie"); p != nil && p.Owned {
+			for _, u := range p.Unlocks {
+				if u.ID == "zone_or" && !u.Done {
+					u.Paid = u.Cost
+					p.complete(u)
+				}
+			}
+		}
+		g.Levels["migr.argent"] = 1
+	}
+	if g.Levels["migr.bijtrain"] == 0 { // (12/12 : le train des bijoux remplace le camion de la mine : une bijouterie
+		// déjà achetée reçoit les drones des cases de l'entrepôt dont la machine est achetée, pour être livrée comme avant)
+		if p, m := g.Place("bijouterie"), g.Place("mine"); p != nil && p.Owned && m != nil {
+			for i := range MineOres {
+				if MineToBij(i) && m.stationBuilt(MineOres[i].Mach) {
+					g.Levels[m.key(MineDroneKey(i))] = 1
+				}
+			}
+		}
+		g.Levels["migr.bijtrain"] = 1
 	}
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {

@@ -83,6 +83,11 @@ var extension = map[string]float64{
 	// le donut et le cannelé (7/12) : 145 000 de plus, et l'éclair (40 000 → 62 000) et le fraisier
 	// (60 000 → 70 000) montent en passant après le donut ; les autres prix ne bougent pas
 	"patisserie": 381000.0 / 204000,
+	// l'argent (12/12) : sa grotte (trois sources) et sa fonderie, 183 000 de plus ; les autres prix ne bougent pas
+	"mine": 12563400.0 / 12380400,
+	// la zone de l'argent (12/12, ses dix bijoutiers) et la zone de l'or, qui s'achète désormais : 558 de plus
+	// (sans coefficient) ; les autres prix ne bougent pas
+	"bijouterie": 53941.728515625 / 53383.740234375,
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).

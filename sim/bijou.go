@@ -4,15 +4,19 @@ import (
 	"math"
 	"math/rand"
 	"strings"
+
+	"ville/tr"
 )
 
 // LA BIJOUTERIE (22e lieu de la carte, après la mine ; demande du 11/12).
 //
-// Cinq zones côte à côte, une par matière : l'or, le jade, l'émeraude, le rubis, le diamant.
-// Seule la zone de l'or est ouverte à l'achat de la bijouterie, et vide ; les autres s'achètent
-// l'une après l'autre. Chaque zone a :
+// Six zones côte à côte, une par matière : l'argent (12/12), l'or, le jade, l'émeraude, le rubis,
+// le diamant. Seule la zone de l'argent est ouverte à l'achat de la bijouterie, et vide ; les
+// autres s'achètent l'une après l'autre (les parties d'avant l'argent gardent leur zone de l'or,
+// qui était offerte : migrateArgent). Chaque zone a :
 //   - en haut, son arrière-boutique (l'atelier) : dix établis, un par bijou, et la réserve (une
-//     palette de lingots d'or et, sauf dans la zone de l'or, une palette de sa pierre) ;
+//     palette de lingots d'argent ou d'or ; dans les zones de pierres, une palette d'or, une
+//     d'argent et une de la pierre : les cinq plus beaux bijoux mêlent l'or, l'argent et la pierre) ;
 //   - en bas, la boutique : dix vitrines (une par bijou), une caisse, une salle d'attente ;
 //   - son parking, devant sa porte.
 //
@@ -21,7 +25,8 @@ import (
 // installe son établi et sa vitrine. Le bijoutier prend à la réserve l'or (et les pierres) qu'il
 // lui faut, fabrique le bijou à son établi, puis va le poser dans sa vitrine (5 au plus).
 //
-// Les lingots d'or et les pierres pures viennent de l'entrepôt de la mine, par camion.
+// Les lingots d'argent et d'or et les pierres pures viennent de l'entrepôt de la mine, par le train des bijoux
+// (12/12 ; avant, par camion) : des drones l'y chargent, il les décharge derrière la bijouterie (bijtrain.go).
 //
 // Les vendeurs (5 par zone) s'occupent des clients : un vendeur libre prend le client qui attend
 // depuis le plus longtemps et lui présente les bijoux des vitrines, l'un après l'autre. Pour
@@ -34,18 +39,45 @@ import (
 // BijZoneDef : une zone de la bijouterie.
 type BijZoneDef struct {
 	ID, Name string
-	Gem      Item    // la pierre de la zone (-1 : la zone de l'or)
+	Gem      Item    // la pierre de la zone (-1 : les zones de l'argent et de l'or)
+	Metal    Item    // le métal de ses bijoux (l'or dans les zones de pierres)
 	Adj      string  // le nom des bijoux de la zone (« en or », « jade »…)
 	Cost     float64 // coefficient des prix de la zone (achats)
 	Locked   string  // tant que la zone d'avant n'est pas achetée
+	Base     Item    // son premier bijou (l'argent, ajouté après coup, a ses numéros après les autres)
 }
 
 var BijZones = []BijZoneDef{
-	{ID: "or", Name: "Or", Gem: -1, Adj: "en or", Cost: 1},
-	{ID: "jade", Name: "Jade", Gem: Jade, Adj: "jade", Cost: 2.5},
-	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone du jade"},
-	{ID: "rubis", Name: "Rubis", Gem: Rubis, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes"},
-	{ID: "diamant", Name: "Diamant", Gem: Diamant, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des rubis"},
+	{ID: "argent", Name: "Argent", Gem: -1, Metal: LingotArgent, Adj: "en argent", Cost: 0.6, Base: BijArgFirst},
+	{ID: "or", Name: "Or", Gem: -1, Metal: LingotOr, Adj: "en or", Cost: 1, Base: BijFirst},
+	{ID: "jade", Name: "Jade", Gem: Jade, Metal: LingotOr, Adj: "jade", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone de l'or"},
+	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Metal: LingotOr, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone du jade", Base: BijFirst + 20},
+	{ID: "rubis", Name: "Rubis", Gem: Rubis, Metal: LingotOr, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes", Base: BijFirst + 30},
+	{ID: "diamant", Name: "Diamant", Gem: Diamant, Metal: LingotOr, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des rubis", Base: BijFirst + 40},
+}
+
+// BijZoneOf : le numéro de la zone de cet id (-1 : aucune).
+func BijZoneOf(id string) int {
+	for z, zd := range BijZones {
+		if zd.ID == id {
+			return z
+		}
+	}
+	return -1
+}
+
+// BijFine : les bijoux n° BijFine et suivants (broche, collier, montre, diadème, parure) sont de haute qualité :
+// dans les zones de pierres, ils mêlent l'or, l'argent et la pierre (12/12).
+const BijFine = 5
+
+// BijZK : la zone et le numéro d'un bijou (ok faux si ce n'en est pas un).
+func BijZK(it Item) (z, k int, ok bool) {
+	for z, zd := range BijZones {
+		if it >= zd.Base && it < zd.Base+Item(len(BijKinds)) {
+			return z, int(it - zd.Base), true
+		}
+	}
+	return 0, 0, false
 }
 
 // BijKindDef : un bijou (ce qu'il demande, le temps de sa fabrication au départ).
@@ -63,15 +95,26 @@ var BijKinds = []BijKindDef{
 }
 
 // BijItem : le bijou n° k de la zone z.
-func BijItem(z, k int) Item { return BijFirst + Item(z*len(BijKinds)+k) }
+func BijItem(z, k int) Item { return BijZones[z].Base + Item(k) }
 
-// BijGold, BijGems : ce que demande le bijou n° k de la zone z (la zone de l'or : pas de pierre).
-func BijGold(k int) int { return BijKinds[k].Gold }
-func BijGems(z, k int) int {
-	if BijZones[z].Gem < 0 {
-		return 0
+// BijNeed : ce que demande le bijou n° k de la zone z, à prendre à la réserve.
+type BijNeed struct {
+	It Item
+	N  int
+}
+
+// BijNeeds : le métal de la zone (autant de lingots que BijKinds[k].Gold) ; dans les zones de pierres, la pierre et,
+// pour les beaux bijoux, autant de lingots d'argent que d'or.
+func BijNeeds(z, k int) []BijNeed {
+	zd, kd := &BijZones[z], &BijKinds[k]
+	r := []BijNeed{{zd.Metal, kd.Gold}}
+	if zd.Gem >= 0 {
+		if k >= BijFine {
+			r = append(r, BijNeed{LingotArgent, kd.Gold})
+		}
+		r = append(r, BijNeed{zd.Gem, kd.Gems})
 	}
-	return BijKinds[k].Gems
+	return r
 }
 
 // bijMarkup : le prix d'un bijou, par rapport à ce qu'il contient (plus pour les beaux bijoux).
@@ -81,9 +124,9 @@ func init() {
 	for z, zd := range BijZones {
 		for k, kd := range BijKinds {
 			// (mineItems et non Items : l'init de mine.go passe après celui-ci)
-			mat := float64(kd.Gold) * mineItems[LingotOr].Price
-			if zd.Gem >= 0 {
-				mat += float64(kd.Gems) * mineItems[zd.Gem].Price
+			mat := 0.0
+			for _, n := range BijNeeds(z, k) {
+				mat += float64(n.N) * mineItems[n.It].Price
 			}
 			Items[BijItem(z, k)] = ItemInfo{kd.Name + " " + zd.Adj, math.Round(mat * bijMarkup(k))}
 		}
@@ -162,15 +205,13 @@ func BijVitBody(z, k int) Rect {
 func BijVitBack(z, k int) V  { b := BijVitBody(z, k); return V{b.C().X, b.Y - 30} }
 func BijVitFront(z, k int) V { b := BijVitBody(z, k); return V{b.C().X, b.Y + b.H + 80} }
 
-// BijPallet : la palette d'or (gem faux) ou de pierres de la réserve de la zone.
-func BijPallet(z int, gem bool) Rect {
-	if gem {
-		return Rect{BijZoneX(z) + 1480, -60, 240, 150}
-	}
-	return Rect{BijZoneX(z) + 1480, -320, 240, 150}
+// BijPallet : une palette de la réserve de la zone : n° 0 le métal (l'or ou l'argent), 1 l'argent des
+// zones de pierres, 2 la pierre.
+func BijPallet(z, slot int) Rect {
+	return Rect{BijZoneX(z) + 1480, -345 + float64(slot)*145, 240, 130}
 }
 
-// BijTakeAt : où le bijoutier se sert à la réserve (entre les deux palettes).
+// BijTakeAt : où le bijoutier se sert à la réserve (devant les palettes).
 func BijTakeAt(z int) V { return V{BijZoneX(z) + 1420, bijCorrAt - 15} }
 
 // BijRegBody : le comptoir de la caisse ; BijRegBack : le vendeur ; BijRegFront : le client.
@@ -254,9 +295,8 @@ func bijCrossXs() []float64 {
 
 // Bijou : ce qui vit à la bijouterie.
 type Bijou struct {
-	Zones  [5]*BijZone
-	truckT float64 // le prochain camion de la mine
-	Truck  float64 // (dessin) depuis combien de temps le dernier camion est arrivé
+	Zones [6]*BijZone
+	Train BijTrain // le train des bijoux (bijtrain.go)
 }
 
 // BijZone : une zone (ses bijoutiers, ses vendeurs, ses clients).
@@ -264,8 +304,9 @@ type BijZone struct {
 	Idx     int
 	Smiths  [10]*BijSmith
 	Vit     [10]*Station
-	Gold    *Station // la palette d'or de la réserve
-	Gem     *Station // la palette de pierres (nil : la zone de l'or)
+	Gold    *Station // la palette d'or de la réserve (nil : la zone de l'argent)
+	Silver  *Station // la palette d'argent (zones de l'argent et des pierres)
+	Gem     *Station // la palette de pierres (nil : zones de l'argent et de l'or)
 	Reg     *Station
 	Staff   []*BijSeller
 	Clients []*BijClient
@@ -412,13 +453,21 @@ func newBijou(g *Game) *Place {
 		built := z == 0
 		// la caisse et la réserve (offertes avec la zone)
 		bz.Reg = &Station{ID: "caisse_" + zd.ID, Name: "Caisse", Kind: Trash, Unlock: zu, Built: built, Body: BijRegBody(z), Zone: off}
-		bz.Gold = &Station{ID: "reserve_or_" + zd.ID, Name: Items[LingotOr].Name, Kind: Pallet, Item: LingotOr, Unlock: zu, Built: built,
-			Body: BijPallet(z, false), Zone: off, PileMax: 40}
-		p.Stations = append(p.Stations, bz.Reg, bz.Gold)
+		p.Stations = append(p.Stations, bz.Reg)
+		pal := func(id string, it Item, slot int) *Station {
+			st := &Station{ID: id, Name: Items[it].Name, Kind: Pallet, Item: it, Unlock: zu, Built: built,
+				Body: BijPallet(z, slot), Zone: off, PileMax: 40}
+			p.Stations = append(p.Stations, st)
+			return st
+		}
+		if zd.Metal == LingotOr {
+			bz.Gold = pal("reserve_or_"+zd.ID, LingotOr, 0)
+		} else {
+			bz.Silver = pal("reserve_ag_"+zd.ID, LingotArgent, 0)
+		}
 		if zd.Gem >= 0 {
-			bz.Gem = &Station{ID: "reserve_" + zd.ID, Name: Items[zd.Gem].Name, Kind: Pallet, Item: zd.Gem, Unlock: zu, Built: built,
-				Body: BijPallet(z, true), Zone: off, PileMax: 40}
-			p.Stations = append(p.Stations, bz.Gem)
+			bz.Silver = pal("reserve_ag_"+zd.ID, LingotArgent, 1)
+			bz.Gem = pal("reserve_"+zd.ID, zd.Gem, 2)
 		}
 		// les bijoutiers : un par bijou (son établi et sa vitrine), l'un après l'autre
 		for kk := range BijKinds {
@@ -469,6 +518,14 @@ func newBijou(g *Game) *Place {
 			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
 		}
 	}
+	// le train des bijoux : la case « wagon », au début de la voie (12/12)
+	p.ups = append(p.ups, &Upgrade{Key: k("train"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 30, Mult: 1.8,
+		Desc: func(l int) string {
+			return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
+				"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.BijWagonCap()))
+		}})
+	p.Spots = append(p.Spots, &Spot{ID: "train", Label: "Train des bijoux : wagon +1", Zone: BijWagonSpot(),
+		Done: func(int) string { return "Un wagon de plus au train des bijoux !" }})
 	p.setupYardH(W/2-1075+650, -1150)
 	return p
 }
@@ -512,10 +569,26 @@ func (p *Place) BijSmiths(z int) []*BijSmith {
 	return r
 }
 
-// BijVit : la vitrine du bijou n° k ; BijReserve : les palettes de la réserve (pierres : nil dans la zone de l'or).
+// BijVit : la vitrine du bijou n° k ; BijReserve : les palettes de la réserve.
 func (p *Place) BijVit(z, k int) *Station { return p.Bij.Zones[z].Vit[k] }
-func (p *Place) BijReserve(z int) (gold, gem *Station) {
-	return p.Bij.Zones[z].Gold, p.Bij.Zones[z].Gem
+func (p *Place) BijReserve(z int) []*Station {
+	var r []*Station
+	for _, st := range []*Station{p.Bij.Zones[z].Gold, p.Bij.Zones[z].Silver, p.Bij.Zones[z].Gem} {
+		if st != nil {
+			r = append(r, st)
+		}
+	}
+	return r
+}
+
+// bijPalletOf : la palette de la zone qui reçoit ce produit (nil : aucune).
+func (p *Place) bijPalletOf(z int, it Item) *Station {
+	for _, st := range p.BijReserve(z) {
+		if st.Item == it {
+			return st
+		}
+	}
+	return nil
 }
 
 // ---------------------------------------------------------------- vitesses (points d'école)
@@ -542,7 +615,7 @@ func (p *Place) stepBijou(dt float64, active bool) {
 	g := p.g
 	stars, open := 0.0, 0
 	robbed := p.robbed()
-	p.bijTruck(dt)
+	p.stepBijTrain(dt)
 	for z, bz := range p.Bij.Zones {
 		if !p.BijZoneOpen(z) {
 			continue
@@ -601,69 +674,6 @@ func (p *Place) stepBijou(dt float64, active bool) {
 	}
 }
 
-// bijTruck : le camion de la mine apporte l'or et les pierres de son entrepôt aux réserves
-// (la moins remplie d'abord).
-func (p *Place) bijTruck(dt float64) {
-	g := p.g
-	b := p.Bij
-	b.Truck += dt
-	mine := g.Place("mine")
-	if mine == nil || !mine.Owned || g.TheftAt(p.ID) != nil {
-		return
-	}
-	b.truckT += dt * g.boostF("garage", "")
-	if b.truckT < BijTruckEvery(g) {
-		return
-	}
-	b.truckT = 0
-	capa := TruckCap(g.Levels[p.key("pts_cam_cap")])
-	moved := 0
-	for moved < capa {
-		any := false
-		for i := range MineOres {
-			o := &MineOres[i]
-			if o.Out != LingotOr && o.Kind != mineGem {
-				continue
-			}
-			sto := mine.Station(MineStoreID(i))
-			if sto == nil || !sto.Built || sto.Stock == 0 || moved >= capa {
-				continue
-			}
-			var best *Station
-			for z, bz := range b.Zones {
-				if !p.BijZoneOpen(z) {
-					continue
-				}
-				for _, pal := range []*Station{bz.Gold, bz.Gem} {
-					if pal != nil && pal.Item == o.Out && pal.Pile < pal.PileMax && (best == nil || pal.Pile < best.Pile) {
-						best = pal
-					}
-				}
-			}
-			if best != nil {
-				sto.Stock--
-				best.Pile++
-				moved++
-				any = true
-			}
-		}
-		if !any {
-			break
-		}
-	}
-	if moved > 0 {
-		b.Truck = 0
-		g.Stats.Delivered += moved
-		g.emit(Event{Kind: EvTruck, Amount: float64(moved), Text: p.ID})
-	}
-}
-
-// BijTruckEvery : secondes entre deux camions de la mine (les mécaniciens de la bijouterie).
-func BijTruckEvery(g *Game) float64 { return TruckInterval(g.Levels["bijouterie.pts_cam_vit"]) }
-
-// BijTruckLeft : secondes avant le prochain camion de la mine.
-func (p *Place) BijTruckLeft() float64 { return math.Max(0, BijTruckEvery(p.g)-p.Bij.truckT) }
-
 // bijSyncStaff : les vendeurs embauchés arrivent.
 func (p *Place) bijSyncStaff(z int) {
 	g := p.g
@@ -671,7 +681,7 @@ func (p *Place) bijSyncStaff(z int) {
 	n := min(g.Levels[p.key(teamKey(BijZones[z].ID))], BijVendCap)
 	for len(bz.Staff) < n {
 		i := len(bz.Staff)
-		a := &Agent{Kind: WorkerAgent, Pos: BijRestAt(z, i), Face: V{0, 1}, Look: 7500 + z*100 + i*13, Team: BijZones[z].ID}
+		a := &Agent{Kind: WorkerAgent, Pos: BijRestAt(z, i), Face: V{0, 1}, Look: 9000 + z*100 + i*13, Team: BijZones[z].ID} // (9000 : au-dessus des bijoutiers, 7000 à 7833)
 		bz.Staff = append(bz.Staff, &BijSeller{A: a, Z: z, I: i, K: -1})
 		g.emit(Event{Kind: EvHire, Pos: a.Pos})
 	}
@@ -708,7 +718,6 @@ func (p *Place) bijMove(a *Agent, path *[]V, dt float64) bool {
 func (p *Place) bijSmithStep(s *BijSmith, dt float64) {
 	z, k := s.Z, s.K
 	vit := p.BijVit(z, k)
-	gold, gem := p.BijReserve(z)
 	seat := BijSeatAt(z, k)
 	switch s.State {
 	case 0: // à son établi : de quoi faire un bijou, et de la place dans la vitrine ?
@@ -729,15 +738,13 @@ func (p *Place) bijSmithStep(s *BijSmith, dt float64) {
 			return
 		}
 		// rentabilité (collège) : de temps en temps, rien n'est pris à la réserve
-		if p.rand() >= RentSave(p.g.Levels[p.key("pts_"+BijZones[z].ID+"_rent")]) {
-			gold.Pile -= BijGold(k)
-			if n := BijGems(z, k); n > 0 {
-				gem.Pile -= n
+		save := p.rand() < RentSave(p.g.Levels[p.key("pts_"+BijZones[z].ID+"_rent")])
+		s.A.Carry = nil
+		for _, n := range BijNeeds(z, k) {
+			if !save {
+				p.bijPalletOf(z, n.It).Pile -= n.N
 			}
-		}
-		s.A.Carry = []Item{LingotOr}
-		if gem != nil && BijGems(z, k) > 0 {
-			s.A.Carry = append(s.A.Carry, gem.Item)
+			s.A.Carry = append(s.A.Carry, n.It)
 		}
 		s.State, s.path = 2, bijRoute(z, s.A.Pos, seat)
 	case 2: // retour à l'établi
@@ -767,12 +774,12 @@ func (p *Place) bijSmithStep(s *BijSmith, dt float64) {
 
 // bijEnough : la réserve a-t-elle de quoi faire le bijou n° k ?
 func (p *Place) bijEnough(z, k int) bool {
-	gold, gem := p.BijReserve(z)
-	if gold.Pile < BijGold(k) {
-		return false
+	for _, n := range BijNeeds(z, k) {
+		if st := p.bijPalletOf(z, n.It); st == nil || st.Pile < n.N {
+			return false
+		}
 	}
-	n := BijGems(z, k)
-	return n == 0 || (gem != nil && gem.Pile >= n)
+	return true
 }
 
 // ---------------------------------------------------------------- les clients
@@ -1048,6 +1055,10 @@ func (w *BijSeller) Paying() bool { return w.State == 4 }
 
 // bijSpotVisible : les cases d'embauche des vendeurs (zone achetée, tant qu'il en manque).
 func (p *Place) bijSpotVisible(sp *Spot) bool {
+	if sp.ID == "train" {
+		u := p.SpotUpgrade(sp)
+		return u != nil && p.g.Levels[u.Key] < u.Max
+	}
 	for z, zd := range BijZones {
 		if sp.ID == teamKey(zd.ID) {
 			u := p.SpotUpgrade(sp)
@@ -1060,16 +1071,18 @@ func (p *Place) bijSpotVisible(sp *Spot) bool {
 // BijVenteMax : les points du lycée d'une zone (10 % + 90 points : le client achète tout).
 const BijVenteMax = 90
 
-// bijPointKinds : au primaire, la caisse de chaque zone, l'arrière-boutique et les camions de la
-// mine ; au collège, les bijoutiers de chaque zone (vitesse, rentabilité) ; au lycée, les
+// bijPointKinds : au primaire, la caisse de chaque zone, l'arrière-boutique et le train des
+// bijoux ; au collège, les bijoutiers de chaque zone (vitesse, rentabilité) ; au lycée, les
 // vendeurs de chaque zone.
 func (p *Place) bijPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
 	for _, zd := range BijZones {
 		add("pts_caisse_"+zd.ID, "ouvrier", zd.Name, "Caisse", "Les vendeurs encaissent plus vite à la caisse de la zone (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	}
 	add("pts_arriere", "ouvrier", "Arrière-boutique", "Vitesse de marche", "Bijoutiers et vendeurs marchent plus vite, dans toute la bijouterie (+1 % par point).", pctVal)
-	add("pts_cam_vit", "ouvrier", "Mécaniciens", "Camions : départs", "Les camions de la mine partent plus souvent (+1 % par point).", pctVal)
-	add("pts_cam_cap", "ouvrier", "Mécaniciens", "Camions : charge", "+2 produits par voyage par point.", func(n int) string { return "+" + itoa(2*n) })
+	// (12/12 : les anciens points des camions de la mine sont devenus ceux du train des bijoux, mêmes clés)
+	add("pts_cam_vit", "ouvrier", "Train des bijoux", "Train des bijoux : vitesse", "Le train des bijoux roule plus vite et revient plus tôt (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+	add("pts_cam_cap", "ouvrier", "Train des bijoux", "Train des bijoux : wagons", "Chaque wagon du train des bijoux emporte un lingot ou une pierre de plus par point (30 au départ).",
+		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
 	for _, zd := range BijZones {
 		add("pts_"+zd.ID+"_vit", "marketing", zd.Name, "Bijoutiers : vitesse", "Les bijoutiers de la zone fabriquent plus vite (+1 % par point).", pctVal)
 	}

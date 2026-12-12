@@ -221,7 +221,9 @@ func NewGame() *Game {
 	g.Fav = DefaultFav()
 	g.Levels["migr.fav2"] = 1
 	g.Levels["migr.salpts"] = 1
-	g.Levels["migr.agro3"] = 1 // (une nouvelle partie : la serre et le verger ont déjà leurs points)
+	g.Levels["migr.agro3"] = 1    // (une nouvelle partie : la serre et le verger ont déjà leurs points)
+	g.Levels["migr.argent"] = 1   // (une nouvelle partie : la zone de l'argent d'abord, l'or s'achète)
+	g.Levels["migr.bijtrain"] = 1 // (une nouvelle partie achète ses drones)
 	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newParc(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newPolice(g), newPrison(g), newCaserne(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {

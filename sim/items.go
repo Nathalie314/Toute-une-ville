@@ -324,7 +324,12 @@ const (
 	Diamant
 	// la bijouterie (11/12) : 50 bijoux, 10 par zone (bijou.go, BijItem)
 	BijFirst
-	NItems = BijFirst + 50
+	// l'argent (12/12) : après les 50 bijoux, pour que les numéros des anciens produits ne bougent pas
+	// (sauvegardes) : son minerai, son lingot, puis les 10 bijoux de la zone de l'argent
+	MineraiArgent = BijFirst + 50
+	LingotArgent  = BijFirst + 51
+	BijArgFirst   = BijFirst + 52
+	NItems        = BijFirst + 62
 )
 
 type ItemInfo struct {

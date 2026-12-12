@@ -1587,7 +1587,7 @@ func (p *Place) reputation(d float64) {
 // Stockable : bâtiments dont on peut agrandir le stock (entrée et sortie).
 func (s *Station) Stockable() bool {
 	if s.place == "mine" {
-		return false // (la mine : ni stock à acheter ni ouvriers)
+		return strings.HasPrefix(s.ID, "fonderie_") // (la mine : seulement les fonderies, 12/12)
 	}
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
@@ -1618,12 +1618,19 @@ func (p *Place) applyCaps() {
 			l := g.Levels[p.key(s.ID+"_stock")]
 			s.BufMax = s.baseBuf + 5*l
 			s.PileMax = s.basePile + 6*l
+			if p.Mine != nil {
+				s.BufMax = s.baseBuf + 20*l // (les fonderies de la mine : 20 minerais et 20 charbons de plus par niveau)
+			}
 			if p.Crep != nil && s.Kind == Machine && s.Item != p.Crep.cfg.base {
 				s.PileMax = 1 // (crêperie : un plat à la fois ; « Stock + » n'agrandit que ses ingrédients)
 			}
 		}
 		if s.Kind == Shelf {
 			s.StockMax = shelfN(s.baseStock, g.Levels[p.key("etals")])
+		}
+		if p.Mine != nil && s.Kind == Store && strings.HasPrefix(s.ID, "stock_") {
+			// (l'entrepôt de la mine : sa taille dès le chargement, sinon ses cases étaient coupées à 40)
+			s.StockMax = MineStoreMax(g.Levels[p.key("entrepot")])
 		}
 	}
 }
