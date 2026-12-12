@@ -181,6 +181,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 			// pas encore achetable : on dit pourquoi
 			if why == "" {
 				why, title = p.HireLock(sp), "Ouvrier"
+				if p.ID == "bijouterie" {
+					title = "Vendeur"
+				}
 			}
 			r := sp.Zone
 			roundRect(dst, r.X, r.Y, r.W, r.H, 14, rgba(0x000000, 0.10))
@@ -1935,6 +1938,9 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		}
 		if p.ID == "salon" {
 			title = "Coiffeur +1"
+		}
+		if p.ID == "bijouterie" {
+			title = "Vendeur +1"
 		}
 		if sim.TeamZones(p.ID) != nil {
 			title = sp.Label + " +1" // (« Bovins +1 »)

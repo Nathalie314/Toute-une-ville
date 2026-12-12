@@ -2899,3 +2899,4 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
 - La case « Train de la ville : wagon +1 niv. 2 » était illisible (titre trop long, écrit tout petit) : un titre
   trop long avec « : » s'écrit sur deux lignes (« Train de la ville » / « Wagon +1 niv. 2 »).
 - Captures : CAPMINE=5 = la mine équipée, sans drones (leurs cases), entrepôt et wagons à moitié.
+- Bijouterie : la case d'embauche s'appelle « Vendeur +1 » (et non « Ouvrier +1 »), comme « Coiffeur +1 » au salon.

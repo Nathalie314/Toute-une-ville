@@ -2503,6 +2503,7 @@ Le client paie à la caisse selon le niveau de sa coupe, réussie ou non (un sha
 Qui attend trop longtemps (sa barre de patience) repart sans rien payer, sans toucher aux étoiles. = Anyone who waits too long (their patience bar) leaves without paying, without changing the stars.
 Le salon n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien. = The salon is only open while you play: while you're away it earns nothing.
 Coiffeur +1 = Hairdresser +1
+Vendeur +1 = Salesperson +1
 SALON DE COIFFURE = HAIR SALON
 HOMMES = MEN
 FEMMES = WOMEN
