@@ -413,14 +413,23 @@ func newMine(g *Game) *Place {
 		sto.Body = Rect{gx - 250, MineStoreY, 500, MineStoreH}
 		sto.Zone = Rect{-1000, -1000, 0, 0}
 		p.Stations = append(p.Stations, sto)
-		if MineToBij(i) { // son drone, vers le train des bijoux (12/12)
+		if MineHasDrone(i) { // son drone, vers le train des bijoux ou celui de la ville (12/12)
 			dk := MineDroneKey(i)
+			city := MineToCity(i)
 			p.ups = append(p.ups, &Upgrade{Key: k(dk), Name: "Drone", Max: 1, Costs: []float64{math.Round(o.MCost * 0.5)},
 				Desc: func(int) string {
+					if city {
+						return tr.F("Quand le train de la ville est à quai, il prend à l'entrepôt des « {produit} » et les charge dans un wagon.", "produit", tr.T(Items[o.Out].Name))
+					}
 					return tr.F("Quand le train des bijoux est à quai, il prend à l'entrepôt des « {produit} » et les charge dans un wagon.", "produit", tr.T(Items[o.Out].Name))
 				}})
 			pad := MineDronePad(i)
-			spot(dk, "Drone", Rect{pad.X - 5, pad.Y - 10, 130, 124}, func(int) string { return "Nouveau drone : il chargera le train des bijoux !" })
+			spot(dk, "Drone", Rect{pad.X - 5, pad.Y - 10, 130, 124}, func(int) string {
+				if city {
+					return "Nouveau drone : il chargera le train de la ville !"
+				}
+				return "Nouveau drone : il chargera le train des bijoux !"
+			})
 		}
 	}
 	// la première source de charbon est offerte
@@ -513,8 +522,8 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 		return false
 	}
 	for i := range MineOres {
-		if MineToBij(i) && sp.ID == MineDroneKey(i) { // (le drone : la machine et la bijouterie achetées)
-			return p.stationBuilt(MineOres[i].Mach) && p.mineBij() != nil
+		if MineHasDrone(i) && sp.ID == MineDroneKey(i) { // (le drone : dès la machine construite ; cadenas tant que la bijouterie manque)
+			return p.stationBuilt(MineOres[i].Mach) && (MineToCity(i) || p.mineBij() != nil)
 		}
 		for k := 0; k < 3; k++ {
 			switch sp.ID {
@@ -876,7 +885,6 @@ func (p *Place) stepBelt(s, sto *Station, dt float64) {
 const (
 	mineTrainEvery = 50.0
 	mineTrainV     = 700.0
-	mineTrainLoad  = 0.12 // secondes par lingot chargé
 )
 
 // MineTrainStart : l'avant du train, quand il arrive (hors de l'écran, à gauche).
@@ -901,36 +909,10 @@ func (p *Place) stepTrain(dt float64) {
 		if t.X >= MineTrainStop()-0.5 {
 			t.State, t.T, t.speed = 2, 0, 0
 		}
-	case 2:
+	case 2: // à quai : les drones de l'entrepôt le chargent (12/12 : stepMineDrones, mineCityLoad)
 		t.T += dt
-		capa := p.MineTrainCap()
-		for t.T >= mineTrainLoad && t.Load < capa {
-			it, ok := p.mineTake()
-			if !ok {
-				break
-			}
-			t.T -= mineTrainLoad
-			t.Load++
-			at := V{MineTrainStop() - 300, MineTrainY - 120}
-			if o := p.mineOrder(); o != nil && o.Need(it) > 0 { // (pour la commande spéciale de la ville)
-				o.add(it)
-				if o.Done() {
-					p.g.Levels[p.key("commandes")]++ // (le badge « Au service de la ville »)
-					p.g.finishOrder(at)
-				}
-				continue
-			}
-			p.Mine.Sold++
-			price := Items[it].Price * p.g.priceMult(p) * p.SellMult
-			p.g.earn(price, at, p.ID)
-		}
-		t.T = math.Min(t.T, mineTrainLoad)
-		if t.Load < capa && p.mineHasCity() {
-			t.idle = 0
-		} else {
-			t.idle += dt
-		}
-		if t.Load >= capa || t.idle >= 3 {
+		t.idle += dt
+		if t.Load >= p.MineTrainCap() || (t.T >= TrainDwell && t.idle >= 3) {
 			t.State, t.speed = 3, 60
 		}
 	case 3:
@@ -945,39 +927,23 @@ func (p *Place) stepTrain(dt float64) {
 // MineTrainLen : la longueur du train (locomotive et wagons).
 func (p *Place) MineTrainLen() float64 { return 300 + 230*float64(p.MineTrainCars()) }
 
-// mineHasCity : reste-t-il des lingots pour la ville à l'entrepôt ?
-func (p *Place) mineHasCity() bool {
-	for _, i := range []int{1, 2} {
-		if st := p.Station(MineStoreID(i)); st != nil && st.Built && st.Stock > 0 {
-			return true
+// mineCityLoad : un drone pose un lingot dans le train de la ville : d'abord pour sa commande spéciale, sinon
+// la ville l'achète.
+func (p *Place) mineCityLoad(it Item) {
+	t := &p.Mine.Train
+	t.Load++
+	at := V{MineTrainStop() - 300, MineTrainY - 120}
+	if o := p.mineOrder(); o != nil && o.Need(it) > 0 { // (pour la commande spéciale de la ville)
+		o.add(it)
+		if o.Done() {
+			p.g.Levels[p.key("commandes")]++ // (le badge « Au service de la ville »)
+			p.g.finishOrder(at)
 		}
+		return
 	}
-	return false
-}
-
-// mineTake : un lingot pour la ville (d'abord ce que demande sa commande spéciale, puis le plus
-// abondant).
-func (p *Place) mineTake() (Item, bool) {
-	var best *Station
-	o := p.mineOrder()
-	for _, i := range []int{1, 2} {
-		st := p.Station(MineStoreID(i))
-		if st == nil || !st.Built || st.Stock == 0 {
-			continue
-		}
-		if o != nil && o.Need(st.Item) > 0 && (best == nil || o.Need(best.Item) == 0) {
-			best = st
-			continue
-		}
-		if best == nil || ((o == nil || o.Need(best.Item) == 0) && st.Stock > best.Stock) {
-			best = st
-		}
-	}
-	if best == nil {
-		return 0, false
-	}
-	best.Stock--
-	return best.Item, true
+	p.Mine.Sold++
+	price := Items[it].Price * p.g.priceMult(p) * p.SellMult
+	p.g.earn(price, at, p.ID)
 }
 
 // WhoVille : la ville, qui passe à la mine ses commandes spéciales de lingots (livrées par le train).
@@ -1113,6 +1079,12 @@ func (g *Game) MineShowcase(mode int) {
 	}
 	for _, u := range p.ups {
 		g.Levels[u.Key] = u.Max
+	}
+	if mode == 5 { // (5 : sans les drones, ni l'entrepôt ni les wagons : leurs cases)
+		for i := range MineOres {
+			g.Levels[p.key(MineDroneKey(i))] = 0
+		}
+		g.Levels[p.key("entrepot")], g.Levels[p.key("train")] = 2, 1
 	}
 	for i := 0; i < 30*60*4; i++ {
 		p.step(1.0/30, false)

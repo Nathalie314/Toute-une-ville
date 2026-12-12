@@ -343,12 +343,6 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		for _, it := range p.MineBelt(o.Mach) {
 			drawItem(dst, o.Out, gx, y0+it, 18)
 		}
-		if i == 1 || i == 2 { // (le fer et le cuivre : une rampe jusqu'au quai de la gare)
-			rect(dst, gx-36, sim.MineStoreY+sim.MineStoreH, 72, sim.MineGareY-(sim.MineStoreY+sim.MineStoreH), rgb(0x55595f))
-			for y := sim.MineStoreY + sim.MineStoreH + math.Mod(t*60, 30); y < sim.MineGareY; y += 30 {
-				line(dst, gx-36, y, gx+36, y, 2, rgba(0x222428, 0.8))
-			}
-		}
 	}
 	// les rails : d'abord la ligne du charbon, puis les ponts par-dessus, puis les autres voies
 	rails := func(i int) {

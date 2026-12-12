@@ -457,6 +457,17 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.bijtrain"] = 1
 	}
+	if g.Levels["migr.citydrones"] == 0 { // (12/12 : des drones chargent aussi le train de la ville : offerts aux fonderies
+		// du fer et du cuivre déjà construites, pour qu'il parte chargé comme avant)
+		if m := g.Place("mine"); m != nil && m.Owned {
+			for i := range MineOres {
+				if MineToCity(i) && m.stationBuilt(MineOres[i].Mach) {
+					g.Levels[m.key(MineDroneKey(i))] = 1
+				}
+			}
+		}
+		g.Levels["migr.citydrones"] = 1
+	}
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {
 		if p.Crep != nil && s.Places[p.ID] != nil {

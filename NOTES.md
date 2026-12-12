@@ -2867,7 +2867,7 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   150 lingots, autant qu'avec 5 wagons de 30).
 - Le train des bijoux (sim/bijtrain.go, bijtrain_draw.go) : à la mine, la route est remplacée par la seconde voie. Un
   drone par case de l'entrepôt (argent, or, pierres : case d'achat sous la case) charge le train à quai, seulement ce
-  dont les réserves ont besoin. Plein, ou quand les drones n'apportent plus rien (5 s), il part ; il arrive par une
+  dont les réserves ont besoin. Plein, ou quand les drones n'apportent plus rien (après 20 s au moins à quai), il part ; il arrive par une
   voie derrière la bijouterie, s'arrête à la trappe de chaque zone (une goulotte descend à la réserve) et y laisse sa
   part (partagée avec les zones suivantes), puis revient. Case « Train des bijoux : wagon +1 » au début de cette voie.
   Les anciens points des camions de la bijouterie (mêmes clés) sont devenus ceux du train. Pendant un vol, il attend.
@@ -2882,3 +2882,19 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   chevauchaient) ; les cases de l'entrepôt de la mine étaient coupées à 40 au chargement d'une partie. Corrigés.
 - Mesure (tout équipé, sans points d'école) : le train fait un tour en 2 min 20 environ et apporte 55 à 70 lingots et
   pierres ; c'est la production d'or de la mine (le charbon) qui limite, comme avant.
+
+## 12/12 (suite) — Des drones chargent aussi le train de la ville
+
+- Elle ne voyait pas les drones (« Où sont les drones qui transportent les marchandises des machines aux trains ? ») :
+  leurs cases n'apparaissaient qu'avec la bijouterie. Maintenant : « on devrait les voir depuis le début ».
+- Le train de la ville est chargé par les drones du fer et du cuivre (MineToCity, MineHasDrone ; stepMineDrones sert
+  les deux trains ; mineCityLoad : la commande de la ville d'abord, sinon vendu). Les rampes (tapis) des entrepôts
+  jusqu'au quai sont retirées (« Des drones transportent les marchandises »).
+- Les cases « Drone » se voient dès que la machine est construite ; celles du train des bijoux restent grisées
+  (« Il faut la bijouterie », DroneLock) tant qu'elle n'est pas achetée. Les parties en cours reçoivent les drones du
+  fer et du cuivre si la fonderie est construite (migr.citydrones), pour que le train parte chargé comme avant.
+- « Les trains doivent rester un peu en gare pour laisser le temps aux drones de les remplir » : ils restent au moins
+  20 s à quai (TrainDwell), partent plus tôt s'ils sont pleins, plus tard tant qu'un drone vole vers eux.
+- La case « Train de la ville : wagon +1 niv. 2 » était illisible (titre trop long, écrit tout petit) : un titre
+  trop long avec « : » s'écrit sur deux lignes (« Train de la ville » / « Wagon +1 niv. 2 »).
+- Captures : CAPMINE=5 = la mine équipée, sans drones (leurs cases), entrepôt et wagons à moitié.

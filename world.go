@@ -1946,7 +1946,17 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	case u.Max > 1:
 		title += " niv. " + itoa(l+1)
 	}
-	sayFit(dst, title, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	if textWidth(title, 19, true) > r.W-8 && strings.Contains(title, " : ") {
+		// trop long pour la case (« Train de la ville : wagon +1 niv. 2 ») : sur deux lignes
+		head, tail, _ := strings.Cut(title, " : ")
+		if rs := []rune(tail); len(rs) > 0 {
+			tail = strings.ToUpper(string(rs[:1])) + string(rs[1:]) // (« Wagon +1 niv. 2 »)
+		}
+		sayFit(dst, head, r.C().X, r.Y+r.H-66, 15, true, 0, r.W-8, rgb(0xffffff))
+		sayFit(dst, tail, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	} else {
+		sayFit(dst, title, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+	}
 	if u.Pts != "" {
 		pricePill(dst, ptsPrice(u.Pts, int(cost)), r.C().X, r.Y+r.H-4, r.W+60)
 		return
