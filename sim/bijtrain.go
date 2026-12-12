@@ -27,7 +27,7 @@ const (
 	bijTrainTravel = 30.0       // secondes d'un lieu à l'autre, au départ
 	bijTrainUnload = 0.04       // secondes par objet déchargé
 	mineDroneV     = 420.0      // vitesse des drones de la mine
-	MineDroneCarry = 10         // ce que porte un drone
+	MineDroneCarry = 10         // ce que porte un drone, au départ (+1 par point du primaire : MineDroneCapAt)
 	mineDroneY     = 1150.0     // le haut de la base des drones (sous l'entrepôt)
 )
 
@@ -69,6 +69,15 @@ func BijTrainLen(cars int) float64 { return 300 + 230*float64(cars) }
 
 // BijWagonX : le milieu du wagon n° c d'un train dont l'avant est en x.
 func BijWagonX(x float64, c int) float64 { return x - 310 - 230*float64(c) - 115 }
+
+// MineDroneCapAt : ce que porte un drone de l'entrepôt avec n points du primaire (« Drones : charge »).
+func MineDroneCapAt(n int) int { return MineDroneCarry + max(0, n) }
+
+// MineDroneCap, MineDroneSpeed : les drones de l'entrepôt de la mine (points du primaire).
+func (p *Place) MineDroneCap() int { return MineDroneCapAt(p.g.Levels[p.key("pts_dr_cap")]) }
+func (p *Place) MineDroneSpeed() float64 {
+	return mineDroneV * TrainSpeedAt(p.g.Levels[p.key("pts_dr_vit")])
+}
 
 // TrainDwell : (12/12) combien de secondes un train reste au moins à quai, le temps que les drones le remplissent
 // (il part plus tôt s'il est plein ; plus tard tant qu'un drone vole vers lui).
@@ -355,10 +364,11 @@ func (p *Place) stepMineDrones(dt float64) {
 			}
 		}
 	}
+	carry, speed := p.MineDroneCap(), p.MineDroneSpeed()
 	for _, d := range m.Drones {
 		c := d.N
 		if d.Phase == 1 {
-			c = MineDroneCarry
+			c = carry
 		}
 		if MineToBij(d.Ore) {
 			bijRoom -= c
@@ -370,7 +380,7 @@ func (p *Place) stepMineDrones(dt float64) {
 	fly := func(d *MineDrone, to V) bool {
 		v := to.Sub(d.Pos)
 		l := v.Len()
-		step := mineDroneV * dt
+		step := speed * dt
 		if l <= step {
 			d.Pos = to
 			return true
@@ -384,7 +394,7 @@ func (p *Place) stepMineDrones(dt float64) {
 		sto := p.Station(MineStoreID(i))
 		pad := MineDronePad(i).C()
 		bij := MineToBij(i)
-		loading, room, want := cityLoading, &cityRoom, MineDroneCarry
+		loading, room, want := cityLoading, &cityRoom, carry
 		if bij {
 			loading, room, want = bijLoading, &bijRoom, need[it]
 		}
@@ -397,18 +407,18 @@ func (p *Place) stepMineDrones(dt float64) {
 				d.Phase = 2
 			case sto.Stock > 0 && *room > 0 && want > 0:
 				d.Phase = 1
-				*room -= MineDroneCarry
+				*room -= carry
 				if bij {
-					need[it] -= MineDroneCarry
+					need[it] -= carry
 				}
 			}
 		case 1: // vers l'entrepôt
 			if fly(d, V{MineGX(i), MineStoreY + MineStoreH - 40}) {
 				n := 0
 				if loading {
-					n = min(MineDroneCarry, sto.Stock, max(0, *room+MineDroneCarry))
+					n = min(carry, sto.Stock, max(0, *room+carry))
 					if bij {
-						n = min(n, max(0, need[it]+MineDroneCarry))
+						n = min(n, max(0, need[it]+carry))
 					}
 				}
 				sto.Stock -= n

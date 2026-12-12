@@ -1014,6 +1014,9 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_train_vit", "ouvrier", "Trains", "Trains : vitesse", "Les deux trains (celui de la ville et celui des bijoux) roulent plus vite et reviennent plus tôt (+3 % par point).", pct3)
 	add("pts_train_cap", "ouvrier", "Trains", "Trains : wagons", "Chaque wagon des deux trains (celui de la ville et celui des bijoux) emporte un lingot ou une pierre de plus par point (30 au départ).",
 		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
+	add("pts_dr_vit", "ouvrier", "Drones", "Drones : vitesse", "Les drones de l'entrepôt volent plus vite (+3 % par point).", pct3)
+	add("pts_dr_cap", "ouvrier", "Drones", "Drones : charge", "Chaque drone de l'entrepôt emporte un lingot ou une pierre de plus par point (10 au départ).",
+		func(n int) string { return tr.F("{n} par voyage", "n", itoa(MineDroneCapAt(n))) })
 	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)
 	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite (+3 % par point).", pct3)

@@ -2921,3 +2921,6 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   plus… » illisible) passe sur 3 à 5 lignes, le nom et la valeur remontent ; les cartes de la bijouterie montent
   jusqu'à 200 de haut (le texte ne grossit pas au-delà de 150/128).
 - Dézoom : la bijouterie recule jusqu'à 0,2 comme le parc, le zoo, le centre aquatique et la mine.
+- Mine : points du primaire « Drones : vitesse » (+3 % par point) et « Drones : charge » (+1 lingot ou pierre par point,
+  10 au départ ; MineDroneCapAt), pour les drones de l'entrepôt (pts_dr_vit, pts_dr_cap). Le bas du tableau des points
+  de la mine passe sur deux rangées (fonte et lavage ; trains et drones).

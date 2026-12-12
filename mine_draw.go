@@ -911,7 +911,7 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 	}
 	y += 28
 	rows := len(sim.MineOres)
-	rh := math.Min(46, (by-20-y-90)/float64(rows))
+	rh := math.Min(46, (by-20-y-136)/float64(rows)) // (dessous : deux rangées, la fonte et le lavage, les trains et les drones)
 	cell := func(k sim.PointKind, cx, cy, w, h float64, title bool) {
 		key := cur.ID + "." + k.Key
 		have := g.sim.Levels[key]
@@ -963,11 +963,14 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 		}
 	}
 	y += float64(rows)*rh + 8
-	n := 0
-	for _, key := range []string{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit", "pts_train_vit", "pts_train_cap"} {
-		if k, ok := byKey[key]; ok {
-			cell(k, rx+float64(n)*rw/5, y, rw/5, math.Min(70, by-20-y), true)
-			n++
+	bh := math.Min(62, (by-20-y-8)/2)
+	for r, keys := range [][]string{{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"}, {"pts_train_vit", "pts_train_cap", "pts_dr_vit", "pts_dr_cap"}} {
+		n := 0
+		for _, key := range keys {
+			if k, ok := byKey[key]; ok {
+				cell(k, rx+float64(n)*rw/4, y+float64(r)*(bh+8), rw/4, bh, true)
+				n++
+			}
 		}
 	}
 }
