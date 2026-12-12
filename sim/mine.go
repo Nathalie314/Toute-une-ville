@@ -644,7 +644,8 @@ func (p *Place) stepMine(dt float64, active bool) {
 		}
 		sto.StockMax = MineStoreMax(sm)
 		p.stepMineMachine(i, mc, dt)
-		p.stepBelt(mc, sto, dt)
+		spd, _ := p.mineMachSpeed(o) // (13/12, demande : le tapis accélère avec sa machine)
+		p.stepBelt(mc, sto, dt*spd)
 	}
 	p.stepTrain(dt)
 	p.stepMineDrones(dt)
@@ -857,7 +858,8 @@ func MineBeltLen() float64 { return MineStoreY - (MineBldY + MineBldH) }
 
 const mineBeltV, mineBeltGap = 110.0, 46.0
 
-// stepBelt : le tapis roulant porte ce qui sort de la machine jusqu'à l'entrepôt.
+// stepBelt : le tapis roulant porte ce qui sort de la machine jusqu'à l'entrepôt (dt : multiplié par la vitesse
+// de la machine, points « Fonte : vitesse » ou « Lavage : vitesse »).
 func (p *Place) stepBelt(s, sto *Station, dt float64) {
 	b := p.Mine.Belts[s.ID]
 	L := MineBeltLen()
@@ -1017,9 +1019,9 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_dr_vit", "ouvrier", "Drones", "Drones : vitesse", "Les drones de l'entrepôt volent plus vite (+3 % par point).", pct3)
 	add("pts_dr_cap", "ouvrier", "Drones", "Drones : charge", "Chaque drone de l'entrepôt emporte un lingot ou une pierre de plus par point (10 au départ).",
 		func(n int) string { return tr.F("{n} par voyage", "n", itoa(MineDroneCapAt(n))) })
-	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite (+3 % par point ; elles consomment autant).", pct3)
+	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite, et leurs tapis roulants vont plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)
-	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite (+3 % par point).", pct3)
+	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite, et leurs tapis roulants vont plus vite (+3 % par point).", pct3)
 	names := map[string]string{"jade": "Jade : rentabilité", "emeraude": "Émeraudes : rentabilité", "rubis": "Rubis : rentabilité", "diamant": "Diamants : rentabilité"}
 	for i, o := range MineOres {
 		if o.Kind != mineGem {
