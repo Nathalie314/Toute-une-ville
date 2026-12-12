@@ -329,3 +329,44 @@ func TestIncendieOrdre(t *testing.T) {
 		t.Fatalf("la machine améliorée (%.0f) doit passer devant la plus chère (%.0f)", val, dear.Cost)
 	}
 }
+
+// Palais des Douceurs (12/12, signalé) : une caisse brûlée mais sa caissière sauvée ; la caisse rachetée,
+// la caissière revient, visible, à sa place.
+func TestIncendieCaisseRachetee(t *testing.T) {
+	g := NewGame()
+	p := g.Place("palais")
+	p.Owned = true
+	var u *Unlock
+	for _, x := range p.Unlocks {
+		if x.ID == "caisse2" {
+			u = x
+		}
+	}
+	u.Paid = u.Cost
+	p.complete(u)
+	g.Levels[p.key("caissiere2")] = 1
+	g.Enter(p)
+	g.Step(1.0 / 30)
+	r := p.Station("caisse2")
+	if r.Cashier == nil {
+		t.Fatal("pas de caissière à la caisse 2")
+	}
+	g.StartFire(p.ID)
+	for i := 0; i < 30*5; i++ {
+		g.Step(1.0 / 30)
+	}
+	r.Cashier.Hidden = true // (au vestiaire pendant l'incendie)
+	g.Levels["caserne.camion_1"], g.Levels["caserne.pompier_1"] = 0, 0
+	u.Done, r.Built = false, false // (la caisse brûle ; la caissière, sauvée, garde son niveau)
+	g.burn(p)
+	g.Levels[p.key("caissiere2")] = 1
+	g.Theft = nil
+	u.Paid = u.Cost
+	p.complete(u)
+	for i := 0; i < 30; i++ {
+		g.Step(1.0 / 30)
+	}
+	if r.Cashier == nil || r.Cashier.Hidden {
+		t.Fatal("la caisse rachetée n'a pas de caissière visible")
+	}
+}

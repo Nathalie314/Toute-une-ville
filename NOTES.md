@@ -2971,3 +2971,13 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   Couleur bleu saphir (0x2f5fc8 ; la zone : 0x23489a / 0x4a7fe0 / 0xe6ecf7) ; la pierre pure est taillée en facettes
   comme les autres (le cabochon du jade n'est plus utilisé). L'identifiant interne reste « jade » (clés zone_jade,
   laverie_jade, pts_jade_…) : les sauvegardes se chargent sans rien perdre.
+
+## 12/12 (suite) — Incendie : la caissière d'une caisse brûlée puis rachetée
+
+- Signalé au Palais des Douceurs : « les caissières sont sauvées […] mais lorsqu'on rachète les caisses, elles
+  fonctionnent sans qu'une caissière n'apparaisse ». Pendant l'incendie, la caissière se cache au vestiaire ; à la fin,
+  burn() renvoyait les caissières (Cashier = nil, puis réembauche visible) seulement aux caisses encore debout
+  (Registers() ne liste que les caisses construites). Celle d'une caisse brûlée restait cachée : la caisse rachetée
+  encaissait avec une caissière invisible. burn() remet maintenant à zéro les caissières de toutes les caisses.
+  Test : TestIncendieCaisseRachetee. (Une partie déjà touchée se répare en la rechargeant : les caissières ne sont
+  pas enregistrées, elles reviennent au chargement.)

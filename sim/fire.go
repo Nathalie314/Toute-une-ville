@@ -502,8 +502,10 @@ func (g *Game) burn(p *Place) {
 	}
 	// les employés partent, traumatisés (ceux qui sont sauvés reviennent)
 	p.Workers = nil
-	for _, r := range p.Registers() {
-		r.Cashier = nil
+	for _, r := range p.Stations { // (toutes les caisses, même brûlées : 12/12, signalé au Palais des Douceurs — la
+		if r.Kind == Register { // caissière sauvée d'une caisse brûlée restait cachée au vestiaire, et la caisse
+			r.Cashier = nil // rachetée encaissait toute seule, sans personne)
+		}
 	}
 	if cp := p.Crep; cp != nil {
 		if len(cp.Waiters) > g.Levels[p.key("serveurs")] {
