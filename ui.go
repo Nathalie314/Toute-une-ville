@@ -2149,7 +2149,7 @@ func placeDesc(id string) string {
 	case "mine":
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
-		txt = "La bijouterie a six zones : l'argent, l'or, le jade, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+		txt = "La bijouterie a six zones : l'argent, l'or, le saphir, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "japon":
 		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":

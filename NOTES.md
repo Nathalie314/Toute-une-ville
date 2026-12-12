@@ -2962,3 +2962,12 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   MineFireLane, MineFirePad (sim/mine.go). Le chemin vient d'en bas à gauche, traverse les deux voies par un passage à
   niveau et finit sur une aire au-dessus de l'enseigne « LA MINE », avec un panneau « Réservé aux pompiers » ; les
   camions s'y garent et arrosent (fireDrawables). Captures : CAPFEUT=10 laisse brûler 10 s (les camions arrivent à 8 s).
+
+## 12/12 (suite) — Le saphir remplace le jade (mine et bijouterie)
+
+- « Remplace à la mine et à la bijouterie la jade par des saphirs » : grotte, sources, laverie (« Laverie : saphirs »),
+  pierre brute et pure (SaphirBrut, Saphir : mêmes places dans la liste des objets, mêmes prix), points
+  (« Saphirs : rentabilité »), zone de la bijouterie et ses dix bijoux (« Bague saphir »…), aides, README, en.txt.
+  Couleur bleu saphir (0x2f5fc8 ; la zone : 0x23489a / 0x4a7fe0 / 0xe6ecf7) ; la pierre pure est taillée en facettes
+  comme les autres (le cabochon du jade n'est plus utilisé). L'identifiant interne reste « jade » (clés zone_jade,
+  laverie_jade, pts_jade_…) : les sauvegardes se chargent sans rien perdre.

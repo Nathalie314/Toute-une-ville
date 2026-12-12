@@ -10,7 +10,7 @@ import (
 
 // LA BIJOUTERIE (22e lieu de la carte, après la mine ; demande du 11/12).
 //
-// Six zones côte à côte, une par matière : l'argent (12/12), l'or, le jade, l'émeraude, le rubis,
+// Six zones côte à côte, une par matière : l'argent (12/12), l'or, le saphir, l'émeraude, le rubis,
 // le diamant. Seule la zone de l'argent est ouverte à l'achat de la bijouterie, et vide ; les
 // autres s'achètent l'une après l'autre (les parties d'avant l'argent gardent leur zone de l'or,
 // qui était offerte : migrateArgent). Chaque zone a :
@@ -42,7 +42,7 @@ type BijZoneDef struct {
 	ID, Name string
 	Gem      Item    // la pierre de la zone (-1 : les zones de l'argent et de l'or)
 	Metal    Item    // le métal de ses bijoux (l'or dans les zones de pierres)
-	Adj      string  // le nom des bijoux de la zone (« en or », « jade »…)
+	Adj      string  // le nom des bijoux de la zone (« en or », « saphir »…)
 	Cost     float64 // coefficient des prix de la zone (achats)
 	Locked   string  // tant que la zone d'avant n'est pas achetée
 	Base     Item    // son premier bijou (l'argent, ajouté après coup, a ses numéros après les autres)
@@ -51,8 +51,8 @@ type BijZoneDef struct {
 var BijZones = []BijZoneDef{
 	{ID: "argent", Name: "Argent", Gem: -1, Metal: LingotArgent, Adj: "en argent", Cost: 0.6, Base: BijArgFirst},
 	{ID: "or", Name: "Or", Gem: -1, Metal: LingotOr, Adj: "en or", Cost: 1, Base: BijFirst},
-	{ID: "jade", Name: "Jade", Gem: Jade, Metal: LingotOr, Adj: "jade", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone de l'or"},
-	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Metal: LingotOr, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone du jade", Base: BijFirst + 20},
+	{ID: "jade", Name: "Saphir", Gem: Saphir, Metal: LingotOr, Adj: "saphir", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone de l'or"},
+	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Metal: LingotOr, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone des saphirs", Base: BijFirst + 20},
 	{ID: "rubis", Name: "Rubis", Gem: Rubis, Metal: LingotOr, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes", Base: BijFirst + 30},
 	{ID: "diamant", Name: "Diamant", Gem: Diamant, Metal: LingotOr, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des rubis", Base: BijFirst + 40},
 }

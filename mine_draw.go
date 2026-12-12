@@ -15,7 +15,7 @@ import (
 
 // mineOreCol : la couleur de chaque minerai (le tas, le chargement du wagonnet, l'enseigne).
 var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "argent": 0xbfc7cf, "or": 0xe0b53a,
-	"jade": 0x4fae7a, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
+	"jade": 0x2f5fc8, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
 
 // ---------------------------------------------------------------- les objets
 
@@ -40,7 +40,7 @@ func drawItemMine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		polygon(dst, []V{{X: x - r*0.05, Y: y - r*0.55}, {X: x + r*0.1, Y: y - r*0.6}, {X: x + r*0.12, Y: y - r*0.1}, {X: x - r*0.05, Y: y}}, rgba(0xffffff, 0.45))
 	}
 	cut := func(c uint32, round bool) { // une pierre pure, taillée
-		if round { // le jade : un cabochon
+		if round { // (un cabochon : plus utilisé depuis que le saphir a remplacé le jade)
 			ellipse(dst, x, y, r*0.85, r*0.65, rgb(c))
 			ellipse(dst, x-r*0.2, y-r*0.2, r*0.35, r*0.22, rgba(0xffffff, 0.45))
 			return
@@ -75,16 +75,16 @@ func drawItemMine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		ingot(0xc9763a)
 	case sim.LingotOr:
 		ingot(0xe8b930)
-	case sim.JadeBrute:
-		raw(0x4fae7a)
+	case sim.SaphirBrut:
+		raw(0x2f5fc8)
 	case sim.EmeraudeBrute:
 		raw(0x14a05a)
 	case sim.RubisBrut:
 		raw(0xd3203f)
 	case sim.DiamantBrut:
 		raw(0xcfeeff)
-	case sim.Jade:
-		cut(0x3f9e6a, true)
+	case sim.Saphir:
+		cut(0x2552c0, false)
 	case sim.Emeraude:
 		cut(0x0f9a52, false)
 	case sim.Rubis:

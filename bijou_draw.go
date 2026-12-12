@@ -10,7 +10,7 @@ import (
 	"ville/tr"
 )
 
-// La bijouterie : six zones côte à côte (argent, or, jade, émeraude, rubis, diamant). En haut,
+// La bijouterie : six zones côte à côte (argent, or, saphir, émeraude, rubis, diamant). En haut,
 // l'arrière-boutique (parquet, établis, réserve) ; en bas, la boutique (vitrines, caisse,
 // salle d'attente).
 
@@ -22,7 +22,7 @@ type bijTheme struct {
 var bijThemes = []bijTheme{
 	{accent: 0x5f7487, gem: 0xdfe7ee, floor: 0xeef2f5}, // argent
 	{accent: 0xb8860b, gem: 0xf1c40f, floor: 0xf7f0dc}, // or
-	{accent: 0x2e8b57, gem: 0x58c78a, floor: 0xe6f3ea}, // jade
+	{accent: 0x23489a, gem: 0x4a7fe0, floor: 0xe6ecf7}, // saphir (à la place du jade)
 	{accent: 0x0b7a4b, gem: 0x1fc46d, floor: 0xe1f2e8}, // émeraude
 	{accent: 0xa3182b, gem: 0xe0344a, floor: 0xf7e4e6}, // rubis
 	{accent: 0x2f6c9e, gem: 0xbfe8ff, floor: 0xe8f1f8}, // diamant

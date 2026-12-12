@@ -314,8 +314,8 @@ const (
 	LingotFer
 	LingotCuivre
 	LingotOr
-	JadeBrute
-	Jade
+	SaphirBrut // (12/12 : à la place du jade)
+	Saphir
 	EmeraudeBrute
 	Emeraude
 	RubisBrut

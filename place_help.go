@@ -154,10 +154,10 @@ func placeHelp(id string) []string {
 	case "mine":
 		return []string{
 			"La mine n'a aucun être humain : ni employé, ni client. Tout y est automatique.",
-			"En haut, neuf grottes : charbon, fer, cuivre, argent, or, jade, émeraude, rubis, diamant. Chacune a trois sources ; la première source de charbon est offerte, tout le reste s'achète. Sur chaque source, achète une foreuse (même la première), puis un wagonnet : la foreuse remplit son tas, le wagonnet s'y charge.",
+			"En haut, neuf grottes : charbon, fer, cuivre, argent, or, saphir, émeraude, rubis, diamant. Chacune a trois sources ; la première source de charbon est offerte, tout le reste s'achète. Sur chaque source, achète une foreuse (même la première), puis un wagonnet : la foreuse remplit son tas, le wagonnet s'y charge.",
 			"Les voies sont doubles (on descend à gauche, on remonte à droite) ; les voies des trois sources d'une grotte se rejoignent aux aiguillages, et les wagonnets se suivent sans se rentrer dedans. Les voies du fer et du cuivre passent sur des ponts, au-dessus de la ligne du charbon.",
 			"Fonderies : un minerai et un charbon donnent un lingot. Le wagonnet de charbon longe les quatre fonderies et donne à chacune sa part à l'aller ; ce qui reste se vide au retour. Une fonderie sans charbon s'arrête. Sa case « Stock » (à droite) lui fait garder plus de minerai et de charbon.",
-			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de jade, 4 d'émeraude, 6 de rubis et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine).",
+			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de saphir, 4 d'émeraude, 6 de rubis et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine).",
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre, que les drones de leurs cases de l'entrepôt chargent dans ses wagons tant qu'il est à quai (achète-les, sous les cases ; il attend au moins 20 secondes) : d'abord un wagon, cinq au plus (case « Train de la ville : wagon +1 » ; juste en dessous, celle du train des bijoux).",
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
@@ -166,7 +166,7 @@ func placeHelp(id string) []string {
 		}
 	case "bijouterie":
 		return []string{
-			"La bijouterie a six zones côte à côte : l'argent, l'or, le jade, l'émeraude, le rubis et le diamant. Seule celle de l'argent est ouverte au départ ; chaque zone ouvre la suivante. Chacune a sa porte, son parking et sa caisse.",
+			"La bijouterie a six zones côte à côte : l'argent, l'or, le saphir, l'émeraude, le rubis et le diamant. Seule celle de l'argent est ouverte au départ ; chaque zone ouvre la suivante. Chacune a sa porte, son parking et sa caisse.",
 			"Dix bijoux par zone : bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville, broche, collier, montre, diadème et parure. Un bijoutier par bijou : l'acheter installe son établi (dans l'arrière-boutique) et sa vitrine (dans la boutique).",
 			"Le bijoutier ne quitte pas son établi. Les ouvriers de l'arrière-boutique (case « Ouvrier +1 », 5 par zone) lui apportent de la réserve l'argent ou l'or de sa zone (et, dans les zones de pierres, la pierre de la zone), puis portent le bijou fini dans sa vitrine (5 au plus). Sans ouvrier, rien n'est fabriqué. Les cinq plus beaux bijoux des pierres (broche, collier, montre, diadème, parure) mêlent l'or, l'argent et la pierre.",
 			"Le train des bijoux arrive de la mine par la voie de derrière : il s'arrête devant la trappe de chaque zone et remplit sa réserve. D'abord un wagon, cinq au plus (case « Train des bijoux : wagon +1 », à la mine, sous celle du train de la ville). À la mine, il faut un drone sous chaque case de l'entrepôt pour le charger.",
