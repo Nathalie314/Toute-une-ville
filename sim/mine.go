@@ -182,7 +182,7 @@ var MineCitySold = []Item{LingotFer, LingotCuivre}
 // Mine : les wagonnets, les tapis, le train.
 type Mine struct {
 	Wagons []*Wagon
-	Drones []*MineDrone // les drones de l'entrepôt, vers le train des bijoux (bijtrain.go)
+	Drones []*MineDrone         // les drones de l'entrepôt, vers le train des bijoux (bijtrain.go)
 	Belts  map[string][]float64 // par machine : la position des objets sur le tapis (0 : sortie de la machine)
 	Train  MineTrain
 	Sold   int // lingots vendus à la ville

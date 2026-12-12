@@ -295,8 +295,8 @@ func bijCrossXs() []float64 {
 
 // Bijou : ce qui vit à la bijouterie.
 type Bijou struct {
-	Zones  [6]*BijZone
-	Train  BijTrain // le train des bijoux (bijtrain.go)
+	Zones [6]*BijZone
+	Train BijTrain // le train des bijoux (bijtrain.go)
 }
 
 // BijZone : une zone (ses bijoutiers, ses vendeurs, ses clients).
