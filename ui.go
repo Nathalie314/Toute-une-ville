@@ -2768,7 +2768,11 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ptY, 15*fs, true, 1, rgb(0x8a6a3a))
 			sayFit(dst, k.Name, kx+26, nameY, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
 			if pend > 0 {
-				sayFit(dst, tr.T(k.Val(have))+"  →  "+tr.T(k.Val(have+pend)), kx+26, valY, 19*fs, true, -1, valW, rgb(0x2fa86b))
+				vs := tr.T(k.Val(have)) + "  →  " + tr.T(k.Val(have+pend))
+				if textWidthRaw(vs, 19*fs, true) > valW*1.25 { // (carte étroite : la phrase deviendrait illisible ; seulement la nouvelle valeur)
+					vs = "→  " + tr.T(k.Val(have+pend))
+				}
+				sayFit(dst, vs, kx+26, valY, 19*fs, true, -1, valW, rgb(0x2fa86b))
 			} else {
 				sayFit(dst, k.Val(have), kx+26, valY, 19*fs, true, -1, valW, rgb(0x5a3a1a))
 			}
