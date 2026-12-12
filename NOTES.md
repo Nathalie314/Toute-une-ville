@@ -2900,3 +2900,24 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   trop long avec « : » s'écrit sur deux lignes (« Train de la ville » / « Wagon +1 niv. 2 »).
 - Captures : CAPMINE=5 = la mine équipée, sans drones (leurs cases), entrepôt et wagons à moitié.
 - Bijouterie : la case d'embauche s'appelle « Vendeur +1 » (et non « Ouvrier +1 »), comme « Coiffeur +1 » au salon.
+
+## 12/12 (suite) — Bijouterie : les ouvriers de l'arrière-boutique ; points des trains ; lisibilité
+
+- Demande : « il y a les vendeurs, qui accueillent les clients, tentent de leur vendre des choses et les encaissent, et
+  les ouvriers, dans l'arrière-boutique, qui apportent les matières premières aux bijoutiers et remplissent les
+  vitrines ». Décisions : 5 ouvriers par zone ; sans ouvrier, les bijoutiers attendent ; rien n'est offert aux parties
+  en cours.
+- BijWorker (sim/bijou.go) : libre, il porte d'abord un bijou fini à sa vitrine (le plus proche), sinon il sert un
+  bijoutier qui attend (de quoi le faire à la réserve, de la place dans la vitrine en comptant ce qu'on y porte) :
+  réserve → à côté du bijoutier (BijHandAt) ; le bijoutier fabrique sans quitter son établi, puis garde le bijou en
+  main jusqu'à ce qu'un ouvrier vienne le chercher. La rentabilité (collège) joue toujours à la réserve.
+- Case « Ouvrier +1 » (clé arriere_<zone> : « ouvriers_<zone> » était déjà celle des vendeurs, teamKey) en haut de
+  l'arrière-boutique, à gauche de la réserve ; mêmes prix que les vendeurs. Ils attendent entre les établis du bas et
+  la réserve (BijWorkerRest), en salopette bleue (Look ≥ 20000, bijouLook).
+- « Les points Train des bijoux, vu que rien ne part de la bijouterie » : ils rejoignent ceux de la mine, renommés
+  « Trains : vitesse / wagons » (demande), qui valent pour les deux trains. Les points déjà placés à la bijouterie
+  s'ajoutent à ceux de la mine au chargement (migr.trainpts) : rien n'est perdu.
+- Page des points : une phrase trop longue pour deux lignes (cartes étroites de la bijouterie, « Chaque bijou présenté a
+  plus… » illisible) passe sur 3 à 5 lignes, le nom et la valeur remontent ; les cartes de la bijouterie montent
+  jusqu'à 200 de haut (le texte ne grossit pas au-delà de 150/128).
+- Dézoom : la bijouterie recule jusqu'à 0,2 comme le parc, le zoo, le centre aquatique et la mine.

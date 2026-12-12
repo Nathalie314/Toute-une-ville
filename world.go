@@ -1945,6 +1945,8 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		if sim.TeamZones(p.ID) != nil {
 			title = sp.Label + " +1" // (« Bovins +1 »)
 		}
+	case p.ID == "bijouterie" && strings.HasPrefix(sp.ID, "arriere_"):
+		title = "Ouvrier +1" // (l'arrière-boutique de la bijouterie)
 	case sp.Shelf != nil && l > 0:
 		title = "Drone +1" // (ferme : un 2e, un 3e drone pour l'étal)
 	case sp.Room != nil && strings.HasPrefix(sp.ID, "tables_"):

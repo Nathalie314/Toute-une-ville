@@ -1011,8 +1011,8 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 		add("pts_"+o.ID+"_cap", "ouvrier", o.Name, "Wagonnets : charge", "Un minerai de plus par wagonnet tous les 2 points (10 au départ).",
 			func(n int) string { return itoa(MineWagonCapAt(n)) + " par voyage" })
 	}
-	add("pts_train_vit", "ouvrier", "Train de la ville", "Train de la ville : vitesse", "Le train de la ville roule plus vite et revient plus tôt (+3 % par point).", pct3)
-	add("pts_train_cap", "ouvrier", "Train de la ville", "Train de la ville : wagons", "Chaque wagon du train de la ville emporte un lingot de plus par point (30 au départ).",
+	add("pts_train_vit", "ouvrier", "Trains", "Trains : vitesse", "Les deux trains (celui de la ville et celui des bijoux) roulent plus vite et reviennent plus tôt (+3 % par point).", pct3)
+	add("pts_train_cap", "ouvrier", "Trains", "Trains : wagons", "Chaque wagon des deux trains (celui de la ville et celui des bijoux) emporte un lingot ou une pierre de plus par point (30 au départ).",
 		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
 	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)

@@ -2683,13 +2683,13 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 		}
 		if len(bijPos) > 0 {
 			rows := bijPos[len(bijPos)-1].Y + 1
-			ch = math.Min(150, (by-20-y-(rows-1)*8)/rows)
+			ch = math.Min(200, (by-20-y-(rows-1)*8)/rows) // (12/12 : 200 et non 150, pour la place des phrases)
 			if bijAll > 0 {
 				say(dst, "TOUTE LA BIJOUTERIE", rx+8, y+bijAll*(ch+8)-0.15*(ch+8), 16, true, -1, rgb(0x8a6a3a))
 			}
 		}
-		sc := ch / 128 // cartes plus petites quand il y en a beaucoup
-		fs := math.Max(0.8, sc)
+		sc := ch / 128                               // cartes plus petites quand il y en a beaucoup
+		fs := math.Max(0.8, math.Min(sc, 150.0/128)) // (le texte ne grossit pas au-delà, même si la carte grandit)
 		for i, k := range kinds {
 			k := k
 			kx := rx + float64(i%cols)*cw
@@ -2704,7 +2704,7 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			// sa sorte : une bande de couleur à gauche et un petit dessin (les gens, les drones, les camions…)
 			ic := pointIconColor(k.Icon)
 			roundRect(dst, kx+5, ky, 12, ch, 6, rgb(ic))
-			drawPointIcon(dst, k.Icon, kx+38, ky+22*sc, 15*fs)
+			drawPointIcon(dst, k.Icon, kx+38, ky+22*math.Min(sc, 150.0/128), 15*fs)
 			grpCol := rgb(0x8a6a3a)
 			if salZones {
 				for z, zd := range sim.SalZones {
@@ -2725,10 +2725,37 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			compact := sc < 0.85 || len(wrap(long, 14*fs, cw-50, false)) > 1 // (une phrase sur deux lignes : la place pour elle)
 			nameY, valY, valW, ptY := ky+46*sc, ky+76*sc, cw-200, ky+20*sc
 			bx0, bw, by0, bh := kx+cw-15-2*84, 76.0, ky+62*sc, 34*sc
+			// la phrase du bas (12/12) : sur deux lignes ; plus longue (cartes étroites de la bijouterie), sur trois ou
+			// quatre, le nom et la valeur remontent pour lui faire de la place, au lieu de tasser la fin, illisible
+			desc := k.Desc
+			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
+				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
+			}
+			dsz := 14 * fs
+			lines := wrap(desc, dsz, cw-50, false)
+			for len(lines) > 2 && dsz > 11 {
+				dsz -= 0.5
+				lines = wrap(desc, dsz, cw-50, false)
+			}
+			maxL := 2
+			if compact && len(lines) > 2 {
+				dsz = 14 * fs
+				lines = wrap(desc, dsz, cw-50, false)
+				fit := func() int { return max(2, min(5, int((ch-7-(50+26*fs)-12-dsz*0.6)/(dsz*1.15))+1)) }
+				maxL = fit()
+				for len(lines) > maxL && dsz > 11 {
+					dsz -= 0.5
+					lines = wrap(desc, dsz, cw-50, false)
+					maxL = fit()
+				}
+			}
 			if compact {
 				mid := ch - 30 - 36 // (entre les boutons et les deux lignes du bas)
 				nameY = ky + math.Max(41, 30+mid*0.3)
 				valY = ky + math.Max(59, 30+mid*0.8)
+				if maxL > 2 {
+					nameY, valY = ky+50, ky+50+26*fs
+				}
 				valW, ptY = cw-110, valY
 				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
 			}
@@ -2745,28 +2772,18 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			} else {
 				sayFit(dst, k.Val(have), kx+26, valY, 19*fs, true, -1, valW, rgb(0x5a3a1a))
 			}
-			desc := k.Desc
-			if strings.HasSuffix(k.Key, "_rent") { // (rentabilité : la règle, clairement)
-				desc = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
-			}
 			// (9/12 : une phrase trop longue passe sur deux lignes au lieu de rétrécir jusqu'à
 			// devenir illisible ; elle ne rapetisse un peu que s'il le faut pour tenir sur deux)
-			dsz := 14 * fs
-			lines := wrap(desc, dsz, cw-50, false)
-			for len(lines) > 2 && dsz > 11 {
-				dsz -= 0.5
-				lines = wrap(desc, dsz, cw-50, false)
-			}
 			if len(lines) <= 1 && !compact {
 				sayFit(dst, desc, kx+26, ky+ch-20*sc, 14*fs, false, -1, cw-50, rgb(0x7a6a5a))
 			} else if len(lines) <= 1 {
 				sayFit(dst, desc, kx+26, ky+ch-12, dsz, false, -1, cw-50, rgb(0x7a6a5a))
 			} else {
-				if len(lines) > 2 {
-					lines = []string{lines[0], strings.Join(lines[1:], " ")}
+				if len(lines) > maxL {
+					lines = append(lines[:maxL-1:maxL-1], strings.Join(lines[maxL-1:], " "))
 				}
 				for j, l := range lines {
-					sayFit(dst, l, kx+26, ky+ch-7-dsz*1.15*float64(1-j), dsz, false, -1, cw-50, rgb(0x7a6a5a))
+					sayFit(dst, l, kx+26, ky+ch-7-dsz*1.15*float64(len(lines)-1-j), dsz, false, -1, cw-50, rgb(0x7a6a5a))
 				}
 			}
 			if k.Max > 0 && have+pend >= k.Max {

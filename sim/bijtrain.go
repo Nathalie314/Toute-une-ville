@@ -109,13 +109,13 @@ func BijWagonSpot() Rect { return Rect{BijZoneX(0) + 40, BijTrainY + 70, 130, 12
 func (p *Place) BijTrainCars() int { return TrainCars(p.g.Levels[p.key("train")]) }
 
 // BijWagonCap : la contenance d'un wagon (points du primaire).
-func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels[p.key("pts_cam_cap")]) }
+func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels["mine.pts_train_cap"]) } // (les points des trains, à la mine)
 
 // BijTrainCap : ce qu'emporte le train des bijoux.
 func (p *Place) BijTrainCap() int { return p.BijTrainCars() * p.BijWagonCap() }
 
 // BijTrainSpeed : la vitesse du train des bijoux (points du primaire).
-func (p *Place) BijTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels[p.key("pts_cam_vit")]) }
+func (p *Place) BijTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels["mine.pts_train_vit"]) }
 
 // BijTrainLoad : ce que porte le train.
 func (p *Place) BijTrainLoad() int {

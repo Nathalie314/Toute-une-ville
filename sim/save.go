@@ -449,6 +449,13 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	// (12/12 : les drones de l'entrepôt de la mine s'achètent, aucun n'est offert : « Les drones doivent être
 	// achetables, pas donnés ». migr.bijtrain en offrait à la bijouterie déjà achetée, en version 99.)
 	g.Levels["migr.bijtrain"] = 1
+	if g.Levels["migr.trainpts"] == 0 { // (12/12 : les points du train des bijoux rejoignent ceux des trains, à la mine)
+		for _, k := range []string{"vit", "cap"} {
+			g.Levels["mine.pts_train_"+k] += g.Levels["bijouterie.pts_cam_"+k]
+			delete(g.Levels, "bijouterie.pts_cam_"+k)
+		}
+		g.Levels["migr.trainpts"] = 1
+	}
 	// la crêperie : ses clients attablés reprennent où ils en étaient
 	for _, p := range g.Places {
 		if p.Crep != nil && s.Places[p.ID] != nil {

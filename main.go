@@ -284,8 +284,8 @@ func (g *game) input(dt float64) {
 			wy--
 		}
 		minZ := 0.6
-		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine") {
-			minZ = 0.2 // (le parc et le zoo sont immenses : on peut reculer bien plus)
+		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine" || g.sim.Cur.ID == "bijouterie") {
+			minZ = 0.2 // (le parc, le zoo, la bijouterie… sont immenses : on peut reculer bien plus)
 		}
 		g.zoom = math.Max(minZ, math.Min(1.9, g.zoom*math.Pow(1.1, wy)))
 		dir := V{}
