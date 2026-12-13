@@ -3009,3 +3009,7 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   (vers la droite, comme sur la route), on repart par celle du haut (vers la gauche). Chaque zone a sa sortie et son
   entrée, à sa gauche (BijParkExit, BijParkEntry) : une voiture n'entre et ne sort que par sa zone (bijSpawn,
   bijDepart). Flèches au sol, ligne jaune au milieu ; drawParking laisse la bijouterie dessiner le sien.
+- Durée d'un incendie (après discussion) : un vol dure 1 minute par lieu possédé, mais l'incendie durait toujours
+  1 minute. Maintenant : 10 secondes par zone chaude, 1 minute au moins (FireTimeOf, sim/fire.go). Pizzeria, mine,
+  boucherie, domaine : 1 min ; boulangerie 1 min 10 ; japonais 1 min 20 ; pâtisserie, crêperie 1 min 30 ; Palais des
+  Douceurs (54 zones) 9 min. « Les temps me conviennent. » Les pompiers sauvent toujours le même nombre d'éléments.
