@@ -3023,3 +3023,11 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   CompanyName, LegalCopyright, InternalName, Comments (le lien du code source) ; la release régénère
   rsrc_windows_amd64.syso avec la vraie version (1.0.<n° de release>.0). Pas de manifeste (Ebitengine règle seul la
   netteté sur les écrans haute résolution). Reste possible : signaler le faux positif à l'éditeur de l'antivirus.
+
+## 13/12 (suite) — Le maneki-neko du restaurant japonais
+
+- Elle envoie un dessin de maneki-neko : « le chat, pour décorer le restaurant japonais ». drawManekiNeko
+  (japon_draw.go) : chat calico assis (blanc, taches rousses et grises, oreilles roses), yeux fermés et souriant,
+  collier rouge et grelot d'or, pièce d'or (koban) dans la patte gauche, la droite levée qui se balance. Un grand sur
+  un socle de pierre devant la vitrine, à droite de la porte ; un petit sur le comptoir de la caisse (il remplace le
+  chat rudimentaire d'avant). Décor seulement : rien ne change dans la simulation.

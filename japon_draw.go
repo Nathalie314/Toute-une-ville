@@ -214,6 +214,16 @@ func (g *game) japonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		at, i := at, i
 		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { upright(at.X, at.Y, func() { drawJapBamboo(dst, at, i) }) }})
 	}
+	// le grand maneki-neko de la devanture, sur son socle, à droite de la porte (13/12)
+	mx, my := sim.JapDoorX+430, sim.JapBot+235
+	ds = append(ds, drawable{x: mx, y: my, fn: func() {
+		upright(mx, my, func() {
+			ellipse(dst, mx+6, my+4, 62, 12, rgba(0x000000, 0.2))
+			roundRect(dst, mx-55, my-34, 110, 38, 6, rgb(0x8c8478))
+			roundRect(dst, mx-50, my-34, 100, 12, 4, rgb(0xa79f92))
+			drawManekiNeko(dst, mx, my-30, 0.9, t)
+		})
+	}})
 	if j == nil {
 		return ds
 	}
@@ -411,14 +421,7 @@ func drawJapRegister(dst *ebiten.Image, b sim.Rect, hired bool, t float64) {
 	roundRect(dst, b.X+90, b.Y-14, 80, 40, 6, rgb(0x2b2b33))
 	rect(dst, b.X+100, b.Y-8, 60, 14, rgb(0x7ed957))
 	// le maneki-neko, qui fait signe
-	cx, cy := b.X+b.W-40, b.Y+10
-	circle(dst, cx, cy, 16, rgb(0xffffff))
-	circle(dst, cx, cy-18, 12, rgb(0xffffff))
-	a := math.Sin(t*4) * 0.4
-	line(dst, cx+12, cy-6, cx+18+math.Sin(a)*4, cy-22-math.Cos(a)*4, 6, rgb(0xffffff))
-	circle(dst, cx-4, cy-20, 1.6, rgb(japDark))
-	circle(dst, cx+4, cy-20, 1.6, rgb(japDark))
-	circle(dst, cx, cy+2, 4, rgb(0xf1c40f))
+	drawManekiNeko(dst, b.X+b.W-40, b.Y+24, 0.3, t)
 	if !hired {
 		say(dst, "Caisse", b.C().X, b.Y+b.H+16, 15, true, 0, rgb(japDark))
 	}
@@ -554,4 +557,76 @@ func drawItemJapon(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		nem(0xd9a066)
 	}
 	return true
+}
+
+// drawManekiNeko : le chat porte-bonheur (calico : blanc taché de roux et de gris, collier rouge et grelot d'or,
+// une pièce d'or dans la patte gauche, la droite levée qui fait signe), assis ; (x, y) : le sol sous lui.
+func drawManekiNeko(dst *ebiten.Image, x, y, s, t float64) {
+	const (
+		ink    = 0x3a2c2c
+		white  = 0xfdfbf6
+		orange = 0xe39a3a
+		grey   = 0x6c6f7d
+		pink   = 0xf4a7a7
+		red    = 0xd63a2f
+		gold   = 0xf2c230
+		goldDk = 0xb9852a
+	)
+	o := 2.5 * s // l'épaisseur du trait
+	ellipse(dst, x+6*s, y, 48*s, 10*s, rgba(0x000000, 0.2))
+	// la patte levée (elle se balance autour de l'épaule)
+	a := 0.25 + math.Sin(t*3)*0.3
+	sh := V{X: x + 26*s, Y: y - 70*s}
+	pw := V{X: sh.X + math.Sin(a)*48*s, Y: sh.Y - math.Cos(a)*48*s}
+	line(dst, sh.X, sh.Y, pw.X, pw.Y, 26*s+2*o, rgb(ink))
+	circle(dst, pw.X, pw.Y, 15*s+o, rgb(ink))
+	// le corps, la tête et les oreilles : d'abord le trait, puis le blanc
+	ellipse(dst, x, y-42*s, 44*s+o, 42*s+o, rgb(ink))
+	circle(dst, x, y-100*s, 38*s+o, rgb(ink))
+	ear := func(d float64, in uint32) {
+		polygon(dst, []V{{X: x + d*36*s, Y: y - 108*s}, {X: x + d*34*s, Y: y - 148*s}, {X: x + d*8*s, Y: y - 130*s}}, rgb(ink))
+		polygon(dst, []V{{X: x + d*32*s, Y: y - 112*s}, {X: x + d*31*s, Y: y - 141*s}, {X: x + d*12*s, Y: y - 128*s}}, rgb(in))
+		polygon(dst, []V{{X: x + d*29*s, Y: y - 117*s}, {X: x + d*28*s, Y: y - 134*s}, {X: x + d*17*s, Y: y - 126*s}}, rgb(pink))
+	}
+	ear(-1, white)
+	ear(1, grey)
+	ellipse(dst, x, y-42*s, 44*s, 42*s, rgb(white))
+	line(dst, sh.X, sh.Y, pw.X, pw.Y, 26*s, rgb(white))
+	circle(dst, pw.X, pw.Y, 15*s, rgb(white))
+	circle(dst, pw.X, pw.Y+2*s, 5*s, rgb(pink))
+	circle(dst, x, y-100*s, 38*s, rgb(white))
+	// les taches (roux sur la tête et le flanc, gris sur l'oreille et le dos)
+	ellipse(dst, x-20*s, y-114*s, 14*s, 12*s, rgb(orange))
+	ellipse(dst, x+22*s, y-118*s, 11*s, 9*s, rgb(grey))
+	ellipse(dst, x+26*s, y-30*s, 14*s, 18*s, rgb(orange))
+	ellipse(dst, x-32*s, y-18*s, 8*s, 11*s, rgb(grey))
+	// le visage : les yeux fermés (deux accents), les joues, la bouche ouverte
+	for _, d := range []float64{-1, 1} {
+		ex := x + d*15*s
+		line(dst, ex-7*s, y-100*s, ex, y-106*s, 2.4*s, rgb(ink))
+		line(dst, ex, y-106*s, ex+7*s, y-100*s, 2.4*s, rgb(ink))
+		ellipse(dst, x+d*24*s, y-90*s, 6*s, 4*s, rgba(pink, 0.7))
+		line(dst, x+d*26*s, y-94*s, x+d*44*s, y-97*s, 1.2*s, rgb(ink)) // les moustaches
+		line(dst, x+d*26*s, y-90*s, x+d*44*s, y-88*s, 1.2*s, rgb(ink))
+	}
+	circle(dst, x, y-94*s, 2.5*s, rgb(pink))
+	ellipse(dst, x, y-86*s, 5*s, 4*s, rgb(0xc0392b))
+	// le collier rouge et son grelot d'or
+	ellipse(dst, x, y-70*s, 30*s, 6*s, rgb(red))
+	circle(dst, x, y-62*s, 7*s+o*0.6, rgb(goldDk))
+	circle(dst, x, y-62*s, 7*s, rgb(gold))
+	rect(dst, x-4*s, y-61*s, 8*s, 1.6*s, rgb(goldDk))
+	// la pièce d'or (le koban) et la patte qui la tient
+	ellipse(dst, x-6*s, y-30*s, 17*s+o, 24*s+o, rgb(goldDk))
+	ellipse(dst, x-6*s, y-30*s, 17*s, 24*s, rgb(gold))
+	for k := 0.0; k < 3; k++ { // (des traits pour l'inscription)
+		rect(dst, x-14*s, y-40*s+k*8*s, 16*s, 2.6*s, rgb(goldDk))
+	}
+	circle(dst, x-18*s, y-50*s, 9*s+o, rgb(ink))
+	circle(dst, x-18*s, y-50*s, 9*s, rgb(white))
+	// les pattes de devant, au sol
+	for _, d := range []float64{-1, 1} {
+		ellipse(dst, x+d*16*s, y-3*s, 11*s+o, 6*s+o, rgb(ink))
+		ellipse(dst, x+d*16*s, y-3*s, 11*s, 6*s, rgb(white))
+	}
 }
