@@ -2743,9 +2743,19 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			key := cur.ID + "." + k.Key
 			have := g.sim.Levels[key]
 			pend := g.pending[key]
-			roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(levelColUI(tab), 0.22))
 			// sa sorte : une bande de couleur à gauche et un petit dessin (les gens, les drones, les camions…)
 			ic := pointIconColor(k.Icon)
+			bz := -1 // (13/12 : à la bijouterie, la carte d'une zone prend la couleur de sa pierre — sinon, quand on
+			// fait défiler les zones, toutes les cartes se ressemblent et on croit que rien ne bouge)
+			if cur.Bij != nil {
+				bz = sim.BijPointZone(k.Key)
+			}
+			if bz >= 0 {
+				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(bijThemes[bz].gem, 0.28))
+				ic = bijThemes[bz].accent
+			} else {
+				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(levelColUI(tab), 0.22))
+			}
 			roundRect(dst, kx+5, ky, 12, ch, 6, rgb(ic))
 			drawPointIcon(dst, k.Icon, kx+38, ky+22*math.Min(sc, 150.0/128), 15*fs)
 			grpCol := rgb(0x8a6a3a)
@@ -2803,6 +2813,12 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
 			}
 			gx0 := kx + 38 + 15*fs + 8
+			if bz >= 0 && bx0-gx0 < 60 { // (carte étroite, sans place pour le nom de la zone : le titre sous le dessin)
+				nameY, valY = nameY+8, valY+8
+				if ptY > ky+20*sc {
+					ptY += 8
+				}
+			}
 			if compact {
 				sayFit(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+18, 15*fs, true, -1, bx0-gx0-8, grpCol)
 			} else {

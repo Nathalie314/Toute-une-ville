@@ -3023,3 +3023,43 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   CompanyName, LegalCopyright, InternalName, Comments (le lien du code source) ; la release régénère
   rsrc_windows_amd64.syso avec la vraie version (1.0.<n° de release>.0). Pas de manifeste (Ebitengine règle seul la
   netteté sur les écrans haute résolution). Reste possible : signaler le faux positif à l'éditeur de l'antivirus.
+
+## 13/12 (suite) — Le maneki-neko du restaurant japonais
+
+- Elle envoie un dessin de maneki-neko : « le chat, pour décorer le restaurant japonais ». drawManekiNeko
+  (japon_draw.go) : chat calico assis (blanc, taches rousses et grises, oreilles roses), yeux fermés et souriant,
+  collier rouge et grelot d'or, pièce d'or (koban) dans la patte gauche, la droite levée qui se balance. Un grand sur
+  un socle de pierre devant la vitrine, à droite de la porte ; un petit sur le comptoir de la caisse (il remplace le
+  chat rudimentaire d'avant). Décor seulement : rien ne change dans la simulation.
+- Puis trois images « pour te donner des idées » (lanternes, cerisier, torii, éventails, darumas…). Ajouté, en
+  restant aéré : un torii rouge devant la porte, au-dessus du chemin des clients (drawJapTorii) ; un cerisier en fleurs
+  en face du maneki-neko, ses pétales qui tombent et une lanterne à une branche (drawJapSakura) ; les lanternes de
+  l'enseigne redessinées (rondes, nervures, chapeaux noirs, nœud, pompon : japLanternR) ; dans la salle, à gauche
+  (la file de la caisse est à droite), un grand éventail au soleil rouge sur son pied et deux darumas sur une
+  étagère. Pas retenus (pour l'instant) : carpe koinobori, guirlande de lanternes à kanji, tableau du mont Fuji.
+
+## 13/12 (suite) — La salle du japonais remplie ; le japonais en pause jeu fermé
+
+- « Le restaurant reste trop vide. Remplis les endroits avec des objets à l'intérieur. » Ajouté (japon_draw.go, décor
+  seulement) : un bassin de carpes koï (elles tournent, nénuphars) à gauche des comptoirs ; trois tables basses et
+  leurs coussins avec un service à thé ; quatre bonsaïs sur leur meuble ; des tonneaux de saké empilés et un paravent
+  au mont Fuji à droite ; une guirlande de lanternes (rouges et crème, un caractère à l'encre) le long du mur du bas,
+  sauf devant la porte. Les allées (tatamis), le chemin des clients et la file de la caisse restent libres.
+- « Le restaurant japonais, tout comme la pizzeria ou la crêperie, doit se mettre en pause lorsque le joueur quitte le
+  jeu » : son revenu est retiré du revenu hors ligne (RateOffline, sim/game.go) et ses points « clients fidèles »
+  ne comptent plus hors ligne (Restore, sim/save.go). Aide : « n'est ouvert que quand tu joues ».
+
+## 13/12 (suite) — Le cadeau du garagiste accélère aussi les trains et les drones de la mine
+
+- Question : le garagiste accélère-t-il trains et bateaux ? Les bateaux de la ferme exotique, oui (ce sont ses camions,
+  même minuteur) ; ceux du port ont le cadeau du marin. Les trains et les drones de la mine, non (un oubli : le cadeau
+  annonçait « camions et drones »). « Fais les deux » : boostF("garage") dans MineTrainSpeed, BijTrainSpeed et
+  MineDroneSpeed ; le cadeau devient « Camions, trains et drones ×n ».
+
+## 13/12 (suite) — Points de la bijouterie : chaque carte à la couleur de sa pierre
+
+- « Quand on clique sur les flèches pour voir les autres pierres précieuses, rien ne bouge en bas (puisque tout est à
+  zéro ou au même point), alors on a l'impression que ça ne fait rien. » Les cartes d'une zone prennent la couleur de
+  sa pierre (fond teinté, bande de gauche), comme l'en-tête de leur colonne : en faisant défiler, on voit les couleurs
+  glisser. Sur ces cartes étroites, le titre descend un peu (il touchait le petit dessin). (Un essai avec le nom de la
+  zone écrit dans la carte chevauchait la valeur : abandonné, l'en-tête de couleur le dit déjà.)

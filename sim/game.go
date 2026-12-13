@@ -376,7 +376,7 @@ func (g *Game) RateOffline() float64 {
 		vol = g.Theft.Place // (des voleurs : ce lieu rapporte seulement après leur départ, TheftSave.Taux)
 	}
 	for _, x := range g.income {
-		if (x.place == "creperie" || x.place == "pizzeria" || x.place == "salon" || x.place == "parc" || x.place == "aqua" || (vol != "" && x.place == vol)) && x.t >= g.T-900 {
+		if (x.place == "creperie" || x.place == "pizzeria" || x.place == "japon" || x.place == "salon" || x.place == "parc" || x.place == "aqua" || (vol != "" && x.place == vol)) && x.t >= g.T-900 {
 			crep += x.a
 		}
 	}

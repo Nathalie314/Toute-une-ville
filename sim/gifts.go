@@ -94,7 +94,7 @@ func (g *Game) orderPerson0() string {
 			}
 		}
 		if who == "le garagiste" {
-			// (camions et drones ×2 : pas avant le supermarché, sans camion ni drone ça ne sert à rien)
+			// (camions, trains et drones ×2 : pas avant le supermarché, sans camion ni drone ça ne sert à rien)
 			if p := g.Place("super"); p == nil || !p.Owned {
 				continue
 			}
@@ -124,7 +124,7 @@ func giftDesc(kind, place string, m int) string {
 		}
 		return tr.T("tous les lieux au quart du prix")
 	case "garage":
-		return tr.F("camions et drones {n} fois plus rapides", "n", itoa(m))
+		return tr.F("camions, trains et drones {n} fois plus rapides", "n", itoa(m))
 	case "fleurs":
 		if m > 2 {
 			return tr.F("grand embellissement {delieu}", "delieu", placeOf(place), "lieu", theName(place))
@@ -207,7 +207,7 @@ func (b *Boost) Text() string {
 		}
 		return tr.T("Lieux au quart du prix")
 	case "garage":
-		return tr.F("Camions et drones ×{n}", "n", itoa(m))
+		return tr.F("Camions, trains et drones ×{n}", "n", itoa(m))
 	case "fleurs":
 		if m > 2 {
 			return tr.F("Grand embellissement {delieu}", "delieu", placeOf(b.Place), "lieu", theName(b.Place))
