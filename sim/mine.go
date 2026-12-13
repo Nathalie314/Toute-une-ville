@@ -518,7 +518,9 @@ func (p *Place) MineWagonTrainCap() int { return TrainWagonCapAt(p.g.Levels[p.ke
 func (p *Place) MineTrainCap() int { return p.MineTrainCars() * p.MineWagonTrainCap() }
 
 // MineTrainSpeed : la vitesse du train de la ville (points du primaire).
-func (p *Place) MineTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels[p.key("pts_train_vit")]) }
+func (p *Place) MineTrainSpeed() float64 {
+	return TrainSpeedAt(p.g.Levels[p.key("pts_train_vit")]) * p.g.boostF("garage", "") // (13/12 : cadeau du garagiste)
+}
 
 // MineTrainCars : les wagons du train de la ville.
 func (p *Place) MineTrainCars() int { return TrainCars(p.g.Levels[p.key("train")]) }

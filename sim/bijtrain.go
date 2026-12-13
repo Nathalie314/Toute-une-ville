@@ -76,7 +76,7 @@ func MineDroneCapAt(n int) int { return MineDroneCarry + max(0, n) }
 // MineDroneCap, MineDroneSpeed : les drones de l'entrepôt de la mine (points du primaire).
 func (p *Place) MineDroneCap() int { return MineDroneCapAt(p.g.Levels[p.key("pts_dr_cap")]) }
 func (p *Place) MineDroneSpeed() float64 {
-	return mineDroneV * TrainSpeedAt(p.g.Levels[p.key("pts_dr_vit")])
+	return mineDroneV * TrainSpeedAt(p.g.Levels[p.key("pts_dr_vit")]) * p.g.boostF("garage", "") // (13/12 : cadeau du garagiste)
 }
 
 // TrainDwell : (12/12) combien de secondes un train reste au moins à quai, le temps que les drones le remplissent
@@ -121,7 +121,9 @@ func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels["mine.pts_
 func (p *Place) BijTrainCap() int { return p.BijTrainCars() * p.BijWagonCap() }
 
 // BijTrainSpeed : la vitesse du train des bijoux (points du primaire).
-func (p *Place) BijTrainSpeed() float64 { return TrainSpeedAt(p.g.Levels["mine.pts_train_vit"]) }
+func (p *Place) BijTrainSpeed() float64 {
+	return TrainSpeedAt(p.g.Levels["mine.pts_train_vit"]) * p.g.boostF("garage", "") // (13/12 : cadeau du garagiste)
+}
 
 // BijTrainLoad : ce que porte le train.
 func (p *Place) BijTrainLoad() int {

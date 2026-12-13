@@ -3048,3 +3048,10 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
 - « Le restaurant japonais, tout comme la pizzeria ou la crêperie, doit se mettre en pause lorsque le joueur quitte le
   jeu » : son revenu est retiré du revenu hors ligne (RateOffline, sim/game.go) et ses points « clients fidèles »
   ne comptent plus hors ligne (Restore, sim/save.go). Aide : « n'est ouvert que quand tu joues ».
+
+## 13/12 (suite) — Le cadeau du garagiste accélère aussi les trains et les drones de la mine
+
+- Question : le garagiste accélère-t-il trains et bateaux ? Les bateaux de la ferme exotique, oui (ce sont ses camions,
+  même minuteur) ; ceux du port ont le cadeau du marin. Les trains et les drones de la mine, non (un oubli : le cadeau
+  annonçait « camions et drones »). « Fais les deux » : boostF("garage") dans MineTrainSpeed, BijTrainSpeed et
+  MineDroneSpeed ; le cadeau devient « Camions, trains et drones ×n ».
