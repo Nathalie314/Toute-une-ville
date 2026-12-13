@@ -456,6 +456,20 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 		g.Levels["migr.trainpts"] = 1
 	}
+	if g.Levels["migr.minetri"] == 0 { // (13/12 : rentabilité des laveries, 0,01 par point jusqu'à 1 pour 1 : les points
+		for i, o := range MineOres { // en trop au-delà du nouveau maximum reviennent au primaire)
+			k := "mine.pts_" + o.ID + "_tri"
+			if m := MineTriMaxOf(i); o.Kind == mineGem && g.Levels[k] > m {
+				g.Levels["pts.ouvrier"] += g.Levels[k] - m
+				g.Levels[k] = m
+			}
+		}
+		g.Levels["migr.minetri"] = 1
+	}
+	if g.Levels["migr.japtab"] == 0 { // (13/12 : les tabourets du restaurant japonais s'achètent un par un, et non plus par 3)
+		g.Levels["japon.tabourets"] *= 3
+		g.Levels["migr.japtab"] = 1
+	}
 	if g.Levels["migr.bijwagon"] == 0 { // (12/12 : la case « wagon » du train des bijoux passe à la mine)
 		g.Levels["mine.train_bijoux"] = max(g.Levels["mine.train_bijoux"], g.Levels["bijouterie.train"])
 		delete(g.Levels, "bijouterie.train")

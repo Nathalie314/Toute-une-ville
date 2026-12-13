@@ -14,7 +14,7 @@ import (
 // zone chaude dans le tirage du groupe. Le feu prend selon la prévention du lieu (100 % de
 // risque ; −1 % tous les 10 PPI ; 10 % au moins). Sinon : « un début d'incendie… ».
 //
-// Un incendie dure 1 minute (comme un vol : tout le monde fuit, le joueur court à sa zone). Les
+// Un incendie dure 10 secondes par zone chaude, 1 minute au moins (FireTimeOf ; comme un vol : tout le monde fuit, le joueur court à sa zone). Les
 // camions de pompiers (avec leur pompier) sauvent chacun 1 élément (+1 tous les 1 000 points du
 // primaire) : la caissière, puis les employés, puis les objets du plus cher au moins cher. Le
 // reste est détruit : le lieu revient à son point de départ (il reste acheté ; ses points
@@ -25,8 +25,14 @@ import (
 // lycée ; chacun rapporte 1 PPI toutes les 2 heures, +1 % de vitesse par point d'université placé
 // sur la caserne), à droite l'action (5 camions, leurs pompiers : points du collège).
 
-// FireTime : la durée d'un incendie.
+// FireTime : la durée d'un incendie : 10 secondes par zone chaude, 1 minute au moins (13/12 ;
+// avant : toujours 1 minute). Le Palais des Douceurs (54 zones) brûle 9 minutes.
 const FireTime = 60.0
+
+// FireTimeOf : la durée d'un incendie dans ce lieu.
+func (g *Game) FireTimeOf(id string) float64 {
+	return math.Max(FireTime, 10*float64(g.HotZones(id)))
+}
 
 // hotIDs : les zones chaudes de chaque lieu (nil : toutes ses machines).
 var hotIDs = map[string][]string{
@@ -171,7 +177,8 @@ func (g *Game) tryFire(id string) {
 // startFire : le feu prend.
 func (g *Game) startFire(id string) {
 	p := g.Place(id)
-	g.Theft = &Theft{Place: id, Left: FireTime, Total: FireTime, Fire: true, robbed: map[int]bool{}}
+	d := g.FireTimeOf(id)
+	g.Theft = &Theft{Place: id, Left: d, Total: d, Fire: true, robbed: map[int]bool{}}
 	p.theftFlee()
 	if g.Cur == p && p.Yard.W > 0 && !p.Yard.Has(g.Player.Pos) {
 		g.Theft.Scared = true

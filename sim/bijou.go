@@ -51,10 +51,12 @@ type BijZoneDef struct {
 var BijZones = []BijZoneDef{
 	{ID: "argent", Name: "Argent", Gem: -1, Metal: LingotArgent, Adj: "en argent", Cost: 0.6, Base: BijArgFirst},
 	{ID: "or", Name: "Or", Gem: -1, Metal: LingotOr, Adj: "en or", Cost: 1, Base: BijFirst},
-	{ID: "jade", Name: "Saphir", Gem: Saphir, Metal: LingotOr, Adj: "saphir", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone de l'or"},
+	{ID: "topaze", Name: "Topaze", Gem: Topaze, Metal: LingotOr, Adj: "topaze", Cost: 1.6, Base: BijTopFirst, Locked: "D'abord la zone de l'or"}, // (13/12)
+	{ID: "jade", Name: "Saphir", Gem: Saphir, Metal: LingotOr, Adj: "saphir", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone des topazes"},
 	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Metal: LingotOr, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone des saphirs", Base: BijFirst + 20},
 	{ID: "rubis", Name: "Rubis", Gem: Rubis, Metal: LingotOr, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes", Base: BijFirst + 30},
-	{ID: "diamant", Name: "Diamant", Gem: Diamant, Metal: LingotOr, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des rubis", Base: BijFirst + 40},
+	{ID: "obsidienne", Name: "Obsidienne", Gem: Obsidienne, Metal: LingotOr, Adj: "obsidienne", Cost: 25, Locked: "D'abord la zone des rubis", Base: BijObsFirst}, // (13/12)
+	{ID: "diamant", Name: "Diamant", Gem: Diamant, Metal: LingotOr, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des obsidiennes", Base: BijFirst + 40},
 }
 
 // BijZoneOf : le numéro de la zone de cet id (-1 : aucune).
@@ -163,7 +165,21 @@ const (
 	bijCorr1    = 270.0  // derrière les vitrines du haut
 	bijCorr2    = 540.0  // entre les deux rangées de vitrines
 	bijCorr3    = 820.0  // sous les vitrines du bas
+
+	// le parking (13/12) : plus haut que les autres, avec une vraie double voie au centre
+	// (en haut : on repart vers la gauche ; en bas : on arrive vers la droite, comme sur la route)
+	// et, pour chaque zone, sa propre sortie (à gauche) et sa propre entrée (juste à côté).
+	BijRow1    = roadY + 255 // centre des places du haut
+	BijLaneOut = roadY + 345 // la voie du haut : on repart (vers la gauche)
+	BijLaneIn  = roadY + 425 // la voie du bas : on arrive (vers la droite)
+	BijRow2    = roadY + 515 // centre des places du bas
+	BijParkBot = roadY + 590 // le bas du parking
+	bijWalkY   = roadY + 318 // les piétons longent les places du haut
 )
+
+// BijParkExit / BijParkEntry : la sortie et l'entrée du parking de la zone n° z.
+func BijParkExit(z int) float64  { return BijZoneX(z) + 50 }
+func BijParkEntry(z int) float64 { return BijZoneX(z) + 150 }
 
 // BijW : la largeur du bâtiment (avec ses marges).
 var BijW = 2*BijX0 + float64(len(BijZones))*BijZW + float64(len(BijZones)-1)*BijGap
@@ -306,7 +322,7 @@ func bijCrossXs() []float64 {
 
 // Bijou : ce qui vit à la bijouterie.
 type Bijou struct {
-	Zones [6]*BijZone
+	Zones [8]*BijZone
 	Train BijTrain // le train des bijoux (bijtrain.go)
 }
 
@@ -423,7 +439,7 @@ const (
 
 func newBijou(g *Game) *Place {
 	W := BijW
-	p := &Place{ID: "bijouterie", Name: "La bijouterie", W: W, H: ParkH, Top: -1250, g: g, rng: rand.New(rand.NewSource(223)),
+	p := &Place{ID: "bijouterie", Name: "La bijouterie", W: W, H: BijParkBot + 50, Top: -1250, g: g, rng: rand.New(rand.NewSource(223)),
 		Rep: 1, SellMult: 1}
 	p.Bij = &Bijou{}
 	p.Gate = V{W / 2, roadY + 40}
@@ -536,15 +552,16 @@ func newBijou(g *Game) *Place {
 		p.Spots = append(p.Spots, &Spot{ID: BijWorkerKey(z), Label: "Ouvrier", Zone: BijWorkerHire(z),
 			Done: func(int) string { return "Nouvel ouvrier : +1 !" }})
 	}
-	// le parking : sous la route, une partie devant chaque zone (on traverse en face de sa porte)
+	// le parking : sous la route, une partie devant chaque zone (on traverse en face de sa porte),
+	// avec sa sortie et son entrée à gauche
 	p.parkHalf = W/2 - 60
 	for z := range BijZones {
 		zx := BijZoneX(z)
-		for x := zx + 120; x <= zx+BijZW-100; x += 80 {
+		for x := zx + 250; x <= zx+BijZW-80; x += 80 {
 			if math.Abs(x-BijAisleX(z)) < 90 {
 				continue
 			}
-			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
+			p.Parks = append(p.Parks, &PSpot{Pos: V{x, BijRow1}}, &PSpot{Pos: V{x, BijRow2}})
 		}
 	}
 	// (le train des bijoux : sa case « wagon » est à la mine, à côté de celle du train de la ville — 12/12)
@@ -909,16 +926,13 @@ func (p *Place) bijSpawn(z int) *BijClient {
 	s.used = true
 	look := p.rng.Intn(1 << 20)
 	v := &Vehicle{Kind: VCar, Look: look, Rider: true, spot: s, speed: 300}
-	entry := p.ParkEntry()
-	if s.Pos.X > p.W/2 { // (on entre par le bout le plus proche : moins de route dans le parking)
-		entry = p.ParkExit()
-	}
+	entry := BijParkEntry(z) // (chaque zone a son entrée : on ne traverse plus tout le parking)
 	if p.rng.Intn(2) == 0 {
 		v.Pos, v.path = V{-250, laneE}, []V{{entry, laneE}}
 	} else {
 		v.Pos, v.path = V{p.W + 250, laneW}, []V{{entry, laneW}}
 	}
-	v.path = append(v.path, V{entry, ParkAisle}, V{s.Pos.X, ParkAisle}, s.Pos)
+	v.path = append(v.path, V{entry, BijLaneIn}, V{s.Pos.X, BijLaneIn}, s.Pos)
 	v.Dir = v.path[0].Sub(v.Pos).Norm()
 	p.Vehicles = append(p.Vehicles, v)
 	bz.seq++
@@ -976,7 +990,7 @@ func (p *Place) bijClientStep(c *BijClient, dt float64) {
 			s := c.veh.spot
 			dx := BijAisleX(c.Z)
 			c.Pos = s.Pos
-			c.path = []V{{s.Pos.X, ParkAisle - 30}, {dx, ParkAisle - 30}, {dx, ParkTop - 20}, {dx, BijBot + 60}, {dx, BijBot - 80}}
+			c.path = []V{{s.Pos.X, bijWalkY}, {dx, bijWalkY}, {dx, ParkTop - 20}, {dx, BijBot + 60}, {dx, BijBot - 80}}
 		}
 	case bcWalk:
 		if c.walk(dt) {
@@ -1029,9 +1043,22 @@ func (p *Place) bijLeave(c *BijClient) {
 	path = append(path, V{dx, BijBot - 80}, V{dx, BijBot + 60}, V{dx, ParkTop - 20})
 	if c.veh != nil {
 		s := c.veh.spot
-		path = append(path, V{dx, ParkAisle - 30}, V{s.Pos.X, ParkAisle - 30}, s.Pos)
+		path = append(path, V{dx, bijWalkY}, V{s.Pos.X, bijWalkY}, s.Pos)
 	}
 	c.path = path
+}
+
+// bijDepart : la voiture repart par la voie du haut, vers la sortie de sa zone.
+func (p *Place) bijDepart(v *Vehicle) {
+	v.State, v.Rider = 2, true
+	exit := BijParkExit(bijZoneAt(v.spot.Pos.X))
+	v.path = []V{{v.spot.Pos.X, BijLaneOut}, {exit, BijLaneOut}}
+	if p.rng.Intn(2) == 0 {
+		v.path = append(v.path, V{exit, laneE}, V{p.W + 300, laneE})
+	} else {
+		v.path = append(v.path, V{exit, laneW}, V{-300, laneW})
+	}
+	v.cust = nil
 }
 
 // ---------------------------------------------------------------- les vendeurs

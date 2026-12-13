@@ -2104,6 +2104,9 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.Crep != nil {
 		ty = sim.CrepTop + 85 // (sa route est au-dessus de la cuisine)
 	}
+	if p.Jap != nil {
+		ty = sim.JapRoadY + 65 // (13/12 : la route du nord, au-dessus de la cuisine)
+	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	stop := 260.0
 	if p.ID == "super" {

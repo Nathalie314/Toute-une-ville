@@ -30,7 +30,7 @@ func TestBijouterieVol(t *testing.T) {
 			}
 		}
 	}
-	if len(th.robbed) < n*9/10 || th.Stolen <= 0 { // (six zones : le temps du vol ne suffit pas toujours à tout visiter)
+	if len(th.robbed) < n/2 || th.Stolen <= 0 { // (huit zones depuis le 13/12 : le temps du vol ne suffit pas à tout visiter)
 		t.Fatalf("%d cibles sur %d visitées, %.3g volés", len(th.robbed), n, th.Stolen)
 	}
 	for z := range BijZones {

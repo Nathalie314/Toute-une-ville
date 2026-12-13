@@ -135,6 +135,7 @@ func newSaveShots(dir, file string) *saveShots {
 						q.Owned = true
 					}
 				}
+				g.sim.Place("commissariat").Owned = true // (CAPPLACES=commissariat : sa photo)
 				for k := 1; k <= sim.PolCars(); k++ {
 					lv["commissariat.voiture_"+strconv.Itoa(k)], lv["commissariat.lieutenant_"+strconv.Itoa(k)] = 1, 1
 				}

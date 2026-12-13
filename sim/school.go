@@ -965,8 +965,8 @@ func (p *Place) pointKinds() []PointKind {
 		p.minePointKinds(add)
 		insure()
 		for i := range ks {
-			if strings.HasSuffix(ks[i].Key, "_tri") {
-				ks[i].Max = MineTriMax
+			if m := MineTriMaxKey(ks[i].Key); m > 0 {
+				ks[i].Max = m
 			}
 		}
 		return ks

@@ -84,10 +84,12 @@ var extension = map[string]float64{
 	// (60 000 → 70 000) montent en passant après le donut ; les autres prix ne bougent pas
 	"patisserie": 381000.0 / 204000,
 	// l'argent (12/12) : sa grotte (trois sources) et sa fonderie, 183 000 de plus ; les autres prix ne bougent pas
-	"mine": 12563400.0 / 12380400,
+	// le topaze et l'obsidienne (13/12) : deux grottes (trois sources chacune) et deux laveries ; les autres prix ne bougent pas
+	"mine": 12563400.0 / 12380400 * 17725428 / 12575449,
 	// la zone de l'argent (12/12, ses dix bijoutiers) et la zone de l'or, qui s'achète désormais : 558 de plus
 	// (sans coefficient) ; les autres prix ne bougent pas
-	"bijouterie": 53941.728515625 / 53383.740234375,
+	// les zones du topaze et de l'obsidienne (13/12, leurs bijoutiers) : les autres prix ne bougent pas
+	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938,
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).

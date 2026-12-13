@@ -42,6 +42,12 @@ func japonLook(n int) look {
 // japonGround : la route, le parking, le bâtiment, les sols, le tapis roulant et ce qu'il porte.
 func (g *game) japonGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	road(dst, tl, br, sim.RoadY)
+	// (13/12) la route du nord : les camions des livraisons, au-dessus de la cuisine
+	ry := sim.JapRoadY
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, 130, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+62, 60, 6, rgb(0xf2f2f2))
+	}
 	japParking(dst, p, tl, br)
 	x0, x1 := sim.JapX0-30, sim.JapW-sim.JapX0+30
 	rect(dst, x0-200, sim.JapBot+26, x1-x0+400, sim.RoadY-sim.JapBot-26, rgb(0xd5cfc4))
@@ -131,6 +137,7 @@ func (g *game) japonGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	for k := 0; k < 4; k++ {
 		rect(dst, cx-104+float64(k)*52, sim.JapBot-4, 48, 34, rgb(japIndig))
 	}
+	g.backTruck(dst, p)
 }
 
 // japParking : le parking sous la route (un passage piéton en face de la porte).

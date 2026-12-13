@@ -333,7 +333,14 @@ const (
 	RizCuit  = BijFirst + 62
 	Sake     = BijFirst + 63
 	JapDish0 = BijFirst + 64
-	NItems   = BijFirst + 79
+	// le topaze et l'obsidienne (13/12) : leurs pierres brutes et pures, puis les 10 bijoux de chaque zone
+	TopazeBrut      = BijFirst + 79
+	Topaze          = BijFirst + 80
+	ObsidienneBrute = BijFirst + 81
+	Obsidienne      = BijFirst + 82
+	BijTopFirst     = BijFirst + 83
+	BijObsFirst     = BijFirst + 93
+	NItems          = BijFirst + 103
 )
 
 type ItemInfo struct {
