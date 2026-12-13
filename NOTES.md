@@ -3055,3 +3055,11 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   même minuteur) ; ceux du port ont le cadeau du marin. Les trains et les drones de la mine, non (un oubli : le cadeau
   annonçait « camions et drones »). « Fais les deux » : boostF("garage") dans MineTrainSpeed, BijTrainSpeed et
   MineDroneSpeed ; le cadeau devient « Camions, trains et drones ×n ».
+
+## 13/12 (suite) — Points de la bijouterie : chaque carte à la couleur de sa pierre
+
+- « Quand on clique sur les flèches pour voir les autres pierres précieuses, rien ne bouge en bas (puisque tout est à
+  zéro ou au même point), alors on a l'impression que ça ne fait rien. » Les cartes d'une zone prennent la couleur de
+  sa pierre (fond teinté, bande de gauche), comme l'en-tête de leur colonne : en faisant défiler, on voit les couleurs
+  glisser. Sur ces cartes étroites, le titre descend un peu (il touchait le petit dessin). (Un essai avec le nom de la
+  zone écrit dans la carte chevauchait la valeur : abandonné, l'en-tête de couleur le dit déjà.)
