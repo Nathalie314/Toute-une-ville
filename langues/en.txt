@@ -3539,3 +3539,4 @@ Diadème topaze = Topaz tiara
 Diadème obsidienne = Obsidian tiara
 Parure topaze = Topaz jewelry set
 Parure obsidienne = Obsidian jewelry set
+Le restaurant japonais n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien. = The Japanese restaurant is only open while you play: while you're away, it earns nothing.

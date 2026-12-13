@@ -3037,3 +3037,14 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   l'enseigne redessinées (rondes, nervures, chapeaux noirs, nœud, pompon : japLanternR) ; dans la salle, à gauche
   (la file de la caisse est à droite), un grand éventail au soleil rouge sur son pied et deux darumas sur une
   étagère. Pas retenus (pour l'instant) : carpe koinobori, guirlande de lanternes à kanji, tableau du mont Fuji.
+
+## 13/12 (suite) — La salle du japonais remplie ; le japonais en pause jeu fermé
+
+- « Le restaurant reste trop vide. Remplis les endroits avec des objets à l'intérieur. » Ajouté (japon_draw.go, décor
+  seulement) : un bassin de carpes koï (elles tournent, nénuphars) à gauche des comptoirs ; trois tables basses et
+  leurs coussins avec un service à thé ; quatre bonsaïs sur leur meuble ; des tonneaux de saké empilés et un paravent
+  au mont Fuji à droite ; une guirlande de lanternes (rouges et crème, un caractère à l'encre) le long du mur du bas,
+  sauf devant la porte. Les allées (tatamis), le chemin des clients et la file de la caisse restent libres.
+- « Le restaurant japonais, tout comme la pizzeria ou la crêperie, doit se mettre en pause lorsque le joueur quitte le
+  jeu » : son revenu est retiré du revenu hors ligne (RateOffline, sim/game.go) et ses points « clients fidèles »
+  ne comptent plus hors ligne (Restore, sim/save.go). Aide : « n'est ouvert que quand tu joues ».

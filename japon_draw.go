@@ -314,7 +314,33 @@ func (g *game) japonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		{V{X: sim.JapDoorX - 430, Y: sim.JapBot + 235}, func(a V) { drawJapSakura(dst, a.X, a.Y, t) }},
 		{V{X: 800, Y: sim.JapBot - 120}, func(a V) { drawJapFan(dst, a.X, a.Y) }},
 		{V{X: 450, Y: sim.JapBot - 120}, func(a V) { drawJapDaruma(dst, a.X, a.Y) }},
+		// (la salle, remplie : « le restaurant reste trop vide » — à gauche et à droite des comptoirs, et en bas)
+		{V{X: 3450, Y: 1300}, func(a V) { drawJapScreen(dst, a.X, a.Y) }},
+		{V{X: 3500, Y: 1000}, func(a V) { drawJapBarrels(dst, a.X, a.Y) }},
+		{V{X: 3250, Y: 760}, func(a V) { drawJapBonsai(dst, a.X, a.Y) }},
+		{V{X: 560, Y: 980}, func(a V) { drawJapBonsai(dst, a.X, a.Y) }},
+		{V{X: 2400, Y: 860}, func(a V) { drawJapBonsai(dst, a.X, a.Y) }},
+		{V{X: 1050, Y: 860}, func(a V) { drawJapBonsai(dst, a.X, a.Y) }},
 	}
+	flat := []struct {
+		at V
+		fn func(V)
+	}{
+		{V{X: 275, Y: 300}, func(a V) { drawJapKoiPond(dst, a.X, a.Y, 125, 180, t) }},
+		{V{X: 290, Y: 780}, func(a V) { drawJapLowTable(dst, a.X, a.Y, japIndig) }},
+		{V{X: 2650, Y: 1010}, func(a V) { drawJapLowTable(dst, a.X, a.Y, japIndig) }},
+		{V{X: 3530, Y: 250}, func(a V) { drawJapLowTable(dst, a.X, a.Y, japRed) }},
+	}
+	for _, d := range flat {
+		d := d
+		ds = append(ds, drawable{x: d.at.X, y: d.at.Y - 150, fn: func() { d.fn(d.at) }})
+	}
+	ds = append(ds, drawable{x: 1000, y: sim.JapBot - 60, fn: func() { // la guirlande, le long du mur du bas (pas devant la porte)
+		upright(1000, sim.JapBot-60, func() {
+			drawJapGarland(dst, sim.JapX0+140, sim.JapDoorX-170, sim.JapBot-90)
+			drawJapGarland(dst, sim.JapDoorX+170, sim.JapW-sim.JapX0-140, sim.JapBot-90)
+		})
+	}})
 	for _, d := range deco {
 		d := d
 		ds = append(ds, drawable{x: d.at.X, y: d.at.Y, fn: func() { upright(d.at.X, d.at.Y, func() { d.fn(d.at) }) }})
@@ -733,5 +759,142 @@ func drawManekiNeko(dst *ebiten.Image, x, y, s, t float64) {
 	for _, d := range []float64{-1, 1} {
 		ellipse(dst, x+d*16*s, y-3*s, 11*s+o, 6*s+o, rgb(ink))
 		ellipse(dst, x+d*16*s, y-3*s, 11*s, 6*s, rgb(white))
+	}
+}
+
+// ---------------------------------------------------------------- la décoration de la salle (13/12)
+
+// drawJapKoiPond : un bassin de carpes koï (à plat), bordé de pierres, avec des nénuphars.
+func drawJapKoiPond(dst *ebiten.Image, x, y, rx, ry, t float64) {
+	ellipse(dst, x, y, rx+16, ry+14, rgb(0x8f8a80))
+	for k := 0; k < 22; k++ { // les pierres du bord
+		a := float64(k) / 22 * 2 * math.Pi
+		circle(dst, x+math.Cos(a)*(rx+8), y+math.Sin(a)*(ry+7), 13+float64(k%3)*3, rgb([]uint32{0xa39d92, 0xb7b1a6, 0x8c867b}[k%3]))
+	}
+	ellipse(dst, x, y, rx, ry, rgb(0x2f7f86))
+	ellipse(dst, x-rx*0.1, y-ry*0.1, rx*0.8, ry*0.72, rgb(0x3b97a0))
+	for _, n := range [][3]float64{{-0.55, 0.35, 18}, {0.5, -0.4, 15}, {0.62, 0.42, 12}} { // les nénuphars
+		cx, cy := x+n[0]*rx, y+n[1]*ry
+		circle(dst, cx, cy, n[2], rgb(0x4c9a4a))
+		circle(dst, cx+4, cy-3, n[2]*0.35, rgb(0xf4a7c4))
+	}
+	for k := 0; k < 4; k++ { // les carpes tournent dans le bassin
+		f := float64(k)
+		a := t*(0.25+0.07*f) + f*1.7
+		if k%2 == 1 {
+			a = -a
+		}
+		r := 0.45 + 0.12*float64(k%3)
+		px, py := x+math.Cos(a)*rx*r, y+math.Sin(a)*ry*r
+		d := 1.0
+		if k%2 == 1 {
+			d = -1
+		}
+		hx, hy := -math.Sin(a)*d, math.Cos(a)*d*ry/rx // (le sens de la nage)
+		n := math.Hypot(hx, hy)
+		hx, hy = hx/n, hy/n
+		col := []uint32{0xf28a2e, 0xfdfbf6, 0xe0452f, 0xf6c445}[k]
+		line(dst, px-hx*14, py-hy*14, px-hx*24+hy*6*math.Sin(t*6+f), py-hy*24-hx*6*math.Sin(t*6+f), 7, rgb(col))
+		ellipse(dst, px, py, 12, 12, rgb(col))
+		circle(dst, px+hx*10, py+hy*10, 7, rgb(col))
+		if k == 1 {
+			circle(dst, px, py, 5, rgb(0xe0452f))
+		}
+	}
+}
+
+// drawJapLowTable : une table basse et ses quatre coussins (à plat), un service à thé dessus.
+func drawJapLowTable(dst *ebiten.Image, x, y float64, cush uint32) {
+	for _, d := range [][2]float64{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
+		cx, cy := x+d[0]*120, y+d[1]*85
+		roundRect(dst, cx-30, cy-30, 60, 60, 10, rgb(cush))
+		roundRect(dst, cx-24, cy-24, 48, 48, 8, rgba(0xffffff, 0.12))
+	}
+	roundRect(dst, x-82, y-50+8, 164, 100, 10, rgba(0x000000, 0.18))
+	roundRect(dst, x-82, y-50, 164, 100, 10, rgb(0x5a3a2a))
+	roundRect(dst, x-74, y-42, 148, 84, 8, rgb(0x6e4a34))
+	ellipse(dst, x, y, 18, 15, rgb(0x3e5c4a)) // la théière
+	circle(dst, x, y-2, 5, rgb(0x2b4033))
+	for _, d := range []float64{-50, 50} {
+		circle(dst, x+d, y+14, 8, rgb(0xefe6d6))
+		circle(dst, x+d, y+14, 5, rgb(0x9bb36a))
+	}
+}
+
+// drawJapBonsai : un bonsaï dans sa coupe, sur un petit meuble (debout).
+func drawJapBonsai(dst *ebiten.Image, x, gy float64) {
+	ellipse(dst, x+5, gy+2, 50, 9, rgba(0x000000, 0.18))
+	roundRect(dst, x-45, gy-50, 90, 50, 5, rgb(0x4a2f22))
+	rect(dst, x-45, gy-50, 90, 8, rgb(0x6a4532))
+	roundRect(dst, x-34, gy-72, 68, 22, 6, rgb(0x2f4c6e))
+	line(dst, x-4, gy-72, x-10, gy-110, 8, rgb(0x5a4030))
+	line(dst, x-8, gy-100, x+22, gy-122, 6, rgb(0x5a4030))
+	for _, c := range [][3]float64{{-22, -116, 22}, {6, -132, 24}, {30, -124, 18}, {-6, -112, 16}} {
+		circle(dst, x+c[0], gy+c[1], c[2], rgb(0x3f7d3a))
+		circle(dst, x+c[0]-4, gy+c[1]-5, c[2]*0.6, rgb(0x56994b))
+	}
+}
+
+// drawJapBarrels : des tonneaux de saké empilés (debout).
+func drawJapBarrels(dst *ebiten.Image, x, gy float64) {
+	ellipse(dst, x+6, gy+2, 100, 12, rgba(0x000000, 0.2))
+	barrel := func(cx, by float64, mark uint32) {
+		roundRect(dst, cx-42, by-78, 84, 78, 10, rgb(0xf3ecdc))
+		rect(dst, cx-42, by-70, 84, 7, rgb(0x2b2b33))
+		rect(dst, cx-42, by-14, 84, 7, rgb(0x2b2b33))
+		circle(dst, cx, by-40, 18, rgb(mark))
+		line(dst, cx-8, by-48, cx+8, by-32, 3, rgb(0xf3ecdc))
+		line(dst, cx+8, by-48, cx-8, by-32, 3, rgb(0xf3ecdc))
+	}
+	barrel(x-45, gy, 0xc0392b)
+	barrel(x+45, gy, 0x2f4c6e)
+	barrel(x, gy-78, 0xc0392b)
+}
+
+// drawJapScreen : un paravent à quatre panneaux, le mont Fuji et le soleil rouge (debout).
+func drawJapScreen(dst *ebiten.Image, x, gy float64) {
+	ellipse(dst, x+6, gy+2, 130, 12, rgba(0x000000, 0.2))
+	w, h := 60.0, 150.0
+	x0 := x - 2*w
+	for k := 0; k < 4; k++ {
+		px := x0 + float64(k)*w
+		rect(dst, px, gy-h, w, h, rgb(0x2b2020))
+		rect(dst, px+4, gy-h+4, w-8, h-8, rgb(0xf2e6c4))
+	}
+	circle(dst, x+50, gy-h+44, 18, rgb(0xd8322a))
+	polygon(dst, []V{{X: x0 + 14, Y: gy - 14}, {X: x - 22, Y: gy - h + 52}, {X: x + 22, Y: gy - h + 52}, {X: x0 + 4*w - 14, Y: gy - 14}}, rgb(0x3b5f9a))
+	polygon(dst, []V{{X: x - 40, Y: gy - h + 80}, {X: x - 22, Y: gy - h + 52}, {X: x + 22, Y: gy - h + 52}, {X: x + 40, Y: gy - h + 80}, {X: x + 14, Y: gy - h + 72}, {X: x, Y: gy - h + 84}, {X: x - 14, Y: gy - h + 72}}, rgb(0xfdfbf6))
+	for k := 1; k < 4; k++ { // (les charnières par-dessus la peinture)
+		rect(dst, x0+float64(k)*w-2, gy-h, 4, h, rgb(0x2b2020))
+	}
+}
+
+// drawJapGarland : une guirlande de lanternes (rouges et crème, un trait d'encre) le long du mur.
+func drawJapGarland(dst *ebiten.Image, x0, x1, y float64) {
+	n := int((x1 - x0) / 110)
+	if n < 1 {
+		return
+	}
+	step := (x1 - x0) / float64(n)
+	for k := 0; k <= n; k++ {
+		x := x0 + float64(k)*step
+		if k < n {
+			for j := 0; j < 6; j++ { // la corde, qui pend un peu
+				a, b := float64(j)/6, float64(j+1)/6
+				line(dst, x+a*step, y+math.Sin(a*math.Pi)*14, x+b*step, y+math.Sin(b*math.Pi)*14, 2, rgb(0x3a2c2c))
+			}
+		}
+		col, ink := uint32(0xd8322a), uint32(0x2b2020)
+		if k%2 == 1 {
+			col, ink = 0xf3ead2, 0xb3261e
+		}
+		ly := y + 30
+		line(dst, x, y, x, ly-18, 1.5, rgb(0x3a2c2c))
+		rect(dst, x-11, ly-20, 22, 5, rgb(0x1e1a1a))
+		roundRect(dst, x-15, ly-16, 30, 34, 10, rgb(col))
+		rect(dst, x-11, ly+17, 22, 5, rgb(0x1e1a1a))
+		line(dst, x-6, ly-8, x+6, ly-8, 2, rgb(ink)) // (un caractère, à grands traits)
+		line(dst, x, ly-10, x, ly+10, 2, rgb(ink))
+		line(dst, x-6, ly+4, x+6, ly+8, 2, rgb(ink))
 	}
 }
