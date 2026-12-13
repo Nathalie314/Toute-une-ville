@@ -3013,3 +3013,13 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   1 minute. Maintenant : 10 secondes par zone chaude, 1 minute au moins (FireTimeOf, sim/fire.go). Pizzeria, mine,
   boucherie, domaine : 1 min ; boulangerie 1 min 10 ; japonais 1 min 20 ; pâtisserie, crêperie 1 min 30 ; Palais des
   Douceurs (54 zones) 9 min. « Les temps me conviennent. » Les pompiers sauvent toujours le même nombre d'éléments.
+
+## 13/12 (suite) — L'antivirus d'un testeur bloque le jeu
+
+- « Mon testeur (PC) indique que le jeu est impossible à télécharger, son antivirus le considère comme vérolé. »
+  Fausse alerte classique : exe non signé, écrit en Go et allégé (-s -w), sans réputation. Décidé : « fais l'exe non
+  allégé et la carte d'identité ». L'exe Windows est fabriqué sans -s -w (release.yml, CLAUDE.md ; le wasm garde
+  -s -w). La carte d'identité passe de winres/app.rc (supprimé) à winres/winres.json (go-winres, pur Go) : icône,
+  CompanyName, LegalCopyright, InternalName, Comments (le lien du code source) ; la release régénère
+  rsrc_windows_amd64.syso avec la vraie version (1.0.<n° de release>.0). Pas de manifeste (Ebitengine règle seul la
+  netteté sur les écrans haute résolution). Reste possible : signaler le faux positif à l'éditeur de l'antivirus.
