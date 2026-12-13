@@ -233,18 +233,40 @@ func theName(id string) string { return tr.T(placeThe(id)) }
 
 // moneyText : une somme dans la langue choisie (1 234 € ; $1,234).
 func moneyText(v float64) string {
+	if v >= 1e6 { // (13/12 : comme partout ailleurs, la notation scientifique dès le million — 1,2 × 10⁶ €)
+		e := int(math.Floor(math.Log10(v)))
+		m := math.Round(v/math.Pow(10, float64(e))*10) / 10
+		if m >= 10 {
+			m /= 10
+			e++
+		}
+		t := int(math.Round(m * 10))
+		sup := ""
+		for k := e; ; k /= 10 {
+			sup = string([]rune("⁰¹²³⁴⁵⁶⁷⁸⁹")[k%10]) + sup
+			if k < 10 {
+				break
+			}
+		}
+		if tr.English() {
+			return "$" + itoa(t/10) + "." + itoa(t%10) + " × 10" + sup
+		}
+		return itoa(t/10) + "," + itoa(t%10) + " × 10" + sup + " €"
+	}
 	n := itoa(int(math.Round(v)))
 	if tr.English() {
 		return "$" + englishGroups(n)
 	}
-	return n + " €"
+	return groupsSep(n, " ") + " €" // (comme l'argent affiché : 12 500 €)
 }
 
-func englishGroups(n string) string {
+func englishGroups(n string) string { return groupsSep(n, ",") }
+
+func groupsSep(n, sep string) string {
 	out := ""
 	for i, r := range n {
 		if i > 0 && (len(n)-i)%3 == 0 {
-			out += ","
+			out += sep
 		}
 		out += string(r)
 	}

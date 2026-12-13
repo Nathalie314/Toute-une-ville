@@ -3063,3 +3063,12 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   sa pierre (fond teinté, bande de gauche), comme l'en-tête de leur colonne : en faisant défiler, on voit les couleurs
   glisser. Sur ces cartes étroites, le titre descend un peu (il touchait le petit dessin). (Un essai avec le nom de la
   zone écrit dans la carte chevauchait la valeur : abandonné, l'en-tête de couleur le dit déjà.)
+
+## 13/12 (suite) — Le journal en notation scientifique ; plus de réputation à la mine
+
+- « Dans le journal, la quantité volée doit être indiquée en notation scientifique lorsqu'elle dépasse 1 million, comme
+  toutes les autres valeurs monétaires » : moneyText (sim/gifts.go), qui écrit l'argent dans les phrases de la
+  simulation (journal des vols, commandes livrées, caisses et vitrines raflées), passe à « 1,2 × 10⁶ € » dès le million
+  et groupe les milliers en dessous (12 500 €), comme money(). Les lignes déjà écrites dans le journal ne changent pas.
+- « La réputation dans la mine ne renvoie à rien. Il faut l'enlever » : la mine rejoint NoRep (sim/place.go) : plus
+  d'étoiles en haut de l'écran ni sur la carte de la ville.
