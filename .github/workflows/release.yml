@@ -31,6 +31,9 @@ jobs:
       - name: Tester la simulation
         run: go test ./sim
 
+      - name: Carte d'identité de l'exe (icône, version, auteur)
+        run: go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --out rsrc --product-version 1.0.${{ github.run_number }}.0 --file-version 1.0.${{ github.run_number }}.0
+
       - name: Fabriquer le jeu pour Windows
         env:
           GOOS: windows
@@ -38,7 +41,8 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           mkdir -p dist
-          go build -trimpath -ldflags "-H windowsgui -s -w" -o dist/ToutUneVille.exe .
+          # (sans « -s -w » : un exe Go allégé ressemble trop, pour les antivirus, à un logiciel malveillant)
+          go build -trimpath -ldflags "-H windowsgui" -o dist/ToutUneVille.exe .
           cd dist && zip ToutUneVille.zip ToutUneVille.exe
 
       - name: Fabriquer la version navigateur

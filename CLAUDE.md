@@ -42,7 +42,9 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
 ## Compiler et tester
 
 - Sous Windows (chez elle) : `go build -ldflags "-H windowsgui" -o ToutUneVille.exe .` puis lancer l'exe.
-- Depuis Linux (cloud) : `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o dist/ToutUneVille.exe .`
+- Depuis Linux (cloud) : `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui" -o dist/ToutUneVille.exe .`
+  (jamais `-s -w` pour l'exe : les antivirus le prenaient pour un virus ; la carte d'identité de l'exe — icône, version,
+  auteur — est dans winres/winres.json, régénérée par la release : `go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --out rsrc`)
   (les `replace` de go.mod passent par les miroirs GitHub de golang.org/x : nécessaires dans le cloud, sans effet gênant ailleurs).
 - Pour lui envoyer le jeu : toujours un **.zip** contenant l'exe (dist/ToutUneVille.zip) ; un .exe seul ne se télécharge pas dans son application.
 - Deux versions à tenir à jour ensemble : l'exe Windows ET la version navigateur (WebAssembly, pour son iPad).
