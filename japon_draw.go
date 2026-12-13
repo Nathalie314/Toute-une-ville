@@ -165,15 +165,105 @@ func japParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 }
 
-// japLantern : une lanterne rouge en papier.
-func japLantern(dst *ebiten.Image, x, y float64) {
-	line(dst, x, y-34, x, y-22, 2, rgb(japDark))
-	ellipse(dst, x, y, 18, 24, rgb(japRed))
-	for k := -2; k <= 2; k++ {
-		line(dst, x-17, y+float64(k)*8, x+17, y+float64(k)*8, 1, rgba(0x7a1a14, 0.6))
+// japLantern : une lanterne ronde en papier rouge (13/12, d'après ses images : nervures, chapeaux noirs,
+// nœud au-dessus, pompon noir dessous) ; (x, y) : son centre, r : son rayon.
+func japLantern(dst *ebiten.Image, x, y float64) { japLanternR(dst, x, y, 22) }
+
+func japLanternR(dst *ebiten.Image, x, y, r float64) {
+	line(dst, x, y-r-24, x, y-r*0.9, 2, rgb(japDark))
+	circle(dst, x, y-r-16, 3.5, rgb(japDark)) // (le nœud)
+	ellipse(dst, x, y, r, r*0.9, rgb(0xd8322a))
+	for k := -2.0; k <= 2; k++ { // les nervures
+		h := r * 0.86 * math.Sqrt(1-k*k*0.12)
+		ellipse(dst, x+k*r*0.34, y, 1.1, h, rgba(0xff8a6a, 0.75))
 	}
-	rect(dst, x-10, y-26, 20, 5, rgb(japDark))
-	rect(dst, x-10, y+21, 20, 5, rgb(japDark))
+	line(dst, x-r*0.75, y-r*0.55, x+r*0.75, y-r*0.55, 1.2, rgba(0xf2c230, 0.8))
+	line(dst, x-r*0.75, y+r*0.55, x+r*0.75, y+r*0.55, 1.2, rgba(0xf2c230, 0.8))
+	rect(dst, x-r*0.55, y-r*0.9-6, r*1.1, 8, rgb(0x1e1a1a))
+	rect(dst, x-r*0.55, y+r*0.9-2, r*1.1, 8, rgb(0x1e1a1a))
+	for k := -2.0; k <= 2; k++ { // le pompon
+		line(dst, x+k*r*0.1, y+r*0.9+6, x+k*r*0.14, y+r*0.9+6+r*0.9, 2, rgb(0x1e1a1a))
+	}
+}
+
+// drawJapTorii : le portique rouge devant la porte (les clients passent dessous) ; (cx, gy) : le sol au milieu.
+func drawJapTorii(dst *ebiten.Image, cx, gy float64) {
+	const red, dk = 0xd8402e, 0x1e1a1a
+	for _, d := range []float64{-1, 1} {
+		ellipse(dst, cx+d*125+6, gy+2, 24, 6, rgba(0x000000, 0.2))
+		rect(dst, cx+d*125-11, gy-180, 22, 180, rgb(red))
+		rect(dst, cx+d*125-11, gy-180, 6, 180, rgba(0xffffff, 0.15))
+		rect(dst, cx+d*125-14, gy-16, 28, 16, rgb(dk))
+	}
+	rect(dst, cx-152, gy-140, 304, 13, rgb(red)) // (le nuki)
+	rect(dst, cx-10, gy-170, 20, 30, rgb(dk))    // (la plaque)
+	rect(dst, cx-162, gy-182, 324, 13, rgb(red))
+	polygon(dst, []V{{X: cx - 182, Y: gy - 200}, {X: cx + 182, Y: gy - 200}, {X: cx + 166, Y: gy - 182}, {X: cx - 166, Y: gy - 182}}, rgb(dk))
+}
+
+// drawJapSakura : un cerisier en fleurs, ses pétales qui tombent et une lanterne à une branche.
+func drawJapSakura(dst *ebiten.Image, x, gy, t float64) {
+	ellipse(dst, x+10, gy+2, 90, 16, rgba(0x000000, 0.18))
+	brown := rgb(0x4a3328)
+	line(dst, x, gy, x-6, gy-110, 18, brown)
+	line(dst, x-6, gy-105, x-55, gy-150, 9, brown)
+	line(dst, x-4, gy-108, x+60, gy-140, 9, brown)
+	line(dst, x+40, gy-130, x+78, gy-118, 5, brown)
+	cols := []uint32{0xf7b6c8, 0xf9cdd9, 0xe98aa6, 0xfbe0e8}
+	for k := 0; k < 26; k++ {
+		a := float64(k) * 2.399
+		d := 20 + float64((k*37)%70)
+		circle(dst, x+math.Cos(a)*d*1.15, gy-170+math.Sin(a)*d*0.7, 24+float64(k%3)*5, rgba(cols[k%4], 0.95))
+	}
+	for k := 0; k < 8; k++ { // les pétales
+		f := float64(k)
+		py := math.Mod(t*22+f*31, 150)
+		px := x - 100 + math.Mod(f*47, 200) + math.Sin(t*1.5+f)*12 + py*0.2
+		ellipse(dst, px, gy-130+py, 4, 2.6, rgba(0xf7b6c8, 0.9*(1-py/150)))
+	}
+	japLanternR(dst, x+78, gy-80, 18)
+}
+
+// drawJapFan : un grand éventail (soleil rouge) sur son pied, dans la salle.
+func drawJapFan(dst *ebiten.Image, x, gy float64) {
+	ellipse(dst, x+6, gy+2, 60, 10, rgba(0x000000, 0.18))
+	line(dst, x-40, gy, x, gy-50, 5, rgb(0x1e1a1a))
+	line(dst, x+40, gy, x, gy-50, 5, rgb(0x1e1a1a))
+	c := V{X: x, Y: gy - 50}
+	var pts []V
+	pts = append(pts, c)
+	for k := 0; k <= 16; k++ {
+		a := math.Pi*1.12 + float64(k)/16*math.Pi*0.76
+		pts = append(pts, V{X: c.X + math.Cos(a)*100, Y: c.Y + math.Sin(a)*100})
+	}
+	polygon(dst, pts, rgb(0xf6f0e2))
+	circle(dst, c.X, c.Y-62, 22, rgb(0xd8322a))
+	for k := 0; k <= 16; k += 2 {
+		a := math.Pi*1.12 + float64(k)/16*math.Pi*0.76
+		line(dst, c.X+math.Cos(a)*30, c.Y+math.Sin(a)*30, c.X+math.Cos(a)*100, c.Y+math.Sin(a)*100, 1, rgba(0x6a5a4a, 0.5))
+	}
+	ellipse(dst, c.X, c.Y-2, 26, 10, rgb(0x1e1a1a)) // (les branches noires du bas)
+	circle(dst, c.X, c.Y, 4, rgb(0xf2c230))
+}
+
+// drawJapDaruma : deux darumas rouges sur une petite étagère de bois.
+func drawJapDaruma(dst *ebiten.Image, x, gy float64) {
+	ellipse(dst, x+6, gy+2, 70, 10, rgba(0x000000, 0.18))
+	roundRect(dst, x-70, gy-26, 140, 26, 4, rgb(0x7a5236))
+	rect(dst, x-70, gy-26, 140, 6, rgb(0x9a6c48))
+	for i, d := range []float64{-30, 32} {
+		r := 30.0 - float64(i)*6
+		cx, cy := x+d, gy-26-r
+		ellipse(dst, cx, cy, r, r*1.05, rgb(0xd8322a))
+		ellipse(dst, cx, cy-r*0.12, r*0.62, r*0.5, rgb(0xfdf6ea))
+		circle(dst, cx-r*0.24, cy-r*0.15, r*0.12, rgb(0x1e1a1a))
+		circle(dst, cx+r*0.24, cy-r*0.15, r*0.12, rgb(0x1e1a1a))
+		line(dst, cx-r*0.4, cy-r*0.42, cx-r*0.1, cy-r*0.36, 2, rgb(0x1e1a1a))
+		line(dst, cx+r*0.4, cy-r*0.42, cx+r*0.1, cy-r*0.36, 2, rgb(0x1e1a1a))
+		for _, e := range []float64{-1, 1} {
+			line(dst, cx+e*r*0.3, cy+r*0.5, cx+e*r*0.5, cy+r*0.85, 2.4, rgb(0xf2c230))
+		}
+	}
 }
 
 // japPlate : une assiette sur le tapis (sa couleur dit son prix, comme dans les vrais bars à sushis).
@@ -213,6 +303,21 @@ func (g *game) japonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		{X: sim.JapW - sim.JapX0 - 70, Y: sim.JapBot - 40}, {X: sim.JapDoorX - 260, Y: sim.JapBot + 120}, {X: sim.JapDoorX + 260, Y: sim.JapBot + 120}} {
 		at, i := at, i
 		ds = append(ds, drawable{x: at.X, y: at.Y, fn: func() { upright(at.X, at.Y, func() { drawJapBamboo(dst, at, i) }) }})
+	}
+	// la décoration (13/12, d'après ses images) : le torii devant la porte, le cerisier en fleurs en face du
+	// maneki-neko, un grand éventail et des darumas dans la salle (à gauche : la file de la caisse est à droite)
+	deco := []struct {
+		at V
+		fn func(V)
+	}{
+		{V{X: sim.JapDoorX, Y: sim.JapBot + 300}, func(a V) { drawJapTorii(dst, a.X, a.Y) }},
+		{V{X: sim.JapDoorX - 430, Y: sim.JapBot + 235}, func(a V) { drawJapSakura(dst, a.X, a.Y, t) }},
+		{V{X: 800, Y: sim.JapBot - 120}, func(a V) { drawJapFan(dst, a.X, a.Y) }},
+		{V{X: 450, Y: sim.JapBot - 120}, func(a V) { drawJapDaruma(dst, a.X, a.Y) }},
+	}
+	for _, d := range deco {
+		d := d
+		ds = append(ds, drawable{x: d.at.X, y: d.at.Y, fn: func() { upright(d.at.X, d.at.Y, func() { d.fn(d.at) }) }})
 	}
 	// le grand maneki-neko de la devanture, sur son socle, à droite de la porte (13/12)
 	mx, my := sim.JapDoorX+430, sim.JapBot+235

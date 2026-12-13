@@ -3031,3 +3031,9 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   collier rouge et grelot d'or, pièce d'or (koban) dans la patte gauche, la droite levée qui se balance. Un grand sur
   un socle de pierre devant la vitrine, à droite de la porte ; un petit sur le comptoir de la caisse (il remplace le
   chat rudimentaire d'avant). Décor seulement : rien ne change dans la simulation.
+- Puis trois images « pour te donner des idées » (lanternes, cerisier, torii, éventails, darumas…). Ajouté, en
+  restant aéré : un torii rouge devant la porte, au-dessus du chemin des clients (drawJapTorii) ; un cerisier en fleurs
+  en face du maneki-neko, ses pétales qui tombent et une lanterne à une branche (drawJapSakura) ; les lanternes de
+  l'enseigne redessinées (rondes, nervures, chapeaux noirs, nœud, pompon : japLanternR) ; dans la salle, à gauche
+  (la file de la caisse est à droite), un grand éventail au soleil rouge sur son pied et deux darumas sur une
+  étagère. Pas retenus (pour l'instant) : carpe koinobori, guirlande de lanternes à kanji, tableau du mont Fuji.
