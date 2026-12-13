@@ -77,14 +77,16 @@ func PolOffices() int {
 
 func polOffCols() int { return max(1, (PolOffices()+1)/2) }
 
-// polSide : la largeur d'une aile (les bureaux à gauche, les cellules à droite : la plus large des deux).
-func polSide() float64 {
-	return math.Max(float64(polOffCols())*(PolOffW+PolOffGap)-PolOffGap, 5*(PolCellW+PolCellGap)-PolCellGap)
-}
+// polLeft : la largeur de l'aile des bureaux des capitaines (elle grandit avec les lieux surveillés) ;
+// polRight : celle de la garde à vue (toujours deux rangées de cinq cellules). 13/12, demande : « l'intérieur n'a
+// aucune raison de grandir en même temps que le parking » : la garde à vue ne prend plus la largeur des bureaux,
+// la salle de pause la touche.
+func polLeft() float64  { return float64(polOffCols())*(PolOffW+PolOffGap) - PolOffGap }
+func polRight() float64 { return 5*(PolCellW+PolCellGap) - PolCellGap }
 
 // PolBldW : la largeur du bâtiment : au centre, le commissaire (en haut) et le hall (en bas) ;
 // à gauche, les bureaux des capitaines ; à droite, la garde à vue.
-var PolBldW = 60 + polSide() + PolGap + PolRoomW + PolGap + polSide() + PolGap + PolPauseW + 60
+var PolBldW = 60 + polLeft() + PolGap + PolRoomW + PolGap + polRight() + PolGap + PolPauseW + 60
 
 // PolW : la largeur du commissariat (le bâtiment, la zone du joueur et le parking).
 var PolW = math.Max(PolBldW+600, PolParkX0+2*PolParkM+float64(PolCars())*(PolBayW+PolBayGap)-PolBayGap+300)
@@ -92,11 +94,11 @@ var PolW = math.Max(PolBldW+600, PolParkX0+2*PolParkM+float64(PolCars())*(PolBay
 // PolBldX : le bord gauche du bâtiment.
 var PolBldX = (PolW - PolBldW) / 2
 
-func polCX() float64 { return PolBldX + 60 + polSide() + PolGap + PolRoomW/2 } // (le centre du bureau du commissaire)
+func polCX() float64 { return PolBldX + 60 + polLeft() + PolGap + PolRoomW/2 } // (le centre du bureau du commissaire)
 
 // PolPause : la salle de pause (offerte), au bout du bâtiment, après la garde à vue ; le couloir y mène.
 func PolPause() Rect {
-	return Rect{polCX() + PolRoomW/2 + PolGap + polSide() + PolGap, PolBldY + 60, PolPauseW, PolBldH - 120}
+	return Rect{polCX() + PolRoomW/2 + PolGap + polRight() + PolGap, PolBldY + 60, PolPauseW, PolBldH - 120}
 }
 
 // PolOffice : le bureau du commissaire : au sommet, au centre (le symbole de sa mission).

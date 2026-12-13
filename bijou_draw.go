@@ -22,9 +22,11 @@ type bijTheme struct {
 var bijThemes = []bijTheme{
 	{accent: 0x5f7487, gem: 0xdfe7ee, floor: 0xeef2f5}, // argent
 	{accent: 0xb8860b, gem: 0xf1c40f, floor: 0xf7f0dc}, // or
+	{accent: 0xb07a10, gem: 0xf5b82e, floor: 0xfbf1d8}, // topaze (13/12)
 	{accent: 0x23489a, gem: 0x4a7fe0, floor: 0xe6ecf7}, // saphir (à la place du jade)
 	{accent: 0x0b7a4b, gem: 0x1fc46d, floor: 0xe1f2e8}, // émeraude
 	{accent: 0xa3182b, gem: 0xe0344a, floor: 0xf7e4e6}, // rubis
+	{accent: 0x1c1a22, gem: 0x3a3442, floor: 0xe4e2e8}, // obsidienne (13/12)
 	{accent: 0x2f6c9e, gem: 0xbfe8ff, floor: 0xe8f1f8}, // diamant
 }
 
@@ -88,29 +90,54 @@ func (g *game) bijouGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	drawItem(dst, sim.BijItem(4, 0), cx+tw/2+40, sim.BijBot+67, 24)
 }
 
-// bijParking : le parking, en cinq parties (une par zone, en face de sa porte).
+// bijParking : le parking, en parties (une par zone, en face de sa porte), avec sa double voie au centre
+// et, pour chaque zone, sa sortie et son entrée (13/12).
 func bijParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	const roadY = sim.RoadY
-	rect(dst, tl.X-10, roadY+162, br.X-tl.X+20, sim.ParkTop-roadY-162, rgb(0xc9c3b8))
+	top, bot := sim.ParkTop, sim.BijParkBot
+	rect(dst, tl.X-10, roadY+162, br.X-tl.X+20, top-roadY-162, rgb(0xc9c3b8))
 	x0, x1, _ := p.ParkX()
-	roundRect(dst, x0-12, sim.ParkTop-12, x1-x0+24, sim.ParkBot-sim.ParkTop+24, 18, rgb(0x9a9a92))
-	roundRect(dst, x0, sim.ParkTop, x1-x0, sim.ParkBot-sim.ParkTop, 12, rgb(0x5f6368))
-	for _, ex := range []float64{p.ParkEntry(), p.ParkExit()} {
-		rect(dst, ex-50, roadY+150, 100, sim.ParkTop-roadY-150+2, rgb(0x5f6368))
+	roundRect(dst, x0-12, top-12, x1-x0+24, bot-top+24, 18, rgb(0x9a9a92))
+	roundRect(dst, x0, top, x1-x0, bot-top, 12, rgb(0x5f6368))
+	mid := (sim.BijLaneOut + sim.BijLaneIn) / 2
+	arrow := func(x, y, d float64) { // une flèche peinte au sol (d = +1 vers la droite, -1 vers la gauche)
+		c := rgba(0xf2f2e6, 0.75)
+		rect(dst, math.Min(x, x-d*40), y-5, 40, 10, c)
+		polygon(dst, []V{{x + d*28, y}, {x, y - 16}, {x, y + 16}}, c)
 	}
 	for z, zd := range sim.BijZones {
+		zx := sim.BijZoneX(z)
+		// la sortie et l'entrée de la zone (deux rampes jusqu'à la route)
+		for i, ex := range []float64{sim.BijParkExit(z), sim.BijParkEntry(z)} {
+			rect(dst, ex-45, roadY+150, 90, top-roadY-150+2, rgb(0x5f6368))
+			d := -1.0 // (on sort vers le haut, on entre vers le bas)
+			if i == 1 {
+				d = 1
+			}
+			c := rgba(0xf2f2e6, 0.75)
+			rect(dst, ex-5, roadY+168-math.Min(0, d)*8, 10, 14, c)
+			polygon(dst, []V{{ex, roadY + 175 + d*18}, {ex - 13, roadY + 175}, {ex + 13, roadY + 175}}, c)
+		}
+		// la ligne du milieu, pointillée (sauf sous le nom de la zone)
+		for x := zx + 640; x < zx+sim.BijZW-40; x += 70 {
+			rect(dst, x, mid-3, 38, 6, rgba(0xf7d774, 0.85))
+		}
+		for x := zx + 700.0; x+250 < zx+sim.BijZW-100; x += 500 {
+			arrow(x, sim.BijLaneOut, -1)
+			arrow(x+250, sim.BijLaneIn, 1)
+		}
+		// le passage piéton en face de la porte
 		dx := sim.BijAisleX(z)
 		rect(dst, dx-76, roadY+4, 152, 142, rgb(0x6b6f74))
 		for y := roadY + 12.0; y < roadY+140; y += 26 {
 			rect(dst, dx-70, y, 140, 14, rgb(0xf2f2e6))
 		}
-		for y := sim.ParkTop + 8; y < sim.ParkBot-8; y += 30 {
+		for y := top + 8; y < bot-8; y += 30 {
 			rect(dst, dx-34, y, 68, 16, rgba(0xf2f2e6, 0.9))
 		}
-		zx := sim.BijZoneX(z)
-		say(dst, strings.ToUpper(zd.Name), zx+400, sim.ParkAisle, 24, true, 0, rgba(bijThemes[z].gem, 0.9))
+		say(dst, strings.ToUpper(zd.Name), zx+425, mid, 24, true, 0, rgba(bijThemes[z].gem, 0.9))
 		if z > 0 {
-			rect(dst, zx-sim.BijGap/2-3, sim.ParkTop+6, 6, sim.ParkBot-sim.ParkTop-12, rgba(0xffd23f, 0.8))
+			rect(dst, zx-sim.BijGap/2-3, top+6, 6, bot-top-12, rgba(0xffd23f, 0.8))
 		}
 	}
 	for _, s := range p.Parks {

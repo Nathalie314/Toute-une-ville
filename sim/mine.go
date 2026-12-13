@@ -37,7 +37,7 @@ import (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	MineW       = 10900.0 // (9800 avant l'argent)
+	MineW       = 13100.0 // (9800 avant l'argent, 10 900 avant le topaze et l'obsidienne)
 	MineTop     = -2050.0
 	MineGX0     = 1200.0  // l'axe de la première grotte (le charbon)
 	MineGDX     = 1100.0  // d'une grotte à la suivante
@@ -105,7 +105,6 @@ type MineOre struct {
 	Raw, Out  Item // ce que creuse la foreuse ; ce qui arrive à l'entrepôt (rien pour le charbon)
 	Kind      int
 	Ratio     int     // pierres : pierres brutes pour une pierre pure, au départ
-	Floor     float64 // pierres : au mieux (tous les points de rentabilité)
 	Drill     float64 // secondes pour un minerai (une foreuse)
 	Cost      float64 // la 1re source (la 2e : ×1,8 ; la 3e : ×3)
 	MCost     float64 // la fonderie ou la machine
@@ -132,18 +131,24 @@ var MineOres = []MineOre{
 	{ID: "or", Name: "Or", Raw: MineraiOr, Out: LingotOr, Kind: mineSmelt, Drill: 6, Cost: 40000, MCost: 60000,
 		Mach: "fonderie_or", MachName: "Fonderie d'or", Locked: "D'abord la fonderie d'argent",
 		SrcName: [3]string{"Source d'or", "2e source d'or", "3e source d'or"}},
+	{ID: "topaze", Name: "Topaze", Raw: TopazeBrut, Out: Topaze, Kind: mineGem, Ratio: 2, Drill: 5.5, Cost: 70000, MCost: 100000, // (13/12)
+		Mach: "laverie_topaze", MachName: "Laverie : topazes", Locked: "D'abord la fonderie d'or",
+		SrcName: [3]string{"Source de topaze", "2e source de topaze", "3e source de topaze"}},
 	{ID: "jade", Name: "Saphir", Raw: SaphirBrut, Out: Saphir, // (12/12 : le saphir remplace le jade ; l'identifiant reste « jade », pour les sauvegardes)
-		Kind: mineGem, Ratio: 2, Floor: 1, Drill: 6, Cost: 100000, MCost: 140000,
-		Mach: "laverie_jade", MachName: "Laverie : saphirs", Locked: "D'abord la fonderie d'or",
+		Kind: mineGem, Ratio: 3, Drill: 6, Cost: 100000, MCost: 140000, // (13/12 : trois pour un)
+		Mach: "laverie_jade", MachName: "Laverie : saphirs", Locked: "D'abord la laverie des topazes",
 		SrcName: [3]string{"Source de saphir", "2e source de saphir", "3e source de saphir"}},
-	{ID: "emeraude", Name: "Émeraude", Raw: EmeraudeBrute, Out: Emeraude, Kind: mineGem, Ratio: 4, Floor: 1.5, Drill: 7, Cost: 220000, MCost: 300000,
+	{ID: "emeraude", Name: "Émeraude", Raw: EmeraudeBrute, Out: Emeraude, Kind: mineGem, Ratio: 4, Drill: 7, Cost: 220000, MCost: 300000,
 		Mach: "laverie_emeraude", MachName: "Laverie : émeraudes", Locked: "D'abord la laverie des saphirs",
 		SrcName: [3]string{"Source d'émeraudes", "2e source d'émeraudes", "3e source d'émeraudes"}},
-	{ID: "rubis", Name: "Rubis", Raw: RubisBrut, Out: Rubis, Kind: mineGem, Ratio: 6, Floor: 2, Drill: 8, Cost: 450000, MCost: 600000,
+	{ID: "rubis", Name: "Rubis", Raw: RubisBrut, Out: Rubis, Kind: mineGem, Ratio: 6, Drill: 8, Cost: 450000, MCost: 600000,
 		Mach: "laverie_rubis", MachName: "Laverie : rubis", Locked: "D'abord la laverie des émeraudes",
 		SrcName: [3]string{"Source de rubis", "2e source de rubis", "3e source de rubis"}},
-	{ID: "diamant", Name: "Diamant", Raw: DiamantBrut, Out: Diamant, Kind: mineGem, Ratio: 10, Floor: 3, Drill: 9, Cost: 900000, MCost: 1200000,
-		Mach: "laverie_diamant", MachName: "Laverie : diamants", Locked: "D'abord la laverie des rubis",
+	{ID: "obsidienne", Name: "Obsidienne", Raw: ObsidienneBrute, Out: Obsidienne, Kind: mineGem, Ratio: 8, Drill: 8.5, Cost: 650000, MCost: 900000, // (13/12)
+		Mach: "laverie_obsidienne", MachName: "Laverie : obsidiennes", Locked: "D'abord la laverie des rubis",
+		SrcName: [3]string{"Source d'obsidienne", "2e source d'obsidienne", "3e source d'obsidienne"}},
+	{ID: "diamant", Name: "Diamant", Raw: DiamantBrut, Out: Diamant, Kind: mineGem, Ratio: 10, Drill: 9, Cost: 900000, MCost: 1200000,
+		Mach: "laverie_diamant", MachName: "Laverie : diamants", Locked: "D'abord la laverie des obsidiennes",
 		SrcName: [3]string{"Source de diamants", "2e source de diamants", "3e source de diamants"}},
 }
 
@@ -153,7 +158,7 @@ var mineSrcMult = [3]float64{1, 1.8, 3}
 const (
 	MineSilver = 3
 	MineGold   = 4
-	MineGem0   = 5
+	MineGem0   = 5 // (le topaze, depuis le 13/12)
 )
 
 // mineSmelters : les grottes qui ont une fonderie (fer, cuivre, argent, or).
@@ -176,6 +181,7 @@ var mineItems = map[Item]ItemInfo{
 	EmeraudeBrute: {"Émeraude brute", 1500000}, Emeraude: {"Émeraude", 9000000}, RubisBrut: {"Rubis brut", 1800000},
 	Rubis: {"Rubis", 14000000}, DiamantBrut: {"Diamant brut", 2000000}, Diamant: {"Diamant", 25000000},
 	MineraiArgent: {"Minerai d'argent", 550000}, LingotArgent: {"Lingot d'argent", 4300000},
+	TopazeBrut: {"Topaze brute", 800000}, Topaze: {"Topaze", 3500000}, ObsidienneBrute: {"Obsidienne brute", 1900000}, Obsidienne: {"Obsidienne", 19000000},
 }
 
 func init() {
@@ -595,16 +601,16 @@ func (p *Place) MineWagonCap(i int) int {
 // MineWagonCapAt : la charge d'un wagonnet avec n points.
 func MineWagonCapAt(n int) int { return 10 + n/2 }
 
-// MineRatio : pierres brutes pour une pierre pure (de Ratio au départ à Floor avec tous les points).
+// MineRatio : pierres brutes pour une pierre pure (de Ratio au départ à 1 avec tous les points).
 func (p *Place) MineRatio(i int) float64 {
 	return MineRatioAt(i, p.g.Levels[p.key("pts_"+MineOres[i].ID+"_tri")])
 }
 
 // MineRatioAt : la même chose avec n points de rentabilité.
 func MineRatioAt(i, n int) float64 {
-	o := &MineOres[i]
-	f := math.Min(1, float64(n)/float64(MineTriMax))
-	return float64(o.Ratio) - (float64(o.Ratio)-o.Floor)*f // (pts_<pierre>_tri)
+	// (13/12, demande : « le but est que ça soit cher : 10 points = 0,1 plus rentable, quelle que soit la pierre »,
+	// jusqu'à 1 pour 1 : MineTriMaxOf)
+	return float64(MineOres[i].Ratio) - 0.01*float64(max(0, min(n, MineTriMaxOf(i)))) // (pts_<pierre>_tri)
 }
 
 func (p *Place) mineMachSpeed(o *MineOre) (float64, float64) {
@@ -1019,8 +1025,19 @@ func (p *Place) mineFlush(ps *PlaceSave) {
 
 // ---------------------------------------------------------------- points de l'école
 
-// MineTriMax : les points de rentabilité d'une machine de la laverie, au plus.
-const MineTriMax = RentMax
+// MineTriMaxOf : les points de rentabilité de la machine de la grotte i, au plus : de quoi descendre à 1 pour 1
+// (0,01 par point : 100 pour le topaze, 200 pour le saphir… 900 pour le diamant).
+func MineTriMaxOf(i int) int { return 100 * max(0, MineOres[i].Ratio-1) }
+
+// MineTriMaxKey : la même chose pour la clé d'un point (pts_<pierre>_tri ; 0 : ce n'en est pas un).
+func MineTriMaxKey(key string) int {
+	for i, o := range MineOres {
+		if key == "pts_"+o.ID+"_tri" {
+			return MineTriMaxOf(i)
+		}
+	}
+	return 0
+}
 
 // minePointKinds : tout est au primaire (il n'y a personne à former) : par grotte, la vitesse
 // des foreuses, celle des wagonnets et leur charge ; la fonte (vitesse, rentabilité) ; le lavage
@@ -1042,14 +1059,15 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_fonte_vit", "ouvrier", "Fonderies", "Fonte : vitesse", "Les fonderies fondent plus vite, et leurs tapis roulants vont plus vite (+3 % par point ; elles consomment autant).", pct3)
 	add("pts_fonte_rent", "ouvrier", "Fonderies", "Fonte : rentabilité", "Chaque lingot peut être gratuit : il ne consomme alors ni minerai ni charbon.", rentVal)
 	add("pts_lave_vit", "ouvrier", "Laverie", "Lavage : vitesse", "Toutes les machines de la laverie lavent et tamisent plus vite, et leurs tapis roulants vont plus vite (+3 % par point).", pct3)
-	names := map[string]string{"jade": "Saphirs : rentabilité", "emeraude": "Émeraudes : rentabilité", "rubis": "Rubis : rentabilité", "diamant": "Diamants : rentabilité"}
+	names := map[string]string{"topaze": "Topazes : rentabilité", "jade": "Saphirs : rentabilité", "emeraude": "Émeraudes : rentabilité",
+		"rubis": "Rubis : rentabilité", "obsidienne": "Obsidiennes : rentabilité", "diamant": "Diamants : rentabilité"}
 	for i, o := range MineOres {
 		if o.Kind != mineGem {
 			continue
 		}
 		i := i
 		add("pts_"+o.ID+"_tri", "ouvrier", "Laverie", names[o.ID],
-			"Il faut moins de pierres brutes pour une pierre pure ("+itoa(o.Ratio)+" au départ, "+mineDec(o.Floor)+" avec tous les points).",
+			tr.F("Il faut moins de pierres brutes pour une pierre pure : 0,1 de moins tous les 10 points ({n} au départ, 1 avec tous les points).", "n", itoa(o.Ratio)),
 			func(n int) string { return mineDec(MineRatioAt(i, n)) + " pour 1" })
 	}
 	add("pts_comptable", "comptable", "Comptables", "Vente à la ville", "La ville paie les lingots de fer et de cuivre plus cher (+1 % par point).", pctVal)

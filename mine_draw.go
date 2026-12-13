@@ -15,7 +15,7 @@ import (
 
 // mineOreCol : la couleur de chaque minerai (le tas, le chargement du wagonnet, l'enseigne).
 var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "argent": 0xbfc7cf, "or": 0xe0b53a,
-	"jade": 0x2f5fc8, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
+	"topaze": 0xf2b22e, "obsidienne": 0x2a2530, "jade": 0x2f5fc8, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
 
 // ---------------------------------------------------------------- les objets
 
@@ -75,6 +75,14 @@ func drawItemMine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		ingot(0xc9763a)
 	case sim.LingotOr:
 		ingot(0xe8b930)
+	case sim.TopazeBrut:
+		raw(0xf2b22e)
+	case sim.Topaze:
+		cut(0xf5b52a, false)
+	case sim.ObsidienneBrute:
+		raw(0x2a2530)
+	case sim.Obsidienne:
+		cut(0x2a2530, false)
 	case sim.SaphirBrut:
 		raw(0x2f5fc8)
 	case sim.EmeraudeBrute:
@@ -953,7 +961,7 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 		col := mineOreCol[o.ID]
 		roundRect(dst, rx+3, ry+2, lw-10, rh-4, 10, rgb(col))
 		tc := rgb(0xffffff)
-		if o.ID == "diamant" || o.ID == "argent" { // (pierre ou métal clair : texte foncé)
+		if o.ID == "diamant" || o.ID == "argent" || o.ID == "topaze" { // (pierre ou métal clair : texte foncé)
 			tc = rgb(0x2a4a6a)
 		}
 		sayFit(dst, strings.ToUpper(tr.T(o.Name)), rx+lw/2-2, ry+rh/2, 16, true, 0, lw-24, tc)

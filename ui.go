@@ -2149,7 +2149,7 @@ func placeDesc(id string) string {
 	case "mine":
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
-		txt = "La bijouterie a six zones : l'argent, l'or, le saphir, l'émeraude, le rubis et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+		txt = "La bijouterie a huit zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "japon":
 		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":
@@ -2648,13 +2648,43 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 		var bijPos []V
 		bijAll := -1.0
 		if cur.Bij != nil {
-			cols = len(sim.BijZones)
-			for z, zd := range sim.BijZones {
-				zx := rx + float64(z)*rw/float64(cols)
-				roundRect(dst, zx+5, y, rw/float64(cols)-10, 34, 12, rgb(bijThemes[z].accent))
-				say(dst, strings.ToUpper(zd.Name), zx+rw/float64(cols)/2, y+17, 18, true, 0, rgb(0xffffff))
+			// (13/12 : huit zones ne tiennent plus : six à la fois, et un ascenseur horizontal — flèches, molette)
+			nz := len(sim.BijZones)
+			visN := min(nz, 6)
+			maxS := nz - visN
+			if maxS > 0 {
+				if g.hover(rx, y, rw, by-y) {
+					if wy := g.wheelAcc; wy > 0 {
+						g.bijPtsScroll--
+					} else if wy < 0 {
+						g.bijPtsScroll++
+					}
+					g.wheelAcc = 0
+				}
+				g.bijPtsScroll = max(0, min(maxS, g.bijPtsScroll))
+				for d, bx := range []float64{rx, rx + rw - 40} {
+					d := d
+					on := (d == 0 && g.bijPtsScroll > 0) || (d == 1 && g.bijPtsScroll < maxS)
+					g.btn(dst, "", bx, y, 40, 34, 0x8a6a3a, on, func() { g.bijPtsScroll += 2*d - 1 })
+					cx, f := bx+20, float64(2*d-1)
+					polygon(dst, []V{{X: cx - 7*f, Y: y + 8}, {X: cx + 8*f, Y: y + 17}, {X: cx - 7*f, Y: y + 26}}, rgb(0xffffff))
+				}
+				rx, rw = rx+46, rw-92
+				// la position : une barre sous les noms des zones
+				roundRect(dst, rx+5, y+37, rw-10, 6, 3, rgb(0xe2d3b5))
+				tw := (rw - 10) * float64(visN) / float64(nz)
+				roundRect(dst, rx+5+(rw-10-tw)*float64(g.bijPtsScroll)/float64(maxS), y+37, tw, 6, 3, rgb(0x8a6a3a))
+			} else {
+				g.bijPtsScroll = 0
 			}
-			y += 42
+			cols = visN
+			for z := g.bijPtsScroll; z < g.bijPtsScroll+visN; z++ {
+				zd := sim.BijZones[z]
+				zx := rx + float64(z-g.bijPtsScroll)*rw/float64(cols)
+				roundRect(dst, zx+5, y, rw/float64(cols)-10, 34, 12, rgb(bijThemes[z].accent))
+				sayFit(dst, strings.ToUpper(tr.T(zd.Name)), zx+rw/float64(cols)/2, y+17, 18, true, 0, rw/float64(cols)-20, rgb(0xffffff))
+			}
+			y += 50
 			var zoned, global []sim.PointKind
 			var names []string
 			for _, k := range kinds {
@@ -2670,9 +2700,9 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			kinds = kinds[:0]
 			for r, n := range names {
 				for _, k := range zoned {
-					if k.Name == n {
+					if z := sim.BijPointZone(k.Key); k.Name == n && z >= g.bijPtsScroll && z < g.bijPtsScroll+cols {
 						kinds = append(kinds, k)
-						bijPos = append(bijPos, V{X: float64(sim.BijPointZone(k.Key)), Y: float64(r)})
+						bijPos = append(bijPos, V{X: float64(z - g.bijPtsScroll), Y: float64(r)})
 					}
 				}
 			}

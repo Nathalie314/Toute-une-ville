@@ -75,10 +75,11 @@ const (
 	JapBot    = 1450.0 // le mur du bas (la porte)
 	JapDoorX  = 1650.0
 	JapCorrY  = -580.0 // le couloir des chefs, sous la réserve
-	JapCookY  = -412.0 // la place des chefs (derrière leur plan de travail)
-	JapBenchY = -400.0
-	JapRetY   = -300.0 // le tapis, côté cuisine (les chefs y posent leurs plats)
-	JapTopY   = -150.0 // le tapis, d'où partent les comptoirs
+	JapCookY  = -472.0 // la place des chefs (derrière leur plan de travail ; 13/12 : écartés du tapis, on y lit leur plat)
+	JapBenchY = -460.0
+	JapRoadY  = -1010.0 // (13/12) la route des livraisons, au nord, au-dessus de la cuisine
+	JapRetY   = -300.0  // le tapis, côté cuisine (les chefs y posent leurs plats)
+	JapTopY   = -150.0  // le tapis, d'où partent les comptoirs
 	JapBeltL  = 380.0
 	JapBeltR  = 3420.0
 	JapFingY  = 560.0 // le bas des comptoirs
@@ -86,7 +87,7 @@ const (
 	JapRegY   = 1150.0
 	JapSlot   = 80.0 // un plat tous les 80 pixels sur le tapis
 	JapFinger = 5    // comptoirs
-	JapStoolN = 30   // tabourets (6 au départ, +3 par niveau)
+	JapStoolN = 30   // tabourets (6 au départ, +1 par niveau : 13/12, un par un)
 	JapLaps   = 3.0  // tours de tapis avant qu'un plat ne soit jeté
 	JapForget = 30.0 // secondes sans plat avant d'oublier une préférence
 	JapEatT   = 5.0  // un plat se mange en 5 secondes
@@ -318,15 +319,13 @@ const (
 // JapChefID : le déblocage du chef du plat n° k.
 func JapChefID(k int) string { return "chef_" + itoa(k+1) }
 
-// japOrder : l'ordre des déblocages (le cuiseur avant les sushis, le distilleur après).
+// japOrder : l'ordre des déblocages (le cuiseur avant les sushis). Le distilleur, en tête, s'achète dès le
+// début (13/12, demande) : il n'ouvre rien et rien ne l'attend.
 func japOrder() []string {
-	var ids []string
+	ids := []string{"distillerie"}
 	for k := range JapDishes {
 		if k == 3 {
 			ids = append(ids, "cuiseur")
-		}
-		if k == 6 {
-			ids = append(ids, "distillerie")
 		}
 		ids = append(ids, JapChefID(k))
 	}
@@ -370,7 +369,7 @@ func newJapon(g *Game) *Place {
 	// les déblocages : les chefs (et leur plan de travail), le cuiseur, le distilleur, l'un après l'autre
 	order := japOrder()
 	req := func(i int) func() bool {
-		if i == 0 {
+		if i == 0 || order[i] == "distillerie" || order[i-1] == "distillerie" {
 			return nil
 		}
 		prev := order[i-1]
@@ -410,7 +409,7 @@ func newJapon(g *Game) *Place {
 	k := p.key
 	p.ups = []*Upgrade{
 		{Key: k("caissiere"), Name: "Caissière", Max: 1, Costs: []float64{30000}, Desc: func(int) string { return "Elle encaisse les clients à ta place." }},
-		{Key: k("tabourets"), Name: "Tabourets +3", Max: (JapStoolN - 6) / 3, Base: 40000, Mult: 1.45,
+		{Key: k("tabourets"), Name: "Tabouret +1", Max: JapStoolN - 6, Base: 30000, Mult: 1.15, // (13/12 : un par un, plus cher)
 			Desc: func(l int) string { return tr.F("{n} tabourets autour des comptoirs.", "n", itoa(JapStools(l))) }},
 		{Key: k("entrepot"), Name: "Entrepôt", Max: 12, Base: 20000, Mult: 1.6, Desc: func(l int) string {
 			return tr.F("Chaque palette de la réserve contient {n} produits.", "n", itoa(PalletMax(p.ID, l)))
@@ -418,7 +417,7 @@ func newJapon(g *Game) *Place {
 	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{2190, JapRegY - 120, 130, 120}, Done: func(int) string { return "Caissière embauchée !" }},
-		&Spot{ID: "tabourets", Label: "Tabourets +3", Zone: Rect{230, 640, 140, 124}, Done: func(l int) string {
+		&Spot{ID: "tabourets", Label: "Tabouret +1", Zone: Rect{230, 640, 140, 124}, Done: func(l int) string {
 			return tr.F("{n} tabourets !", "n", itoa(JapStools(l)))
 		}},
 		&Spot{ID: "entrepot", Label: "Entrepôt", Done: func(l int) string {
@@ -448,7 +447,7 @@ func (j *Japon) chefsBefore(ids []string) []string {
 }
 
 // JapStools : les tabourets à ce niveau d'amélioration.
-func JapStools(l int) int { return min(JapStoolN, 6+3*max(0, l)) }
+func JapStools(l int) int { return min(JapStoolN, 6+max(0, l)) }
 
 // JapStoolsNow : les tabourets achetés.
 func (p *Place) JapStoolsNow() int { return JapStools(p.g.Levels[p.key("tabourets")]) }
@@ -642,7 +641,7 @@ func (p *Place) japMachines(dt float64) {
 				ds.Stock++
 			}
 		}
-		if ds.Stock > 0 {
+		if ds.Stock > 0 && p.japOnBelt(Sake) < p.JapMaxClients() { // (13/12 : jamais plus que de clients possibles)
 			if i := p.japSlotNear(japDistS); i >= 0 && !j.Belt[i].Has {
 				j.Belt[i] = JapPlate{It: Sake, Has: true}
 				ds.Stock--
@@ -760,7 +759,8 @@ func (p *Place) japChefStep(c *JapChef, dt float64) {
 			return
 		}
 		c.A.Face = V{0, 1}
-		if p.japOnBelt(it) >= 2+max(0, p.JapWanted(it)) || p.japFree() < 0.2 || !p.japCanMake(k) {
+		if p.japOnBelt(it) >= 2+max(0, p.JapWanted(it)) || p.japOnBelt(it) >= p.JapMaxClients() || // (13/12 : jamais plus que de clients possibles)
+			p.japFree() < 0.2 || !p.japCanMake(k) {
 			return
 		}
 		free := p.rand() < RentSave(p.g.Levels[p.key("pts_chef_rent")]) // (rentabilité : rien n'est pris)

@@ -216,6 +216,10 @@ func (p *Place) depart(v *Vehicle) {
 		p.portDepart(v)
 		return
 	}
+	if p.Bij != nil {
+		p.bijDepart(v)
+		return
+	}
 	v.State, v.Rider = 2, true
 	exit := p.ParkExit()
 	v.path = []V{{v.spot.Pos.X, ParkAisle}, {exit, ParkAisle}}

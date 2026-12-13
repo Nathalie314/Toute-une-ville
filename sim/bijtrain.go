@@ -56,7 +56,7 @@ type MineDrone struct {
 // ---------------------------------------------------------------- géométrie
 
 // MineBijStop : l'avant du train des bijoux à quai, à la mine (ses wagons sous les entrepôts des pierres).
-func MineBijStop() float64 { return MineGX(6) + 400 }
+func MineBijStop() float64 { return MineGX(7) + 900 } // (13/12 : plus à droite, avec le topaze et l'obsidienne)
 
 // BijHatchX : la trappe de la réserve d'une zone (le train y décharge).
 func BijHatchX(z int) float64 { return BijZoneX(z) + 1600 }

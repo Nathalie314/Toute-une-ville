@@ -120,6 +120,7 @@ type game struct {
 	ptsTab               int            // onglet des points (primaire…)
 	ptsPlace             string         // lieu choisi dans l'onglet
 	ptsScroll            int            // ascenseur de la liste des lieux (points)
+	bijPtsScroll         int            // (13/12) ascenseur horizontal des zones de la bijouterie (points)
 	casScroll            int            // ascenseur de la liste des lieux (caserne, prévention)
 	gainScroll           int            // ascenseur du tableau des gains
 	ambiT                float64        // écran Personnage : temps appuyé sur « Ambidextre »

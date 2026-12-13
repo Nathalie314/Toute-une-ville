@@ -2981,3 +2981,31 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   encaissait avec une caissière invisible. burn() remet maintenant à zéro les caissières de toutes les caisses.
   Test : TestIncendieCaisseRachetee. (Une partie déjà touchée se répare en la rechargeant : les caissières ne sont
   pas enregistrées, elles reviennent au chargement.)
+
+## 13/12 — Topaze et obsidienne ; laveries ; japonais ; commissariat ; parking de la bijouterie
+
+- Incendies : elle croyait que chaque lieu pesait 50 « points de feu » et demandait 2 × le nombre de zones chaudes.
+  En fait un lieu pèse déjà 10 × ses zones chaudes (les groupes d'événements pèsent 50) : « Garder 10 par zone ».
+  Rien ne change.
+- Mine : le topaze (pierre jaune, 2 pour 1) avant le saphir, qui passe à 3 pour 1 ; l'obsidienne (pierre noire,
+  8 pour 1) juste avant le diamant. Chaîne : fonderie d'or → laverie des topazes → saphirs → … → rubis →
+  obsidiennes → diamants. Nouveaux objets en fin de liste (TopazeBrut, Topaze, ObsidienneBrute, Obsidienne et leurs
+  bijoux, BijTopFirst, BijObsFirst) ; la mine s'élargit à 13 100. Prix (« entre l'or et le saphir », l'obsidienne
+  entre rubis et diamant) : extension de la mine et de la bijouterie remontée pour garder les anciens prix (TestPaliers).
+- Laveries : « 10 points = 0,1 plus rentable, quelle que soit la pierre », « jusqu'à 1 pour 1 » : −0,01 par point,
+  au plus (Ratio − 1) × 100 points (MineTriMaxOf). Les points du saphir au-delà du nouveau maximum sont rendus au
+  chargement (migr.minetri).
+- Bijouterie : zones topaze (après l'or) et obsidienne (après le rubis), huit en tout ; couleurs dans bijThemes.
+  La page des points défile horizontalement (6 zones visibles ; ◀ ▶, molette, barre de position).
+  TestBijouterieVol : les voleurs visitent au moins la moitié des cibles (8 zones : plus de cibles).
+- Restaurant japonais : tabourets achetés un par un (« Tabouret +1 », base 30 000 ; les niveaux déjà achetés × 3 au
+  chargement, migr.japtab) ; la distillerie à saké achetable dès le début ; une route au nord (JapRoadY) où les camions
+  livrent ; les chefs reculés de 60 pour qu'on voie le nom des plats ; jamais plus de plats d'une sorte sur le tapis
+  que de clients possibles (JapMaxClients), saké compris.
+- Commissariat : l'aile droite ne prend plus la largeur des bureaux (polLeft / polRight) : la salle de pause touche
+  les cellules de garde à vue, l'intérieur ne grandit plus avec le parking.
+- Parking de la bijouterie : « les voitures se croisent difficilement et n'avancent pas » (une seule allée de 16 000
+  de long, dans les deux sens). Plus haut (BijParkBot), avec une double voie au centre : on arrive par la voie du bas
+  (vers la droite, comme sur la route), on repart par celle du haut (vers la gauche). Chaque zone a sa sortie et son
+  entrée, à sa gauche (BijParkExit, BijParkEntry) : une voiture n'entre et ne sort que par sa zone (bijSpawn,
+  bijDepart). Flèches au sol, ligne jaune au milieu ; drawParking laisse la bijouterie dessiner le sien.
