@@ -49,6 +49,9 @@ func (g *game) drawTheftHUD(dst *ebiten.Image, x, y float64) {
 	if th.Fire {
 		title = tr.F("Incendie : {nom}", "nom", tr.T(busNames[th.Place]))
 	}
+	if th.Epid {
+		title = tr.F("Épidémie : {nom}", "nom", tr.T(busNames[th.Place]))
+	}
 	sayFit(dst, title, x+w/2, y+19, 16, true, 0, w-36, rgb(0xffffff))
 	m, sec := int(th.Left)/60, int(th.Left)%60
 	ts := itoa(m) + ":" + map[bool]string{true: "0", false: ""}[sec < 10] + itoa(sec)
@@ -56,9 +59,14 @@ func (g *game) drawTheftHUD(dst *ebiten.Image, x, y float64) {
 	if th.Fire {
 		sub = tr.T("Tout le monde fuit. Le feu sera éteint dans :")
 	}
+	if th.Epid {
+		sub = tr.T("Le lieu est fermé. Il rouvrira dans :")
+	}
 	sayFit(dst, sub, x+20, y+52, 15, false, -1, w-110, rgb(0xffd9d9))
 	say(dst, ts, x+w-16, y+52, 20, true, 1, rgb(0xffffff))
 	switch {
+	case th.Epid:
+		sayFit(dst, tr.F("Facteur épidémiologique : {f}", "f", g.sim.EpidRiskText()), x+20, y+82, 15, true, -1, w-40, rgb(0xe0c0ff))
 	case th.Fire:
 		sayFit(dst, tr.F("Les pompiers sauveront {n} élément(s).", "n", itoa(g.sim.SaveCapacity())), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	case th.Spotted:

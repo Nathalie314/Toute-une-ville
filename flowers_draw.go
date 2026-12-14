@@ -30,7 +30,7 @@ func flowerArea(p *sim.Place) (sim.Rect, bool) {
 	case "super":
 		return sim.Rect{X: sim.SuperBX0 + 30, Y: 470, W: sim.SuperBX1 - sim.SuperBX0 - 60, H: 1060}, true
 	case "ecole":
-		return sim.Rect{X: 110, Y: 140, W: sim.SchoolW - 180, H: 1370}, true
+		return sim.Rect{X: 110, Y: 140, W: sim.SchoolW - 180, H: 1490}, true
 	case "ferme", "exotique", "elevage", "domaine":
 		return sim.Rect{X: 20, Y: 140, W: p.W - 40, H: 1470}, false
 	}

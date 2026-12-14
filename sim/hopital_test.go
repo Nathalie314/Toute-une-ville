@@ -1,0 +1,127 @@
+package sim
+
+import "testing"
+
+// Le facteur épidémiologique : le nombre de lieux du haut à l'ouverture du parc, +1 par lieu ouvert
+// ensuite, −0,1 par patient guéri, jamais sous 0,1.
+func TestEpidFacteur(t *testing.T) {
+	g := NewGame()
+	if g.EpidActive() || g.EpidWeight("cremerie") != 0 {
+		t.Fatal("pas d'épidémie avant le parc d'attractions")
+	}
+	for _, id := range TopRow() {
+		if PriceRank(id) <= 14 {
+			g.Place(id).Owned = true
+		}
+	}
+	g.Step(1.0 / 30)
+	if f := g.EpidFactor(); f != 14 {
+		t.Fatalf("facteur à l'ouverture du parc : %v, attendu 14", f)
+	}
+	if h := g.Place("hopital"); !h.Owned {
+		t.Fatal("l'hôpital s'ouvre avec le parc")
+	}
+	g.Place("pharma").Owned = true
+	g.Step(1.0 / 30)
+	if f := g.EpidFactor(); f != 15 {
+		t.Fatalf("facteur après la pharmacie : %v, attendu 15", f)
+	}
+	g.epidCured()
+	if f := g.EpidFactor(); f != 14.9 {
+		t.Fatalf("facteur après un patient guéri : %v, attendu 14,9", f)
+	}
+	for i := 0; i < 400; i++ {
+		g.epidCured()
+	}
+	if f := g.EpidFactor(); f != 0.1 {
+		t.Fatalf("facteur plancher : %v, attendu 0,1", f)
+	}
+	if g.EpidWeight("mine") != 0 || g.EpidWeight("hopital") != 0 {
+		t.Fatal("ni la mine ni l'hôpital n'ont d'épidémie")
+	}
+}
+
+// Une épidémie ferme le lieu 5 minutes, puis il rouvre.
+func TestEpidFerme(t *testing.T) {
+	g := NewGame()
+	g.Place("parc").Owned = true
+	g.StartEpid("ferme")
+	if !g.EpidAt("ferme") || !g.Place("ferme").robbed() {
+		t.Fatal("l'épidémie ferme le lieu")
+	}
+	for i := 0; i < 30*int(EpidTime+2); i++ {
+		g.Step(1.0 / 30)
+		if g.Theft != nil && !g.Theft.Epid {
+			break
+		}
+	}
+	if g.EpidAt("ferme") {
+		t.Fatal("au bout de 5 minutes, le lieu rouvre")
+	}
+}
+
+// Un hôpital équipé soigne : des patients guérissent, le facteur baisse.
+func TestHopitalSoigne(t *testing.T) {
+	g := NewGame()
+	for _, id := range TopRow() {
+		if PriceRank(id) <= 15 {
+			g.Place(id).Owned = true
+		}
+	}
+	g.Step(1.0 / 30)
+	f0 := g.EpidFactor()
+	g.HopShowcase(1)
+	if g.HopCured() == 0 {
+		t.Fatal("aucun patient guéri en 15 minutes")
+	}
+	if g.EpidFactor() >= f0 {
+		t.Fatalf("le facteur aurait dû baisser : %v → %v", f0, g.EpidFactor())
+	}
+	if c := g.HopChance(6, 6); c != 1 {
+		t.Fatalf("tout rempli : %v, attendu 100 %%", c)
+	}
+	if c := g.HopChance(0, 3); c != 0.1 {
+		t.Fatalf("rien de rempli : %v, attendu 10 %%", c)
+	}
+}
+
+// (16/12, demande) La salle de pause : le personnel sans travail va s'y asseoir.
+func TestHopitalPause(t *testing.T) {
+	g := NewGame()
+	g.HopShowcase(1)
+	p := g.Place("hopital")
+	p.Hop.force = 1
+	for i := 0; i < 30*120; i++ {
+		p.step(1.0/30, false)
+	}
+	men, inf, med, sal := 0, 0, 0, 0
+	for _, c := range p.Hop.Cleaners {
+		if c.Resting() {
+			men++
+		}
+	}
+	for _, x := range p.Hop.Nurses {
+		if x.Resting() {
+			inf++
+		}
+	}
+	for _, r := range p.Hop.Rooms {
+		if r.Staff != nil && r.Staff.Resting() {
+			if r.Kind == "bureau" {
+				med++
+				if r.Staff.rest.room != "med" {
+					t.Fatalf("un médecin en pause en %q", r.Staff.rest.room)
+				}
+			} else {
+				sal++
+				if r.Staff.rest.room != "pause" {
+					t.Fatalf("un employé en pause en %q", r.Staff.rest.room)
+				}
+			}
+		}
+	}
+	t.Logf("ménage %d, infirmiers %d, médecins %d, salles %d", men, inf, med, sal)
+	if men == 0 || med == 0 || inf+sal == 0 || inf+sal > HopPauseN("pause") || med > HopPauseN("med") {
+		t.Fatalf("en pause : ménage %d, infirmiers %d, médecins %d, salles %d", men, inf, med, sal)
+	}
+}

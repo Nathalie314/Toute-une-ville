@@ -20,7 +20,7 @@ import (
 
 // palaisMachineCol : le sol et l'auvent de chaque espace.
 var palaisMachineCol = map[string][2]uint32{"confitures": {0xfff1f5, 0xf49ac1}, "bonbons": {0xf6f0ff, 0xb59cf0},
-	"chocolats": {0xfff8ee, 0xc99a74}, "pates": {0xefFbf6, 0x7fd4b0}}
+	"chocolats": {0xfff8ee, 0xc99a74}, "pates": {0xefFbf6, 0x7fd4b0}, "chewinggum": {0xeef8fc, 0x7cc8e8}}
 
 // palaisAwning : un auvent rayé (blanc et la couleur de l'espace), festonné.
 func palaisAwning(dst *ebiten.Image, x0, x1, y0, y1 float64, col uint32) {
@@ -229,6 +229,9 @@ func drawPalaisMachineFlat(dst *ebiten.Image, s *sim.Station, t float64) {
 	floor, col := cs[0], cs[1]
 	work := s.Working
 	fill, ok := palaisItemCol[s.Item]
+	if c, ok2 := sapoTaste[s.Item]; ok2 {
+		fill, ok = c, true // (les chewing-gums)
+	}
 	if !ok {
 		fill = col
 	}
@@ -287,6 +290,12 @@ func drawPalaisMachineFlat(dst *ebiten.Image, s *sim.Station, t float64) {
 			}
 		} else {
 			palaisFrame(dst, b.X+W*0.51, yb, math.Min(84, W*0.26), fill)
+		}
+	case "chewinggum":
+		if s.Item == sim.Chicle {
+			palaisChicleOven(dst, b.X+W*0.3, yb, work, t)
+		} else {
+			palaisGumMixer(dst, b.X+W*0.32, yb, math.Min(52, W*0.17), fill, s.Item == sim.CGTutti, work, t)
 		}
 	}
 	palaisCloche(dst, s.Item, b.X+W*0.8, yb-4)
@@ -472,5 +481,68 @@ func drawPalaisRegister(dst *ebiten.Image, b sim.Rect) {
 		x := b.X + b.W - 38 + float64(k)*8
 		line(dst, x, b.Y-8, x, b.Y-28, 2, rgb(0xfdf6ea))
 		circle(dst, x, b.Y-30, 6, rgb(c))
+	}
+}
+
+// palaisChicleOven : le four à chiclé (17/12) : un four en briques, sa bouche rougeoyante, une
+// plaque de chiclé qui cuit devant.
+func palaisChicleOven(dst *ebiten.Image, x, yb float64, work bool, t float64) {
+	brick := uint32(0xc9714a)
+	roundRect(dst, x-60, yb-96, 120, 96, 14, rgb(brick))
+	ellipse(dst, x, yb-96, 60, 26, rgb(brick))
+	for k := 0; k < 4; k++ { // les rangées de briques
+		y := yb - 20 - float64(k)*20
+		line(dst, x-58, y, x+58, y, 1.5, rgba(0x7a3a20, 0.45))
+	}
+	rect(dst, x+22, yb-140, 18, 40, rgb(0x8a8a90)) // la cheminée
+	glow := uint32(0x5a2a1a)
+	if work {
+		glow = 0xff8a3c
+		ph := math.Mod(t*0.7, 1)
+		circle(dst, x+31, yb-150-ph*30, 7+ph*8, rgba(0xdddddd, 0.6*(1-ph)))
+	}
+	ellipse(dst, x, yb-44, 34, 28, rgb(0x3a2418))
+	ellipse(dst, x, yb-40, 28, 20, rgb(glow))
+	if work {
+		ellipse(dst, x, yb-36, 18, 10, rgb(0xffd060))
+	}
+	// la plaque de chiclé
+	roundRect(dst, x+66, yb-24, 70, 20, 4, rgb(0x9a9aa8))
+	for k := 0; k < 3; k++ {
+		roundRect(dst, x+72+float64(k)*21, yb-32, 18, 12, 3, rgb(0xd8b48a))
+	}
+}
+
+// palaisGumMixer : un pétrin à chewing-gum : la cuve où le bras malaxe la pâte du parfum,
+// puis le ruban de pâte coupé en dragées (multicolores pour le tutti frutti).
+func palaisGumMixer(dst *ebiten.Image, x, yb, r float64, col uint32, tutti, work bool, t float64) {
+	steel := uint32(0xb8c4cc)
+	rect(dst, x-6, yb-r*2-20, 12, r*2, rgb(0x8a96a0)) // le montant
+	roundRect(dst, x-r*0.6, yb-r*2-34, r*1.4, 22, 8, rgb(0x7cc8e8))
+	ellipse(dst, x, yb-r*0.55, r, r*0.55, rgb(steel))
+	rect(dst, x-r, yb-r*1.1, r*2, r*0.55, rgb(steel))
+	ellipse(dst, x, yb-r*1.1, r, r*0.3, shade(steel, 0.8))
+	ellipse(dst, x, yb-r*1.1, r*0.85, r*0.22, rgb(col))
+	a := 0.0
+	if work {
+		a = t * 4
+	}
+	// le crochet qui tourne dans la pâte
+	hx := x + math.Cos(a)*r*0.35
+	line(dst, x, yb-r*2-12, hx, yb-r*1.15, 4, rgb(0x6a7680))
+	circle(dst, hx, yb-r*1.12, 5, rgb(0x6a7680))
+	// le ruban coupé en dragées
+	rx := x + r + 14
+	roundRect(dst, rx, yb-22, 70, 18, 6, rgb(0xe8eef2))
+	for k := 0; k < 4; k++ {
+		c := col
+		if tutti {
+			c = []uint32{0xff8fb0, 0xf5e04a, 0xf5961e, 0xf2d04a}[k]
+		}
+		off := 0.0
+		if work {
+			off = math.Mod(t*20, 16)
+		}
+		ellipse(dst, rx+10+float64(k)*16+off*0.2, yb-13, 7, 5, rgb(c))
 	}
 }

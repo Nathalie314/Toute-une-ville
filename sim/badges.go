@@ -182,8 +182,10 @@ var Badges = []Badge{
 		Check: func(g *Game) bool {
 			return g.Stats.Made["Fromage de vache"] >= 1 && g.Stats.Made["Fromage de chèvre"] >= 1 && g.Stats.Made["Fromage de brebis"] >= 1
 		}},
-	{ID: "c_recettes", Place: "cremerie", Name: "Toute la crèmerie", Desc: "Construire les 9 machines de la crèmerie.", Icon: IconStar,
+	{ID: "c_recettes", Place: "cremerie", Name: "Toute la crèmerie", Desc: "Construire toutes les machines de la crèmerie.", Icon: IconStar,
 		Check: func(g *Game) bool { return allBuilt(g.Place("cremerie")) }},
+	{ID: "c_milkshakes", Place: "cremerie", Name: "Paille rayée", Desc: "Faire au moins une fois chacun des 12 milk-shakes.", Icon: IconMilk, // (17/12)
+		Check: func(g *Game) bool { return allMade(g, MilkShakes) }},
 	{ID: "c_1000", Place: "cremerie", Name: "Bon appétit", Desc: "Servir 1 000 clients à la crèmerie.", Icon: IconHeart,
 		Check: func(g *Game) bool { return g.Place("cremerie").Served >= 1000 }},
 	{ID: "c_rep", Place: "cremerie", Name: "Crème de la crème", Desc: "Atteindre 5 étoiles à la crèmerie.", Icon: IconStar,
@@ -390,6 +392,16 @@ func placeBadges(id, short, open, all, full, star string, clients int, icon int)
 }
 
 // madeBadge : fabriquer n fois un produit.
+// allMade : chacun de ces produits a été fait au moins une fois.
+func allMade(g *Game, its []Item) bool {
+	for _, it := range its {
+		if g.Stats.Made[Items[it].Name] < 1 {
+			return false
+		}
+	}
+	return true
+}
+
 func madeBadge(id, place, name, desc string, it Item, n, icon int) Badge {
 	return Badge{ID: id, Place: place, Name: name, Desc: desc, Icon: icon,
 		Check: func(g *Game) bool { return g.Stats.Made[Items[it].Name] >= n }}
@@ -421,6 +433,9 @@ func staffFull(p *Place) bool {
 			}
 		}
 		return p.JapCashierHired()
+	}
+	if p.Pha != nil && (!p.PharServerHired(0) || !p.PharServerHired(1)) {
+		return false // (à la pharmacie : les laborantins, le pharmacien et la pharmacienne)
 	}
 	for _, u := range p.PlaceUpgrades() {
 		if p.Parc != nil && (strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("operateur_"))) && g.Levels[u.Key] < u.Max {
@@ -463,7 +478,8 @@ func init() {
 	B(madeBadge("exotique_sucre", "exotique", "Doux comme le sucre", "Faire 100 sachets de sucre en poudre.", SucrePoudre, 100, IconCane),
 		madeBadge("exotique_choco", "exotique", "Chocolatier", "Faire une tablette de chocolat.", Chocolat, 1, IconChoco),
 		madeBadge("exotique_cafe", "exotique", "Petit noir", "Faire 100 paquets de café moulu.", CafeMoulu, 100, IconStar),
-		madeBadge("exotique_poivre", "exotique", "Poivre et piment", "Faire 200 sachets de poivre.", Poivre, 200, IconStar))
+		madeBadge("exotique_poivre", "exotique", "Poivre et piment", "Faire 200 sachets de poivre.", Poivre, 200, IconStar),
+		madeBadge("exotique_seve", "exotique", "Larmes d'arbre", "Récolter 200 seaux de sève de sapotillier.", SeveSapo, 200, IconFruit)) // (17/12)
 	// la ferme d'élevage (pas de clients)
 	B(placeBadges("elevage", "ferme d'élevage", "Les pieds dans le foin", "Tout le troupeau", "Éleveurs au complet", "", 0, IconFarm)...)
 	B(madeBadge("elevage_poulets", "elevage", "Basse-cour", "Élever 100 poulets.", Poulet, 100, IconEgg),
@@ -571,6 +587,10 @@ func init() {
 				}
 				return true
 			}})
+	// (17/12) les chewing-gums
+	B(madeBadge("palais_bulle", "palais", "Grosse bulle", "Faire 500 chewing-gums tutti frutti.", CGTutti, 500, IconCake),
+		Badge{ID: "palais_chewing", Place: "palais", Name: "Mâchouilleur", Desc: "Faire au moins une fois chacun des 14 chewing-gums du palais.", Icon: IconCake,
+			Check: func(g *Game) bool { return allMade(g, ChewingGums) }})
 	// la mine (personne n'y travaille : « au complet », ce sont toutes ses foreuses et tous ses wagonnets)
 	mb := placeBadges("mine", "mine", "Coup de pioche", "Toute la mine", "Tout roule", "", 0, IconStar)
 	for i := range mb {
@@ -621,12 +641,26 @@ func init() {
 	B(placeBadges("japon", "restaurant japonais", "Irasshaimase !", "Tous les plats", "Cuisine au complet", "Restaurant étoilé", 1000, IconStar)...)
 	B(madeBadge("japon_sushis", "japon", "Maître sushi", "Préparer 500 sushis de saumon.", JapDish(3), 500, IconHeart),
 		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
-		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar))
+		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar),
+		madeBadge("japon_the", "japon", "Cérémonie du thé", "Servir 1 000 tasses de thé vert.", TheVert, 1000, IconHeart))
+	// la pharmacie (15/12)
+	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
+	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),
+		madeBadge("pharma_nacrelle", "pharma", "Remède rare", "Fabriquer 100 boîtes de Nacrelle.", Nacrelle, 100, IconFlower),
+		Badge{ID: "pharma_explorateurs", Place: "pharma", Name: "Grande expédition", Desc: "Avoir 10 explorateurs à la pharmacie.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.Levels["pharma.explorateurs"] >= 10 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),
 		madeBadge("patisserie_fraisier", "patisserie", "Cerise sur le gâteau", "Faire un fraisier.", Fraisier, 1, IconCake),
-		madeBadge("patisserie_donuts", "patisserie", "La pause des policiers", "Faire 100 donuts.", Donut, 100, IconCake))
+		madeBadge("patisserie_donuts", "patisserie", "La pause des policiers", "Faire 100 donuts.", Donut, 100, IconCake),
+		madeBadge("patisserie_sapotille", "patisserie", "Fruit inconnu", "Faire 50 tartes à la sapotille.", TarteSapotille, 50, IconCake), // (17/12)
+		madeBadge("glacier_sapotille", "glacier", "Goût de caramel", "Faire 100 glaces à la sapotille.", GlaceSapotille, 100, IconIce))
+	// l'herboristerie (14/12)
+	B(placeBadges("herbo", "herboristerie", "Herboriste en herbe", "Toutes les herbes", "Herboristes au complet", "Herboristerie réputée", 1000, IconFlower)...)
+	B(madeBadge("herbo_tisanes", "herbo", "L'heure de la tisane", "Préparer 500 tisanes « Nuit calme ».", TisNuitCalme, 500, IconMoon),
+		madeBadge("herbo_lavande", "herbo", "Parfum de Provence", "Distiller 300 flacons d'huile essentielle de lavande.", HELavande, 300, IconFlower),
+		madeBadge("herbo_coffret", "herbo", "Bien-être", "Préparer un coffret bien-être.", Coffret, 1, IconHeart))
 	// l'huilerie
 	B(placeBadges("huilerie", "huilerie", "Tout baigne", "Toutes les huiles", "Huiliers au complet", "", 0, IconFruit)...)
 	B(madeBadge("huilerie_olive", "huilerie", "Huile vierge", "Faire 100 bouteilles d'huile d'olive.", HuileOlive, 100, IconFruit),
@@ -691,7 +725,7 @@ func init() {
 	// la prison
 	B(Badge{ID: "prison_ouvert", Place: "prison", Name: "Derrière les barreaux", Desc: "Ouvrir la prison (elle s'ouvre avec la première garde à vue).", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Place("prison").Owned }},
-		Badge{ID: "prison_directeur", Place: "prison", Name: "Monsieur le directeur", Desc: "Faire venir le directeur de la prison.", Icon: IconWorker,
+		Badge{ID: "prison_directeur", Place: "prison", Name: "Bienvenue, docteur", Desc: "Faire venir le directeur de la prison.", Icon: IconWorker,
 			Check: func(g *Game) bool { return g.HasWarden() }},
 		Badge{ID: "prison_cellules", Place: "prison", Name: "Quartier de haute sécurité", Desc: "Acheter les 20 cellules.", Icon: IconStar,
 			Check: func(g *Game) bool { return g.prisLv("cellule_"+itoa(PrisCellN)) > 0 }},
@@ -710,6 +744,36 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["caserne.sauves"] > 0 }},
 		Badge{ID: "caserne_evite", Place: "caserne", Name: "Mieux vaut prévenir", Desc: "La prévention évite un incendie.", Icon: IconStar,
 			Check: func(g *Game) bool { return g.Levels["caserne.evites"] > 0 }})
+	// l'hôpital (16/12)
+	B(Badge{ID: "hopital_ouvert", Place: "hopital", Name: "Premiers secours", Desc: "Ouvrir l'hôpital (il s'ouvre avec le parc d'attractions).", Icon: IconStar,
+		Check: func(g *Game) bool { return g.Place("hopital").Owned }},
+		Badge{ID: "hopital_directeur", Place: "hopital", Name: "Monsieur le directeur", Desc: "Faire venir le directeur de l'hôpital.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.HasDirector() }},
+		Badge{ID: "hopital_gueri", Place: "hopital", Name: "Sur pied !", Desc: "Guérir un premier patient.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.HopCured() > 0 }},
+		Badge{ID: "hopital_cent", Place: "hopital", Name: "Ville en bonne santé", Desc: "Guérir 100 patients.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.HopCured() >= 100 }},
+		Badge{ID: "hopital_facteur", Place: "hopital", Name: "Fin de l'épidémie", Desc: "Faire descendre le facteur épidémiologique à 1 ou moins.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["epid.init"] > 0 && g.Levels["epid.f10"] <= 10 }},
+		Badge{ID: "hopital_specialites", Place: "hopital", Name: "Toutes les spécialités", Desc: "Guérir un patient dans chacune des dix spécialités.", Icon: IconStar,
+			Check: func(g *Game) bool {
+				for _, s := range HopSpecs {
+					if g.Levels["hopital.gueris_"+s.ID] == 0 {
+						return false
+					}
+				}
+				return true
+			}},
+		Badge{ID: "hopital_complet", Place: "hopital", Name: "Centre hospitalier", Desc: "Tout acheter à l'hôpital, personnel compris.", Icon: IconWorker,
+			Check: func(g *Game) bool {
+				p := g.Place("hopital")
+				for _, u := range p.ups {
+					if g.Levels[u.Key] < u.Max {
+						return false
+					}
+				}
+				return true
+			}})
 	// le parc d'attractions
 	parc := func(g *Game) *Place { return g.Place("parc") }
 	B(placeBadges("parc", "parc d'attractions", "Ticket d'entrée", "Tout le parc", "Équipe au complet", "Parc étoilé", 1000, IconHeart)...)

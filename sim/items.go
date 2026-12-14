@@ -340,7 +340,16 @@ const (
 	Obsidienne      = BijFirst + 82
 	BijTopFirst     = BijFirst + 83
 	BijObsFirst     = BijFirst + 93
-	NItems          = BijFirst + 103
+	// l'herboristerie (14/12, herbo.go) : ses herbes et ses produits, puis la glace à la menthe du glacier
+	HerbFirst = BijFirst + 103
+	// le thé vert du restaurant japonais (14/12, la théière : le thé de la ferme exotique)
+	TheVert = BijFirst + 134
+	// la pharmacie (15/12, pharma.go) : les neuf plantes rares, puis les dix médicaments
+	PharFirst = BijFirst + 135
+	// le sapotillier (17/12, sapotille.go) : ses sapotilles, sa sève et le chiclé, les chewing-gums du palais,
+	// les milk-shakes de la crèmerie, la tarte de la pâtisserie et la glace du glacier
+	SapoFirst = BijFirst + 154
+	NItems    = BijFirst + 185
 )
 
 type ItemInfo struct {
@@ -609,14 +618,14 @@ var FarmSold = append(append(append([]Item{Mais, FarineMais, Oeuf, Farine, Lait,
 // pains d'épices iront à la future pâtisserie.
 // PatisserieSold : ce que fabrique la pâtisserie (chaque recette : au moins 3 ingrédients).
 // (dans l'ordre des machines : du moins d'ingrédients au plus)
-var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron, Donut, Eclair, Fraisier, Canele}
+var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron, Donut, Eclair, Fraisier, Canele, TarteSapotille}
 
 var BakerySold = []Item{Pain, PainMie, BaguetteMais, PainMele, Brioche, Croissant, PainChoco}
 var CremerieSold = []Item{Creme, Beurre, FromageBlanc, Yaourt, Fromage, YaourtChevre, FromageChevre, YaourtBrebis, FromageBrebis}
-var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco}
+var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceMenthe, GlaceSapotille}
 
 // ExoFruits : les arbres de la ferme exotique (une colonne chacun, comme le verger).
-var ExoFruits = []Item{Ananas, Banane, NoixCoco, Mangue, Avocat, Citron, Orange}
+var ExoFruits = []Item{Ananas, Banane, NoixCoco, Mangue, Avocat, Citron, Orange, Sapotille} // (17/12 : le sapotillier)
 
 // ExoticSold : ce que vendent les étals de la ferme exotique (la canne, le cacao,
 // le café vert et les feuilles de thé ne se vendent pas tels quels).

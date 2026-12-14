@@ -25,6 +25,8 @@ func init() {
 // exoticGround : sable et herbe tropicale, chemins, boutique, route.
 func (g *game) exoticGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	g.exoticWild(dst, p, tl, br) // la cascade, la rivière, la forêt
+	sv := p.Station("seve")
+	sapFlowing = sv != nil && sv.Built // (les godets sur les sapotilliers)
 	// sol : herbe plus vive, sable sous les chemins
 	path := rgb(0xe9d7a8)
 	roundRect(dst, 380, 470, p.W-520, 110, 50, path)
@@ -118,6 +120,8 @@ func drawExoticTree(dst *ebiten.Image, it sim.Item, x, y, size, fr float64, ripe
 		fc = rgb(0x8fcf4a)
 	}
 	switch it {
+	case sim.Sapotille:
+		drawSapoTree(dst, x, y, size, fr, ripe, sapFlowing)
 	case sim.Ananas:
 		// une grosse touffe de feuilles au sol, l'ananas pousse au milieu
 		ellipse(dst, x, y+2, 30*size, 8, rgba(0x000000, 0.2))

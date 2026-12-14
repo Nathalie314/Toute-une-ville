@@ -91,6 +91,15 @@ func newSaveShots(dir, file string) *saveShots {
 				}, func(g *game) string { g.zooTab = 1; return "zoo_animaux" }, func(g *game) string { g.zooSp = 2; return "zoo_girafes" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
+		if os.Getenv("CAPEXO") != "" { // CAPEXO=1 : une ferme exotique toute équipée
+			if os.Getenv("CAPEXOPAL") != "" { // (CAPEXOPAL=1 : avec le palais, pour la sève)
+				g.sim.Place("palais").Owned = true
+			}
+			g.sim.ExoShowcase()
+		}
+		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
+			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")
+		}
 		if os.Getenv("CAPRHUM") != "" { // CAPRHUM=1 : la réserve de canne, la palette, le pressoir et l'alambic à rhum
 			g.sim.CapRhum()
 		}
@@ -108,6 +117,21 @@ func newSaveShots(dir, file string) *saveShots {
 		if v := os.Getenv("CAPJAPON"); v != "" { // CAPJAPON=1 : un restaurant japonais tout équipé (2 : tout juste acheté)
 			n, _ := strconv.Atoi(v)
 			g.sim.JapShowcase(n)
+		}
+		if v := os.Getenv("CAPHOP"); v != "" { // CAPHOP=1 : un hôpital tout équipé (2 : le début)
+			n, _ := strconv.Atoi(v)
+			g.sim.HerboShowcase(1)
+			g.sim.PharShowcase(1)
+			g.sim.HopShowcase(n)
+		}
+		if v := os.Getenv("CAPPHARMA"); v != "" { // CAPPHARMA=1 : une pharmacie toute équipée (2 : tout juste achetée)
+			n, _ := strconv.Atoi(v)
+			g.sim.HerboShowcase(1)
+			g.sim.PharShowcase(n)
+		}
+		if v := os.Getenv("CAPHERBO"); v != "" { // CAPHERBO=1 : une herboristerie toute équipée (2 : tout juste achetée)
+			n, _ := strconv.Atoi(v)
+			g.sim.HerboShowcase(n)
 		}
 		if v := os.Getenv("CAPPALAIS"); v == "2" { // CAPPALAIS=2 : un Palais des Douceurs tout juste acheté
 			if pl := g.sim.Place("palais"); !pl.Owned {
@@ -327,6 +351,12 @@ func newSaveShots(dir, file string) *saveShots {
 						g.goPlace(p)
 						if k == 0 && os.Getenv("CAPVOL") != "" { // CAPVOL=1 : des voleurs attaquent le lieu
 							g.sim.StartTheft(p.ID)
+						}
+						if k == 0 && os.Getenv("CAPEPID") != "" { // CAPEPID=1 : une épidémie ferme le lieu
+							g.sim.StartEpid(p.ID)
+							for t := 0.0; t < 8; t += 1.0 / 30 {
+								g.sim.Step(1.0 / 30)
+							}
 						}
 						if k == 0 && os.Getenv("CAPFEU") != "" { // CAPFEU=1 : le lieu prend feu
 							g.sim.StartFire(p.ID)

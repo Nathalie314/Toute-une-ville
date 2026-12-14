@@ -295,18 +295,26 @@ func breakTables(r sim.Rect) []V {
 }
 
 // breakDoor : l'entrée de la salle de pause, vue de l'intérieur (côté gauche ou en haut).
-func breakFloor(dst *ebiten.Image, r sim.Rect) {
+func breakFloor(dst *ebiten.Image, r sim.Rect) { breakFloorL(dst, r, "SALLE DE PAUSE") }
+
+// breakFloorL : le sol d'une salle de pause, avec son nom.
+func breakFloorL(dst *ebiten.Image, r sim.Rect, name string) {
 	rect(dst, r.X, r.Y, r.W, r.H, rgb(0xe6d3b3)) // du parquet clair
 	for y := r.Y; y < r.Y+r.H; y += 40 {
 		rect(dst, r.X, y, r.W, 2, rgba(0xa88a5c, 0.3))
 	}
 	roundRect(dst, r.X+r.W*0.12, r.Y+r.H*0.22, r.W*0.76, r.H*0.6, 30, rgba(0xc8553d, 0.18)) // un grand tapis
-	say(dst, "SALLE DE PAUSE", r.C().X, r.Y+r.H-24, 20, true, 0, rgba(0x5a3a1a, 0.7))
+	say(dst, name, r.C().X, r.Y+r.H-24, 20, true, 0, rgba(0x5a3a1a, 0.7))
 }
 
 // breakFurniture : le comptoir (la machine à café qui fume, l'évier, le micro-ondes), le frigo, les
 // tables et leurs chaises, une plante, un canapé (si la pièce est haute).
 func breakFurniture(dst *ebiten.Image, r sim.Rect, t float64, add func(x, y float64, fn func())) {
+	breakFurnitureT(dst, r, breakTables(r), t, add)
+}
+
+// breakFurnitureT : la même, avec ses tables (l'hôpital en a plus de deux).
+func breakFurnitureT(dst *ebiten.Image, r sim.Rect, tables []V, t float64, add func(x, y float64, fn func())) {
 	// le comptoir, contre le mur du haut
 	cx0, cw := r.X+110, r.W-250 // (à gauche, l'entrée de la prison)
 	add(r.C().X, r.Y+90, func() {
@@ -341,7 +349,10 @@ func breakFurniture(dst *ebiten.Image, r sim.Rect, t float64, add func(x, y floa
 		rect(dst, fx+72, r.Y+74, 5, 40, rgb(0x9aa0a8))
 	})
 	// les tables rondes et leurs chaises
-	seats, _ := breakSeats(r)
+	var seats []V
+	for _, tc := range tables {
+		seats = append(seats, V{X: tc.X - 78, Y: tc.Y + 14}, V{X: tc.X + 78, Y: tc.Y + 14}, V{X: tc.X, Y: tc.Y - 40})
+	}
 	for _, s := range seats {
 		s := s
 		add(s.X, s.Y-1, func() {
@@ -349,7 +360,7 @@ func breakFurniture(dst *ebiten.Image, r sim.Rect, t float64, add func(x, y floa
 			roundRect(dst, s.X-22, s.Y-48, 44, 14, 5, rgb(0x4f7090))
 		})
 	}
-	for _, tc := range breakTables(r) {
+	for _, tc := range tables {
 		tc := tc
 		add(tc.X, tc.Y+30, func() {
 			ellipse(dst, tc.X+4, tc.Y+30, 54, 14, rgba(0x000000, 0.18))

@@ -131,10 +131,20 @@ type eventGroup struct {
 	vol   bool   // les voleurs (gen est nil : on lance un vol)
 	feu   bool   // un incendie (gen est nil : le feu prend… ou non)
 	act   func() // un événement sans commande (les cars du centre aquatique)
+	epid  bool   // une épidémie (epidemie.go)
 }
 
-// eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
+// eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore) ; dès le
+// parc d'attractions, les épidémies partout où des gens travaillent (epidemie.go).
 func (g *Game) eventGroups(id string) []eventGroup {
+	gs := g.eventGroups0(id)
+	if w := g.EpidWeight(id); w > 0 {
+		gs = append(gs, eventGroup{poids: w, epid: true})
+	}
+	return gs
+}
+
+func (g *Game) eventGroups0(id string) []eventGroup {
 	var gs []eventGroup
 	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), seulement des cars de nageurs
 		return g.aqBusEvent()
@@ -154,6 +164,22 @@ func (g *Game) eventGroups(id string) []eventGroup {
 		}
 		return nil
 	}
+	if id == "pharma" { // (15/12) la pharmacie : les commandes des particuliers et les voleurs (pas d'incendie)
+		q := g.Place(id)
+		if q == nil || !q.Owned {
+			return nil
+		}
+		if g.shopOrder(id) != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
+		}
+		if g.hopitalOrder(id) != nil { // (16/12 : l'hôpital y commande la trousse de secours de son personnel)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
+		}
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
+			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
+		}
+		return gs
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -164,7 +190,7 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	switch id { // les particuliers : dans les lieux qui vendent et prennent des commandes
 	case "ferme":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.farmOrder})
-	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie", "palais":
+	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie", "palais", "herbo":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
 	case "japon": // (13/12 : des plats du restaurant japonais, dès qu'il en propose deux)
 		if g.japOrder() != nil {
@@ -191,6 +217,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	}
 	if o := g.caserneOrder(id); o != nil { // la caserne de pompiers
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.caserneOrder(id) }})
+	}
+	if o := g.hopitalOrder(id); o != nil { // l'hôpital
+		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
 	}
 	if o := g.prisonOrder(id); o != nil { // la prison
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.prisonOrder(id) }})
@@ -240,6 +269,10 @@ func (g *Game) nextEvent() (o *Order, vol bool) {
 		g.tryFire(id)
 		return nil, true
 	}
+	if pick.epid {
+		g.startEpid(id)
+		return nil, true
+	}
 	if pick.act != nil {
 		pick.act()
 		g.orderT = g.eventGap()
@@ -280,7 +313,7 @@ func (g *Game) stepOrders(dt float64) {
 			case "zoo": // (le zoo : ses stands ferment 5 min, ou ses animaux perdent un peu de bonheur)
 				g.zooFail(o)
 				txt += " " + tr.F("(pénalité : {quoi})", "quoi", o.zooFailText())
-			case "parc", "ecole", "police", "prison", "caserne":
+			case "parc", "ecole", "police", "prison", "caserne", "hopital":
 				g.Boost = &Boost{Kind: o.Gift + "_malus", Left: BoostTime, Total: BoostTime}
 				txt += " " + tr.F("(pénalité : {quoi} pendant {duree})", "quoi", lowerFirst(g.Boost.Text()), "duree", durText(BoostTime))
 			default:
@@ -381,6 +414,10 @@ func placeTo(id string) string {
 		return "la pizzeria"
 	case "huilerie":
 		return "l'huilerie"
+	case "herbo":
+		return "l'herboristerie"
+	case "pharma":
+		return "la pharmacie"
 	case "parc":
 		return "au parc d'attractions"
 	case "salon":
@@ -456,6 +493,10 @@ func (g *Game) shopOrder(at string) *Order {
 	if len(its) < 2 {
 		return nil
 	}
+	if at == "palais" && g.rng.Float64() < 0.25 {
+		// (17/12) des chewing-gums, même ceux que le palais ne fait pas encore : pour amener à les ouvrir
+		its = ChewingGums
+	}
 	who := g.orderPerson(at)
 	o := &Order{Who: who, At: at, Left: orderTime, Total: orderTime, Fast: 60}
 	k := 2
@@ -500,6 +541,9 @@ func (g *Game) schoolOrder(at string) *Order {
 		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},     // (la fête de l'école : des douceurs)
 		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)}, // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 	}[at]
+	if at == "palais" && g.rng.Intn(3) == 0 { // (17/12 : une fois sur trois, des chewing-gums)
+		menu = []Item{CGFraise, CGTutti, CGPomme, CGMenthe, CGCafe}
+	}
 	sc := g.Place("ecole")
 	n := map[Item]int{}
 	for _, st := range sc.Students {
@@ -596,6 +640,7 @@ func (g *Game) parcOrder() *Order {
 	}
 	if p := g.Place("palais"); p != nil && p.Owned && stand("barbe") { // (le stand de barbe à papa : des douceurs du palais)
 		cmds = append(cmds, cmd{"palais", []OrderLine{{It: BarbePapa, N: 50}, {It: PommeAmour, N: 30}}})
+		cmds = append(cmds, cmd{"palais", []OrderLine{{It: CGTutti, N: 40}, {It: CGFraise, N: 30}, {It: CGMenthe, N: 30}}}) // (17/12 : des chewing-gums)
 	}
 	if len(cmds) == 0 {
 		return nil // (pas encore de stand : le parc ne commande rien)

@@ -23,7 +23,7 @@ const (
 
 // japOwnStation : les meubles que le restaurant dessine lui-même (japonDrawables).
 func japOwnStation(s *sim.Station) bool {
-	for _, pre := range []string{"mur_", "reserve_", "plan_", "cuiseur", "distillerie", "caisse"} {
+	for _, pre := range []string{"mur_", "reserve_", "plan_", "cuiseur", "distillerie", "theiere", "caisse"} {
 		if strings.HasPrefix(s.ID, pre) {
 			return true
 		}
@@ -292,6 +292,8 @@ func (g *game) japonDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapCooker(dst, s, t) }})
 		case s.ID == "distillerie" && s.Built:
 			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapDistiller(dst, s, t) }})
+		case s.ID == "theiere" && s.Built:
+			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapTeapot(dst, s, t) }})
 		case strings.HasPrefix(s.ID, "plan_") && s.Built:
 			ds = append(ds, drawable{x: b.C().X, y: b.Y + b.H, fn: func() { drawJapBench(dst, b, s.Item) }})
 		case s.ID == "caisse":
@@ -514,6 +516,29 @@ func drawJapCooker(dst *ebiten.Image, s *sim.Station, t float64) {
 	sign(dst, b.C().X, b.Y-18, "Cuiseur à riz")
 }
 
+// drawJapTeapot : la théière (14/12) : une grande bouilloire de fonte sur son meuble, sa vapeur, les tasses
+// qui attendent ; le tuyau de sortie vers le tapis, à gauche.
+func drawJapTeapot(dst *ebiten.Image, s *sim.Station, t float64) {
+	b := s.Body
+	ellipse(dst, b.C().X+6, b.Y+b.H+6, b.W*0.55, 10, rgba(0x000000, 0.18))
+	roundRect(dst, b.X, b.Y+40, b.W, b.H-40, 10, rgb(0x6a4a2a))
+	cx, cy := b.X+120, b.Y+58
+	ellipse(dst, cx, cy, 52, 40, rgb(0x2e3a34))
+	ellipse(dst, cx-16, cy-14, 14, 9, rgba(0xffffff, 0.18))
+	line(dst, cx-48, cy-4, cx-78, cy-24, 8, rgb(0x2e3a34)) // (le bec)
+	ellipse(dst, cx, cy-40, 18, 7, rgb(0x3e4a44))
+	circle(dst, cx, cy-48, 5, rgb(0x3e4a44))
+	line(dst, b.X, b.Y+95, b.X-40, b.Y+95, 6, rgb(0x8a8f96)) // (la sortie, sur le tapis)
+	for k := 0; k < 3; k++ {
+		ph := math.Mod(t*0.6+float64(k)*0.33, 1)
+		circle(dst, cx-78-float64(k)*4, cy-30-ph*40, 5+ph*5, rgba(0xffffff, 0.55*(1-ph)))
+	}
+	for k := 0; k < min(s.Stock, 4); k++ {
+		drawItem(dst, sim.TheVert, b.X+30+float64(k)*40, b.Y+b.H-18, 12)
+	}
+	sign(dst, b.C().X, b.Y-18, "Théière")
+}
+
 // drawJapDistiller : le distilleur à saké (un alambic de cuivre, des bouteilles qui attendent).
 func drawJapDistiller(dst *ebiten.Image, s *sim.Station, t float64) {
 	b := s.Body
@@ -632,6 +657,12 @@ func drawItemJapon(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		circle(dst, x, y, r*0.7, rgb(0xfbfaf4))
 		circle(dst, x-r*0.2, y-r*0.2, r*0.12, rgba(0xd8d4c4, 0.9))
 		rect(dst, x-r*0.85, y+r*0.25, r*1.7, r*0.5, rgb(0x8a3a2a))
+		return true
+	case sim.TheVert: // une tasse de céramique, du thé vert
+		ellipse(dst, x, y+r*0.55, r*0.75, r*0.22, rgba(0x000000, 0.15))
+		roundRect(dst, x-r*0.6, y-r*0.35, r*1.2, r*0.95, r*0.35, rgb(0xe8e2d4))
+		ellipse(dst, x, y-r*0.35, r*0.6, r*0.2, rgb(0x8ab04a))
+		rect(dst, x-r*0.6, y+r*0.05, r*1.2, r*0.12, rgb(japIndig))
 		return true
 	case sim.Sake:
 		roundRect(dst, x-r*0.35, y-r*0.5, r*0.7, r*1.3, r*0.25, rgb(0xf4f1ea))

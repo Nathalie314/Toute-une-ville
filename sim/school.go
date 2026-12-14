@@ -235,7 +235,7 @@ const (
 	SchoolX0    = 760.0  // première colonne de salles
 	SchoolColW  = 540.0  // largeur d'une colonne (salle + mur)
 	SchoolRow1Y = 540.0  // rangée du haut
-	SchoolRow2Y = 1040.0 // rangée du bas
+	SchoolRow2Y = 1160.0 // rangée du bas (17/12, demande : le couloir deux fois plus large, 240, pour que les écoliers se croisent ; 1040 avant)
 	SchoolRoomH = 380.0
 	SchoolW     = 5940.0
 )
@@ -341,9 +341,9 @@ func newSchool(g *Game) *Place {
 	p.SpawnL = V{350, roadY + 40}
 	p.SpawnR = V{SchoolW - 300, roadY + 40}
 	p.Gate = V{gx, roadY + 40}
-	p.Inside = V{gx, 1480}
-	p.RestSpot = V{gx, 980}
-	p.Start = V{gx, 1480}
+	p.Inside = V{gx, 1600}
+	p.RestSpot = V{gx, 1040} // (au milieu du couloir)
+	p.Start = V{gx, 1600}
 
 	// salles : P1 P2 P3 C1 C2 C3 L1 L2 en haut ; P6 P5 P4 en bas ; l'amphithéâtre à droite
 	add := func(level, n, row int, b Rect) {
@@ -835,7 +835,7 @@ func (p *Place) pointIcon(key, name string) string {
 	case has("pts_ent_", "pts_mains", "pts_serv_vit", "pts_tablette", "pts_nettoyage", "pts_zoo_marche", "pts_zoo_bras",
 		"pts_geste", "pts_embarq", "pts_repar"):
 		return "gens"
-	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_", "pts_pectine_"):
+	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_", "pts_pectine_", "pts_chewinggum_", "pts_chicle_"):
 		return "cuisine"
 	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_", "pts_fonte_", "pts_lave_"),
 		p.ID == "mine" && (strings.HasSuffix(key, "_for") || strings.HasSuffix(key, "_tri")):
@@ -891,7 +891,7 @@ func (p *Place) cooks() bool {
 
 // sells : lieux qui reçoivent des clients.
 func (p *Place) sells() bool {
-	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
 }
 
 // EarnsMoney : le lieu gagne-t-il de l'argent (des clients) ? L'école, la ferme
@@ -901,7 +901,7 @@ func (p *Place) EarnsMoney() bool { return p.sells() || p.ID == "mine" }
 
 // hasStaff : lieux qui ont des employés (marche, charge).
 func (p *Place) hasStaff() bool {
-	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
 } // (au parc, personne ne marche)
 
 // hasOrders : lieux où l'on livre des commandes.
@@ -982,13 +982,21 @@ func (p *Place) pointKinds() []PointKind {
 		}
 		return ks
 	}
+	if p.Hop != nil { // (l'hôpital : la radio, le scanner, l'IRM)
+		p.hopPointKinds(add)
+		return ks
+	}
+	if p.Pha != nil { // (pas d'incendie ni de vol)
+		p.pharPointKinds(add)
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()
 		return ks
 	}
 	// primaire
-	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" {
+	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
@@ -1064,6 +1072,10 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les presses et le moulin à huile vont plus vite (+3 % par point ; ils consomment autant).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
+	if p.ID == "herbo" {
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Séchoirs, mélangeurs, alambics, presse et ateliers vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
 	if p.ID == "domaine" {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Presses, brasserie, distilleries, pressoir vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
@@ -1085,6 +1097,8 @@ func (p *Place) pointKinds() []PointKind {
 		// (10/12, demandé : le chaudron à pectine a ses propres points)
 		add("pts_pectine_vit", "ouvrier", "Confiseurs", "Pectine : vitesse", "Le chaudron à pectine va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })
 		add("pts_pectine_rent", "ouvrier", "Confiseurs", "Pectine : rentabilité", "Chaque pectine peut être gratuite : elle ne consomme alors aucune pomme.", rentVal)
+		add("pts_chicle_vit", "ouvrier", "Confiseurs", "Chiclé : vitesse", "Le four à chiclé va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chicle_rent", "ouvrier", "Confiseurs", "Chiclé : rentabilité", "Chaque chiclé peut être gratuit : il ne consomme alors aucune sève.", rentVal)
 	}
 	if p.cooks() {
 		add("pts_chef_vit", "ouvrier", "Chefs", "Machines : vitesse", "Les machines cuisinent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })

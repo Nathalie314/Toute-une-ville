@@ -17,8 +17,8 @@ func (g *game) schoolGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	road(dst, tl, br, sim.RoadY)
 	W := sim.SchoolW
 	// l'enceinte de l'école
-	slab(dst, 80, 110, W-120, 1430, 6, 16, 0x9c9488)
-	rect(dst, 96, 126, W-152, 1398, rgb(0xd9d2c4))
+	slab(dst, 80, 110, W-120, 1550, 6, 16, 0x9c9488) // (17/12 : le couloir élargi, l'école descend de 120)
+	rect(dst, 96, 126, W-152, 1518, rgb(0xd9d2c4))
 	drawKidsYard(dst, g.t)
 	drawRecreation(dst, g.t)
 	// le couloir entre les deux rangées
@@ -84,10 +84,10 @@ func (g *game) schoolGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	say(dst, "LOCAL DES FOURNITURES", f.X+850, f.Y+f.H-30, 16, true, 0, rgb(0xffffff))
 	// façade et portail
 	gx := p.Gate.X
-	roundRect(dst, gx-160, 1490, 320, 44, 10, rgb(0xd4a017))
-	say(dst, "ÉCOLE DE CLAIRBOURG", gx, 1512, 22, true, 0, rgb(0xffffff))
-	rect(dst, 80, 1530, gx-160-80, 14, rgb(0x6f6a62))
-	rect(dst, gx+160, 1530, W-40-gx-160, 14, rgb(0x6f6a62))
+	roundRect(dst, gx-160, 1610, 320, 44, 10, rgb(0xd4a017))
+	say(dst, "ÉCOLE DE CLAIRBOURG", gx, 1632, 22, true, 0, rgb(0xffffff))
+	rect(dst, 80, 1650, gx-160-80, 14, rgb(0x6f6a62))
+	rect(dst, gx+160, 1650, W-40-gx-160, 14, rgb(0x6f6a62))
 }
 
 // drawProjector : le vidéoprojecteur (au plafond) et son faisceau sur le tableau.
@@ -152,7 +152,7 @@ func drawAmphi(dst *ebiten.Image, g *game, p *sim.Place, r *sim.Room) {
 // drawKidsYard : la cour des petits (parcours de tricycles, jeux, marelle).
 func drawKidsYard(dst *ebiten.Image, t float64) {
 	x0, x1 := 110.0, 700.0
-	roundRect(dst, x0, 140, x1-x0, 1370, 20, rgb(0xb9dd9a))
+	roundRect(dst, x0, 140, x1-x0, 1490, 20, rgb(0xb9dd9a))
 	say(dst, "COUR DES PETITS", (x0+x1)/2, 168, 18, true, 0, rgba(0x3f6a2a, 0.8))
 	// parcours de tricycles : une boucle
 	c := V{X: (x0 + x1) / 2, Y: 470}

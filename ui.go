@@ -288,6 +288,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.Jap != nil {
 		return g.japonHint(p)
 	}
+	if p.Pha != nil {
+		return g.pharmaHint(p)
+	}
 	if p.ID == "pizzeria" {
 		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
 			return txt, at, arrow
@@ -404,6 +407,9 @@ func (g *game) hint() (string, V, bool) {
 			}
 		}
 	}
+	if p.Hop != nil {
+		return g.hopitalHint(p)
+	}
 	if p.Pol != nil || p.Pris != nil || p.Cas != nil {
 		return "", V{}, false // (au commissariat : le tutoriel, et l'aide « ? »)
 	}
@@ -496,7 +502,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1398,7 +1404,9 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("domaine", "Le domaine", 0x7a2a4a),
 		g.placeTile("creperie", "Crêperie", 0xd9a55a),
 		g.placeTile("patisserie", "Pâtisserie", 0xe0567f),
+		g.placeTile("herbo", "Herboristerie", 0x5a8a4a),
 		g.placeTile("parc", "Parc d'attractions", 0xff8a3d),
+		g.placeTile("pharma", "Pharmacie", 0x2f9a6a),
 		g.placeTile("huilerie", "L'huilerie", 0x8a8a2a),
 		g.placeTile("pizzeria", "Pizzeria", 0xc0392b),
 		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
@@ -1417,7 +1425,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("commissariat", "Commissariat", 0x2b4f8a),
 		g.placeTile("prison", "Prison", 0x5d6d7e),
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
-		{id: "hopital", name: "Hôpital", status: "Bientôt", col: 0xe74c3c},
+		g.placeTile("hopital", "Hôpital", 0xe74c3c),
 	}
 	cols := max(7, (len(tiles)+2)/3) // trois rangées en haut (plus de colonnes s'il le faut), puis la rangée à part
 	gap := 26.0
@@ -1477,6 +1485,9 @@ func (g *game) drawMap(dst *ebiten.Image) {
 			lbl, col := "Des voleurs !", uint32(0xd9342b)
 			if vol.Fire {
 				lbl, col = "Au feu !", 0xe8601a
+			}
+			if vol.Epid {
+				lbl, col = "Épidémie !", 0x8e44ad
 			}
 			roundRect(dst, x+tw/2-tw*0.3, y+th-30-3*k, tw*0.6, 36, 12, rgb(col))
 			sayFit(dst, lbl, x+tw/2, y+th-12-3*k, 16, true, 0, tw*0.58, rgb(0xffffff))
@@ -1586,6 +1597,9 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 	case "vetements":
 		// le personnage lui-même
 		scaled(bx, by, 1.4, func() { g.drawHero(dst, V{X: bx, Y: by + 10}, V{Y: 1}, 0, false, nil) })
+	case "hopital": // un bâtiment blanc, sa croix rouge
+		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, 0xf4f4f4, 0x9aa4ae)
+		drawHopCross(dst, bx, by-34, 22)
 	case "caserne": // un bâtiment rouge, ses portes de garage
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, wall, shadeHex(wall, 0.6))
 		for k := 0; k < 3; k++ {
@@ -1804,7 +1818,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2134,14 +2148,16 @@ func placeDesc(id string) string {
 		txt = "La pâtisserie : tartes aux pommes, riz au lait, clafoutis, gâteaux au chocolat, tartes au citron meringuées, donuts, éclairs au café, fraisiers et cannelés. Chaque recette demande au moins 3 ingrédients, qui viennent de ta ferme, de la crèmerie, de la ferme exotique et du domaine. Rien n'est offert : même la première machine s'achète."
 	case "domaine":
 		txt = "Le domaine : la vigne, le houblon et une distillerie. Le raisin et les jus partent en camion au supermarché ; on vend sur place les vins, la bière, le cidre et les alcools (avec les pommes, poires, pommes de terre et le blé de ta ferme). Chaque espace a ses ouvriers. L'alcool est dangereux pour la santé : à consommer avec modération."
+	case "herbo":
+		txt = "L'herboristerie vend des herbes fraîches, des tisanes, des huiles essentielles et des soins (crèmes, baumes, savon, coffrets). Ses herbes poussent derrière la boutique, dans quatre espaces qui ont chacun leurs ouvriers. Le miel des tisanes vient de ma ferme ; son basilic part à la pizzeria, sa menthe chez le glacier."
 	case "huilerie":
 		txt = "L'huilerie ne reçoit pas de clients et ne prend pas de commandes : tournesol, colza, lin, oliviers, noisetiers et noyers, chacun avec sa presse. Les huiles partent en camion au supermarché (espace « Huiles »), les olives au rayon Fruits, les noisettes et les noix à l'Épicerie. Chaque culture a ses ouvriers. Rien n'est offert : même le premier champ s'achète."
 	case "parc":
 		txt = "Le parc d'attractions ne consomme rien et ne livre rien : les visiteurs paient l'entrée (plus chère à chaque nouvelle attraction) et viennent pour les attractions, qui grandissent avec leur taille. Un employé (ou toi) fait monter et descendre les visiteurs ; l'attente fait baisser leur bonheur. Les stands (ballons, glaces, pop-corn…) n'ont besoin de personne : les visiteurs heureux qui passent devant y dépensent un peu. Au parc, tu roules en trottinette."
 	case "glacier":
-		txt = "Le glacier fait des sorbets (fraise, mangue, ananas) avec les fruits, puis des glaces : crème et œufs avec de la vanille, du café, de la noix de coco, du chocolat ou des poires. Les ingrédients arrivent en camion (ferme, crèmerie, ferme exotique)."
+		txt = "Le glacier fait des sorbets (fraise, mangue, ananas) avec les fruits, puis des glaces : crème et œufs avec de la vanille, du café, de la noix de coco, du chocolat, des poires ou de la menthe. Les ingrédients arrivent en camion (ferme, crèmerie, ferme exotique)."
 	case "palais":
-		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures, bonbons, chocolats et pâtes de fruits. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
+		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures, bonbons, chocolats, pâtes de fruits et chewing-gums. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
 	case "port":
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo et au Palais des Douceurs."
 	case "creperie":
@@ -2150,6 +2166,8 @@ func placeDesc(id string) string {
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
 		txt = "La bijouterie a huit zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+	case "pharma":
+		txt = "La pharmacie fabrique ses remèdes dans ses laboratoires, en arrière-boutique : le Sérénix avec la passiflore et la verveine de l'herboristerie, neuf autres avec des plantes rares que rapportent ses explorateurs (formés avec des points du collège). Les patients demandent 1 à 5 remèdes ; les pharmaciens (points d'université) les cherchent dans les armoires."
 	case "japon":
 		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":
@@ -2229,6 +2247,18 @@ func (g *game) placeTile(id, name string, col uint32) tile {
 			t.status = "Il lui faut un commandant"
 		default:
 			t.status = tr.F("Ouverte : {n} PPI à répartir", "n", itoa(g.sim.PPI()))
+		}
+		t.fn = func() { g.goPlace(sup) }
+		return t
+	}
+	if id == "hopital" { // (offert : il s'ouvre avec le parc d'attractions)
+		switch {
+		case !sup.Owned:
+			t.open, t.status = false, "S'ouvre avec le parc d'attractions"
+		case !g.sim.HasDirector():
+			t.status = "Il lui faut un directeur d'hôpital"
+		default:
+			t.status = tr.F("Facteur épidémiologique : {f}", "f", g.sim.EpidRiskText())
 		}
 		t.fn = func() { g.goPlace(sup) }
 		return t
@@ -2469,6 +2499,11 @@ func (g *game) workshopHint(p *sim.Place) (string, V, bool) {
 					}
 				}
 			}
+		}
+	}
+	for _, s := range p.Stations { // (l'herboristerie : ses champs)
+		if s.Kind == sim.Field && s.Built {
+			return "Marche dans un champ mûr pour récolter, puis remplis son étal.", s.Body.C(), true
 		}
 	}
 	return tr.F("Les ingrédients arrivent de la ferme : remplis son quai « → {lieu} ».", "lieu", tr.T(strings.ToLower(p.Name[3:]))), V{}, false

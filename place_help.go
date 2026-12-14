@@ -31,6 +31,7 @@ func placeHelp(id string) []string {
 			"Elle reçoit les trois laits (vache, chèvre, brebis) de la ferme.",
 			"Tous ses produits partent au supermarché.",
 			"Son beurre part aussi à la boulangerie et à la pâtisserie, sa crème chez le glacier.",
+			"Les milk-shakes (douze parfums) : chaque machine apparaît quand le lieu de son parfum est acheté (ma ferme dès le début, puis la ferme exotique, le port, l'huilerie). Ils partent au supermarché, au rayon « Boissons ».",
 			cantine,
 			"Conseil : la crème et le beurre seront très demandés. Augmenter la vitesse de production des machines mais aussi leur rentabilité est nécessaire. Augmenter le temps pour réaliser les commandes, car les commandes de l'école sont énormes.",
 		}
@@ -41,6 +42,7 @@ func placeHelp(id string) []string {
 			"Son sucre en poudre et son chocolat partent à la boulangerie ; sa canne à sucre part au domaine (le rhum), depuis sa réserve de canne.",
 			"Ses mangues, ses ananas, ses noix de coco, sa vanille, son café moulu et son chocolat partent chez le glacier.",
 			"Son riz, sa vanille, son chocolat et son café moulu partent à la pâtisserie.",
+			"Le sapotillier (après l'oranger) donne des sapotilles ; dès le Palais des Douceurs, il donne aussi de la sève : les ouvriers des fruits la rangent dans la réserve de sève, un drone la porte au bateau du palais (les chewing-gums). Les sapotilles partent aussi à la crèmerie, à la pâtisserie et chez le glacier.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : augmenter à la fois les champs et la vitesse des machines, car le sucre sera très demandé. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
 		}
@@ -54,8 +56,9 @@ func placeHelp(id string) []string {
 		}
 	case "glacier":
 		return []string{
-			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat).",
-			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique.",
+			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat, menthe).",
+			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique, et la menthe de l'herboristerie.",
+			"La glace à la sapotille arrive avec le sapotillier de la ferme exotique.",
 			"Tous ses produits partent au supermarché.",
 			"Des habitants, la cantine de l'école et le parc d'attractions lui passent des commandes.",
 			"Conseil : les sorbets sont faciles à réaliser, mais les glaces demandent de la crème : il faut donc augmenter la crèmerie, ainsi que ses drones et ses camions, pour assurer l'approvisionnement. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
@@ -109,7 +112,7 @@ func placeHelp(id string) []string {
 			"La pizzeria est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Toi seul passes de l'une à l'autre.",
 			"Chaque client commande une pizza salée et un dessert, sans boisson. Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser.",
 			"Un serveur (ou toi, arrêté près de la table) prend la commande : elle part en cuisine. Il apporte les pizzas du comptoir et les desserts de leurs frigos, puis nettoie la table.",
-			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients.",
+			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients. Chaque pizza demande du basilic (herboristerie).",
 			"Un seul four, à droite de la cuisine : les commis (ou toi) y enfournent les pizzas crues des chefs ; elles cuisent 20 secondes, puis un commis les emporte au comptoir. Sa taille s'achète (« Four plus grand ») : 4 pizzas à la fois au départ, 2 de plus par niveau.",
 			"Le four est la zone chaude de la pizzeria : elle peut prendre feu (voir la caserne de pompiers).",
 			"Les scooters s'achètent sur le trottoir, devant la pizzeria, chacun avec son livreur. Un livreur libre reçoit un appel 1 à 3 minutes après son retour : 1 à 10 pizzas (sa bulle). Les serveurs (ou toi, arrêté près du scooter) lui apportent les pizzas du comptoir ; chargé, il part livrer (5 minutes aller-retour).",
@@ -141,15 +144,16 @@ func placeHelp(id string) []string {
 		}
 	case "palais":
 		return []string{
-			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits. Comme au supermarché : en haut les entrepôts, puis les machines (interdits aux clients), puis les vitrines, et en bas, une rangée de caisses près de l'entrée.",
+			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits, chewing-gums. Comme au supermarché : en haut les entrepôts, puis les machines (interdits aux clients), puis les vitrines, et en bas, une rangée de caisses près de l'entrée.",
 			"Presque tout demande du sucre en poudre, du citron ou du chocolat (ferme exotique), avec des fruits de ma ferme et de la ferme exotique, du beurre et de la crème (crèmerie), du sel (port), des noisettes, des noix et de l'huile de tournesol (huilerie), des alcools (domaine). Les camions de ces lieux livrent les palettes des espaces qui en ont besoin.",
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
+			"Les chewing-gums demandent du chiclé : le four à chiclé cuit la sève du sapotillier (ferme exotique), et les confiseurs le portent aux autres machines, qui y ajoutent du sucre et un parfum (menthe et eucalyptus de l'herboristerie, fruits, cannelle, café).",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
 			"Pour embaucher : les confiseurs, sur la ligne du haut de ta zone (sous la route, une case par espace) ; la caissière de chaque caisse, sur la case à droite de sa caisse, dès que la caisse est achetée.",
 			"Les clients se garent sur le parking (à droite), prennent un caddie dans sa colonne et remplissent leur liste comme au supermarché (plus il y a d'étals, plus elle est longue), dans un espace puis ses voisins ; ils passent à une des huit caisses et rendent leur caddie. Plus d'étals ouverts : plus de clients à la fois. Sans caddie libre ou sans place sur le parking, ils repartent mécontents : achète-en (cases dans la colonne des caddies et au-dessus du parking).",
 			"Commandes (leur caisse est dans la colonne des caddies) : des habitants, la fête de l'école (une douceur par personne, selon sa classe), le commissariat, la caserne et la prison (chacun selon son rang), et le stand de barbe à papa du parc d'attractions.",
 			"Toutes les machines peuvent prendre feu : un incendie au palais peut tout détruire. Les voleurs peuvent vider ses caisses.",
-			"Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits).",
+			"Points d'école : au primaire, la vitesse et la rentabilité des machines, espace par espace (confitures, bonbons, chocolats, pâtes de fruits, chewing-gums), et celles du chaudron à pectine et du four à chiclé.",
 		}
 	case "mine":
 		return []string{
@@ -175,16 +179,27 @@ func placeHelp(id string) []string {
 			"Pas d'incendie, pas de commande, rien au supermarché. Mais une bijouterie attire les voleurs : 50 de plus en ville. Ils vident les caisses et raflent les bijoux des vitrines. Pour l'éviter, comme pour les autres lieux : au commissariat, envoie une voiture de police patrouiller à la bijouterie (menu des patrouilles) ; tant qu'elle y patrouille, les voleurs n'y viennent plus.",
 			"Points d'école : au primaire, la caisse de chaque zone et la marche (toute la bijouterie) ; ceux du train des bijoux sont à la mine (Trains) ; au collège, la vitesse et la rentabilité des bijoutiers de chaque zone ; au lycée, les vendeurs de chaque zone.",
 		}
+	case "pharma":
+		return []string{
+			"La pharmacie a deux parties : en haut, les laboratoires (deux rangées de cinq paillasses) ; en bas, la boutique, ses dix armoires (une par remède) et ses deux comptoirs. Les armoires sont dans le mur : on les remplit par derrière, depuis les laboratoires, et on s'y sert depuis la boutique.",
+			"La première paillasse et son laborantin sont offerts : elle fait le Sérénix (comprimés calmants) avec la passiflore et la verveine de l'herboristerie, qui les garde dans deux réserves et les envoie par son quai « → pharmacie » (un camion, par la route du nord).",
+			"Les neuf autres paillasses s'achètent avec de l'argent, et leur laborantin se forme avec des points d'université (10, 20… 90). Chacune transforme une plante rare : orchidée des brumes (Brumaline, sirop contre la toux), mousse d'argent (Argentol, pommade cicatrisante), racine de dragon (Dragonine, fortifiant), fleur de givre (Givrex, contre la fièvre), lys des cimes (Cimalgine, contre le mal de tête), fougère solaire (Solaris, vitamines), champignon d'ambre (Ambrazol, digestion), lotus azur (Azurol, collyre), baie de nacre (Nacrelle, contre les allergies). Une plante : 5 minutes de travail, 10 boîtes.",
+			"Les plantes rares, ce sont les explorateurs qui les rapportent, depuis leur camp (à gauche). Ils s'achètent avec des points du collège : 500 le premier, 500 de plus pour chacun, 10 au plus. Un voyage dure 10 minutes ; 100 points du collège le raccourcissent de 30 secondes (1 minute au moins). Chacun rapporte la plante qui manque le plus aux paillasses achetées ; ils voyagent aussi pendant ton absence.",
+			"Les patients arrivent en voiture et font la queue à l'un des deux comptoirs. Chacun demande 1 à 5 remèdes dont il a besoin, parmi les dix, que la pharmacie les fasse ou non. Derrière un comptoir (la case verte), tu le sers : tu vas chercher ses remèdes dans les armoires, puis tu encaisses. Le pharmacien (10 points d'université) tient le premier comptoir, la pharmacienne (20 points) le second.",
+			"Une armoire vide : le patient paie ce qu'il a eu, mais repart mécontent, et la réputation baisse ; tout eu : elle monte. Il repart fâché aussi s'il attend trop dans la file. La réputation fixe le nombre de patients (2 + 2 par étoile, 12 au plus).",
+			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
+		}
 	case "japon":
 		return []string{
 			"Le restaurant japonais n'a ni entrée ni dessert, ni serveur ni commis. En haut, la cuisine : la réserve, le cuiseur à riz, les plans de travail des chefs. Le tapis roulant en fait le tour et plonge dans la salle en cinq comptoirs, bordés de tabourets (6 au départ, case « Tabouret +1 », 30 au plus).",
 			"Quinze plats, un chef par plat (avec son plan de travail) : d'abord les sashimis et la brochette de poulet ; le cuiseur à riz ouvre les sushis ; puis la brochette de bœuf, le canard laqué, les makis et les nems. Chaque chef va chercher ses ingrédients à la réserve (le riz cuit : au cuiseur) et pose son plat sur le tapis : d'abord ce qu'attendent les clients assis, sinon deux de ses plats. Un plat qui a fait trois tours est jeté.",
-			"Le cuiseur à riz et le distilleur à saké, branchés sur la palette de riz, travaillent tout le temps (le distilleur s'achète dès le début) ; le saké part tout seul sur le tapis. Jamais plus d'un même plat (ni de saké) sur le tapis que de clients possibles. Les ingrédients arrivent en camion, par la route du nord : le riz et les avocats de la ferme exotique ; le saumon, le thon, les gambas et la nori du port ; le poulet, le magret, le steak et le jambon de la boucherie ; le fromage de la crèmerie ; les œufs, les carottes, la salade, le concombre et le miel de ma ferme.",
+			"Le cuiseur à riz et le distilleur à saké, branchés sur la palette de riz, travaillent tout le temps (le distilleur s'achète dès le début) ; le saké part tout seul sur le tapis. La théière (elle aussi s'achète dès le début), branchée sur la palette de thé, pose des tasses de thé vert sur le tapis : chaque client en boit une, en plus de ses plats et de son saké. Jamais plus d'un même plat (ni de saké) sur le tapis que de clients possibles. Les ingrédients arrivent en camion, par la route du nord : le riz, les avocats et le thé de la ferme exotique ; le saumon, le thon, les gambas et la nori du port ; le poulet, le magret, le steak et le jambon de la boucherie ; le fromage de la crèmerie ; les œufs, les carottes, la salade, le concombre et le miel de ma ferme.",
 			"Un client prend autant de plats que le restaurant a d'étoiles (1 à 5). En entrant, il classe au hasard tous les plats proposés. Au comptoir, il attend les premiers de sa liste (au-dessus de sa tête) et prend celui qui passe : sa jauge de bonheur monte. S'il attend trop, il passe au suivant de sa liste : la jauge baisse. Il boit aussi un saké s'il en passe un. Moins de plats proposés que de plats à manger : il prend deux fois le même.",
 			"Puis il paie à la caisse de la sortie : la caissière, ou toi derrière la caisse. Sans personne, il finit par partir fâché, sans payer. Sa jauge de bonheur fait monter ou baisser la réputation, qui fixe aussi le nombre de clients : 5 + 5 par étoile (30 au plus, sans dépasser les tabourets).",
 			"Le restaurant japonais n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
 			"Commandes des particuliers, de l'école, du commissariat, de la caserne et de la prison : prends les plats demandés au passage, sur le tapis, et pose-les dans la caisse des commandes ; les chefs cuisinent aussi pour elles. Le restaurant peut brûler (le cuiseur, le distilleur, les grillades) et les voleurs vident sa caisse.",
-			"Points d'école : au primaire, la marche et la cuisine des chefs, le tapis roulant, le cuiseur, le distilleur et la caisse ; au collège, la rentabilité des chefs, la patience des clients et les cadeaux ; au lycée, les gains, les commandes et l'assurance incendie.",
+			"Points d'école : au primaire, la marche et la cuisine des chefs, le tapis roulant, le cuiseur, le distilleur, la théière et la caisse ; au collège, la rentabilité des chefs, la patience des clients et les cadeaux ; au lycée, les gains, les commandes et l'assurance incendie.",
 		}
 	case "aqua":
 		return []string{
@@ -218,6 +233,7 @@ func placeHelp(id string) []string {
 		return []string{
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des tartes au citron meringuées, des donuts, des éclairs au café, des fraisiers et des cannelés (ses machines vont du dessert qui a le moins d'ingrédients à celui qui en a le plus).",
 			"Elle reçoit les pommes, les cerises, les fraises, la farine de blé, le lait et les œufs de la ferme, le beurre de la crèmerie, le riz, la vanille, le chocolat, le café et le sucre de la ferme exotique, et le rhum du domaine.",
+			"La tarte à la sapotille arrive avec le sapotillier de la ferme exotique.",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 		}
@@ -243,6 +259,19 @@ func placeHelp(id string) []string {
 			"L'assurance incendie (points du lycée, dans chaque lieu qui peut brûler) : racheter ce qui a brûlé coûte 1 % de moins par point, jusqu'à −90 %. Elle compte même si tu places les points après l'incendie.",
 			"L'action (à droite) : jusqu'à 5 camions, chacun avec son pompier (points du collège). Pendant un incendie, chaque camion sauve 1 élément (+1 tous les 1 000 points du primaire, case « Camions » du hall) : la caissière, puis les employés, puis le reste du plus cher au moins cher, améliorations comprises : machines, les drones de chaque étal, la vitrine, l'entrepôt (sauvés, ils gardent tous leurs niveaux).",
 		}
+	case "hopital":
+		return []string{
+			"L'hôpital s'ouvre (offert) avec le parc d'attractions : la ville est devenue grande, et une grande ville a des problèmes de santé. Rien n'y fonctionne sans son directeur : 100 points d'université (sa case est dans la direction, en bas à gauche). Il ne tourne que pendant que tu joues.",
+			"Les épidémies : dès le parc d'attractions, une épidémie peut se déclarer dans chaque lieu (sauf la mine, où personne ne travaille, et le centre aquatique, le petit miracle de la ville). Son risque : les personnes présentes dans le lieu (employés et clients) × le facteur épidémiologique ÷ 10. Le lieu ferme alors 5 minutes : tout le monde rentre chez soi.",
+			"Le facteur épidémiologique (affiché devant l'hôpital et sur la carte) : au départ, le nombre de lieux ouverts en haut de la carte ; +1 à chaque nouveau lieu ; −0,1 à chaque patient qui sort guéri ; jamais moins de 0,1. Un patient qui n'est pas guéri ne change rien.",
+			"Les patients arrivent en ambulance : autant par heure que la ville a d'employés, tant qu'il reste une chaise dans la salle d'attente (20). Les infirmiers (points du lycée, 10 au plus) les interrogent : un besoin apparaît (dent, main, pied, œil, estomac, poumon, foie, grossesse, cœur, cerveau). Sans infirmier, ou si son médecin n'est pas là, le patient repart au bout de 5 minutes.",
+			"En haut, les bureaux des spécialistes, un par besoin (de plus en plus chers), puis leur médecin (100 points d'université). Seul, le médecin n'a que 10 % de chances de guérir son patient. Chacune de ses demandes remplie en ajoute : 90 % partagés entre ses demandes (le dentiste en a 3 : 30 % chacune ; le cardiologue 6 : 15 % chacune). Tout rempli, c'est 100 %.",
+			"Les demandes : des examens (radio, scanner, IRM, prise de sang, chirurgie, accouchement) et des médicaments. Une demande impossible est ratée : pas de salle, pas d'employé, ou plus de boîte dans la réserve.",
+			"Les salles coûtent très cher (de plus en plus : on peut en avoir plusieurs de chaque sorte, pour soigner plusieurs patients à la fois), puis leur employé : manipulateurs et préleveurs (points du lycée), chirurgiens et gynécologues (points d'université). La prise de sang a besoin de son laborantin (points du lycée) : 40 secondes d'analyse par patient. Les points du primaire accélèrent la radio, le scanner et l'IRM.",
+			"Les médicaments viennent de la pharmacie : elle livre la réserve de l'hôpital (10 boîtes de chaque), puisés dans ses armoires, et l'hôpital les lui paie comme une vente. Elle doit suivre le rythme de ses clients et de l'hôpital ! Les infirmiers apportent les boîtes au médecin.",
+			"Le ménage (points du collège, 5 au plus) nettoie chaque salle après son patient en quelques secondes ; sans lui, c'est l'employé de la salle, 5 fois plus lentement, et la salle attend. Entre deux salles, il retourne s'asseoir dans la sienne, autour de sa machine à café. Les infirmiers et le personnel des salles sans patient vont, au bout de 20 secondes, en salle de pause ; les médecins dans la leur, à côté de leurs bureaux. Un patient qui arrive les rappelle : l'examen commence quand ils sont revenus.",
+			"Commandes de l'hôpital (directeur, médecins, personnel, patients) : à la boulangerie, à la crèmerie, à la pâtisserie, à la crêperie, à la pizzeria, au restaurant japonais et à la pharmacie (la trousse de secours du personnel). Livrée : les médecins guérissent 2 fois plus souvent pendant 5 minutes ; ratée : 2 fois moins.",
+		}
 	case "prison":
 		return []string{
 			"La prison s'ouvre (offerte) dès qu'un premier groupe de voleurs est mis en garde à vue. Rien n'y fonctionne sans son directeur : 100 points d'université. Comme le commissariat, elle ne tourne que pendant que tu joues.",
@@ -252,6 +281,17 @@ func placeHelp(id string) []string {
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
 			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant, sans perdre ce besoin : il le retentera 10 minutes plus tard (la psy occupée, il y retournera). À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
 			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (200 points d'université chacun) comptent au niveau 10.",
+		}
+	case "herbo":
+		return []string{
+			"L'herboristerie vend ses herbes et ses remèdes : une boutique avec une caisse et sa caissière, les champs derrière. Quatre espaces, chacun avec ses ouvriers : aromates, tisanes, huiles essentielles et soins.",
+			"Aromates (vendus frais) : basilic (offert avec la boutique), menthe, ciboulette, estragon, thym et laurier.",
+			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel n'est pas fait ici : il arrive en camion de ma ferme, sur sa palette.",
+			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets.",
+			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert aux crèmes au souci, aux baumes à l'arnica, aux crèmes de nuit (avec la lavande) et au savon. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
+			"Tous ses produits partent au supermarché (espace « Herboristerie »). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
+			"Les alambics chauffent : l'herboristerie peut prendre feu (voir la caserne de pompiers).",
+			cmd,
 		}
 	case "huilerie":
 		return []string{

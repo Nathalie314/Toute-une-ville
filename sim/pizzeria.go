@@ -14,16 +14,16 @@ import "math"
 
 var pizzaRecipes = []recipe{
 	{"pate_pizza", "Pâte à pizza", PatePizza, []Item{Farine, HuileOlive}, 3, 20000, "Le pizzaïolo fait de la pâte sans arrêt (farine, huile d'olive) : toutes les pizzas en ont besoin.", "huilerie:moulin_olive"},
-	{"pizza_saumon", "Pizzas crème-saumon", PizzaCremeSaumon, []Item{PatePizza, Creme, Saumon}, 5, 30000, "De la pâte, de la crème (crèmerie) et du saumon (port).", "port:saumon"},
-	{"pizza_poulet", "Pizzas poulet-ananas", PizzaPouletAnanas, []Item{PatePizza, Tomate, CuissePoulet, Ananas}, 6, 45000, "De la pâte, des tomates, des cuisses de poulet (boucherie) et de l'ananas (ferme exotique).", "boucherie:cuisses,ferme:tomate"},
-	{"pizza_fromages", "Pizzas 3 fromages", Pizza3Fromages, []Item{PatePizza, Fromage, FromageChevre, FromageBrebis}, 6, 60000, "De la pâte et trois fromages de la crèmerie : vache, chèvre, brebis.", "cremerie:fromage_brebis"},
-	{"pizza_oeuf", "Pizzas œuf-olives", PizzaOeufOlive, []Item{PatePizza, Oeuf, Olive, Tomate}, 6, 80000, "De la pâte, un œuf, des olives (huilerie) et des tomates.", "ferme:tomate"},
-	{"pizza_jambon", "Pizzas jambon-fromage", PizzaJambon, []Item{PatePizza, Jambon, Fromage, Olive, Tomate}, 7, 100000, "De la pâte, du jambon (boucherie), du fromage de vache, des olives et des tomates.", "boucherie:jambon,ferme:tomate"},
-	{"pizza_magret", "Pizzas magret-figues-noix", PizzaMagretFigue, []Item{PatePizza, Tomate, Magret, Figue, Noix}, 8, 130000, "De la pâte, des tomates, du magret (boucherie), des figues (ferme) et des noix (huilerie).", "boucherie:magret,ferme:figuier,huilerie:noyer"},
+	{"pizza_saumon", "Pizzas crème-saumon", PizzaCremeSaumon, []Item{PatePizza, Creme, Saumon, Basilic}, 5, 30000, "De la pâte, de la crème (crèmerie), du saumon (port) et du basilic (herboristerie).", "port:saumon,herbo"},
+	{"pizza_poulet", "Pizzas poulet-ananas", PizzaPouletAnanas, []Item{PatePizza, Tomate, CuissePoulet, Ananas, Basilic}, 6, 45000, "De la pâte, des tomates, des cuisses de poulet (boucherie), de l'ananas (ferme exotique) et du basilic (herboristerie).", "boucherie:cuisses,ferme:tomate,herbo"},
+	{"pizza_fromages", "Pizzas 3 fromages", Pizza3Fromages, []Item{PatePizza, Fromage, FromageChevre, FromageBrebis, Basilic}, 6, 60000, "De la pâte, trois fromages de la crèmerie (vache, chèvre, brebis) et du basilic (herboristerie).", "cremerie:fromage_brebis,herbo"},
+	{"pizza_oeuf", "Pizzas œuf-olives", PizzaOeufOlive, []Item{PatePizza, Oeuf, Olive, Tomate, Basilic}, 6, 80000, "De la pâte, un œuf, des olives (huilerie), des tomates et du basilic (herboristerie).", "ferme:tomate,herbo"},
+	{"pizza_jambon", "Pizzas jambon-fromage", PizzaJambon, []Item{PatePizza, Jambon, Fromage, Olive, Tomate, Basilic}, 7, 100000, "De la pâte, du jambon (boucherie), du fromage de vache, des olives, des tomates et du basilic (herboristerie).", "boucherie:jambon,ferme:tomate,herbo"},
+	{"pizza_magret", "Pizzas magret-figues-noix", PizzaMagretFigue, []Item{PatePizza, Tomate, Magret, Figue, Noix, Basilic}, 8, 130000, "De la pâte, des tomates, du magret (boucherie), des figues (ferme), des noix (huilerie) et du basilic (herboristerie).", "boucherie:magret,ferme:figuier,huilerie:noyer,herbo"},
 }
 
 // PizzaInputs : la réserve de la cuisine (une palette par ingrédient).
-var PizzaInputs = []Item{Farine, HuileOlive, Creme, Saumon, Tomate, CuissePoulet, Ananas, Fromage, FromageChevre, FromageBrebis, Oeuf, Olive, Jambon, Magret, Figue, Noix}
+var PizzaInputs = []Item{Farine, HuileOlive, Creme, Saumon, Tomate, CuissePoulet, Ananas, Fromage, FromageChevre, FromageBrebis, Oeuf, Olive, Jambon, Magret, Figue, Noix, Basilic} // (14/12 : le basilic de l'herboristerie, dans chaque pizza)
 
 var pizzaSpec = workshopSpec{
 	id: "pizzeria", name: "La pizzeria", price: 1, seed: 97,

@@ -36,7 +36,7 @@ var SuperZones = []*SuperZone{
 	{ID: "cremerie", Name: "Crèmerie", Items: CremerieSold, Cols: 3, open: ownedFn("cremerie")},
 	{ID: "epicerie", Name: "Épicerie", Items: EpicerieSold, Cols: 3, open: ownedFn("exotique")},
 	{ID: "alcool", Name: "Boissons", rank: 10, // (juste après l'épicerie ; ses magasiniers gardent leur prix)
-		Items: append([]Item{Limonade, JusOrange}, DrinksSold...), Cols: 3, // (limonade et jus d'orange de la ferme exotique en premier ; puis jus, vins, bière, cidre, alcools du domaine)
+		Items: append(append([]Item{Limonade, JusOrange}, DrinksSold...), MilkShakes...), Cols: 3, // (17/12 : les milk-shakes de la crèmerie, à la fin) // (limonade et jus d'orange de la ferme exotique en premier ; puis jus, vins, bière, cidre, alcools du domaine)
 		open: func(g *Game) bool {
 			if q := g.Place("domaine"); q != nil && q.Owned {
 				return true
@@ -49,7 +49,8 @@ var SuperZones = []*SuperZone{
 	{ID: "poisson", Name: "Poissonnerie", Items: PortSold, Cols: 3, open: ownedFn("port")}, // (le port s'ouvre avant la boucherie)
 	{ID: "boucherie", Name: "Boucherie-charcuterie", Items: BoucherieSold, Cols: 6, open: ownedFn("boucherie")},
 	{ID: "patisserie", Name: "Pâtisserie", Items: PatisserieSold, Cols: 2, open: ownedFn("patisserie")},
-	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")}, // (les six huiles de l'huilerie, après la pâtisserie)
+	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")},   // (les six huiles de l'huilerie, après la pâtisserie)
+	{ID: "herbo", Name: "Herboristerie", rank: 13, Items: HerboSold, Cols: 2, open: ownedFn("herbo")}, // (14/12 : herbes fraîches, tisanes, huiles essentielles, soins)
 }
 
 func ownedFn(id string) func(g *Game) bool {
@@ -378,12 +379,12 @@ func (g *Game) produced(it Item) bool {
 	if g.farm().shelfFor(it) != nil {
 		return true
 	}
-	for _, id := range []string{"exotique", "port", "domaine", "huilerie"} { // (ce qu'on y vend tel quel ; domaine : le raisin, les jus ; huilerie : olives, noisettes, noix)
+	for _, id := range []string{"exotique", "port", "domaine", "huilerie", "herbo"} { // (ce qu'on y vend tel quel ; domaine : le raisin, les jus ; huilerie : olives, noisettes, noix)
 		if q := g.Place(id); q != nil && q.Owned && q.shelfFor(it) != nil {
 			return true
 		}
 	}
-	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "huilerie"} {
+	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "huilerie", "herbo"} {
 		p := g.Place(id)
 		if p == nil || !p.Owned {
 			continue
@@ -437,6 +438,11 @@ func whereLocked(it Item) string {
 	for _, b := range append(append([]Item{}, HuilesSold...), HuilerieRaw...) {
 		if b == it {
 			return "Depuis l'huilerie"
+		}
+	}
+	for _, b := range HerboSold {
+		if b == it {
+			return "Depuis l'herboristerie"
 		}
 	}
 	for _, b := range FutureSold {
@@ -508,6 +514,8 @@ func (g *Game) fixRayonCosts() {
 				u.Cost = 10000 + 0.5*c
 			case "huilerie":
 				u.Cost = 11000 + 0.5*c
+			case "herbo":
+				u.Cost = 10500 + 0.5*c
 			}
 			u.Cost = math.Round(u.Cost/50) * 50
 		}

@@ -530,6 +530,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 			g.Money += offline
 			g.Stats.Earned += offline
 		}
+		if ph := g.Place("pharma"); ph != nil {
+			ph.PharOffline(secs) // (les explorateurs ont continué leurs voyages)
+		}
 		// à ton retour, les champs ont poussé
 		for _, p := range g.Places {
 			for _, st := range p.Stations {

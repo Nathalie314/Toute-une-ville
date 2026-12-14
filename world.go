@@ -100,7 +100,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	theftPlace, firePlace = "", ""
 	if th := g.sim.Theft; th != nil && th.Fire {
 		firePlace = th.Place
-	} else if th != nil {
+	} else if th != nil && !th.Epid { // (une épidémie : personne ne lève les bras)
 		theftPlace = th.Place
 	}
 	cam = g.worldView(scr.K)
@@ -276,6 +276,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Cas != nil {
 		ds = g.caserneDrawables(dst, p, ds)
 	}
+	if p.Hop != nil {
+		ds = g.hopitalDrawables(dst, p, ds)
+	}
 	if p.ID == "palais" {
 		ds = g.palaisDrawables(dst, p, ds, tl, br)
 	}
@@ -287,6 +290,12 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	}
 	if p.Jap != nil {
 		ds = g.japonDrawables(dst, p, ds)
+	}
+	if p.Pha != nil {
+		ds = g.pharmaDrawables(dst, p, ds)
+	}
+	if p.ID == "port" { // la passerelle des piétons, au-dessus de tout (17/12)
+		ds = append(ds, drawable{y: 1e9, fn: func() { drawPortBridge(dst) }})
 	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
@@ -442,7 +451,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -771,6 +780,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Jap != nil && japOwnStation(s) {
 		return // (le restaurant japonais aussi : japonDrawables)
 	}
+	if p.Pha != nil && g.drawPharmaStation(dst, p, s) {
+		return // (la pharmacie : ses paillasses, ses armoires, ses comptoirs)
+	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -778,6 +790,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.ID == "huilerie" && s.Kind == sim.Machine {
 		drawHuilMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "herbo" && s.Kind == sim.Machine {
+		drawHerbMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
@@ -1013,6 +1030,8 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		g.drawVestiaire(dst, p, s)
 	case "kiosque":
 		g.drawKiosque(dst, p, s)
+	case "seve":
+		drawSeveBarrel(dst, s, g.t)
 	case "poubelle":
 		// local à compost : bac en lattes de bois sous un petit toit
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.6, 12, rgba(0x000000, 0.2))
@@ -1062,6 +1081,7 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if s.Kind == sim.Machine && p.ID == "palais" {
 		sign(dst, b.C().X, b.Y-12, s.Name) // (peint sur l'auvent)
+	} else if s.ID == "seve" { // (pas d'enseigne : le tonneau se comprend tout seul)
 	} else if s.Kind == sim.Machine || s.Kind == sim.Animal {
 		sign(dst, b.C().X, b.Y+48, s.Name) // (plus de niveaux : seuls les points de l'école les accélèrent)
 	}
@@ -1213,6 +1233,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	if place == "japon" {
 		return japonLook(n)
 	}
+	if place == "pharma" {
+		return pharmaLook(n)
+	}
 	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
 		lk := lookFrom(n)
 		lk.shirt, lk.apron = 0x2f8a4a, 0xf4f1e8
@@ -1246,6 +1269,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0x7a2a4a, 0x8a5a33
 		case "huilerie":
 			lk.shirt, lk.apron = 0x6a6a22, 0xf0e6cc
+		case "herbo":
+			lk.shirt, lk.apron = 0x4a7a3a, 0xf4ece0
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
@@ -1284,6 +1309,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
 		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
+	case "herbo": // herboriste : chemise vert sauge, tablier de lin, chapeau de paille
+		lk.shirt, lk.pants = 0x8aa87a, 0x5a4a3a
+		lk.apron = 0xf4ece0
+		lk.hat, lk.hatC = 2, 0xe8c86a
 	case "huilerie": // chemise vert olive, chapeau de paille
 		lk.shirt, lk.pants = 0x6a6a22, 0x5a4a3a
 		lk.hat, lk.hatC = 1, 0xe8c86a
@@ -2107,6 +2136,9 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.Jap != nil {
 		ty = sim.JapRoadY + 65 // (13/12 : la route du nord, au-dessus de la cuisine)
 	}
+	if p.Pha != nil {
+		ty = sim.PharTop + 65 // (la pharmacie aussi : au-dessus des laboratoires)
+	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	stop := 260.0
 	if p.ID == "super" {
@@ -2187,7 +2219,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2390,6 +2422,10 @@ func placeShort(id string) string {
 		return "pâtisserie"
 	case "huilerie":
 		return "huilerie"
+	case "herbo":
+		return "herboristerie"
+	case "pharma":
+		return "pharmacie"
 	case "palais":
 		return "Palais des Douceurs"
 	case "creperie":
@@ -2584,6 +2620,8 @@ func drawStorageRack(dst *ebiten.Image, s *sim.Station, t float64) {
 	// le remplissage, sur une plaque
 	roundRect(dst, b.C().X-40, b.Y+b.H+4, 80, 24, 6, rgba(0x2b2140, 0.85))
 	say(dst, itoa(s.Stock)+"/"+itoa(s.StockMax), b.C().X, b.Y+b.H+16, 15, true, 0, rgb(0xffffff))
+	circle(dst, b.C().X-56, b.Y+b.H+16, 15, rgb(0xffffff)) // (ce qu'on y range, même vide)
+	drawItem(dst, s.Item, b.C().X-56, b.Y+b.H+16, 10)
 	if s.Stock == 0 && math.Mod(t, 1) < 0.6 {
 		roundRect(dst, b.C().X-34, top-30, 68, 26, 6, rgb(0xe74c3c))
 		say(dst, "VIDE", b.C().X, top-17, 17, true, 0, rgb(0xffffff))

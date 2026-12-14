@@ -3072,3 +3072,217 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   et groupe les milliers en dessous (12 500 €), comme money(). Les lignes déjà écrites dans le journal ne changent pas.
 - « La réputation dans la mine ne renvoie à rien. Il faut l'enlever » : la mine rejoint NoRep (sim/place.go) : plus
   d'étoiles en haut de l'écran ni sur la carte de la ville.
+
+## 14/12 — Projet (pas encore codé) : herboristerie, pharmacie, hôpital
+
+Sa demande, pour mémoire (« on y va tranquille, étape par étape » : d'abord l'herboristerie) :
+- **Herboristerie** (après la pâtisserie) : champ d'argan → presse → huile d'argan ; herbes qui poussent derrière la
+  boutique (menthe, basilic, ciboulette, passiflore, verveine, estragon, thym, laurier, lavande, citronnelle,
+  arnica…) ; vendues fraîches pour celles qui se mangent telles quelles (menthe, basilic, ciboulette, estragon, thym,
+  laurier) ; crèmes, tisanes, huiles essentielles ; cinq caisses et leur caissière ; des ouvriers ; une vingtaine de
+  produits (propositions demandées).
+- **Pharmacie** (après le parc d'attractions) : laboratoires en arrière-boutique (paillasses + laborantins) qui
+  créent des médicaments aux noms inventés. 1re paillasse et son laborantin offerts, avec des plantes de
+  l'herboristerie (passiflore, verveine…) → 1er médicament. Les 9 autres (points université) transforment des plantes
+  rares, une toutes les 5 min. Plantes rares rapportées par des explorateurs (points collège : 500 le 1er, +500
+  chacun, 10 au plus ; 10 min par plante ; 100 points collège = −30 s, 1 min au moins). Boutique : 2 caisses,
+  pharmacien et pharmacienne (points université : 10 et 20), pas d'étal, des armoires à médicaments ; ils vont
+  chercher les 1 à 5 médicaments de chaque patient ; s'il en manque, le client paie ce qu'il a et repart mécontent ;
+  clients selon la réputation.
+- **Hôpital** (rangée du bas, après la caserne ; possible dès le parc d'attractions, « la ville devient grande ») :
+  directeur (100 points), salle d'attente, infirmiers (points lycée) qui accueillent, interrogent et orientent les
+  patients (besoin : cœur, dent, main, pied, poumon, cerveau, œil, estomac, foie, grossesse…). Une salle par
+  spécialité (bureau à acheter, médecin à 100 points université) ; 10 % de chances de guérir, +30 % par demande du
+  médecin satisfaite (3 demandes tirées parmi les possibles, pas parmi les possédés) : médicaments de la pharmacie
+  (apportés par les infirmiers), scanner, IRM, radio (plus rapides avec des points du primaire), prise de sang et son
+  petit labo (un employé par poste), chirurgie (chirurgien), accouchement (gynécologue) ; matériel cher, employés en
+  points lycée.
+- **Épidémies** (dès le parc) : événement dans chaque lieu, poids = nombre d'employés du lieu × facteur
+  épidémiologique ; le lieu ferme 5 min, tout le monde sort. Facteur = nombre de lieux ouverts en haut à l'ouverture de
+  l'hôpital ; −0,1 par patient guéri, +1 par nouveau lieu, jamais sous 0,1, affiché à l'hôpital. Patients : proposé
+  [nombre total d'employés de la ville] par heure. Tout reste à discuter.
+
+## 14/12 — L'herboristerie (14e lieu, entre la pâtisserie et le parc d'attractions)
+
+Première étape du projet ci-dessus. `sim/herbo.go`, `herbo_draw.go`.
+- **Une boutique et ses champs derrière**, bâtie comme la ferme exotique : une caisse et sa caissière (une seule,
+  « comme dans les autres lieux du genre »), des étals, des clients, des commandes de particuliers, des drones, des
+  camions. Quatre espaces, chacun avec ses ouvriers (autant que de champs et de machines) :
+  - **Aromates** (vendus frais) : basilic (offert avec la boutique : la pizzeria en a besoin), menthe, ciboulette,
+    estragon, thym, laurier.
+  - **Tisanes** : verveine, citronnelle, passiflore, camomille (ne se vendent pas) → séchoir à verveine, mélangeurs
+    verveine-citronnelle, « Nuit calme » (passiflore + verveine), camomille-miel. Le **miel vient de ma ferme**
+    (nouveau quai `quai_herbo`, entre la boulangerie et la crèmerie) sur une palette, sous trois ruches de décor.
+  - **Huiles essentielles** : lavande, eucalyptus, romarin → trois alambics de cuivre ; l'ensacheuse (sachets de lavande).
+  - **Soins** : champ d'argan → presse (3 flacons par noix : elle nourrit cinq débouchés) ; crème au souci, baume à
+    l'arnica, crème de nuit (argan + lavande : le champ de lavande est partagé), savon (huile d'argan seule : avec
+    les soucis, la machine la plus loin n'était jamais servie), coffret bien-être (crème de nuit + savon + huile
+    essentielle de lavande : l'alambic à lavande est partagé).
+  - 20 produits vendus, tous aussi au supermarché (nouvel espace « Herboristerie », rayons ¼ et magasiniers ½ du prix
+    du lieu, comme les autres).
+- **Basilic → pizzeria** : chaque pizza en demande (son quai, une palette de plus dans la cuisine ; les recettes
+  demandent l'herboristerie). Voulu : ça change la suite (elle recommencera sa partie quand pharmacie et hôpital
+  seront là). **Menthe → glacier** : la glace à la menthe (9e fabrique ; le glacier passe à cinq fabriques par rangée
+  et s'élargit ; un 9e serveur ; `extension["glacier"]`). Le thym et le laurier attendent le futur restaurant de la mer ;
+  la menthe et la ciboulette ne vont pas au restaurant japonais (elle préfère y servir le thé de la ferme exotique :
+  à faire plus tard).
+- **Prix** : un lieu inséré après la pâtisserie : tous les lieux suivants coûtent deux fois plus (TestPaliers mis à
+  jour, coefficient de l'herboristerie : 290,5). Accepté (« Son apparition change tous les prix qui suivent »).
+- Points d'école : agronomes (champs), mécaniciens (machines : vitesse et rentabilité), caisse, drones, camions.
+  Les alambics sont des zones chaudes (incendies). Badges : Herboriste en herbe, Toutes les herbes, Herboristes au
+  complet, Herboristerie réputée, L'heure de la tisane, Parfum de Provence, Bien-être.
+- Colonnes de 400 (la case « Stock + » de chaque machine tient avant la suivante) ; les colonnes sans champ ont des
+  pots et des bouquets qui sèchent. Captures : `CAPHERBO=1` (toute équipée) ou `2` (tout juste achetée).
+
+## 14/12 (suite) — Herboristerie aérée, miel de la ferme, thé du restaurant japonais
+
+Demandes après le premier essai : « Aère davantage l'herboristerie qu'on puisse passer entre les objets sans passer sur
+des cases d'achat. Le miel doit venir de la ferme, pas être fait sur place. Oui pour le thé. » Puis : « élargis les
+trois derniers champs pour qu'ils remplissent tout l'espace à eux trois ».
+
+- Colonnes de 520 (au lieu de 400) : après la case « Stock + » de chaque machine, une allée libre pour passer.
+  Allées entre espaces de 280 : l'embauche des ouvriers d'un espace y est, à gauche de l'espace, à hauteur des champs
+  (avant : sur le chemin entre les champs et les machines). L'herboristerie fait 12 520 de large.
+- Plus de ruches dessinées (on croyait que le miel était fait sur place) : la colonne de la palette du miel a des pots
+  comme les autres colonnes sans champ ; l'aide dit « Le miel n'est pas fait ici : il arrive en camion de ma ferme ».
+- Soins : les trois champs (argan, souci, arnica) se partagent tout le haut de l'espace (≈ 900 de large, 10 colonnes
+  de plants au lieu de 3) ; les pots n'y sont plus.
+- Bug : l'aide « remplis son quai « → erboristerie » » (le nom coupé après « L' ») : à l'herboristerie, elle dit
+  maintenant de récolter un champ mûr.
+- Restaurant japonais : la **théière**, dernier achat (après le chef des nems au poulet), à droite contre le tapis, en
+  face du distilleur. Branchée sur une 17e palette (le thé de la ferme exotique, par son quai « → restaurant
+  japonais »), elle fait 3 tasses de thé vert par boîte et les pose sur le tapis ; chaque client en boit une s'il en
+  passe une (6 000 000, en plus de ses plats et de son saké). Jamais plus de tasses sur le tapis que de clients qui
+  n'ont pas encore bu leur thé (sinon elles prenaient la place des plats). Prix : 1,6 M avant coefficient (plus cher
+  que le dernier chef) ; `extension["japon"]` monte d'autant, les autres prix ne bougent pas. Point d'école
+  « Théière : vitesse » (pts_mac_the), badge « Cérémonie du thé » (1 000 tasses), zone chaude (incendies).
+- Puis : « La théière doit être achetable dès le début, comme le distilleur à saké. Chaque client en prend un en plus
+  de ses plats et de son saké. » La théière passe en tête des déblocages, juste après le distilleur, sans rien
+  attendre (le premier chef non plus) ; chaque client boit une tasse en plus de ses plats et de son saké.
+
+## 15/12 — La pharmacie
+
+Sa demande : la pharmacie, après le parc d'attractions. Des laboratoires en arrière-boutique (la première paillasse et
+son laborantin offerts, elle utilise la passiflore et la verveine ; les neuf autres transforment des plantes rares),
+des explorateurs achetés avec des points du collège (500, 1 000… 5 000, 10 au plus ; 10 minutes par plante ; 100 points
+= −30 s, 1 minute au moins), des paillasses et laborantins contre des points d'université, deux comptoirs, le
+pharmacien (10) et la pharmacienne (20) contre des points d'université, pas d'étal mais des armoires, des patients qui
+demandent 1 à 5 médicaments (s'il en manque : il paie ce qu'il a eu et repart mécontent), des clients selon la
+réputation. Réponses à mes questions : les patients demandent ce dont ils ont besoin, parmi les dix, sans regarder ce
+que la pharmacie a ou sait faire ; il faudra des drones et des camions vers l'hôpital, qui aura besoin des
+médicaments (pas encore construit : ils viendront avec lui).
+
+- Les dix remèdes (noms inventés) : Sérénix (passiflore + verveine, comprimés calmants), Brumaline (orchidée des
+  brumes, sirop contre la toux), Argentol (mousse d'argent, pommade cicatrisante), Dragonine (racine de dragon,
+  fortifiant), Givrex (fleur de givre, fièvre), Cimalgine (lys des cimes, maux de tête), Solaris (fougère solaire,
+  vitamines), Ambrazol (champignon d'ambre, digestion), Azurol (lotus azur, collyre), Nacrelle (baie de nacre,
+  allergies). Prix : Sérénix 15 000, puis 60 000 × 1,35 par remède ; les plantes 500 (elles ne se vendent pas).
+- sim/pharma.go. Les laboratoires : deux rangées de cinq paillasses (une machine de l'atelier, avec sa réserve de
+  plantes au-dessus et son laborantin : équipes « labo_1 » à « labo_10 », un laborantin par paillasse). Le Sérénix :
+  20 s par boîte. Une plante rare : 5 minutes de travail, 10 boîtes (Machine.Yield ; la condition « la sortie a la
+  place » tient maintenant compte du Yield, pour tous les lieux : Pile + Yield ≤ PileMax).
+- Les paillasses 2 à 10 s'achètent avec de l'argent (20 000 × 1,6 par paillasse, avant coefficient) ; leurs laborantins
+  10, 20… 90 points d'université. Coefficient (TestPaliers) : 1 089 ; tous les lieux suivants doublent (huilerie 3 735,
+  pizzeria 6 027…).
+- Les armoires (une par remède, 20 boîtes, « Armoires + » jusqu'à 100) sont dans le mur entre les laboratoires et la
+  boutique : on les remplit par derrière (zone côté laboratoire), on s'y sert côté boutique.
+- Les comptoirs : sans pharmacien, c'est le joueur, debout sur la case verte derrière le comptoir, qui sert (il va
+  chercher chaque remède, puis encaisse). Le pharmacien tient le premier comptoir, la pharmacienne le second : ils
+  vont aux armoires, reviennent, encaissent. Tout eu : réputation +, sinon −. Trop d'attente (150 s) : il part fâché.
+  Patients : 2 + 2 par étoile (12 au plus), en voiture par le parking.
+- Les explorateurs partent du camp, à gauche (tentes, feu de camp), par un sentier vers le nord ; chacun rapporte la
+  plante rare qui manque le plus aux paillasses achetées (aussi pendant l'absence : PharOffline).
+- La passiflore et la verveine : l'herboristerie a deux réserves (« Réserve : passiflore (pharmacie) », 30, remplies par
+  l'équipe des tisanes, rien à vendre) et un quai « → pharmacie » ; le camion arrive par la route du nord, au-dessus des
+  laboratoires. Les étagères de réserve (partout) montrent maintenant l'icône de ce qu'on y range, même vides.
+- Pas de rayon au supermarché, pas de voleurs ni d'incendie pour l'instant ; commandes des particuliers seulement.
+  Points d'école : paillasses (vitesse, rentabilité), marche, mains, service aux comptoirs, patience, absences,
+  cadeaux, gains, commandes. Badges : Docteur ès plantes, Toutes les paillasses, Officine au complet (laborantins et
+  pharmaciens), Pharmacie de confiance, Sommeil paisible (500 Sérénix), Remède rare (100 Nacrelle), Grande expédition
+  (10 explorateurs). Captures : `CAPPHARMA=1` (toute équipée, avec l'herboristerie) ou `2` (tout juste achetée).
+
+## 15/12 (suite) — Des voleurs à la pharmacie
+
+Sa demande : « la pharmacie peut recevoir des voleurs ». Comme ailleurs (dès que le supermarché est ouvert, sauf si
+une voiture de police y patrouille) : les patients s'en vont sans payer (sans toucher à la réputation), plus personne
+n'arrive, le pharmacien et la pharmacienne lèvent les bras, les laborantins courent au vestiaire. Les voleurs vident
+les deux comptoirs (une minute des gains, comme une caisse) et raflent les boîtes des armoires (comme les vitrines de
+la bijouterie). La pharmacie devient un lieu surveillé : le commissariat gagne un 10e bureau de vidéosurveillance
+(TestVideosurveillance : 10). Toujours pas d'incendie.
+
+## 16-17/12 — Les épidémies et l'hôpital (en cours)
+
+**Épidémies** (sim/epidemie.go) : dès le parc d'attractions, un nouvel événement. Le lieu ferme 5 minutes (comme un vol :
+les clients fuient, les employés se cachent au vestiaire, camions et drones s'arrêtent ; `Theft.Epid`). Le facteur
+épidémiologique part du nombre de lieux du haut à l'ouverture du parc, +1 par nouveau lieu, −0,1 par patient guéri à
+l'hôpital (au moins 0,1) ; affiché devant l'hôpital, sur la carte, dans le message. Le 17/12, après le tableau des
+poids par lieu (particuliers 50, incendie 10 par zone chaude, commandes particulières 50 chacune, vol 50 + 5 par lieu
++ 45 avec la bijouterie − garde à vue − prison − réinsérés), elle a décidé : pas d'épidémie au centre aquatique (« le
+lieu où tout va bien, un petit miracle sympa au milieu de la tourmente »), mais oui à la ferme d'élevage et à
+l'huilerie (tous les lieux du haut sauf la mine et le centre aquatique) ; le risque compte les personnes présentes au
+moment du tirage (employés et clients : PlacePeople). Une patrouille de police sur place ne laisse que l'épidémie : voulu.
+Sa formule (17/12) : poids = personnes présentes × facteur ÷ 10 (EpidDiv). Avec un facteur de 15 (l'ouverture du parc) : boulangerie ≈ 33 (son incendie : 70), crêperie ≈ 135, palais ≈ 250, parc ≈ 450, supermarché ≈ 975 (son vol : 195) ; le facteur baisse avec les guérisons.
+
+**Hôpital** (sim/hopital.go, hopital_draw.go) : offert avec le parc ; directeur (100 université), infirmiers, ménage,
+10 bureaux de spécialistes, radio/scanner/IRM, prise de sang et laboratoire, blocs, maternité, réserve de médicaments
+livrée (et payée) par la pharmacie. Autant de patients par heure que d'employés dans la ville, en ambulance.
+10 % de chances de guérir + 90 % × demandes satisfaites. Commandes de l'hôpital (cadeau : guérisons ×2).
+
+**Salles de pause** (16-17/12, ses demandes) : la salle de pause du bas (5 tables, 15 chaises) est celle des
+infirmiers et du personnel des salles ; les médecins ont la leur en haut, « du côté des médecins », entre les bureaux et
+l'imagerie (4 tables) ; le ménage retourne s'asseoir dans sa salle (2 tables, machine à café, son chariot). Les médecins
+et le personnel des salles sont maintenant des personnages (HopStaff) : sans patient ni salle sale, au bout de 20 s, ils
+vont en pause ; un patient envoyé dans leur salle les rappelle, et l'examen ne commence qu'à leur retour.
+TestHopitalPause.
+
+## 17/12 — École : le couloir deux fois plus large
+
+Demande : « pour que les écoliers puissent se croiser sans se rentrer dedans ». La rangée du bas (SchoolRow2Y) descend
+de 120 (1040 → 1160) : le couloir passe de 120 à 240. L'enceinte, la cour des petits, la façade et son portail
+descendent d'autant (l'école finit à 1664, la route est à 1760) ; l'entrée (Inside, Start) suit ; le point de repos
+des surveillants reste au milieu du couloir. La cour de récréation (en haut) ne bouge pas.
+
+## 17/12 — Le sapotillier, les chewing-gums, les milk-shakes
+
+Demande : un sapotillier à la ferme exotique, dont la sève cuite (le chiclé) fait des chewing-gums au palais ; elle ne
+connaissait pas le fruit (« ça pourrait donner envie aux gens de le découvrir ») : il se vend aussi, et part en
+milk-shake, en tarte et en glace. Décisions prises avec elle :
+- **Ferme exotique** : le sapotillier est la 8e colonne (après l'oranger, 190 000 avant coefficient), un ouvrier de
+  plus dans les fruits. Le même arbre donne les fruits (un étal ; ceux de la limonade et du jus d'orange se resserrent)
+  et, une fois la **réserve de sève** achetée (secrète tant que le palais n'est pas acheté, 210 000), de la sève : un
+  tonneau au pied des arbres (station Animal « seve », une sève toutes les 30 s ÷ le nombre d'arbres adultes, sans
+  case « Stock + » : pas la place), les ouvriers des fruits la rangent dans la réserve, son drone (gros drone de fret,
+  comme le foin) la porte au bateau du palais. Les sapotilliers ont des entailles et un godet dès que la réserve existe.
+- **Palais : 5e espace, « Chewing-gums »** (option B choisie : le four est au palais). Le four à chiclé (comme le
+  chaudron à pectine : pas de vitrine, il fait d'avance pour les autres machines, ses propres points d'école
+  pts_chicle_vit/rent ; palaisBase()), puis 14 parfums dans l'ordre qu'elle a validé : nature, menthe, fraise, citron,
+  cerise, pomme verte, eucalyptus, cannelle, orange, miel-citron, mangue, ananas, café, tutti frutti (fraise, citron,
+  orange, ananas). Chacun : chiclé + sucre + parfum. Plus chers que tout le reste du palais (220 000 → 620 000 avant
+  coefficient). Un quai herboristerie → palais (menthe, eucalyptus). Commandes : un particulier sur quatre demande des
+  chewing-gums (même ceux qu'on ne fait pas encore), la fête de l'école une fois sur trois, et le stand de barbe à papa
+  du parc a une commande de chewing-gums.
+- **Crèmerie : 12 milk-shakes** (« plutôt à la crèmerie », tous gardés). Chaque machine n'apparaît qu'avec le lieu de son
+  parfum : fraise, cerise, miel dès le début (ma ferme) ; vanille, chocolat, banane, café, mangue, coco (ferme
+  exotique), sapotille (le sapotillier) ; caramel au beurre salé (port, le sel) ; noisette (huilerie). 11 machines par
+  rangée (deux rangées), un crémier par machine. Nouveaux quais vers la crèmerie : la rivière de la ferme exotique
+  (5510), le port (7e quai), l'huilerie. Vendus au supermarché, rayon « Boissons ».
+  **Limite de prix** : la crèmerie est un lieu du début ; TestPaliers interdit que tout y débloquer coûte plus de
+  3 fois le lieu suivant. D'abord les milk-shakes étaient moins chers que les fromages ; elle a demandé l'inverse
+  (« ce sont les précédents qui doivent coûter moins cher ») : les 8 machines d'avant coûtent 0,4 fois leur prix
+  d'avant (beurre 2 400 … fromage de brebis 24 000 avant coefficient), les milk-shakes 25 000 → 46 000. Le
+  coefficient de la crèmerie ne bouge pas ; tout débloquer coûte 2,9 fois le lieu suivant.
+- **Pâtisserie** : tarte à la sapotille (100 000). **Glacier** : glace à la sapotille (140 000). Un employé de plus chacun.
+- Prix : extension monte pour la ferme exotique, le palais, la crèmerie, la pâtisserie et le glacier (les anciens prix
+  ne bougent pas). Badges : Larmes d'arbre (sève), Grosse bulle et Mâchouilleur (palais), Paille rayée (crèmerie),
+  Fruit inconnu (pâtisserie), Goût de caramel (glacier). « Toute la crèmerie » ne compte plus « 9 machines ».
+- Captures : CAPEXO=1 (CAPEXOPAL=1 : avec le palais), CAPWORK=cremerie (un atelier tout débloqué).
+
+## 17/12 (suite) — Le port : une passerelle, des quais remontés
+
+Le 7e quai du port (crèmerie) tombait sous la criée. Sa demande : « remonte-les, fais passer les piétons par une
+passerelle (ou un tunnel) : cela agrandit la zone des camions ». Le passage piéton disparaît : une passerelle couverte
+(toit vitré, escaliers aux deux bouts) va de l'entrée de la criée au trottoir d'en face, au-dessus de la voie de
+livraison et de la route ; dessinée au-dessus de tout (drawable y = 1e9), les piétons y passent sous le toit. Les
+voitures ne s'arrêtent plus pour eux (onCross toujours faux au port). Les quais : PortDockY(i), trois au-dessus de la
+passerelle, quatre dessous (même pas de 230) ; la voie de livraison va de PortBayY0 à PortBayY1 autour d'eux. La
+criée reprend sa longueur d'avant (PortCrieeY1 = 3350).

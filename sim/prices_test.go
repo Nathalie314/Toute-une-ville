@@ -15,7 +15,7 @@ import (
 func TestPaliers(t *testing.T) {
 	attendus := map[string]float64{
 		"cremerie": 2.857, "exotique": 0.9877, "boulangerie": 22.22, "glacier": 14.91, "port": 1.284, "elevage": 49.36,
-		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "parc": 14.5, "huilerie": 933.7, "pizzeria": 1507, "salon": 1.201e6, "zoo": 34.47, "aqua": 42.83, "palais": 6739, "mine": 6352, "bijouterie": 2.946e6, "japon": 5.573e4,
+		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "herbo": 290.5, "parc": 29, "pharma": 1089, "huilerie": 3735, "pizzeria": 6027, "salon": 4.805e6, "zoo": 137.9, "aqua": 171.3, "palais": 2.696e4, "mine": 2.536e4, "bijouterie": 1.179e7, "japon": 2.229e5,
 	}
 	g := NewGame()
 	for _, p := range g.Places {

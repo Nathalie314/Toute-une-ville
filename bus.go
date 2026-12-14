@@ -15,10 +15,10 @@ import (
 // On reste une seconde dessus pour partir. Raccourcis : 1 à 9 (lieux), 0 (carte),
 // V (mairie), P (personnage). Le vestiaire ouvre aussi la page « Personnage ».
 
-var busOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "elevage", "boucherie", "port", "domaine", "creperie", "patisserie", "parc", "huilerie", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "commissariat", "prison", "caserne"} // (le port : touche 0 ; le domaine : sans touche au départ)
+var busOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "elevage", "boucherie", "port", "domaine", "creperie", "patisserie", "herbo", "parc", "pharma", "huilerie", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "commissariat", "prison", "caserne", "hopital"} // (le port : touche 0 ; le domaine : sans touche au départ)
 
-var busNames = map[string]string{"ferme": "Ma ferme", "ecole": "École", "super": "Supermarché", "boulangerie": "Boulangerie", "cremerie": "Crèmerie", "glacier": "Glacier", "elevage": "Élevage", "boucherie": "Boucherie", "exotique": "Exotique", "port": "Port", "domaine": "Domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "parc": "Parc", "huilerie": "Huilerie", "pizzeria": "Pizzeria", "salon": "Coiffure", "zoo": "Zoo", "aqua": "Piscine", "palais": "Douceurs", "mine": "Mine", "bijouterie": "Bijoux", "japon": "Japonais", "commissariat": "Police", "prison": "Prison", "caserne": "Pompiers"}
-var busCols = map[string]uint32{"ferme": 0xc0623a, "ecole": 0xd4a017, "super": 0x2fa86b, "boulangerie": 0xa0522d, "cremerie": 0x7fb3d5, "glacier": 0x5aa0e0, "elevage": 0x8a5a2b, "boucherie": 0xb03a3a, "exotique": 0x1f8a5a, "port": 0x2b6cd6, "domaine": 0x7a2a4a, "creperie": 0xd9a55a, "patisserie": 0xe0567f, "parc": 0xff8a3d, "huilerie": 0x8a8a2a, "pizzeria": 0xc0392b, "salon": 0xd2557f, "zoo": 0x7a9a2a, "aqua": 0x1f9fd8, "palais": 0xf49ac1, "mine": 0x7d6a55, "bijouterie": 0x9b59b6, "japon": 0xb8322a, "commissariat": 0x2b4f8a, "prison": 0x5d6d7e, "caserne": 0xd62d20, "": 0x5b7fd6}
+var busNames = map[string]string{"ferme": "Ma ferme", "ecole": "École", "super": "Supermarché", "boulangerie": "Boulangerie", "cremerie": "Crèmerie", "glacier": "Glacier", "elevage": "Élevage", "boucherie": "Boucherie", "exotique": "Exotique", "port": "Port", "domaine": "Domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "herbo": "Herbes", "parc": "Parc", "pharma": "Pharmacie", "huilerie": "Huilerie", "pizzeria": "Pizzeria", "salon": "Coiffure", "zoo": "Zoo", "aqua": "Piscine", "palais": "Douceurs", "mine": "Mine", "bijouterie": "Bijoux", "japon": "Japonais", "commissariat": "Police", "prison": "Prison", "caserne": "Pompiers", "hopital": "Hôpital"}
+var busCols = map[string]uint32{"ferme": 0xc0623a, "ecole": 0xd4a017, "super": 0x2fa86b, "boulangerie": 0xa0522d, "cremerie": 0x7fb3d5, "glacier": 0x5aa0e0, "elevage": 0x8a5a2b, "boucherie": 0xb03a3a, "exotique": 0x1f8a5a, "port": 0x2b6cd6, "domaine": 0x7a2a4a, "creperie": 0xd9a55a, "patisserie": 0xe0567f, "herbo": 0x5a8a4a, "parc": 0xff8a3d, "pharma": 0x2f9a6a, "huilerie": 0x8a8a2a, "pizzeria": 0xc0392b, "salon": 0xd2557f, "zoo": 0x7a9a2a, "aqua": 0x1f9fd8, "palais": 0xf49ac1, "mine": 0x7d6a55, "bijouterie": 0x9b59b6, "japon": 0xb8322a, "commissariat": 0x2b4f8a, "prison": 0x5d6d7e, "caserne": 0xd62d20, "hopital": 0xe74c3c, "": 0x5b7fd6}
 
 type busDest struct {
 	id   string // "" : la carte
@@ -119,11 +119,11 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelPrison)
 		return
 	}
-	// E, K : aller à l'école
+	// E, K : aller à l'école ; H : à l'hôpital
 	for _, d := range []struct {
 		id   string
 		keys []ebiten.Key
-	}{{"ecole", []ebiten.Key{ebiten.KeyE, ebiten.KeyK}}} {
+	}{{"ecole", []ebiten.Key{ebiten.KeyE, ebiten.KeyK}}, {"hopital", []ebiten.Key{ebiten.KeyH}}} { // (H : l'hôpital, 16/12)
 		if anyKey(d.keys...) {
 			if q := g.sim.Place(d.id); q != nil && q.Owned {
 				g.busGo(d.id)
@@ -150,7 +150,7 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelPolice)
 		return
 	}
-	// J : l'historique (les 10 derniers événements), de partout (H : l'hôpital, plus tard)
+	// J : l'historique (les 10 derniers événements), de partout
 	if inpututil.IsKeyJustPressed(ebiten.KeyJ) {
 		g.openPanel(panelHistory)
 		return
