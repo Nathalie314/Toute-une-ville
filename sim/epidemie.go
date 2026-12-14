@@ -148,11 +148,59 @@ func PlaceStaff(p *Place) int {
 	return n
 }
 
-// epidPlace : un lieu où une épidémie peut arriver (il rapporte, des gens y travaillent).
+// epidPlace : un lieu où une épidémie peut arriver : tous les lieux du haut, sauf la mine (personne n'y
+// travaille) et le centre aquatique (17/12 : « le lieu où tout va bien, un petit miracle sympa au milieu de
+// la tourmente »). La ferme d'élevage et l'huilerie, sans clients, en ont aussi (leurs employés).
 func (g *Game) epidPlace(id string) bool {
 	p := g.Place(id)
-	return p != nil && p.Owned && id != "mine" && !BottomRow[id] && p.EarnsMoney()
+	return p != nil && p.Owned && id != "mine" && id != "aqua" && !BottomRow[id]
 }
+
+// PlaceCustomers : les clients (visiteurs, patients, convives…) présents dans le lieu.
+func PlaceCustomers(p *Place) int {
+	if p == nil || !p.Owned {
+		return 0
+	}
+	n := len(p.Customers)
+	if c := p.Crep; c != nil {
+		for _, g := range c.Groups {
+			n += len(g.Members)
+		}
+	}
+	if s := p.Salon; s != nil {
+		for _, z := range s.Zones {
+			if z != nil {
+				n += len(z.Clients)
+			}
+		}
+	}
+	if b := p.Bij; b != nil {
+		for _, z := range b.Zones {
+			if z != nil {
+				n += len(z.Clients)
+			}
+		}
+	}
+	if p.Parc != nil {
+		n += len(p.Parc.Visitors)
+	}
+	if p.Zoo != nil {
+		n += len(p.Zoo.Visitors)
+	}
+	if p.Pha != nil {
+		n += len(p.Pha.Patients)
+	}
+	if p.Jap != nil {
+		n += len(p.Jap.Clients)
+	}
+	if p.Aq != nil {
+		n += len(p.Aq.Bathers)
+	}
+	return n
+}
+
+// PlacePeople : tout le monde dans le lieu, employés et clients (le risque d'épidémie).
+func PlacePeople(p *Place) int { return PlaceStaff(p) + PlaceCustomers(p) }
 
 // EpidWeight : le poids d'une épidémie dans le tirage des événements de ce lieu (0 : aucune).
 func (g *Game) EpidWeight(id string) float64 {
