@@ -51,6 +51,8 @@ const (
 	pzCitr  = "exotique:citronnier"
 	pzOrang = "exotique:oranger"
 	pzVan   = "exotique:vanille"
+	pzSeve  = "exotique:stock_seve"
+	pzChic  = "palais:four_chicle"
 )
 
 var palaisZoneSpecs = []*palaisZone{
@@ -117,7 +119,30 @@ var palaisZoneSpecs = []*palaisZone{
 		{"pf_ananas", "Pâtes de fruits à l'ananas", PFAnanas, []Item{Ananas, SucrePoudre, Pectine}, 6, 90000, "Ananas, sucre et pectine.", "exotique:ananas,palais:pectine," + pzSucre},
 		{"pf_coco", "Pâtes de fruits à la noix de coco", PFCoco, []Item{NoixCoco, SucrePoudre, Pectine}, 6, 105000, "Noix de coco, sucre et pectine.", "exotique:cocotier,palais:pectine," + pzSucre},
 	}},
+	// (17/12, demande) les chewing-gums : le four cuit la sève du sapotillier (ferme exotique) en chiclé,
+	// que les confiseurs portent aux machines ; chiclé + sucre + un parfum. Plus chers que tout ce qui
+	// existait déjà au palais : on les ouvre après le reste.
+	{id: "chewinggum", name: "Chewing-gums", perRow: 5, recipes: []recipe{
+		{"four_chicle", "Four à chiclé", Chicle, []Item{SeveSapo}, 3, 220000, "Le four cuit la sève du sapotillier : le chiclé, la base des chewing-gums.", pzSeve},
+		{"cg_nature", "Chewing-gums nature", CGNature, []Item{Chicle, SucrePoudre}, 6, 240000, "Chiclé et sucre.", pzChic + "," + pzSucre},
+		{"cg_menthe", "Chewing-gums à la menthe", CGMenthe, []Item{Chicle, SucrePoudre, Menthe}, 6, 265000, "Chiclé, sucre et menthe.", "herbo:menthe," + pzChic + "," + pzSucre},
+		{"cg_fraise", "Chewing-gums à la fraise", CGFraise, []Item{Chicle, SucrePoudre, Fraise}, 6, 290000, "Chiclé, sucre et fraises.", "ferme:fraisier," + pzChic + "," + pzSucre},
+		{"cg_citron", "Chewing-gums au citron", CGCitron, []Item{Chicle, SucrePoudre, Citron}, 6, 315000, "Chiclé, sucre et citrons.", pzCitr + "," + pzChic + "," + pzSucre},
+		{"cg_cerise", "Chewing-gums à la cerise", CGCerise, []Item{Chicle, SucrePoudre, Cerise}, 6, 340000, "Chiclé, sucre et cerises.", "ferme:cerisier," + pzChic + "," + pzSucre},
+		{"cg_pomme", "Chewing-gums à la pomme verte", CGPomme, []Item{Chicle, SucrePoudre, Pomme}, 6, 365000, "Chiclé, sucre et pommes.", "ferme:pommier," + pzChic + "," + pzSucre},
+		{"cg_eucalyptus", "Chewing-gums à l'eucalyptus", CGEucalyptus, []Item{Chicle, SucrePoudre, Eucalyptus}, 6, 390000, "Chiclé, sucre et eucalyptus.", "herbo:eucalyptus," + pzChic + "," + pzSucre},
+		{"cg_cannelle", "Chewing-gums à la cannelle", CGCannelle, []Item{Chicle, SucrePoudre, Cannelle}, 6, 415000, "Chiclé, sucre et cannelle.", "exotique:cannelle," + pzChic + "," + pzSucre},
+		{"cg_orange", "Chewing-gums à l'orange", CGOrange, []Item{Chicle, SucrePoudre, Orange}, 6, 440000, "Chiclé, sucre et oranges.", pzOrang + "," + pzChic + "," + pzSucre},
+		{"cg_miel_citron", "Chewing-gums miel-citron", CGMielCitron, []Item{Chicle, SucrePoudre, Miel, Citron}, 7, 470000, "Chiclé, sucre, miel et citrons.", "ferme:ruche," + pzCitr + "," + pzChic + "," + pzSucre},
+		{"cg_mangue", "Chewing-gums à la mangue", CGMangue, []Item{Chicle, SucrePoudre, Mangue}, 6, 500000, "Chiclé, sucre et mangues.", "exotique:manguier," + pzChic + "," + pzSucre},
+		{"cg_ananas", "Chewing-gums à l'ananas", CGAnanas, []Item{Chicle, SucrePoudre, Ananas}, 6, 530000, "Chiclé, sucre et ananas.", "exotique:ananas," + pzChic + "," + pzSucre},
+		{"cg_cafe", "Chewing-gums au café", CGCafe, []Item{Chicle, SucrePoudre, CafeMoulu}, 6, 560000, "Chiclé, sucre et café moulu.", "exotique:moulin_cafe," + pzChic + "," + pzSucre},
+		{"cg_tutti", "Chewing-gums tutti frutti", CGTutti, []Item{Chicle, SucrePoudre, Fraise, Citron, Orange, Ananas}, 8, 620000, "Chiclé, sucre, fraises, citrons, oranges et ananas.", "ferme:fraisier,exotique:ananas," + pzCitr + "," + pzOrang + "," + pzChic + "," + pzSucre},
+	}},
 }
+
+// palaisBase : ce qu'une machine du palais fait pour les autres machines (pectine, chiclé) : pas de vitrine.
+func palaisBase(it Item) bool { return it == Pectine || it == Chicle }
 
 // prix de vente (un très gros lieu : il vient après le centre aquatique)
 var palaisItems = map[Item]ItemInfo{
@@ -186,7 +211,7 @@ func init() {
 		palaisZones = append(palaisZones, &ShopZone{ID: z.id, Name: z.name, X0: x0, X1: x1, RestY: PalaisWallY - 25, Costs: costs})
 		x = x1
 		for _, r := range z.recipes {
-			if r.out != Pectine {
+			if !palaisBase(r.out) {
 				PalaisSold = append(PalaisSold, r.out)
 			}
 		}
@@ -205,7 +230,7 @@ func palaisInputs(z *palaisZone) []Item {
 	seen := map[Item]bool{}
 	for _, r := range z.recipes {
 		for _, it := range r.in {
-			if it != Pectine && !seen[it] {
+			if !palaisBase(it) && !seen[it] {
 				seen[it] = true
 				out = append(out, it)
 			}
@@ -220,6 +245,7 @@ var palaisPtsNames = map[string][2]string{
 	"bonbons":    {"Bonbons : vitesse", "Bonbons : rentabilité"},
 	"chocolats":  {"Chocolats : vitesse", "Chocolats : rentabilité"},
 	"pates":      {"Pâtes de fruits : vitesse", "Pâtes de fruits : rentabilité"},
+	"chewinggum": {"Chewing-gums : vitesse", "Chewing-gums : rentabilité"},
 }
 
 // PalaisGateX : l'entrée (le sas, sous les caddies).
@@ -286,7 +312,7 @@ func newPalais(g *Game) *Place {
 	// on enlève ce que l'atelier générique a posé : palettes, caisse, poubelle, et la vitrine de la pectine
 	keep := p.Stations[:0]
 	for _, s := range p.Stations {
-		if s.Kind == Pallet || s.Kind == Register || s.Kind == Trash || (s.Kind == Shelf && s.Item == Pectine) {
+		if s.Kind == Pallet || s.Kind == Register || s.Kind == Trash || (s.Kind == Shelf && palaisBase(s.Item)) {
 			continue
 		}
 		keep = append(keep, s)
@@ -309,7 +335,7 @@ func newPalais(g *Game) *Place {
 		// machines (trois rangées) et vitrines (dans l'ordre d'achat, centrées dans l'espace)
 		nsh := 0
 		for _, r := range z.recipes {
-			if r.out != Pectine {
+			if !palaisBase(r.out) {
 				nsh++
 			}
 		}
@@ -323,7 +349,7 @@ func newPalais(g *Game) *Place {
 			s.Body = Rect{x, y, mw, 150}
 			s.Zone = Rect{x - 10, y + 150 + 18, mw - 130, 90}
 			s.OutZone = Rect{x + mw - 120, y + 150 + 18, 130, 90}
-			if r.out == Pectine {
+			if palaisBase(r.out) {
 				s.PileMax = 30 // (il en fait d'avance pour tous les chaudrons)
 			}
 			for _, u := range p.Unlocks {

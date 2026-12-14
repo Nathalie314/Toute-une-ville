@@ -70,7 +70,7 @@ var PharUse = []string{"Comprimés calmants", "Sirop contre la toux", "Pommade c
 	"Contre les maux de tête", "Vitamines", "Pour la digestion", "Gouttes pour les yeux", "Contre les allergies"}
 
 func init() {
-	if pharEnd != NItems {
+	if pharEnd != SapoFirst {
 		panic("pharma.go : NItems à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Orchidée des brumes", "Mousse d'argent", "Racine de dragon", "Fleur de givre", "Lys des cimes",

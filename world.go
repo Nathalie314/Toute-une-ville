@@ -1027,6 +1027,8 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		g.drawVestiaire(dst, p, s)
 	case "kiosque":
 		g.drawKiosque(dst, p, s)
+	case "seve":
+		drawSeveBarrel(dst, s, g.t)
 	case "poubelle":
 		// local à compost : bac en lattes de bois sous un petit toit
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.6, 12, rgba(0x000000, 0.2))
@@ -1076,6 +1078,7 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if s.Kind == sim.Machine && p.ID == "palais" {
 		sign(dst, b.C().X, b.Y-12, s.Name) // (peint sur l'auvent)
+	} else if s.ID == "seve" { // (pas d'enseigne : le tonneau se comprend tout seul)
 	} else if s.Kind == sim.Machine || s.Kind == sim.Animal {
 		sign(dst, b.C().X, b.Y+48, s.Name) // (plus de niveaux : seuls les points de l'école les accélèrent)
 	}

@@ -36,7 +36,7 @@ var SuperZones = []*SuperZone{
 	{ID: "cremerie", Name: "Crèmerie", Items: CremerieSold, Cols: 3, open: ownedFn("cremerie")},
 	{ID: "epicerie", Name: "Épicerie", Items: EpicerieSold, Cols: 3, open: ownedFn("exotique")},
 	{ID: "alcool", Name: "Boissons", rank: 10, // (juste après l'épicerie ; ses magasiniers gardent leur prix)
-		Items: append([]Item{Limonade, JusOrange}, DrinksSold...), Cols: 3, // (limonade et jus d'orange de la ferme exotique en premier ; puis jus, vins, bière, cidre, alcools du domaine)
+		Items: append(append([]Item{Limonade, JusOrange}, DrinksSold...), MilkShakes...), Cols: 3, // (17/12 : les milk-shakes de la crèmerie, à la fin) // (limonade et jus d'orange de la ferme exotique en premier ; puis jus, vins, bière, cidre, alcools du domaine)
 		open: func(g *Game) bool {
 			if q := g.Place("domaine"); q != nil && q.Owned {
 				return true

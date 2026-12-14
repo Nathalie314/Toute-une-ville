@@ -22,7 +22,7 @@ const (
 	PortCrieeX0 = 2700.0 // bord ouest de la criée (le quai)
 	PortCrieeX1 = 4150.0
 	PortCrieeY0 = 150.0
-	PortCrieeY1 = 3350.0 // (la criée longe toute la mer, jusqu'au second ponton)
+	PortCrieeY1 = 3620.0 // (la criée longe toute la mer, jusqu'au second ponton ; 17/12 : 3350 avant, plus bas pour le 7e quai, celui de la crèmerie)
 	PortJettyX0 = 380.0  // bout de la jetée
 	PortJettyY0 = 520.0  // (520 de large : on circule au milieu sans passer sur les paniers)
 	PortJettyY1 = 1040.0
@@ -54,8 +54,8 @@ const (
 	PortH     = 3500.0
 	// les quais et la voie de livraison (sous le passage piéton)
 	PortDockY0   = 2110.0
-	PortDockStep = 230.0 // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
-	PortDockN    = 5
+	PortDockStep = 230.0                                         // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
+	PortDockN    = 7                                             // (17/12 : sept quais, la crèmerie en dernier)
 	PortBayX     = PortCrieeX1 + 85                              // le milieu de la voie de livraison (les camions s'y garent)
 	PortBayY0    = 2040.0                                        // (sous le passage piéton)
 	PortBayY1    = PortDockY0 + (PortDockN-1)*PortDockStep + 210 // (jusque sous le dernier camion et son « Départ dans… »)
@@ -355,7 +355,7 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, sous le passage piéton ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon"} { // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie"} { // (17/12 : le sel du milk-shake caramel) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

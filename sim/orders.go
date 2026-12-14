@@ -493,6 +493,10 @@ func (g *Game) shopOrder(at string) *Order {
 	if len(its) < 2 {
 		return nil
 	}
+	if at == "palais" && g.rng.Float64() < 0.25 {
+		// (17/12) des chewing-gums, même ceux que le palais ne fait pas encore : pour amener à les ouvrir
+		its = ChewingGums
+	}
 	who := g.orderPerson(at)
 	o := &Order{Who: who, At: at, Left: orderTime, Total: orderTime, Fast: 60}
 	k := 2
@@ -537,6 +541,9 @@ func (g *Game) schoolOrder(at string) *Order {
 		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},     // (la fête de l'école : des douceurs)
 		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)}, // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 	}[at]
+	if at == "palais" && g.rng.Intn(3) == 0 { // (17/12 : une fois sur trois, des chewing-gums)
+		menu = []Item{CGFraise, CGTutti, CGPomme, CGMenthe, CGCafe}
+	}
 	sc := g.Place("ecole")
 	n := map[Item]int{}
 	for _, st := range sc.Students {
@@ -633,6 +640,7 @@ func (g *Game) parcOrder() *Order {
 	}
 	if p := g.Place("palais"); p != nil && p.Owned && stand("barbe") { // (le stand de barbe à papa : des douceurs du palais)
 		cmds = append(cmds, cmd{"palais", []OrderLine{{It: BarbePapa, N: 50}, {It: PommeAmour, N: 30}}})
+		cmds = append(cmds, cmd{"palais", []OrderLine{{It: CGTutti, N: 40}, {It: CGFraise, N: 30}, {It: CGMenthe, N: 30}}}) // (17/12 : des chewing-gums)
 	}
 	if len(cmds) == 0 {
 		return nil // (pas encore de stand : le parc ne commande rien)

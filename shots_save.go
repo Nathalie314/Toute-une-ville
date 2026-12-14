@@ -91,6 +91,15 @@ func newSaveShots(dir, file string) *saveShots {
 				}, func(g *game) string { g.zooTab = 1; return "zoo_animaux" }, func(g *game) string { g.zooSp = 2; return "zoo_girafes" }, func(g *game) string { g.closePanel(); return "" })
 			}
 		}
+		if os.Getenv("CAPEXO") != "" { // CAPEXO=1 : une ferme exotique toute équipée
+			if os.Getenv("CAPEXOPAL") != "" { // (CAPEXOPAL=1 : avec le palais, pour la sève)
+				g.sim.Place("palais").Owned = true
+			}
+			g.sim.ExoShowcase()
+		}
+		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
+			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")
+		}
 		if os.Getenv("CAPRHUM") != "" { // CAPRHUM=1 : la réserve de canne, la palette, le pressoir et l'alambic à rhum
 			g.sim.CapRhum()
 		}

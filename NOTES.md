@@ -3241,3 +3241,37 @@ Demande : « pour que les écoliers puissent se croiser sans se rentrer dedans �
 de 120 (1040 → 1160) : le couloir passe de 120 à 240. L'enceinte, la cour des petits, la façade et son portail
 descendent d'autant (l'école finit à 1664, la route est à 1760) ; l'entrée (Inside, Start) suit ; le point de repos
 des surveillants reste au milieu du couloir. La cour de récréation (en haut) ne bouge pas.
+
+## 17/12 — Le sapotillier, les chewing-gums, les milk-shakes
+
+Demande : un sapotillier à la ferme exotique, dont la sève cuite (le chiclé) fait des chewing-gums au palais ; elle ne
+connaissait pas le fruit (« ça pourrait donner envie aux gens de le découvrir ») : il se vend aussi, et part en
+milk-shake, en tarte et en glace. Décisions prises avec elle :
+- **Ferme exotique** : le sapotillier est la 8e colonne (après l'oranger, 190 000 avant coefficient), un ouvrier de
+  plus dans les fruits. Le même arbre donne les fruits (un étal ; ceux de la limonade et du jus d'orange se resserrent)
+  et, une fois la **réserve de sève** achetée (secrète tant que le palais n'est pas acheté, 210 000), de la sève : un
+  tonneau au pied des arbres (station Animal « seve », une sève toutes les 30 s ÷ le nombre d'arbres adultes, sans
+  case « Stock + » : pas la place), les ouvriers des fruits la rangent dans la réserve, son drone (gros drone de fret,
+  comme le foin) la porte au bateau du palais. Les sapotilliers ont des entailles et un godet dès que la réserve existe.
+- **Palais : 5e espace, « Chewing-gums »** (option B choisie : le four est au palais). Le four à chiclé (comme le
+  chaudron à pectine : pas de vitrine, il fait d'avance pour les autres machines, ses propres points d'école
+  pts_chicle_vit/rent ; palaisBase()), puis 14 parfums dans l'ordre qu'elle a validé : nature, menthe, fraise, citron,
+  cerise, pomme verte, eucalyptus, cannelle, orange, miel-citron, mangue, ananas, café, tutti frutti (fraise, citron,
+  orange, ananas). Chacun : chiclé + sucre + parfum. Plus chers que tout le reste du palais (220 000 → 620 000 avant
+  coefficient). Un quai herboristerie → palais (menthe, eucalyptus). Commandes : un particulier sur quatre demande des
+  chewing-gums (même ceux qu'on ne fait pas encore), la fête de l'école une fois sur trois, et le stand de barbe à papa
+  du parc a une commande de chewing-gums.
+- **Crèmerie : 12 milk-shakes** (« plutôt à la crèmerie », tous gardés). Chaque machine n'apparaît qu'avec le lieu de son
+  parfum : fraise, cerise, miel dès le début (ma ferme) ; vanille, chocolat, banane, café, mangue, coco (ferme
+  exotique), sapotille (le sapotillier) ; caramel au beurre salé (port, le sel) ; noisette (huilerie). 11 machines par
+  rangée (deux rangées), un crémier par machine. Nouveaux quais vers la crèmerie : la rivière de la ferme exotique
+  (5510), le port (7e quai : la criée descend jusqu'à 3620 et la voie de livraison s'allonge, sinon il tombait dans
+  l'eau), l'huilerie. Vendus au supermarché, rayon « Boissons ».
+  **Limite de prix** : la crèmerie est un lieu du début ; TestPaliers interdit que tout y débloquer coûte plus de
+  3 fois le lieu suivant. Les milk-shakes ne peuvent donc pas être plus chers que les fromages : 14 000 → 40 000 avant
+  coefficient (ensemble 1,5 fois le reste de la crèmerie ; elle arrive à 2,95 fois la norme). À lui signaler.
+- **Pâtisserie** : tarte à la sapotille (100 000). **Glacier** : glace à la sapotille (140 000). Un employé de plus chacun.
+- Prix : extension monte pour la ferme exotique, le palais, la crèmerie, la pâtisserie et le glacier (les anciens prix
+  ne bougent pas). Badges : Larmes d'arbre (sève), Grosse bulle et Mâchouilleur (palais), Paille rayée (crèmerie),
+  Fruit inconnu (pâtisserie), Goût de caramel (glacier). « Toute la crèmerie » ne compte plus « 9 machines ».
+- Captures : CAPEXO=1 (CAPEXOPAL=1 : avec le palais), CAPWORK=cremerie (un atelier tout débloqué).

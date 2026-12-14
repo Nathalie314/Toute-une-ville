@@ -2157,7 +2157,7 @@ func placeDesc(id string) string {
 	case "glacier":
 		txt = "Le glacier fait des sorbets (fraise, mangue, ananas) avec les fruits, puis des glaces : crème et œufs avec de la vanille, du café, de la noix de coco, du chocolat, des poires ou de la menthe. Les ingrédients arrivent en camion (ferme, crèmerie, ferme exotique)."
 	case "palais":
-		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans quatre espaces : confitures, bonbons, chocolats et pâtes de fruits. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
+		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures, bonbons, chocolats, pâtes de fruits et chewing-gums. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
 	case "port":
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo et au Palais des Douceurs."
 	case "creperie":

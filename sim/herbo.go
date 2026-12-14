@@ -315,6 +315,7 @@ func newHerbo(g *Game) *Place {
 	p.dock("quai_pizzeria", "pizzeria", 2900)
 	p.dock("quai_glace", "glacier", 3200)
 	p.dock("quai_pharma", "pharma", 3500) // (15/12 : la passiflore et la verveine de la pharmacie)
+	p.dock("quai_palais", "palais", 3800) // (17/12 : la menthe et l'eucalyptus des chewing-gums)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 

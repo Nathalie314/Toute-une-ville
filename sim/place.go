@@ -560,6 +560,9 @@ func (p *Place) step(dt float64, active bool) {
 				}
 			}
 		case Animal:
+			if s.Item == SeveSapo {
+				s.Time = p.seveTime() // (17/12 : selon les sapotilliers adultes)
+			}
 			s.Working = s.Pile < s.PileMax
 			if s.Working {
 				s.Timer += dt * f
@@ -1612,6 +1615,9 @@ func (s *Station) Stockable() bool {
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
 	}
+	if s.ID == "seve" {
+		return false // (le tonneau de sève du sapotillier : pas de place pour la case, il se vide vite)
+	}
 	return (s.Kind == Machine || s.Kind == Animal) && s.place != "ecole"
 }
 
@@ -1813,6 +1819,8 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_chef_"+k+"_vit"), RentSave(g.Levels[p.key("pts_chef_"+k+"_rent")])
 	case p.ID == "palais" && s.Kind == Machine && s.Item == Pectine: // (le chaudron à pectine : ses propres points)
 		return 1 + 3*p.ptsF("pts_pectine_vit"), RentSave(g.Levels[p.key("pts_pectine_rent")])
+	case p.ID == "palais" && s.Kind == Machine && s.Item == Chicle: // (le four à chiclé aussi, 17/12)
+		return 1 + 3*p.ptsF("pts_chicle_vit"), RentSave(g.Levels[p.key("pts_chicle_rent")])
 	case p.ID == "palais" && s.Kind == Machine: // (les points de l'espace de la machine)
 		return 1 + 3*p.ptsF("pts_"+s.Team+"_vit"), RentSave(g.Levels[p.key("pts_"+s.Team+"_rent")])
 	case p.cooks() && s.Kind == Machine:

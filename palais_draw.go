@@ -17,10 +17,11 @@ var palaisFloor = map[string][2]uint32{
 	"bonbons":    {0xf6f0ff, 0xe5d9fb},
 	"chocolats":  {0xfff8ee, 0xf1e0c8},
 	"pates":      {0xefFbf6, 0xd2f0e2},
+	"chewinggum": {0xeef8fc, 0xd0ecf6},
 }
 
 // palaisZoneCol : la couleur vive d'un espace (titres, bandeaux).
-var palaisZoneCol = map[string]uint32{"confitures": 0xe76f9a, "bonbons": 0x9b7be0, "chocolats": 0xa0704a, "pates": 0x3fae86}
+var palaisZoneCol = map[string]uint32{"confitures": 0xe76f9a, "bonbons": 0x9b7be0, "chocolats": 0xa0704a, "pates": 0x3fae86, "chewinggum": 0x3aa6d0}
 
 func (g *game) palaisGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	L := p.Lift

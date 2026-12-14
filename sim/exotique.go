@@ -18,7 +18,7 @@ import "math/rand"
 const exoticPrice = 35000
 
 var exoticZones = []*ShopZone{
-	{ID: "fruits", Name: "Fruits", X0: 420, X1: 2060, RestY: 970, Costs: []float64{3000, 12000, 30000, 60000, 100000, 150000, 200000, 260000, 330000}},
+	{ID: "fruits", Name: "Fruits", X0: 420, X1: 2135, RestY: 970, Costs: []float64{3000, 12000, 30000, 60000, 100000, 150000, 200000, 260000, 330000, 420000}}, // (17/12 : le sapotillier, un ouvrier de plus)
 	{ID: "sucre", Name: "Sucre", X0: 2140, X1: 2960, RestY: 970, Costs: []float64{5000, 16000, 40000}},
 	{ID: "cacao", Name: "Cacao", X0: 3040, X1: 3460, RestY: 970, Costs: []float64{9000, 24000}},
 	{ID: "cafe", Name: "Café", X0: 3540, X1: 4360, RestY: 970, Costs: []float64{14000, 32000, 70000}},
@@ -27,7 +27,7 @@ var exoticZones = []*ShopZone{
 }
 
 // exoColumnIDs : les colonnes d'arbres exotiques.
-var exoColumnIDs = []string{"ananas", "bananier", "cocotier", "manguier", "avocatier", "citronnier", "oranger"}
+var exoColumnIDs = []string{"ananas", "bananier", "cocotier", "manguier", "avocatier", "citronnier", "oranger", "sapotillier"}
 
 // ExoDecoTop : le haut du décor de la ferme exotique (forêt, cascade, rivière).
 const ExoDecoTop = -950.0
@@ -85,7 +85,7 @@ func newExotic(g *Game) *Place {
 	}
 
 	// --- fruits : sept colonnes d'arbres (l'ananas, lui, pousse au sol…)
-	names := []string{"Ananas", "Bananier", "Cocotier", "Manguier", "Avocatier", "Citronnier", "Oranger"}
+	names := []string{"Ananas", "Bananier", "Cocotier", "Manguier", "Avocatier", "Citronnier", "Oranger", "Sapotillier"}
 	for i, it := range ExoFruits {
 		id := exoColumnIDs[i]
 		x := 440 + float64(i)*170
@@ -108,8 +108,22 @@ func newExotic(g *Game) *Place {
 	// rayon « Boissons » du supermarché) ; leurs étals à droite des fruits
 	machine("pressoir_citron", "Pressoir à citrons", "fruits", Limonade, []Item{Citron}, 1160, 3, "pressoir_citron")
 	machine("pressoir_orange", "Pressoir à oranges", "fruits", JusOrange, []Item{Orange}, 1570, 3, "pressoir_orange")
-	shelf("fruits", Limonade, 1630, 220, "pressoir_citron", false)
-	shelf("fruits", JusOrange, 1880, 220, "pressoir_orange", false)
+	// (17/12 : les étals de la limonade et du jus d'orange laissent la place à celui des sapotilles)
+	shelf("fruits", Limonade, 1800, 150, "pressoir_citron", false)
+	shelf("fruits", JusOrange, 1980, 150, "pressoir_orange", false)
+	// la sève du sapotillier (17/12) : dès que le palais est acheté, les sapotilliers donnent de la sève,
+	// qui coule dans un tonneau au pied de la colonne ; les ouvriers des fruits la rangent dans la réserve
+	// de sève (à droite), un drone la porte au bateau du palais
+	sv := &Station{ID: "seve", Name: "Sève de sapotillier", Kind: Animal, Item: SeveSapo, Time: SeveTime, PileMax: 12, Unlock: "stock_seve", Team: "fruits"}
+	sv.Body = Rect{1795, 250, 60, 80}
+	sv.Zone = Rect{1775, 340, 100, 92}
+	p.Stations = append(p.Stations, sv)
+	rs := &Station{ID: "stock_seve", Name: "Réserve de sève", Kind: Shelf, Item: SeveSapo, StockMax: 30, Unlock: "stock_seve", NoSale: true, Team: "fruits"}
+	rs.Body = Rect{1950, 250, 180, shelfH}
+	rs.Zone = Rect{1940, 250 + shelfH + 6, 200, 92}
+	rs.Spot = V{2040, 250 + shelfH + 38}
+	rs.PadOff = 170
+	p.Stations = append(p.Stations, rs)
 	if a := p.Station("ananas"); a != nil {
 		a.Unlock = "" // la première colonne est offerte avec la ferme
 		p.Station("etal_" + itoa(int(Ananas))).Unlock = ""
@@ -176,6 +190,7 @@ func newExotic(g *Game) *Place {
 	p.riverDock("quai_domaine", "domaine", 4460)   // (7/12 : la canne à sucre du rhum)
 	p.riverDock("quai_japon", "japon", 5160)       // (13/12 : le riz et les avocats du restaurant japonais ; 14/12 : son thé)
 	p.riverDock("quai_palais", "palais", 4810)     // (le sucre, le chocolat, les agrumes, la vanille du Palais des Douceurs)
+	p.riverDock("quai_cremerie", "cremerie", 5510) // (17/12 : les parfums des milk-shakes)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
@@ -228,6 +243,17 @@ func newExotic(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
+	}
+	// (17/12) le sapotillier, après l'oranger (et plus cher que tout le reste : on l'ajoute après coup) ;
+	// sa sève, dès que le Palais des Douceurs est acheté
+	unlock("sapotillier", "Sapotillier", 190000, "Ses sapotilles ont un goût de caramel et de poire. Dès le Palais des Douceurs, il donne aussi de la sève (les chewing-gums).")
+	unlock("stock_seve", "Réserve de sève", 210000, "Les sapotilliers donnent leur sève ; les ouvriers des fruits la rangent ici, un drone la porte au bateau du Palais des Douceurs (les chewing-gums).")
+	{
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := rs.Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool { q := g.Place("palais"); return q != nil && q.Owned }
+		u.Locked, u.Secret = "Il faut le Palais des Douceurs", true
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
