@@ -3156,3 +3156,6 @@ trois derniers champs pour qu'ils remplissent tout l'espace à eux trois ».
   n'ont pas encore bu leur thé (sinon elles prenaient la place des plats). Prix : 1,6 M avant coefficient (plus cher
   que le dernier chef) ; `extension["japon"]` monte d'autant, les autres prix ne bougent pas. Point d'école
   « Théière : vitesse » (pts_mac_the), badge « Cérémonie du thé » (1 000 tasses), zone chaude (incendies).
+- Puis : « La théière doit être achetable dès le début, comme le distilleur à saké. Chaque client en prend un en plus
+  de ses plats et de son saké. » La théière passe en tête des déblocages, juste après le distilleur, sans rien
+  attendre (le premier chef non plus) ; chaque client boit une tasse en plus de ses plats et de son saké.

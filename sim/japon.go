@@ -322,23 +322,23 @@ const (
 	japChefCost = 20000.0
 	japCookCost = 150000.0
 	japDistCost = 400000.0
-	japTeaCost  = 1.6e6 // (14/12, après le dernier chef : plus chère que tout le reste)
+	japTeaCost  = 1.6e6 // (14/12 : plus chère que tout le reste ; achetable dès le début, comme le distilleur)
 )
 
 // JapChefID : le déblocage du chef du plat n° k.
 func JapChefID(k int) string { return "chef_" + itoa(k+1) }
 
-// japOrder : l'ordre des déblocages (le cuiseur avant les sushis). Le distilleur, en tête, s'achète dès le
-// début (13/12, demande) : il n'ouvre rien et rien ne l'attend.
+// japOrder : l'ordre des déblocages (le cuiseur avant les sushis). Le distilleur et la théière, en tête,
+// s'achètent dès le début (13/12 et 14/12, demandes) : ils n'ouvrent rien et rien ne les attend.
 func japOrder() []string {
-	ids := []string{"distillerie"}
+	ids := []string{"distillerie", "theiere"} // (14/12 : la théière aussi, dès le début, demande)
 	for k := range JapDishes {
 		if k == 3 {
 			ids = append(ids, "cuiseur")
 		}
 		ids = append(ids, JapChefID(k))
 	}
-	return append(ids, "theiere")
+	return ids
 }
 
 func newJapon(g *Game) *Place {
@@ -378,7 +378,8 @@ func newJapon(g *Game) *Place {
 	// les déblocages : les chefs (et leur plan de travail), le cuiseur, le distilleur, l'un après l'autre
 	order := japOrder()
 	req := func(i int) func() bool {
-		if i == 0 || order[i] == "distillerie" || order[i-1] == "distillerie" {
+		free := func(id string) bool { return id == "distillerie" || id == "theiere" } // (achetables dès le début)
+		if i == 0 || free(order[i]) || free(order[i-1]) {
 			return nil
 		}
 		prev := order[i-1]
