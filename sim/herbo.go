@@ -51,7 +51,7 @@ const (
 )
 
 func init() {
-	if herbEnd != NItems {
+	if herbEnd != TheVert {
 		panic("herbo.go : NItems à mettre à jour (items.go)")
 	}
 	for it, v := range map[Item]ItemInfo{
@@ -80,10 +80,10 @@ var HerboSold = []Item{Basilic, Menthe, Ciboulette, Estragon, Thym, Laurier, Tis
 // Géométrie de l'herboristerie : chaque culture a sa colonne (champ en haut, machine au milieu,
 // étal en bas) ; quelques colonnes n'ont qu'une machine (et un décor en haut).
 const (
-	HerbW      = 9200.0
-	HerbX0     = 420.0 // bord gauche du premier espace
-	HerbColW   = 400.0 // d'une colonne à la suivante (la case « Stock + » de chaque machine tient avant la suivante)
-	herbZoneDX = 80.0  // l'allée entre deux espaces
+	HerbW      = 12520.0
+	HerbX0     = 620.0 // bord gauche du premier espace
+	HerbColW   = 520.0 // d'une colonne à la suivante (après la case « Stock + » de chaque machine, une allée pour passer)
+	herbZoneDX = 280.0 // l'allée entre deux espaces (l'embauche de leurs ouvriers, en haut, hors du chemin)
 	HerbTop    = -260.0
 )
 
@@ -120,7 +120,7 @@ var herbZoneDefs = []herbZoneDef{
 		{field: "citronnelle", fieldName: "Citronnelle", raw: Citronnelle, t: 6, mach: "tisane_citron", machNam: "Mélangeur verveine-citronnelle", out: TisVervCitron, in: []Item{Verveine, Citronnelle}, mt: 3.5},
 		{field: "passiflore", fieldName: "Passiflore", raw: Passiflore, t: 8, mach: "tisane_nuit", machNam: "Mélangeur « Nuit calme »", out: TisNuitCalme, in: []Item{Passiflore, Verveine}, mt: 4},
 		{field: "camomille", fieldName: "Camomille", raw: Camomille, t: 7, mach: "tisane_miel", machNam: "Mélangeur camomille-miel", out: TisCamoMiel, in: []Item{Camomille, Miel}, mt: 4},
-		{}, // (les ruches : le miel arrive de ma ferme, sur sa palette)
+		{}, // (la palette du miel : il arrive en camion de ma ferme, il n'est pas fait ici)
 	}, []float64{8000, 20000, 40000, 70000, 110000, 160000, 220000, 290000}},
 	{"huiles", "Huiles essentielles", []herbCol{
 		{field: "lavande", fieldName: "Lavande", raw: Lavande, t: 8, mach: "alambic_lavande", machNam: "Alambic à lavande", out: HELavande, in: []Item{Lavande}, mt: 4},
@@ -158,9 +158,6 @@ var herbZones = func() []*ShopZone {
 	}
 	return zs
 }()
-
-// HerbHives : là où sont les ruches (la colonne sans champ de l'espace des tisanes).
-func HerbHives() V { return V{HerbColX(1, 4), fieldY + 60} }
 
 // herbUnlocks : les déblocages, dans l'ordre (prix de base, avant le coefficient du lieu).
 var herbUnlocks = []struct {
@@ -234,6 +231,14 @@ func newHerbo(g *Game) *Place {
 				cols := 3
 				fw := 40 + 80*float64(cols)
 				fx := cx - fw/2
+				if z.id == "soins" { // (ses trois champs se partagent tout le haut de l'espace : ils sont plus grands)
+					x0, x1 := herbZoneX0(i), herbZoneX0(i)+float64(len(z.cols))*HerbColW-60
+					fw = (x1 - x0 - 40 - 2*160) / 3
+					fx = x0 + 20 + float64(k)*(fw+160)
+					cols = int((fw - 40) / 80)
+					fx += (fw - 40 - 80*float64(cols)) / 2 // (les rangées, centrées)
+					fw = 40 + 80*float64(cols)
+				}
 				s := &Station{ID: c.field, Name: c.fieldName, Kind: Field, Item: c.raw, Time: c.t, Unlock: c.field, Team: z.id}
 				s.Body = Rect{fx, fieldY - 180, fw, fieldH + 180}
 				s.Zone = s.Body
@@ -271,7 +276,7 @@ func newHerbo(g *Game) *Place {
 			}
 		}
 	}
-	// le miel de ma ferme : sa palette, sous les ruches (les ouvriers des tisanes s'y servent)
+	// le miel de ma ferme : sa palette (les ouvriers des tisanes s'y servent)
 	{
 		hx := HerbColX(1, 4)
 		s := &Station{ID: "palette_" + itoa(int(Miel)), Name: "Palette : " + Items[Miel].Name, Kind: Pallet, Item: Miel, PileMax: 40, Unlock: "tisane_miel", Team: "tisanes"}
@@ -342,14 +347,11 @@ func newHerbo(g *Game) *Place {
 				Done: func(int) string { return "Drone acheté pour l'étal « " + Items[it].Name + " » !" }})
 		}
 	}
-	// les ouvriers s'embauchent sous le champ du milieu de leur espace (sur le chemin)
-	for i, z := range herbZones {
+	// les ouvriers s'embauchent dans l'allée à gauche de leur espace, à hauteur des champs (hors des chemins)
+	for _, z := range herbZones {
 		z := z
-		cx := (z.X0 + z.X1) / 2
-		if i == 1 { // (les tisanes : sous leurs quatre champs, pas sous les ruches)
-			cx = (HerbColX(1, 0) + HerbColX(1, 3)) / 2
-		}
-		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: "Ouvrier " + z.Name, Team: z.ID, Zone: Rect{cx - 150, 470, 300, 92},
+		ax := z.X0 - herbZoneDX/2
+		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: "Ouvrier " + z.Name, Team: z.ID, Zone: Rect{ax - 110, 200, 220, 110},
 			Done: func(l int) string { return "Ouvrier (" + z.Name + ") +1 !" }})
 	}
 	p.setupYard(-620)

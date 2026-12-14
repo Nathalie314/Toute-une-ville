@@ -15,7 +15,7 @@ import (
 // plats proposés dans un ordre de préférence tiré au hasard ; il attend les premiers de sa liste et prend
 // au passage celui qui arrive (sa jauge de bonheur monte). S'il attend trop, il oublie sa préférence et
 // passe à la suivante de la liste (un plat de repli : la jauge baisse). Il boit un saké s'il en passe un
-// (en plus de ses plats), puis paie à la caisse de la sortie (la caissière, ou le joueur). Sa jauge fait
+// (en plus de ses plats) et une tasse de thé vert (la théière, 14/12), puis paie à la caisse de la sortie (la caissière, ou le joueur). Sa jauge fait
 // monter ou baisser la réputation, qui fixe aussi le nombre de clients : 5 + 5 × étoiles (30 au plus).
 
 // JapDishDef : un plat (ce que le chef va chercher pour le faire).
@@ -44,7 +44,7 @@ var JapDishes = []JapDishDef{
 }
 
 // JapPallets : les palettes de la réserve (de gauche à droite ; le riz d'abord, à côté du cuiseur).
-var JapPallets = []Item{Riz, Saumon, Thon, Gambas, CuissePoulet, Steak, Fromage, Magret, Miel, Avocat, Concombre, Nori, Oeuf, Carotte, Jambon, Chou}
+var JapPallets = []Item{Riz, Saumon, Thon, Gambas, CuissePoulet, Steak, Fromage, Magret, Miel, Avocat, Concombre, Nori, Oeuf, Carotte, Jambon, Chou, The}
 
 // JapDish : le produit du plat n° k.
 func JapDish(k int) Item { return JapDish0 + Item(k) }
@@ -60,6 +60,7 @@ func JapDishK(it Item) int {
 func init() {
 	Items[RizCuit] = ItemInfo{"Riz cuit", 60}
 	Items[Sake] = ItemInfo{"Saké", 5e6}
+	Items[TheVert] = ItemInfo{"Thé vert", 6e6}
 	for k, d := range JapDishes {
 		Items[JapDish(k)] = ItemInfo{d.Name, niceRound(1.2e7 * math.Pow(1.13, float64(k)))}
 	}
@@ -109,6 +110,10 @@ func JapCookerAt() V      { return V{435, -615} }
 // JapDistBody : le distilleur à saké (contre le tapis, à gauche) ; il pose ses bouteilles en JapDistOut.
 func JapDistBody() Rect { return Rect{140, -320, 200, 150} }
 func JapDistOut() V     { return V{JapBeltL, -225} }
+
+// JapTeaBody : la théière (14/12 : contre le tapis, à droite, en face du distilleur) ; ses tasses en JapTeaOut.
+func JapTeaBody() Rect { return Rect{JapBeltR + 40, -320, 200, 150} }
+func JapTeaOut() V     { return V{JapBeltR, -225} }
 
 // JapBenchX : le plan de travail du chef n° k ; JapBenchBody, JapCookAt.
 func JapBenchX(k int) float64 { return 500 + float64(k)*200 }
@@ -191,7 +196,8 @@ func japBeltS(q V) float64 {
 	return bs
 }
 
-// la place, sur le tapis, de chaque tabouret, de chaque chef, du distilleur
+// la place, sur le tapis, de chaque tabouret, de chaque chef, du distilleur, de la théière
+var japTeaS = japBeltS(JapTeaOut())
 var japStoolS, japBenchS, japDistS = func() ([JapStoolN]float64, [15]float64, float64) {
 	var st [JapStoolN]float64
 	for i := range st {
@@ -217,6 +223,7 @@ type Japon struct {
 	spawnT  float64
 	cookT   float64 // le cuiseur
 	distT   float64 // le distilleur
+	teaT    float64 // la théière
 }
 
 // JapPlate : une place du tapis (Has : un plat, ou un saké, y est posé).
@@ -269,6 +276,7 @@ type JapClient struct {
 	Happy     float64 // la jauge de bonheur (0 à 1)
 	Bill      float64
 	Sake      bool    // il a bu son saké
+	Tea       bool    // il a bu son thé
 	Eating    Item    // le plat qu'il mange
 	EatT      float64 // ce qu'il reste à manger
 	Angry     bool
@@ -314,6 +322,7 @@ const (
 	japChefCost = 20000.0
 	japCookCost = 150000.0
 	japDistCost = 400000.0
+	japTeaCost  = 1.6e6 // (14/12, après le dernier chef : plus chère que tout le reste)
 )
 
 // JapChefID : le déblocage du chef du plat n° k.
@@ -329,7 +338,7 @@ func japOrder() []string {
 		}
 		ids = append(ids, JapChefID(k))
 	}
-	return ids
+	return append(ids, "theiere")
 }
 
 func newJapon(g *Game) *Place {
@@ -387,6 +396,11 @@ func newJapon(g *Game) *Place {
 			b := JapDistBody()
 			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: "Distilleur à saké", Cost: japDistCost, Zone: Rect{b.X, b.Y + 170, 200, 120}, Requires: req(i),
 				Hint: "Branché sur la palette de riz, il fait du saké tout le temps et le pose sur le tapis roulant. Chaque client en boit un s'il en passe un (en plus de ses plats)."})
+		case "theiere":
+			p.Stations = append(p.Stations, &Station{ID: "theiere", Name: "Théière", Kind: Trash, Unlock: id, Body: JapTeaBody(), Zone: off, StockMax: 6})
+			b := JapTeaBody()
+			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: "Théière", Cost: japTeaCost, Zone: Rect{b.X, b.Y + 170, 200, 120}, Requires: req(i),
+				Hint: "Branchée sur la palette de thé (de la ferme exotique), elle fait du thé vert tout le temps et pose les tasses sur le tapis roulant. Chaque client en boit une s'il en passe une (en plus de ses plats et de son saké)."})
 		default:
 			k := len(j.chefsBefore(order[:i]))
 			it := JapDish(k)
@@ -439,7 +453,7 @@ func newJapon(g *Game) *Place {
 func (j *Japon) chefsBefore(ids []string) []string {
 	var r []string
 	for _, id := range ids {
-		if id != "cuiseur" && id != "distillerie" {
+		if id != "cuiseur" && id != "distillerie" && id != "theiere" {
 			r = append(r, id)
 		}
 	}
@@ -480,6 +494,9 @@ func (p *Place) japUses(it Item) bool {
 	if it == Riz {
 		return p.unlockDone("cuiseur") || p.unlockDone("distillerie")
 	}
+	if it == The {
+		return p.unlockDone("theiere")
+	}
 	for k, d := range JapDishes {
 		if !p.JapHas(k) {
 			continue
@@ -497,7 +514,7 @@ func (p *Place) japUses(it Item) bool {
 // nems).
 func (p *Place) JapHot() int {
 	n := 0
-	for _, id := range []string{"cuiseur", "distillerie"} {
+	for _, id := range []string{"cuiseur", "distillerie", "theiere"} {
 		if p.unlockDone(id) {
 			n++
 		}
@@ -518,6 +535,7 @@ func (p *Place) JapForgetT() float64   { return JapForget * (1 + p.ptsF("pts_pat
 func (p *Place) japPayT() float64      { return JapPayT / (1 + 2*p.ptsF("pts_caisse")) }
 func (p *Place) japCookerT() float64   { return 3 / (1 + 3*p.ptsF("pts_mac_cuiseur")) }
 func (p *Place) japDistT() float64     { return 10 / (1 + 3*p.ptsF("pts_mac_sake")) }
+func (p *Place) japTeaT() float64      { return 4 / (1 + 3*p.ptsF("pts_mac_the")) }
 func (p *Place) JapCookT(k int) float64 {
 	return (5 + 2*float64(len(JapDishes[k].In))) / (1 + 3*p.ptsF("pts_chef_vit"))
 }
@@ -646,6 +664,30 @@ func (p *Place) japMachines(dt float64) {
 				j.Belt[i] = JapPlate{It: Sake, Has: true}
 				ds.Stock--
 				p.g.made(Sake)
+			}
+		}
+	}
+	if te := p.Station("theiere"); te != nil && te.Built { // (14/12) une boîte de thé : trois tasses
+		th := p.japPallet(The)
+		j.teaT += dt
+		if j.teaT >= p.japTeaT() {
+			j.teaT = 0
+			if te.Stock+3 <= te.StockMax && th.Pile > 0 {
+				th.Pile--
+				te.Stock += 3
+			}
+		}
+		thirsty := 0 // (jamais plus de tasses sur le tapis que de clients qui n'ont pas bu leur thé : les plats passent d'abord)
+		for _, c := range j.Clients {
+			if (c.State == jcWalk || c.State == jcSeat) && !c.Tea {
+				thirsty++
+			}
+		}
+		if te.Stock > 0 && p.japOnBelt(TheVert) < thirsty {
+			if i := p.japSlotNear(japTeaS); i >= 0 && !j.Belt[i].Has {
+				j.Belt[i] = JapPlate{It: TheVert, Has: true}
+				te.Stock--
+				p.g.made(TheVert)
 			}
 		}
 	}
@@ -966,6 +1008,10 @@ func (p *Place) japClientStep(c *JapClient, dt float64) {
 			c.Sake = true
 			c.Bill += Items[Sake].Price
 		}
+		if !c.Tea && p.japSlotNear(japStoolS[c.Stool]) >= 0 && pick(TheVert) {
+			c.Tea = true
+			c.Bill += Items[TheVert].Price
+		}
 		if c.EatT > 0 {
 			return
 		}
@@ -1149,6 +1195,7 @@ func (p *Place) japPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_mac_tapis", "ouvrier", "Tapis roulant", "Vitesse", "Le tapis roulant tourne plus vite (+1 % par point).", pctVal)
 	add("pts_mac_cuiseur", "ouvrier", "Cuiseur à riz", "Vitesse", "Le riz cuit plus vite (+3 % par point).", x3)
 	add("pts_mac_sake", "ouvrier", "Distilleur", "Vitesse", "Le saké se fait plus vite (+3 % par point).", x3)
+	add("pts_mac_the", "ouvrier", "Théière", "Vitesse", "Le thé vert se fait plus vite (+3 % par point).", x3)
 	add("pts_caisse", "ouvrier", "Caisse", "Encaissement", "On encaisse plus vite à la caisse (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	add("pts_chef_rent", "marketing", "Chefs", "Rentabilité", "Chaque plat peut être gratuit : rien n'est pris à la réserve.", rentVal)
 	add("pts_patience", "marketing", "Clients", "Patience", "Les clients attendent plus longtemps leurs plats préférés avant de les oublier (+1 % par point).", pctVal)

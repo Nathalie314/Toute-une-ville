@@ -9,7 +9,7 @@ import (
 	"ville/sim"
 )
 
-// L'herboristerie : le sol (un espace par famille d'herbes), les seize plantes, les ruches,
+// L'herboristerie : le sol (un espace par famille d'herbes), les seize plantes,
 // les séchoirs, les alambics, la presse à argan, les ateliers des soins, et les icônes des produits.
 
 func init() {
@@ -25,7 +25,7 @@ func init() {
 // herbZoneFloor : la couleur du sol de chaque espace.
 var herbZoneFloor = map[string]uint32{"aromates": 0xdcecc4, "tisanes": 0xeef0c8, "huiles": 0xe4dcf0, "soins": 0xf3e4d0}
 
-// herboGround : les espaces (leur nom), les chemins, la boutique, les ruches, la route.
+// herboGround : les espaces (leur nom), les chemins, la boutique, la route.
 func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	path := rgb(0xe2d3ae)
 	for _, z := range sim.TeamZones(p.ID) {
@@ -57,16 +57,8 @@ func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			}
 		}
 	}
-	// les ruches (le miel de ma ferme y attend sa palette)
-	h := sim.HerbHives()
-	for k := 0; k < 3; k++ {
-		drawBeehive(dst, h.X-90+float64(k)*90, h.Y+float64(k%2)*60-40, g.t+float64(k))
-	}
-	// les colonnes sans champ des huiles et des soins : des pots de fleurs, des étagères de séchage
+	// les colonnes sans champ : des pots de fleurs, des étagères de séchage
 	for i, z := range sim.TeamZones(p.ID) {
-		if i < 2 {
-			continue
-		}
 		for k := 0; ; k++ {
 			cx := sim.HerbColX(i, k)
 			if cx > z.X1 {
@@ -74,7 +66,7 @@ func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			}
 			field := false
 			for _, s := range p.Stations {
-				if s.Kind == sim.Field && math.Abs(s.Body.C().X-cx) < 50 {
+				if s.Kind == sim.Field && cx > s.Body.X-120 && cx < s.Body.X+s.Body.W+120 {
 					field = true
 				}
 			}
@@ -107,23 +99,6 @@ func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		for k := 0; k < 3; k++ {
 			ellipse(dst, x-8+float64(k)*8, 1518-float64(k%2)*4, 3, 7, rgb(0x9a7ad8))
 		}
-	}
-}
-
-// drawBeehive : une ruche en bois, ses abeilles.
-func drawBeehive(dst *ebiten.Image, x, y, t float64) {
-	ellipse(dst, x, y+40, 36, 9, rgba(0x000000, 0.2))
-	rect(dst, x-30, y-10, 60, 50, rgb(0xe8c068))
-	rect(dst, x-30, y+8, 60, 3, rgb(0xb8903a))
-	rect(dst, x-30, y+24, 60, 3, rgb(0xb8903a))
-	polygon(dst, []V{{X: x - 38, Y: y - 8}, {X: x + 38, Y: y - 8}, {X: x + 30, Y: y - 26}, {X: x - 30, Y: y - 26}}, rgb(0x8a5a33))
-	rect(dst, x-8, y+34, 16, 5, rgb(0x3a2a1a))
-	for k := 0; k < 3; k++ {
-		a := t*3 + float64(k)*2.1
-		bx, by := x+math.Cos(a)*40, y-30+math.Sin(a*1.3)*14
-		ellipse(dst, bx, by, 4, 3, rgb(0xf5c518))
-		line(dst, bx-1, by-3, bx-1, by+3, 1.2, rgb(0x2b2b2b))
-		ellipse(dst, bx, by-4, 3, 2, rgba(0xffffff, 0.7))
 	}
 }
 

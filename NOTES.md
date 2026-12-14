@@ -3133,3 +3133,26 @@ Première étape du projet ci-dessus. `sim/herbo.go`, `herbo_draw.go`.
   complet, Herboristerie réputée, L'heure de la tisane, Parfum de Provence, Bien-être.
 - Colonnes de 400 (la case « Stock + » de chaque machine tient avant la suivante) ; les colonnes sans champ ont des
   pots et des bouquets qui sèchent. Captures : `CAPHERBO=1` (toute équipée) ou `2` (tout juste achetée).
+
+## 14/12 (suite) — Herboristerie aérée, miel de la ferme, thé du restaurant japonais
+
+Demandes après le premier essai : « Aère davantage l'herboristerie qu'on puisse passer entre les objets sans passer sur
+des cases d'achat. Le miel doit venir de la ferme, pas être fait sur place. Oui pour le thé. » Puis : « élargis les
+trois derniers champs pour qu'ils remplissent tout l'espace à eux trois ».
+
+- Colonnes de 520 (au lieu de 400) : après la case « Stock + » de chaque machine, une allée libre pour passer.
+  Allées entre espaces de 280 : l'embauche des ouvriers d'un espace y est, à gauche de l'espace, à hauteur des champs
+  (avant : sur le chemin entre les champs et les machines). L'herboristerie fait 12 520 de large.
+- Plus de ruches dessinées (on croyait que le miel était fait sur place) : la colonne de la palette du miel a des pots
+  comme les autres colonnes sans champ ; l'aide dit « Le miel n'est pas fait ici : il arrive en camion de ma ferme ».
+- Soins : les trois champs (argan, souci, arnica) se partagent tout le haut de l'espace (≈ 900 de large, 10 colonnes
+  de plants au lieu de 3) ; les pots n'y sont plus.
+- Bug : l'aide « remplis son quai « → erboristerie » » (le nom coupé après « L' ») : à l'herboristerie, elle dit
+  maintenant de récolter un champ mûr.
+- Restaurant japonais : la **théière**, dernier achat (après le chef des nems au poulet), à droite contre le tapis, en
+  face du distilleur. Branchée sur une 17e palette (le thé de la ferme exotique, par son quai « → restaurant
+  japonais »), elle fait 3 tasses de thé vert par boîte et les pose sur le tapis ; chaque client en boit une s'il en
+  passe une (6 000 000, en plus de ses plats et de son saké). Jamais plus de tasses sur le tapis que de clients qui
+  n'ont pas encore bu leur thé (sinon elles prenaient la place des plats). Prix : 1,6 M avant coefficient (plus cher
+  que le dernier chef) ; `extension["japon"]` monte d'autant, les autres prix ne bougent pas. Point d'école
+  « Théière : vitesse » (pts_mac_the), badge « Cérémonie du thé » (1 000 tasses), zone chaude (incendies).

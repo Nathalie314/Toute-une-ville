@@ -621,7 +621,8 @@ func init() {
 	B(placeBadges("japon", "restaurant japonais", "Irasshaimase !", "Tous les plats", "Cuisine au complet", "Restaurant étoilé", 1000, IconStar)...)
 	B(madeBadge("japon_sushis", "japon", "Maître sushi", "Préparer 500 sushis de saumon.", JapDish(3), 500, IconHeart),
 		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
-		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar))
+		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar),
+		madeBadge("japon_the", "japon", "Cérémonie du thé", "Servir 1 000 tasses de thé vert.", TheVert, 1000, IconHeart))
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

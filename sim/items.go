@@ -342,7 +342,9 @@ const (
 	BijObsFirst     = BijFirst + 93
 	// l'herboristerie (14/12, herbo.go) : ses herbes et ses produits, puis la glace à la menthe du glacier
 	HerbFirst = BijFirst + 103
-	NItems    = BijFirst + 134
+	// le thé vert du restaurant japonais (14/12, la théière : le thé de la ferme exotique)
+	TheVert = BijFirst + 134
+	NItems  = BijFirst + 135
 )
 
 type ItemInfo struct {

@@ -91,6 +91,8 @@ var extension = map[string]float64{
 	// la zone de l'argent (12/12, ses dix bijoutiers) et la zone de l'or, qui s'achète désormais : 558 de plus
 	// (sans coefficient) ; les autres prix ne bougent pas
 	// les zones du topaze et de l'obsidienne (13/12, leurs bijoutiers) : les autres prix ne bougent pas
+	// la théière du restaurant japonais (14/12, le thé de la ferme exotique) : 1 600 000 de plus ; les autres prix ne bougent pas
+	"japon":      7244769.647305448 / 5644769.647305448,
 	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938,
 }
 

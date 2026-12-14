@@ -2474,6 +2474,11 @@ func (g *game) workshopHint(p *sim.Place) (string, V, bool) {
 			}
 		}
 	}
+	for _, s := range p.Stations { // (l'herboristerie : ses champs)
+		if s.Kind == sim.Field && s.Built {
+			return "Marche dans un champ mûr pour récolter, puis remplis son étal.", s.Body.C(), true
+		}
+	}
 	return tr.F("Les ingrédients arrivent de la ferme : remplis son quai « → {lieu} ».", "lieu", tr.T(strings.ToLower(p.Name[3:]))), V{}, false
 }
 
