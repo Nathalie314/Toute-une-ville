@@ -3286,3 +3286,9 @@ livraison et de la route ; dessinée au-dessus de tout (drawable y = 1e9), les p
 voitures ne s'arrêtent plus pour eux (onCross toujours faux au port). Les quais : PortDockY(i), trois au-dessus de la
 passerelle, quatre dessous (même pas de 230) ; la voie de livraison va de PortBayY0 à PortBayY1 autour d'eux. La
 criée reprend sa longueur d'avant (PortCrieeY1 = 3350).
+
+## 14/12 — Tableau des gains : plus d'ascenseur inutile
+
+Partie recommencée : avec deux lieux (ferme, supermarché), le tableau ne montrait que la ferme et il fallait
+cliquer sur « Bas ». Le calcul du nombre de lignes visibles retirait 68 points de trop. Corrigé : toutes les
+lignes s'affichent tant qu'elles tiennent (12 sur un écran 1080), l'ascenseur n'apparaît qu'au-delà.
