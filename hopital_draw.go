@@ -92,6 +92,7 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			hopStains(dst, r, i)
 		}
 	}
+	breakFloorL(dst, sim.HopPauseMed(), "PAUSE DES MÉDECINS") // (17/12, demande)
 	// la rangée du bas
 	for i, id := range sim.HopBotIDs() {
 		r := sim.HopBot(id)
@@ -144,6 +145,11 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	door := 130.0
 	for i := 0; i < sim.HopSpecN+9; i++ {
 		r := sim.HopTop(i)
+		rect(dst, r.X+r.W+sim.HopGap/2-6, r.Y-20, 12, r.H+20, wall)
+		rect(dst, r.X-sim.HopGap/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
+		rect(dst, r.X+(r.W+door)/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
+	}
+	if r := sim.HopPauseMed(); true {
 		rect(dst, r.X+r.W+sim.HopGap/2-6, r.Y-20, 12, r.H+20, wall)
 		rect(dst, r.X-sim.HopGap/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
 		rect(dst, r.X+(r.W+door)/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
@@ -235,14 +241,18 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			say(dst, itoa(n), s.C().X, s.Y+s.H+14, 15, true, 0, rgb(0x4a3a28))
 		})
 	}
-	// la salle de pause
-	breakFurniture(dst, sim.HopBot("pause"), t, add)
-	// le ménage : son chariot
+	// les salles de pause : des infirmiers et du personnel des salles, des médecins, du ménage (17/12 :
+	// ses tables et sa machine à café, dans sa salle)
+	for _, k := range []string{"pause", "med", "menage"} {
+		breakFurnitureT(dst, sim.HopPauseRoom(k), sim.HopPauseTables(k), t, add)
+	}
+	// le ménage : son chariot (en bas à droite, sous les tables)
 	m := sim.HopBot("menage")
-	add(m.X+60, m.Y+110, func() {
-		roundRect(dst, m.X+30, m.Y+50, 70, 50, 6, rgb(0xf5c518))
-		circle(dst, m.X+50, m.Y+75, 14, rgb(0x5a9bd5))
-		line(dst, m.X+90, m.Y+40, m.X+120, m.Y+110, 5, rgb(0x8a6a44))
+	cx, cy := m.X+m.W-250, m.Y+m.H-100
+	add(cx+30, cy+50, func() {
+		roundRect(dst, cx, cy, 70, 50, 6, rgb(0xf5c518))
+		circle(dst, cx+20, cy+25, 14, rgb(0x5a9bd5))
+		line(dst, cx+60, cy-10, cx+90, cy+60, 5, rgb(0x8a6a44))
 	})
 	// le laboratoire
 	lb := sim.HopLabo()
@@ -281,7 +291,7 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			add(c.X, top+130, func() {
 				o := officeDesk{kind: offPsy, cx: c.X, top: top, guests: 1, t: t}
 				o.w, o.h = officeSize(o.kind)
-				if gs.HopStaffed(rm) {
+				if rm.Staff != nil && rm.Staff.AtPost() {
 					lk := hopCoatLook(rm.N, false)
 					o.sitter = &lk
 				}
@@ -298,25 +308,28 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 		case "bloc", "accouch":
 			add(c.X, c.Y-100, func() { drawHopBed(dst, rm.Kind, c, t) })
 		}
-		if gs.HopStaffed(rm) && rm.Kind != "bureau" {
-			at := c.Add(V{X: 95, Y: 20})
-			if rm.Kind == "sang" {
-				at = c.Add(V{X: -55, Y: -30})
-			}
-			face := V{X: -1}
-			if rm.Kind == "sang" {
-				face = V{X: 1}
-			}
+		if st := rm.Staff; st != nil && !(rm.Kind == "bureau" && st.AtPost()) { // (le médecin à son bureau : drawOffice)
+			a := st.A
 			surg := rm.Kind == "bloc" || rm.Kind == "accouch"
-			cleaning := rm.Dirty && rm.Busy == nil
-			add(at.X, at.Y, func() {
+			cleaning := st.AtPost() && rm.Dirty && rm.Busy == nil
+			add(a.Pos.X, a.Pos.Y, func() {
 				var lk look
-				if surg {
+				switch {
+				case rm.Kind == "bureau":
+					lk = hopCoatLook(rm.N, false)
+				case surg:
 					lk = hopCoatLook(100+rm.N*7+len(rm.Kind), true)
-				} else {
+				default:
 					lk = hopTechLook(rm.N*13 + len(rm.Kind))
 				}
-				drawPerson(dst, at, face, t, cleaning, lk, nil)
+				if st.Resting() {
+					lk.sit, lk.stool = true, true
+				}
+				wt := a.WalkT
+				if cleaning {
+					wt = t
+				}
+				drawPerson(dst, a.Pos, a.Face, wt, a.Moving || cleaning, lk, nil)
 			})
 		}
 		if rm.Busy != nil && rm.Dur > 0 && rm.Kind != "bureau" { // (la progression de l'examen)

@@ -3,10 +3,10 @@ package sim
 import "ville/tr"
 
 // LES ÉPIDÉMIES (16/12, demande). Dès que le parc d'attractions est acheté, la ville est grande : un
-// nouvel événement peut arriver dans chaque lieu qui rapporte (pas la mine : personne n'y travaille).
-// Son poids dans le tirage : le nombre d'employés présents dans le lieu × le facteur de risque
-// épidémiologique ÷ EpidDiv (« assez envahissant pour être pénible et réclamer l'hôpital, sans
-// empêcher le reste : de l'ordre des incendies dans les petits lieux à risque »). Une épidémie ferme
+// nouvel événement peut arriver dans chaque lieu du haut, sauf la mine (personne n'y travaille) et le
+// centre aquatique (17/12 : « le lieu où tout va bien, un petit miracle sympa au milieu de la
+// tourmente »). Son poids dans le tirage (17/12, sa formule) : le nombre de personnes présentes dans le
+// lieu au moment du tirage (employés et clients) × le facteur épidémiologique ÷ 10. Une épidémie ferme
 // le lieu 5 minutes : tout le monde s'en va (comme pendant un vol, sans voleurs).
 //
 // Le facteur : au départ, le nombre de lieux ouverts dans la rangée du haut ; +1 par lieu ouvert
@@ -15,7 +15,7 @@ import "ville/tr"
 
 const (
 	EpidTime = 300.0 // une épidémie ferme le lieu 5 minutes
-	EpidDiv  = 8.0   // (poids = employés × facteur ÷ EpidDiv)
+	EpidDiv  = 10.0  // (poids = personnes × facteur ÷ EpidDiv)
 	EpidMin  = 1     // 0,1 au moins (en dixièmes)
 )
 
@@ -207,7 +207,7 @@ func (g *Game) EpidWeight(id string) float64 {
 	if !g.EpidActive() || !g.epidPlace(id) {
 		return 0
 	}
-	return float64(PlaceStaff(g.Place(id))) * g.EpidFactor() / EpidDiv
+	return float64(PlacePeople(g.Place(id))) * g.EpidFactor() / EpidDiv
 }
 
 // startEpid : l'épidémie se déclare : le lieu ferme 5 minutes, tout le monde s'en va.

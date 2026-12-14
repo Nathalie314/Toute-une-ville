@@ -94,18 +94,34 @@ func TestHopitalPause(t *testing.T) {
 	for i := 0; i < 30*120; i++ {
 		p.step(1.0/30, false)
 	}
-	n := 0
+	men, inf, med, sal := 0, 0, 0, 0
 	for _, c := range p.Hop.Cleaners {
 		if c.Resting() {
-			n++
+			men++
 		}
 	}
 	for _, x := range p.Hop.Nurses {
 		if x.Resting() {
-			n++
+			inf++
 		}
 	}
-	if n == 0 || n > HopPauseN {
-		t.Fatalf("%d personne(s) en salle de pause", n)
+	for _, r := range p.Hop.Rooms {
+		if r.Staff != nil && r.Staff.Resting() {
+			if r.Kind == "bureau" {
+				med++
+				if r.Staff.rest.room != "med" {
+					t.Fatalf("un médecin en pause en %q", r.Staff.rest.room)
+				}
+			} else {
+				sal++
+				if r.Staff.rest.room != "pause" {
+					t.Fatalf("un employé en pause en %q", r.Staff.rest.room)
+				}
+			}
+		}
+	}
+	t.Logf("ménage %d, infirmiers %d, médecins %d, salles %d", men, inf, med, sal)
+	if men == 0 || med == 0 || inf+sal == 0 || inf+sal > HopPauseN("pause") || med > HopPauseN("med") {
+		t.Fatalf("en pause : ménage %d, infirmiers %d, médecins %d, salles %d", men, inf, med, sal)
 	}
 }

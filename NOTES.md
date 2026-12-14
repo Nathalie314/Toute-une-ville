@@ -3209,3 +3209,28 @@ n'arrive, le pharmacien et la pharmacienne lèvent les bras, les laborantins cou
 les deux comptoirs (une minute des gains, comme une caisse) et raflent les boîtes des armoires (comme les vitrines de
 la bijouterie). La pharmacie devient un lieu surveillé : le commissariat gagne un 10e bureau de vidéosurveillance
 (TestVideosurveillance : 10). Toujours pas d'incendie.
+
+## 16-17/12 — Les épidémies et l'hôpital (en cours)
+
+**Épidémies** (sim/epidemie.go) : dès le parc d'attractions, un nouvel événement. Le lieu ferme 5 minutes (comme un vol :
+les clients fuient, les employés se cachent au vestiaire, camions et drones s'arrêtent ; `Theft.Epid`). Le facteur
+épidémiologique part du nombre de lieux du haut à l'ouverture du parc, +1 par nouveau lieu, −0,1 par patient guéri à
+l'hôpital (au moins 0,1) ; affiché devant l'hôpital, sur la carte, dans le message. Le 17/12, après le tableau des
+poids par lieu (particuliers 50, incendie 10 par zone chaude, commandes particulières 50 chacune, vol 50 + 5 par lieu
++ 45 avec la bijouterie − garde à vue − prison − réinsérés), elle a décidé : pas d'épidémie au centre aquatique (« le
+lieu où tout va bien, un petit miracle sympa au milieu de la tourmente »), mais oui à la ferme d'élevage et à
+l'huilerie (tous les lieux du haut sauf la mine et le centre aquatique) ; le risque compte les personnes présentes au
+moment du tirage (employés et clients : PlacePeople). Une patrouille de police sur place ne laisse que l'épidémie : voulu.
+Sa formule (17/12) : poids = personnes présentes × facteur ÷ 10 (EpidDiv). Avec un facteur de 15 (l'ouverture du parc) : boulangerie ≈ 33 (son incendie : 70), crêperie ≈ 135, palais ≈ 250, parc ≈ 450, supermarché ≈ 975 (son vol : 195) ; le facteur baisse avec les guérisons.
+
+**Hôpital** (sim/hopital.go, hopital_draw.go) : offert avec le parc ; directeur (100 université), infirmiers, ménage,
+10 bureaux de spécialistes, radio/scanner/IRM, prise de sang et laboratoire, blocs, maternité, réserve de médicaments
+livrée (et payée) par la pharmacie. Autant de patients par heure que d'employés dans la ville, en ambulance.
+10 % de chances de guérir + 90 % × demandes satisfaites. Commandes de l'hôpital (cadeau : guérisons ×2).
+
+**Salles de pause** (16-17/12, ses demandes) : la salle de pause du bas (5 tables, 15 chaises) est celle des
+infirmiers et du personnel des salles ; les médecins ont la leur en haut, « du côté des médecins », entre les bureaux et
+l'imagerie (4 tables) ; le ménage retourne s'asseoir dans sa salle (2 tables, machine à café, son chariot). Les médecins
+et le personnel des salles sont maintenant des personnages (HopStaff) : sans patient ni salle sale, au bout de 20 s, ils
+vont en pause ; un patient envoyé dans leur salle les rappelle, et l'examen ne commence qu'à leur retour.
+TestHopitalPause.

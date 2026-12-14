@@ -56,11 +56,12 @@ const (
 	HopBldH      = 60 + HopRoomH + HopCorH + HopBotH + 60
 	HopParkY     = roadY + 240
 	hopTopN      = HopSpecN + 9 // les bureaux, puis 3 radios, 3 scanners, 3 IRM
+	HopPauseMedW = 1200.0       // la salle de pause des médecins (entre les bureaux et l'imagerie)
 )
 
 // HopBldW, HopW : la largeur du bâtiment, de l'hôpital.
 var (
-	HopBldW = 120 + math.Max(hopTopN*(HopRoomW+HopGap)-HopGap, hopBotTotal())
+	HopBldW = 120 + math.Max(hopTopN*(HopRoomW+HopGap)+HopPauseMedW, hopBotTotal())
 	HopW    = HopBldW + 2*HopBldX
 )
 
@@ -134,15 +135,26 @@ func hopStaffPts(kind string, n int) (float64, string) {
 
 func hopX0() float64 { return HopBldX + 60 }
 
-// HopTop : la salle n° i de la rangée du haut (0 à 9 : les bureaux ; puis radio, scanner, IRM).
+// HopTop : la salle n° i de la rangée du haut (0 à 9 : les bureaux ; puis, après la salle de pause
+// des médecins, radio, scanner, IRM).
 func HopTop(i int) Rect {
-	return Rect{hopX0() + float64(i)*(HopRoomW+HopGap), HopBldY + 60, HopRoomW, HopRoomH}
+	x := hopX0() + float64(i)*(HopRoomW+HopGap)
+	if i >= HopSpecN {
+		x += HopPauseMedW + HopGap
+	}
+	return Rect{x, HopBldY + 60, HopRoomW, HopRoomH}
+}
+
+// HopPauseMed : la salle de pause des médecins (17/12, demande : « du côté des médecins »).
+func HopPauseMed() Rect {
+	return Rect{hopX0() + HopSpecN*(HopRoomW+HopGap), HopBldY + 60, HopPauseMedW, HopRoomH}
 }
 
 // hopBotW : les salles du bas, de gauche à droite.
-// (16/12, demande : une salle de pause, comme à la caserne, entre le ménage et les blocs)
+// (16/12, demande : une salle de pause, comme à la caserne, entre le ménage et les blocs ; 17/12 : elle
+// est celle des infirmiers et du personnel des salles ; le ménage a ses tables dans sa salle)
 var hopBotIDs = []string{"direction", "hall", "reserve", "sang", "menage", "pause", "bloc_1", "bloc_2", "accouch_1", "accouch_2"}
-var hopBotW = []float64{400, 1300, 700, 1000, 380, 640, 440, 440, 440, 440}
+var hopBotW = []float64{400, 1300, 700, 1000, 640, 1500, 440, 440, 440, 440}
 
 // HopBot : une salle de la rangée du bas (direction, hall, reserve, sang, menage, bloc_1…).
 func HopBot(id string) Rect {
@@ -197,17 +209,47 @@ func HopShelfTake(k int) V { s := HopShelf(k); return V{s.C().X, s.Y + s.H + 35}
 // HopLabo : le laboratoire de la salle de prise de sang (à droite).
 func HopLabo() Rect { s := HopBot("sang"); return Rect{s.X + s.W - 240, HopBotY + 40, 200, 300} }
 
-// HopCleanHome : la place de la femme ou de l'homme de ménage n° i.
-func HopCleanHome(i int) V {
-	m := HopBot("menage")
-	return V{m.X + 90 + float64(i%3)*100, HopBotY + 200 + float64(i/3)*90}
+// HopCleanHome : la chaise de la femme ou de l'homme de ménage n° i, dans sa salle (17/12, demande :
+// le ménage retourne dans sa salle, où il a ses tables et sa machine à café) ; et où il regarde.
+func HopCleanHome(i int) (V, V) { return HopPauseSeat("menage", i) }
+
+// les salles de pause : "pause" (en bas : les infirmiers et le personnel des salles), "med" (en haut,
+// à côté des bureaux : les médecins), "menage" (le ménage, dans sa salle).
+var hopPauseTables = map[string]int{"pause": 5, "med": 4, "menage": 2}
+
+// HopPauseRoom : la pièce de cette salle de pause.
+func HopPauseRoom(k string) Rect {
+	switch k {
+	case "med":
+		return HopPauseMed()
+	case "menage":
+		return HopBot("menage")
+	}
+	return HopBot("pause")
 }
 
-// HopPauseSeat : la chaise n° i de la salle de pause (deux tables rondes de trois chaises, comme
-// à la caserne : breakSeats, life_draw.go).
-func HopPauseSeat(i int) (seat, face V) {
-	r := HopBot("pause")
-	tc := []V{{r.X + r.W*0.3, r.Y + r.H*0.6}, {r.X + r.W*0.72, r.Y + r.H*0.6}}[i/3]
+// HopPauseTables : les tables rondes de cette salle de pause (en ligne, le frigo à droite).
+func HopPauseTables(k string) []V {
+	r := HopPauseRoom(k)
+	n := hopPauseTables[k]
+	var ts []V
+	for j := 0; j < n; j++ {
+		x := r.X + 170
+		if n > 1 {
+			x += float64(j) * (r.W - 430) / float64(n-1)
+		}
+		ts = append(ts, V{x, r.Y + r.H*0.62})
+	}
+	return ts
+}
+
+// HopPauseN : les chaises de cette salle de pause (trois par table).
+func HopPauseN(k string) int { return 3 * hopPauseTables[k] }
+
+// HopPauseSeat : la chaise n° i de cette salle de pause (comme breakSeats, life_draw.go) ; et où l'on
+// y regarde.
+func HopPauseSeat(k string, i int) (seat, face V) {
+	tc := HopPauseTables(k)[i/3]
 	switch i % 3 {
 	case 0:
 		return V{tc.X - 78, tc.Y + 14}, V{1, 0}
@@ -217,11 +259,8 @@ func HopPauseSeat(i int) (seat, face V) {
 	return V{tc.X, tc.Y - 40}, V{0, 1}
 }
 
-// HopPauseN : les chaises de la salle de pause.
-const HopPauseN = 6
-
-// HopPauseAfter : au bout de ce temps sans rien à faire, un infirmier ou le ménage va s'asseoir en
-// salle de pause (s'il y a une chaise libre) ; il en repart dès qu'il y a du travail.
+// HopPauseAfter : au bout de ce temps sans rien à faire, un infirmier, un médecin ou l'employé d'une
+// salle va s'asseoir en salle de pause (s'il y a une chaise libre) ; il en repart dès qu'il y a du travail.
 const HopPauseAfter = 20.0
 
 // HopDirDesk : le bureau du directeur.
@@ -244,8 +283,8 @@ type Hopital struct {
 	spawnT   float64
 	supplyT  float64
 	loaded   bool
-	pause    [HopPauseN]*Agent // qui est assis à chaque chaise de la salle de pause
-	force    int               // (captures : des patients par heure, quoi qu'en dise la ville)
+	pause    map[string][]*Agent // qui est assis à chaque chaise des salles de pause
+	force    int                 // (captures : des patients par heure, quoi qu'en dise la ville)
 }
 
 // HopRoom : une salle (un bureau, une salle d'examen, un poste de prise de sang, un bloc…).
@@ -259,6 +298,44 @@ type HopRoom struct {
 	CleanT  float64
 	T, Dur  float64 // l'examen en cours (dessin)
 	cleaner *HopCleaner
+	Staff   *HopStaff // son employé (son médecin), une fois embauché
+}
+
+// HopStaff : le médecin d'un bureau, l'employé d'une salle (17/12 : sans patient, il va en pause).
+type HopStaff struct {
+	A    *Agent
+	Room *HopRoom
+	Post V // sa place de travail
+	Face V
+	path []V
+	rest hopRest
+}
+
+// AtPost : il est à sa place, au travail.
+func (s *HopStaff) AtPost() bool {
+	return s.rest.seat == 0 && len(s.path) == 0 && s.A.Pos.Dist(s.Post) < 1
+}
+
+// Resting : il est en pause, assis (dessin).
+func (s *HopStaff) Resting() bool { return s.rest.Sitting() && len(s.path) == 0 }
+
+// hopStaffPost : la place de l'employé de cette salle, et où il regarde.
+func hopStaffPost(r *HopRoom) (V, V) {
+	switch r.Kind {
+	case "bureau":
+		return V{r.Pos.X, r.Area.Y + 105}, V{0, 1}
+	case "sang":
+		return r.Pos.Add(V{-55, -30}), V{1, 0}
+	}
+	return r.Pos.Add(V{95, 20}), V{-1, 0}
+}
+
+// hopStaffPause : la salle de pause de l'employé de cette salle.
+func hopStaffPause(r *HopRoom) string {
+	if r.Kind == "bureau" {
+		return "med"
+	}
+	return "pause"
 }
 
 // Key : son achat (« radio_2 », « bureau_4 »).
@@ -334,10 +411,11 @@ type HopNurse struct {
 	rest  hopRest
 }
 
-// hopRest : la pause d'un infirmier ou du ménage (le temps sans rien faire, sa chaise).
+// hopRest : la pause d'un infirmier, d'un médecin, d'un employé (le temps sans rien faire, sa chaise).
 type hopRest struct {
 	idle float64
-	seat int // la chaise n° seat-1 (0 : pas en pause)
+	room string // sa salle de pause
+	seat int    // la chaise n° seat-1 (0 : pas en pause)
 }
 
 // Sitting : assis en salle de pause (dessin).
@@ -346,11 +424,14 @@ func (r hopRest) Sitting() bool { return r.seat > 0 }
 // Resting : il est en pause, assis (dessin).
 func (n *HopNurse) Resting() bool { return n.rest.Sitting() && !n.A.Moving }
 
-// Resting : il est en pause, assis (dessin).
-func (c *HopCleaner) Resting() bool { return c.rest.Sitting() && !c.A.Moving }
+// Resting : il est assis à sa table, dans la salle du ménage (dessin).
+func (c *HopCleaner) Resting() bool {
+	home, _ := HopCleanHome(c.I)
+	return c.State == 0 && len(c.path) == 0 && c.A.Pos.Dist(home) < 1
+}
 
-// hopIdle : rien à faire ; au bout d'un moment, il va s'asseoir en salle de pause.
-func (p *Place) hopIdle(a *Agent, r *hopRest, path *[]V, dt float64) {
+// hopIdle : rien à faire ; au bout d'un moment, il va s'asseoir dans sa salle de pause (k).
+func (p *Place) hopIdle(a *Agent, r *hopRest, path *[]V, dt float64, k string) {
 	if r.seat > 0 || len(*path) > 0 {
 		return
 	}
@@ -358,11 +439,18 @@ func (p *Place) hopIdle(a *Agent, r *hopRest, path *[]V, dt float64) {
 	if r.idle < HopPauseAfter {
 		return
 	}
-	for i, x := range p.Hop.pause {
+	h := p.Hop
+	if h.pause == nil {
+		h.pause = map[string][]*Agent{}
+	}
+	if len(h.pause[k]) < HopPauseN(k) {
+		h.pause[k] = make([]*Agent, HopPauseN(k))
+	}
+	for i, x := range h.pause[k] {
 		if x == nil {
-			p.Hop.pause[i] = a
-			r.seat = i + 1
-			s, _ := HopPauseSeat(i)
+			h.pause[k][i] = a
+			r.seat, r.room = i+1, k
+			s, _ := HopPauseSeat(k, i)
 			*path = hopPath(a.Pos, s)
 			return
 		}
@@ -372,7 +460,7 @@ func (p *Place) hopIdle(a *Agent, r *hopRest, path *[]V, dt float64) {
 // hopWork : du travail : il quitte sa chaise.
 func (p *Place) hopWork(r *hopRest) {
 	if r.seat > 0 {
-		p.Hop.pause[r.seat-1] = nil
+		p.Hop.pause[r.room][r.seat-1] = nil
 	}
 	r.seat, r.idle = 0, 0
 }
@@ -403,7 +491,6 @@ type HopCleaner struct {
 	T     float64
 	path  []V
 	room  *HopRoom
-	rest  hopRest
 }
 
 // Cleaning : il nettoie (dessin).
@@ -629,6 +716,9 @@ func hopDoor(v V) (V, bool) {
 				return V{r.C().X, HopCorY - 20}, true
 			}
 		}
+		if r := HopPauseMed(); v.X >= r.X-HopGap/2 && v.X <= r.X+r.W+HopGap/2 {
+			return V{r.C().X, HopCorY - 20}, true
+		}
 		return V{}, false
 	}
 	if v.Y > HopBotY {
@@ -729,8 +819,15 @@ func (p *Place) stepHopital(dt float64, active bool) {
 	}
 	for len(h.Cleaners) < g.HopCleaners() {
 		i := len(h.Cleaners)
-		h.Cleaners = append(h.Cleaners, &HopCleaner{I: i, A: &Agent{Kind: WorkerAgent, Pos: HopCleanHome(i), Face: V{0, 1}, Look: 54000 + i*11}})
-		g.emit(Event{Kind: EvHire, Pos: HopCleanHome(i)})
+		home, face := HopCleanHome(i)
+		h.Cleaners = append(h.Cleaners, &HopCleaner{I: i, A: &Agent{Kind: WorkerAgent, Pos: home, Face: face, Look: 54000 + i*11}})
+		g.emit(Event{Kind: EvHire, Pos: home})
+	}
+	for _, r := range h.Rooms { // les médecins, le personnel des salles
+		if r.Staff == nil && g.HopStaffed(r) {
+			post, face := hopStaffPost(r)
+			r.Staff = &HopStaff{Room: r, Post: post, Face: face, A: &Agent{Kind: WorkerAgent, Pos: post, Face: face}}
+		}
 	}
 	if !g.HasDirector() {
 		return
@@ -747,6 +844,11 @@ func (p *Place) stepHopital(dt float64, active bool) {
 	}
 	for _, c := range h.Cleaners {
 		p.hopCleanerStep(c, dt)
+	}
+	for _, r := range h.Rooms {
+		if r.Staff != nil {
+			p.hopStaffStep(r.Staff, dt)
+		}
 	}
 	p.hopRooms(dt)
 	p.hopLabStep(dt)
@@ -954,6 +1056,9 @@ func (p *Place) hopPatientStep(c *HopPatient, dt float64) {
 		}
 	case HpRoom:
 		r := c.Room
+		if r.Staff == nil || !r.Staff.AtPost() { // (il attend que son médecin, l'employé, revienne de sa pause)
+			return
+		}
 		r.T += dt
 		if r.T < r.Dur {
 			return
@@ -1073,7 +1178,7 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 		if move() {
 			a.Face = V{0, 1}
 			if n.rest.seat > 0 {
-				_, a.Face = HopPauseSeat(n.rest.seat - 1)
+				_, a.Face = HopPauseSeat(n.rest.room, n.rest.seat-1)
 			}
 		}
 		for _, c := range h.Patients { // un nouveau patient à interroger
@@ -1096,7 +1201,7 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 				return
 			}
 		}
-		p.hopIdle(a, &n.rest, &n.path, dt)
+		p.hopIdle(a, &n.rest, &n.path, dt, "pause")
 	case 1:
 		if n.pat == nil || n.pat.State != HpChair {
 			if n.pat != nil {
@@ -1175,10 +1280,7 @@ func (p *Place) hopCleanerStep(c *HopCleaner, dt float64) {
 	switch c.State {
 	case 0:
 		if move() {
-			a.Face = V{0, 1}
-			if c.rest.seat > 0 {
-				_, a.Face = HopPauseSeat(c.rest.seat - 1)
-			}
+			_, a.Face = HopCleanHome(c.I)
 		}
 		var best *HopRoom
 		for _, r := range h.Rooms {
@@ -1187,19 +1289,18 @@ func (p *Place) hopCleanerStep(c *HopCleaner, dt float64) {
 			}
 		}
 		if best != nil {
-			p.hopWork(&c.rest)
 			best.cleaner = c
 			c.room = best
 			c.path = hopPath(a.Pos, best.Pos.Add(V{60, 30}))
 			c.State = 1
 			return
 		}
-		p.hopIdle(a, &c.rest, &c.path, dt)
 	case 1:
 		if !c.room.Dirty {
 			c.room.cleaner, c.room = nil, nil
 			c.State = 0
-			c.path = hopRoute(a.Pos, HopCleanHome(c.I))
+			home, _ := HopCleanHome(c.I)
+			c.path = hopPath(a.Pos, home)
 			return
 		}
 		if move() {
@@ -1214,14 +1315,40 @@ func (p *Place) hopCleanerStep(c *HopCleaner, dt float64) {
 		c.room.Dirty, c.room.CleanT, c.room.cleaner = false, 0, nil
 		c.room = nil
 		c.State = 0
-		c.path = hopRoute(a.Pos, HopCleanHome(c.I))
+		home, _ := HopCleanHome(c.I)
+		c.path = hopPath(a.Pos, home)
 	}
+}
+
+// hopStaffStep : le médecin d'un bureau, l'employé d'une salle : à sa place quand il a un patient (ou
+// une salle sale à nettoyer lui-même) ; sinon, au bout d'un moment, en salle de pause.
+func (p *Place) hopStaffStep(s *HopStaff, dt float64) {
+	a, r := s.A, s.Room
+	arrived := walkPath(&a.Pos, &a.Face, &a.Moving, &a.WalkT, &s.path, 200, dt)
+	if r.Busy != nil || (r.Dirty && r.cleaner == nil) {
+		if s.rest.seat > 0 || (len(s.path) == 0 && a.Pos.Dist(s.Post) >= 1) {
+			p.hopWork(&s.rest)
+			s.path = hopPath(a.Pos, s.Post)
+		}
+		s.rest.idle = 0
+		if arrived && s.AtPost() {
+			a.Face = s.Face
+		}
+		return
+	}
+	if arrived {
+		a.Face = s.Face
+		if s.rest.seat > 0 {
+			_, a.Face = HopPauseSeat(s.rest.room, s.rest.seat-1)
+		}
+	}
+	p.hopIdle(a, &s.rest, &s.path, dt, hopStaffPause(r))
 }
 
 // hopRooms : sans ménage, l'employé de la salle nettoie lui-même (5 fois plus lentement).
 func (p *Place) hopRooms(dt float64) {
 	for _, r := range p.Hop.Rooms {
-		if r.Dirty && r.cleaner == nil && p.g.HopStaffed(r) {
+		if r.Dirty && r.cleaner == nil && r.Staff != nil && r.Staff.AtPost() {
 			r.CleanT += dt
 			if r.CleanT >= HopSelfClean {
 				r.Dirty, r.CleanT = false, 0
