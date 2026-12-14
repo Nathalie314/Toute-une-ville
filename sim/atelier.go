@@ -122,7 +122,7 @@ var patisserieSpec = workshopSpec{
 // glaces : crème, œufs et le parfum (vanille, café, noix de coco, chocolat, poire et chocolat).
 var iceSpec = workshopSpec{
 	id: "glacier", name: "Le glacier", price: 80000, seed: 37, w: 3300,
-	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire},
+	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe},
 	recipes: []recipe{
 		{"sorbet_fraise", "Sorbet à la fraise", SorbetFraise, []Item{Fraise}, 3, 0, "", ""},
 		{"sorbet_mangue", "Sorbet à la mangue", SorbetMangue, []Item{Mangue}, 4, 15000, "Des mangues (ferme exotique).", "exotique:manguier"},
@@ -132,9 +132,10 @@ var iceSpec = workshopSpec{
 		{"glace_coco", "Glace à la noix de coco", GlaceCoco, []Item{Creme, Oeuf, NoixCoco}, 5, 50000, "Crème, œufs et noix de coco.", "cremerie:creme,exotique:cocotier"},
 		{"glace_choco", "Glace au chocolat", GlaceChoco, []Item{Creme, Oeuf, Chocolat}, 6, 65000, "Crème, œufs et chocolat.", "cremerie:creme,exotique:chocolaterie"},
 		{"glace_poire", "Glace poire-chocolat", GlacePoireChoco, []Item{Creme, Oeuf, Poire, Chocolat}, 7, 90000, "Crème, œufs, poires et chocolat.", "cremerie:creme,exotique:chocolaterie"},
+		{"glace_menthe", "Glace à la menthe", GlaceMenthe, []Item{Creme, Oeuf, Menthe}, 6, 120000, "Crème, œufs et menthe fraîche (herboristerie).", "cremerie:creme,herbo:menthe"}, // (14/12)
 	},
-	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000}, upBase: 9000, // (un par fabrique)
-	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true,
+	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000, 6800000}, upBase: 9000, // (un par fabrique)
+	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true, perRow: 5, // (14/12 : cinq fabriques par rangée avec la glace à la menthe)
 	gap: 320, dockNear: true, docks: []string{"super", "creperie"}, // (fabriques larges : on circule bien entre elles ; la glace vanille part aussi à la crêperie)
 	shelfStep: 280, // (vitrines écartées comme à la crèmerie)
 }
@@ -338,7 +339,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.

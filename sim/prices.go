@@ -72,6 +72,8 @@ var extension = map[string]float64{
 	// le budget du lieu grandit d'autant, ses autres prix ne bougent pas
 	"boulangerie": 108800.0 / 108000,
 	"boucherie":   900000.0 / 890000,
+	// la glace à la menthe (14/12, la menthe de l'herboristerie) : 120 000 de plus ; les autres prix ne bougent pas
+	"glacier": 442000.0 / 322000,
 	// le séchoir à algues (4/12, la nori à la place des crabes) : 620 000 de plus au port
 	"port": 8097000.0 / 7477000,
 	// les huit scooters (5/12, étape 3 de la pizzeria) : 569 000 de plus, les autres prix ne bougent pas

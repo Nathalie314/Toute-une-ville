@@ -43,6 +43,7 @@ var hotIDs = map[string][]string{
 	"boucherie":   {"rotisserie", "foie_gras", "jambon", "pate"},
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
 	"palais":      nil,                                                                   // (9/12, demande : toutes les machines)
+	"herbo":       {"alambic_lavande", "alambic_euca", "alambic_romarin"},                // (14/12 : les alambics chauffent)
 	"japon":       {},                                                                    // (13/12 : le cuiseur, le distilleur, les grillades : JapHot)
 	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_argent", "fonderie_or"}, // (les fours ; la laverie, c'est de l'eau)
 }

@@ -340,7 +340,9 @@ const (
 	Obsidienne      = BijFirst + 82
 	BijTopFirst     = BijFirst + 83
 	BijObsFirst     = BijFirst + 93
-	NItems          = BijFirst + 103
+	// l'herboristerie (14/12, herbo.go) : ses herbes et ses produits, puis la glace à la menthe du glacier
+	HerbFirst = BijFirst + 103
+	NItems    = BijFirst + 134
 )
 
 type ItemInfo struct {
@@ -613,7 +615,7 @@ var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron
 
 var BakerySold = []Item{Pain, PainMie, BaguetteMais, PainMele, Brioche, Croissant, PainChoco}
 var CremerieSold = []Item{Creme, Beurre, FromageBlanc, Yaourt, Fromage, YaourtChevre, FromageChevre, YaourtBrebis, FromageBrebis}
-var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco}
+var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceMenthe}
 
 // ExoFruits : les arbres de la ferme exotique (une colonne chacun, comme le verger).
 var ExoFruits = []Item{Ananas, Banane, NoixCoco, Mangue, Avocat, Citron, Orange}

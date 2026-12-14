@@ -3101,3 +3101,35 @@ Sa demande, pour mémoire (« on y va tranquille, étape par étape » : d'abord
   épidémiologique ; le lieu ferme 5 min, tout le monde sort. Facteur = nombre de lieux ouverts en haut à l'ouverture de
   l'hôpital ; −0,1 par patient guéri, +1 par nouveau lieu, jamais sous 0,1, affiché à l'hôpital. Patients : proposé
   [nombre total d'employés de la ville] par heure. Tout reste à discuter.
+
+## 14/12 — L'herboristerie (14e lieu, entre la pâtisserie et le parc d'attractions)
+
+Première étape du projet ci-dessus. `sim/herbo.go`, `herbo_draw.go`.
+- **Une boutique et ses champs derrière**, bâtie comme la ferme exotique : une caisse et sa caissière (une seule,
+  « comme dans les autres lieux du genre »), des étals, des clients, des commandes de particuliers, des drones, des
+  camions. Quatre espaces, chacun avec ses ouvriers (autant que de champs et de machines) :
+  - **Aromates** (vendus frais) : basilic (offert avec la boutique : la pizzeria en a besoin), menthe, ciboulette,
+    estragon, thym, laurier.
+  - **Tisanes** : verveine, citronnelle, passiflore, camomille (ne se vendent pas) → séchoir à verveine, mélangeurs
+    verveine-citronnelle, « Nuit calme » (passiflore + verveine), camomille-miel. Le **miel vient de ma ferme**
+    (nouveau quai `quai_herbo`, entre la boulangerie et la crèmerie) sur une palette, sous trois ruches de décor.
+  - **Huiles essentielles** : lavande, eucalyptus, romarin → trois alambics de cuivre ; l'ensacheuse (sachets de lavande).
+  - **Soins** : champ d'argan → presse (3 flacons par noix : elle nourrit cinq débouchés) ; crème au souci, baume à
+    l'arnica, crème de nuit (argan + lavande : le champ de lavande est partagé), savon (huile d'argan seule : avec
+    les soucis, la machine la plus loin n'était jamais servie), coffret bien-être (crème de nuit + savon + huile
+    essentielle de lavande : l'alambic à lavande est partagé).
+  - 20 produits vendus, tous aussi au supermarché (nouvel espace « Herboristerie », rayons ¼ et magasiniers ½ du prix
+    du lieu, comme les autres).
+- **Basilic → pizzeria** : chaque pizza en demande (son quai, une palette de plus dans la cuisine ; les recettes
+  demandent l'herboristerie). Voulu : ça change la suite (elle recommencera sa partie quand pharmacie et hôpital
+  seront là). **Menthe → glacier** : la glace à la menthe (9e fabrique ; le glacier passe à cinq fabriques par rangée
+  et s'élargit ; un 9e serveur ; `extension["glacier"]`). Le thym et le laurier attendent le futur restaurant de la mer ;
+  la menthe et la ciboulette ne vont pas au restaurant japonais (elle préfère y servir le thé de la ferme exotique :
+  à faire plus tard).
+- **Prix** : un lieu inséré après la pâtisserie : tous les lieux suivants coûtent deux fois plus (TestPaliers mis à
+  jour, coefficient de l'herboristerie : 290,5). Accepté (« Son apparition change tous les prix qui suivent »).
+- Points d'école : agronomes (champs), mécaniciens (machines : vitesse et rentabilité), caisse, drones, camions.
+  Les alambics sont des zones chaudes (incendies). Badges : Herboriste en herbe, Toutes les herbes, Herboristes au
+  complet, Herboristerie réputée, L'heure de la tisane, Parfum de Provence, Bien-être.
+- Colonnes de 400 (la case « Stock + » de chaque machine tient avant la suivante) ; les colonnes sans champ ont des
+  pots et des bouquets qui sèchent. Captures : `CAPHERBO=1` (toute équipée) ou `2` (tout juste achetée).

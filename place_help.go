@@ -54,8 +54,8 @@ func placeHelp(id string) []string {
 		}
 	case "glacier":
 		return []string{
-			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat).",
-			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique.",
+			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat, menthe).",
+			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique, et la menthe de l'herboristerie.",
 			"Tous ses produits partent au supermarché.",
 			"Des habitants, la cantine de l'école et le parc d'attractions lui passent des commandes.",
 			"Conseil : les sorbets sont faciles à réaliser, mais les glaces demandent de la crème : il faut donc augmenter la crèmerie, ainsi que ses drones et ses camions, pour assurer l'approvisionnement. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
@@ -109,7 +109,7 @@ func placeHelp(id string) []string {
 			"La pizzeria est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Toi seul passes de l'une à l'autre.",
 			"Chaque client commande une pizza salée et un dessert, sans boisson. Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser.",
 			"Un serveur (ou toi, arrêté près de la table) prend la commande : elle part en cuisine. Il apporte les pizzas du comptoir et les desserts de leurs frigos, puis nettoie la table.",
-			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients.",
+			"En cuisine, le pizzaïolo fait de la pâte sans arrêt (farine et huile d'olive). Les chefs ne garnissent que ce qui est commandé ; les commis leur portent les ingrédients. Chaque pizza demande du basilic (herboristerie).",
 			"Un seul four, à droite de la cuisine : les commis (ou toi) y enfournent les pizzas crues des chefs ; elles cuisent 20 secondes, puis un commis les emporte au comptoir. Sa taille s'achète (« Four plus grand ») : 4 pizzas à la fois au départ, 2 de plus par niveau.",
 			"Le four est la zone chaude de la pizzeria : elle peut prendre feu (voir la caserne de pompiers).",
 			"Les scooters s'achètent sur le trottoir, devant la pizzeria, chacun avec son livreur. Un livreur libre reçoit un appel 1 à 3 minutes après son retour : 1 à 10 pizzas (sa bulle). Les serveurs (ou toi, arrêté près du scooter) lui apportent les pizzas du comptoir ; chargé, il part livrer (5 minutes aller-retour).",
@@ -252,6 +252,17 @@ func placeHelp(id string) []string {
 			"Un prisonnier reste 1 h 30 et arrive avec 100 points de récidive. Aux minutes 10, 20… 80, il essaie de remplir un de ses besoins, du plus rare au plus facile : la psy, l'assistant social, sa famille, le travail, le sport, se laver, manger, dormir (sa cellule).",
 			"S'il y a une place, il y va 5 minutes et perd autant de points que le niveau de la pièce ; sinon, il en gagne 10 et va se promener dans la cour en attendant, sans perdre ce besoin : il le retentera 10 minutes plus tard (la psy occupée, il y retournera). À sa sortie, un tirage de 1 à 100 : au-dessus de ses points, il est réinséré et la ville compte un voleur de moins pour toujours ; sinon, il retourne voler.",
 			"La case « Améliorations » du grand couloir ouvre le menu des niveaux (10 au plus) : chaque cellule et chaque cabine (primaire), la cantine et la salle de sport (collège), chaque salle des familles et la salle de travail (lycée). La psy et l'assistant social (200 points d'université chacun) comptent au niveau 10.",
+		}
+	case "herbo":
+		return []string{
+			"L'herboristerie vend ses herbes et ses remèdes : une boutique avec une caisse et sa caissière, les champs derrière. Quatre espaces, chacun avec ses ouvriers : aromates, tisanes, huiles essentielles et soins.",
+			"Aromates (vendus frais) : basilic (offert avec la boutique), menthe, ciboulette, estragon, thym et laurier.",
+			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel arrive en camion de ma ferme, sur sa palette, sous les ruches.",
+			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets.",
+			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert aux crèmes au souci, aux baumes à l'arnica, aux crèmes de nuit (avec la lavande) et au savon. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
+			"Tous ses produits partent au supermarché (espace « Herboristerie »). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
+			"Les alambics chauffent : l'herboristerie peut prendre feu (voir la caserne de pompiers).",
+			cmd,
 		}
 	case "huilerie":
 		return []string{

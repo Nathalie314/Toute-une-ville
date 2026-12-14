@@ -442,7 +442,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -778,6 +778,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.ID == "huilerie" && s.Kind == sim.Machine {
 		drawHuilMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "herbo" && s.Kind == sim.Machine {
+		drawHerbMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
@@ -1246,6 +1251,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0x7a2a4a, 0x8a5a33
 		case "huilerie":
 			lk.shirt, lk.apron = 0x6a6a22, 0xf0e6cc
+		case "herbo":
+			lk.shirt, lk.apron = 0x4a7a3a, 0xf4ece0
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
@@ -1284,6 +1291,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
 		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
+	case "herbo": // herboriste : chemise vert sauge, tablier de lin, chapeau de paille
+		lk.shirt, lk.pants = 0x8aa87a, 0x5a4a3a
+		lk.apron = 0xf4ece0
+		lk.hat, lk.hatC = 2, 0xe8c86a
 	case "huilerie": // chemise vert olive, chapeau de paille
 		lk.shirt, lk.pants = 0x6a6a22, 0x5a4a3a
 		lk.hat, lk.hatC = 1, 0xe8c86a
@@ -2187,7 +2198,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2390,6 +2401,8 @@ func placeShort(id string) string {
 		return "pâtisserie"
 	case "huilerie":
 		return "huilerie"
+	case "herbo":
+		return "herboristerie"
 	case "palais":
 		return "Palais des Douceurs"
 	case "creperie":

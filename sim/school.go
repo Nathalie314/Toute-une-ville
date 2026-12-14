@@ -988,7 +988,7 @@ func (p *Place) pointKinds() []PointKind {
 		return ks
 	}
 	// primaire
-	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" {
+	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
@@ -1062,6 +1062,10 @@ func (p *Place) pointKinds() []PointKind {
 	}
 	if p.ID == "huilerie" {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les presses et le moulin à huile vont plus vite (+3 % par point ; ils consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "herbo" {
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Séchoirs, mélangeurs, alambics, presse et ateliers vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
 	if p.ID == "domaine" {

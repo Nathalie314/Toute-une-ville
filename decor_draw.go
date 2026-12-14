@@ -312,6 +312,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.japonGround(dst, p, tl, br)
 	case "huilerie":
 		g.huilerieGround(dst, p, tl, br)
+	case "herbo":
+		g.herboGround(dst, p, tl, br)
 	case "commissariat":
 		g.policeGround(dst, p, tl, br)
 	case "prison":
