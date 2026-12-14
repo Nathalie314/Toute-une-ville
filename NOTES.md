@@ -3072,3 +3072,32 @@ beaux bijoux des pierres mêlent or + argent + pierre ; tout passe par le train 
   et groupe les milliers en dessous (12 500 €), comme money(). Les lignes déjà écrites dans le journal ne changent pas.
 - « La réputation dans la mine ne renvoie à rien. Il faut l'enlever » : la mine rejoint NoRep (sim/place.go) : plus
   d'étoiles en haut de l'écran ni sur la carte de la ville.
+
+## 14/12 — Projet (pas encore codé) : herboristerie, pharmacie, hôpital
+
+Sa demande, pour mémoire (« on y va tranquille, étape par étape » : d'abord l'herboristerie) :
+- **Herboristerie** (après la pâtisserie) : champ d'argan → presse → huile d'argan ; herbes qui poussent derrière la
+  boutique (menthe, basilic, ciboulette, passiflore, verveine, estragon, thym, laurier, lavande, citronnelle,
+  arnica…) ; vendues fraîches pour celles qui se mangent telles quelles (menthe, basilic, ciboulette, estragon, thym,
+  laurier) ; crèmes, tisanes, huiles essentielles ; cinq caisses et leur caissière ; des ouvriers ; une vingtaine de
+  produits (propositions demandées).
+- **Pharmacie** (après le parc d'attractions) : laboratoires en arrière-boutique (paillasses + laborantins) qui
+  créent des médicaments aux noms inventés. 1re paillasse et son laborantin offerts, avec des plantes de
+  l'herboristerie (passiflore, verveine…) → 1er médicament. Les 9 autres (points université) transforment des plantes
+  rares, une toutes les 5 min. Plantes rares rapportées par des explorateurs (points collège : 500 le 1er, +500
+  chacun, 10 au plus ; 10 min par plante ; 100 points collège = −30 s, 1 min au moins). Boutique : 2 caisses,
+  pharmacien et pharmacienne (points université : 10 et 20), pas d'étal, des armoires à médicaments ; ils vont
+  chercher les 1 à 5 médicaments de chaque patient ; s'il en manque, le client paie ce qu'il a et repart mécontent ;
+  clients selon la réputation.
+- **Hôpital** (rangée du bas, après la caserne ; possible dès le parc d'attractions, « la ville devient grande ») :
+  directeur (100 points), salle d'attente, infirmiers (points lycée) qui accueillent, interrogent et orientent les
+  patients (besoin : cœur, dent, main, pied, poumon, cerveau, œil, estomac, foie, grossesse…). Une salle par
+  spécialité (bureau à acheter, médecin à 100 points université) ; 10 % de chances de guérir, +30 % par demande du
+  médecin satisfaite (3 demandes tirées parmi les possibles, pas parmi les possédés) : médicaments de la pharmacie
+  (apportés par les infirmiers), scanner, IRM, radio (plus rapides avec des points du primaire), prise de sang et son
+  petit labo (un employé par poste), chirurgie (chirurgien), accouchement (gynécologue) ; matériel cher, employés en
+  points lycée.
+- **Épidémies** (dès le parc) : événement dans chaque lieu, poids = nombre d'employés du lieu × facteur
+  épidémiologique ; le lieu ferme 5 min, tout le monde sort. Facteur = nombre de lieux ouverts en haut à l'ouverture de
+  l'hôpital ; −0,1 par patient guéri, +1 par nouveau lieu, jamais sous 0,1, affiché à l'hôpital. Patients : proposé
+  [nombre total d'employés de la ville] par heure. Tout reste à discuter.
