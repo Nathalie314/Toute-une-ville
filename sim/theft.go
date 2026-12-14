@@ -101,7 +101,7 @@ func (g *Game) afterSuper() int {
 
 // NoThieves : un lieu où les voleurs ne viennent jamais (le centre aquatique, lieu tranquille ;
 // la mine, où il n'y a personne).
-func NoThieves(id string) bool { return id == "aqua" || id == "mine" || id == "pharma" } // (la pharmacie : pas encore)
+func NoThieves(id string) bool { return id == "aqua" || id == "mine" }
 
 // thievesActive : les voleurs sont-ils arrivés en ville (le supermarché est ouvert) ?
 func (g *Game) thievesActive() bool {
@@ -198,6 +198,18 @@ func (g *Game) startTheftQuiet(id string, d float64, nr int) {
 			}
 		}
 	}
+	if p.Pha != nil { // (les deux comptoirs, et les armoires : ils raflent les boîtes)
+		for i := 0; i < 2; i++ {
+			th.vits = append(th.vits, nil)
+			th.targets = append(th.targets, V{PharCounterX(i) + 120, PharFrontY})
+		}
+		for k := 0; k < PharN; k++ {
+			if a := p.PharArmoire(k); a != nil && a.Built {
+				th.vits = append(th.vits, a)
+				th.targets = append(th.targets, a.Spot)
+			}
+		}
+	}
 	th.hasRegs = len(th.targets) > 0
 	if !th.hasRegs { // pas de caisse : ils rôdent au milieu du lieu
 		c := p.Inside
@@ -253,6 +265,9 @@ func (p *Place) theftFlee() {
 	}
 	if p.Jap != nil {
 		p.japFlee()
+	}
+	if p.Pha != nil {
+		p.pharFlee()
 	}
 	if pc := p.Parc; pc != nil {
 		for _, r := range pc.Rides {
@@ -425,6 +440,10 @@ func (g *Game) robBijVit(p *Place, th *Theft, v *Station) {
 	a := Items[v.Item].Price * float64(v.Stock) * g.priceMult(p) * p.SellMult
 	v.Stock = 0
 	th.Stolen += a
+	if p.Pha != nil { // (la pharmacie : une armoire ; les boîtes perdues, pas l'argent)
+		g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: v.Body.C(), Text: tr.F("Les voleurs ont vidé une armoire : {prix} de médicaments", "prix", moneyText(a))})
+		return
+	}
 	g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: v.Body.C(), Text: tr.F("Les voleurs ont raflé une vitrine : {prix} de bijoux", "prix", moneyText(a))})
 }
 

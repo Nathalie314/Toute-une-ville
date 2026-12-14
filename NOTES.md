@@ -3200,3 +3200,12 @@ médicaments (pas encore construit : ils viendront avec lui).
   cadeaux, gains, commandes. Badges : Docteur ès plantes, Toutes les paillasses, Officine au complet (laborantins et
   pharmaciens), Pharmacie de confiance, Sommeil paisible (500 Sérénix), Remède rare (100 Nacrelle), Grande expédition
   (10 explorateurs). Captures : `CAPPHARMA=1` (toute équipée, avec l'herboristerie) ou `2` (tout juste achetée).
+
+## 15/12 (suite) — Des voleurs à la pharmacie
+
+Sa demande : « la pharmacie peut recevoir des voleurs ». Comme ailleurs (dès que le supermarché est ouvert, sauf si
+une voiture de police y patrouille) : les patients s'en vont sans payer (sans toucher à la réputation), plus personne
+n'arrive, le pharmacien et la pharmacienne lèvent les bras, les laborantins courent au vestiaire. Les voleurs vident
+les deux comptoirs (une minute des gains, comme une caisse) et raflent les boîtes des armoires (comme les vitrines de
+la bijouterie). La pharmacie devient un lieu surveillé : le commissariat gagne un 10e bureau de vidéosurveillance
+(TestVideosurveillance : 10). Toujours pas d'incendie.

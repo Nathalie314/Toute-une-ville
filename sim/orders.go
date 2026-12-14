@@ -154,11 +154,18 @@ func (g *Game) eventGroups(id string) []eventGroup {
 		}
 		return nil
 	}
-	if id == "pharma" { // (15/12) la pharmacie : les commandes des particuliers (ni incendie ni voleurs, pour l'instant)
-		if q := g.Place(id); q != nil && q.Owned && g.shopOrder(id) != nil {
-			return []eventGroup{{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }}}
+	if id == "pharma" { // (15/12) la pharmacie : les commandes des particuliers et les voleurs (pas d'incendie)
+		q := g.Place(id)
+		if q == nil || !q.Owned {
+			return nil
 		}
-		return nil
+		if g.shopOrder(id) != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
+		}
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
+			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
+		}
+		return gs
 	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {

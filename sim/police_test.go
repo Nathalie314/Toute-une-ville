@@ -99,8 +99,8 @@ func TestVideosurveillance(t *testing.T) {
 	if r := []int{survRank(1), survRank(2), survRank(3), survRank(4), survRank(5), survRank(6), survRank(7)}; r[0] != 3 || r[1] != 6 || r[2] != 7 || r[3] != 10 || r[4] != 11 || r[5] != 14 || r[6] != 15 {
 		t.Fatalf("rangs des bureaux : %v", r)
 	}
-	if PolOffices() != 9 { // (le Palais des Douceurs : un 8e bureau ; la bijouterie : un 9e ; le restaurant japonais, 20e lieu surveillé : pas de bureau de plus)
-		t.Fatalf("%d bureaux (20 lieux surveillés : 9)", PolOffices())
+	if PolOffices() != 10 { // (le Palais des Douceurs : un 8e bureau ; la bijouterie : un 9e ; la pharmacie : un 10e)
+		t.Fatalf("%d bureaux (attendu : 10)", PolOffices())
 	}
 	g := NewGame()
 	g.Place("super").Owned = true

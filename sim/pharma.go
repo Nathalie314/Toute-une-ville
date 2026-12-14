@@ -445,9 +445,10 @@ func (p *Place) stepPharma(dt float64, active bool) {
 			g.emit(Event{Kind: EvHire, Pos: PharStand(i)})
 		}
 	}
+	robbed := p.robbed() // (des voleurs : personne n'arrive, les pharmaciens lèvent les bras)
 	// un nouveau patient
 	ph.spawnT -= dt
-	if ph.spawnT <= 0 {
+	if ph.spawnT <= 0 && !robbed {
 		ph.spawnT = (5 + 5*p.rand()) / p.RepFactor()
 		n := 0
 		for _, c := range ph.Patients {
@@ -462,7 +463,7 @@ func (p *Place) stepPharma(dt float64, active bool) {
 	for _, c := range ph.Patients {
 		c.serving = false
 	}
-	for i := 0; i < 2; i++ {
+	for i := 0; i < 2 && !robbed; i++ {
 		p.pharCounter(i, dt, active)
 	}
 	for _, c := range ph.Patients {
@@ -607,6 +608,21 @@ func (p *Place) pharPatientStep(c *PhaPatient, dt float64) {
 			if c.veh != nil {
 				p.depart(c.veh)
 			}
+		}
+	}
+}
+
+// pharFlee : des voleurs : les patients s'en vont sans rien payer (sans toucher à la réputation).
+func (p *Place) pharFlee() {
+	for _, c := range p.Pha.Patients {
+		if c.State == pcWalk || c.State == pcQueue {
+			c.Got, c.Wants = nil, nil
+			p.pharLeave(c)
+		}
+	}
+	for _, s := range p.Pha.Servers {
+		if s != nil {
+			s.A.Moving = false
 		}
 	}
 }

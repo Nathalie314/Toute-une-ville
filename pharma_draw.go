@@ -300,6 +300,11 @@ func (g *game) pharmaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			if i == 1 {
 				lk.skirt = 0x2f6a4a
 			}
+			if theftPlace == p.ID { // (des voleurs : ils lèvent les bras)
+				lk.armsUp = true
+				drawPerson(dst, a.Pos, a.Face, 0, false, lk, nil)
+				return
+			}
 			drawPerson(dst, a.Pos, a.Face, a.WalkT, a.Moving, lk, a.Carry)
 		}})
 	}
@@ -358,6 +363,9 @@ func drawPharWants(dst *ebiten.Image, p *sim.Place, c *sim.PhaPatient) {
 		return
 	}
 	n := len(c.Wants)
+	if n == 0 { // (il s'enfuit devant les voleurs)
+		return
+	}
 	w := float64(n)*34 + 12
 	roundRect(dst, x-w/2, y-34, w, 40, 12, rgba(0xffffff, 0.93))
 	j := 0
