@@ -119,8 +119,7 @@ func (g *game) portGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	// qu'il contient, côté ponton, acheté ou non)
 }
 
-// drawPortRoad : la route verticale à droite de la criée, ses trottoirs, le passage piéton
-// face à l'entrée de la criée, et le parking de l'autre côté (sous la zone du joueur).
+// drawPortRoad : la route verticale à droite de la criée, ses trottoirs, la voie de livraison, et le parking de l'autre côté (sous la zone du joueur).
 func (g *game) drawPortRoad(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	x0, w := sim.PortRoadX, sim.PortRoadW
 	top, bot := tl.Y-20, br.Y+20
@@ -135,15 +134,9 @@ func (g *game) drawPortRoad(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	rect(dst, x0-4, top, 4, bot-top, rgb(0x93928a))
 	rect(dst, x0+w, top, 4, bot-top, rgb(0x93928a))
 	for y := math.Floor(top/160) * 160; y < bot; y += 160 {
-		if math.Abs(y+40-sim.PortGateY) < 120 {
-			continue
-		}
 		rect(dst, x0+w/2-4, y, 8, 80, rgb(0xf2f2e6))
 	}
-	// le passage piéton
-	for x := x0 + 8; x < x0+w-6; x += 26 {
-		rect(dst, x, sim.PortGateY-70, 14, 140, rgb(0xf2f2e6))
-	}
+	// (17/12 : plus de passage piéton, une passerelle : portBridge, dessinée au-dessus de tout)
 	// la voie de livraison : une baie le long de la route, devant les quais (entrée et sortie en biais)
 	lx0, lx1 := sim.PortCrieeX1+24, x0
 	ly0, ly1 := sim.PortBayY0, sim.PortBayY1
@@ -627,4 +620,36 @@ func (g *game) drawPortTruck(dst *ebiten.Image, s *sim.Station, left, every floa
 		tx := lane + (x-lane)*math.Max(0, (f-0.66)*3)
 		truck(tx, y)
 	}
+}
+
+// drawPortBridge : la passerelle couverte des piétons (17/12, demande), de l'entrée de la criée au
+// trottoir d'en face, au-dessus de la voie de livraison et de la route ; un escalier à chaque bout.
+// Elle passe au-dessus de tout : les camions et les voitures roulent dessous, les piétons y
+// disparaissent un instant sous son toit vitré.
+func drawPortBridge(dst *ebiten.Image) {
+	y0, h := sim.PortGateY-sim.PortBridgeH/2, sim.PortBridgeH
+	x0, x1 := sim.PortCrieeX1-30, sim.PortRoadX+sim.PortRoadW+70
+	// l'ombre portée, sur la route
+	rect(dst, x0+30, y0+h, x1-x0-30, 26, rgba(0x000000, 0.18))
+	// les piliers (sur le terre-plein entre la voie et la route)
+	for _, px := range []float64{sim.PortRoadX - 10, sim.PortRoadX + sim.PortRoadW + 2} {
+		rect(dst, px-6, y0+h-4, 20, 34, rgb(0x8d8a82))
+	}
+	// les escaliers aux deux bouts
+	for _, sx := range []float64{x0 - 70, x1} {
+		roundRect(dst, sx, y0-6, 70, h+12, 6, rgb(0xa8a59c))
+		for k := 0; k < 6; k++ {
+			x := sx + 6 + float64(k)*10
+			line(dst, x, y0, x, y0+h, 2, rgba(0x6f6c64, 0.6))
+		}
+	}
+	// le tablier, ses garde-corps et son toit vitré
+	roundRect(dst, x0, y0-8, x1-x0, h+16, 8, rgb(0x7c8a96))
+	rect(dst, x0+6, y0, x1-x0-12, h, rgb(0xd8e6ee))
+	for x := x0 + 30; x < x1-10; x += 60 {
+		line(dst, x, y0, x, y0+h, 3, rgba(0x7c8a96, 0.8)) // (les arceaux)
+	}
+	rect(dst, x0+6, y0+6, x1-x0-12, 10, rgba(0xffffff, 0.55)) // (un reflet sur la vitre)
+	line(dst, x0+6, y0+h/2, x1-6, y0+h/2, 2, rgba(0x7c8a96, 0.5))
+	say(dst, "PASSERELLE", (x0+x1)/2, y0+h/2+2, 15, true, 0, rgba(0x3a4a58, 0.8))
 }

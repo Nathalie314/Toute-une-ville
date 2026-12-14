@@ -3265,13 +3265,24 @@ milk-shake, en tarte et en glace. Décisions prises avec elle :
   parfum : fraise, cerise, miel dès le début (ma ferme) ; vanille, chocolat, banane, café, mangue, coco (ferme
   exotique), sapotille (le sapotillier) ; caramel au beurre salé (port, le sel) ; noisette (huilerie). 11 machines par
   rangée (deux rangées), un crémier par machine. Nouveaux quais vers la crèmerie : la rivière de la ferme exotique
-  (5510), le port (7e quai : la criée descend jusqu'à 3620 et la voie de livraison s'allonge, sinon il tombait dans
-  l'eau), l'huilerie. Vendus au supermarché, rayon « Boissons ».
+  (5510), le port (7e quai), l'huilerie. Vendus au supermarché, rayon « Boissons ».
   **Limite de prix** : la crèmerie est un lieu du début ; TestPaliers interdit que tout y débloquer coûte plus de
-  3 fois le lieu suivant. Les milk-shakes ne peuvent donc pas être plus chers que les fromages : 14 000 → 40 000 avant
-  coefficient (ensemble 1,5 fois le reste de la crèmerie ; elle arrive à 2,95 fois la norme). À lui signaler.
+  3 fois le lieu suivant. D'abord les milk-shakes étaient moins chers que les fromages ; elle a demandé l'inverse
+  (« ce sont les précédents qui doivent coûter moins cher ») : les 8 machines d'avant coûtent 0,4 fois leur prix
+  d'avant (beurre 2 400 … fromage de brebis 24 000 avant coefficient), les milk-shakes 25 000 → 46 000. Le
+  coefficient de la crèmerie ne bouge pas ; tout débloquer coûte 2,9 fois le lieu suivant.
 - **Pâtisserie** : tarte à la sapotille (100 000). **Glacier** : glace à la sapotille (140 000). Un employé de plus chacun.
 - Prix : extension monte pour la ferme exotique, le palais, la crèmerie, la pâtisserie et le glacier (les anciens prix
   ne bougent pas). Badges : Larmes d'arbre (sève), Grosse bulle et Mâchouilleur (palais), Paille rayée (crèmerie),
   Fruit inconnu (pâtisserie), Goût de caramel (glacier). « Toute la crèmerie » ne compte plus « 9 machines ».
 - Captures : CAPEXO=1 (CAPEXOPAL=1 : avec le palais), CAPWORK=cremerie (un atelier tout débloqué).
+
+## 17/12 (suite) — Le port : une passerelle, des quais remontés
+
+Le 7e quai du port (crèmerie) tombait sous la criée. Sa demande : « remonte-les, fais passer les piétons par une
+passerelle (ou un tunnel) : cela agrandit la zone des camions ». Le passage piéton disparaît : une passerelle couverte
+(toit vitré, escaliers aux deux bouts) va de l'entrée de la criée au trottoir d'en face, au-dessus de la voie de
+livraison et de la route ; dessinée au-dessus de tout (drawable y = 1e9), les piétons y passent sous le toit. Les
+voitures ne s'arrêtent plus pour eux (onCross toujours faux au port). Les quais : PortDockY(i), trois au-dessus de la
+passerelle, quatre dessous (même pas de 230) ; la voie de livraison va de PortBayY0 à PortBayY1 autour d'eux. La
+criée reprend sa longueur d'avant (PortCrieeY1 = 3350).

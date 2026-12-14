@@ -284,10 +284,8 @@ func (p *Place) stepVehicles(dt float64) {
 		}
 		return false
 	}
-	if p.portRoad() { // (le passage piéton traverse la route verticale)
-		onCross = func(q V) bool {
-			return math.Abs(q.Y-PortGateY) < 85 && q.X > PortRoadX-20 && q.X < PortRoadX+PortRoadW+20
-		}
+	if p.portRoad() { // (17/12 : au port, les piétons passent par la passerelle : les voitures ne s'arrêtent plus)
+		onCross = func(V) bool { return false }
 	}
 	for _, c := range p.Customers {
 		if p.ID == "super" || p.ID == "palais" {

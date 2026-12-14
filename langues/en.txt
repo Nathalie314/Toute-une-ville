@@ -4000,3 +4000,4 @@ La glace à la sapotille arrive avec le sapotillier de la ferme exotique. = Sapo
 Les chewing-gums demandent du chiclé : le four à chiclé cuit la sève du sapotillier (ferme exotique), et les confiseurs le portent aux autres machines, qui y ajoutent du sucre et un parfum (menthe et eucalyptus de l'herboristerie, fruits, cannelle, café). = Chewing gum needs chicle: the chicle oven cooks the sapodilla sap (exotic farm), and the confectioners carry it to the other machines, which add sugar and a flavor (mint and eucalyptus from the herbal shop, fruit, cinnamon, coffee).
 La tarte à la sapotille arrive avec le sapotillier de la ferme exotique. = Sapodilla pie comes with the exotic farm's sapodilla tree.
 palais des douceurs = Sweets Palace
+PASSERELLE = FOOTBRIDGE

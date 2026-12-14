@@ -81,9 +81,10 @@ var extension = map[string]float64{
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas
-	// les douze milk-shakes de la crèmerie (12/2026) : 306 000 de plus ; la crèmerie atteint presque la
-	// norme (tout débloquer : 2,95 fois le lieu suivant)
-	"cremerie": 515800.0 / 209800,
+	// les douze milk-shakes de la crèmerie (12/2026) : plus chers que le fromage de brebis ; pour rester dans la
+	// norme (tout débloquer : 2,9 fois le lieu suivant), les machines d'avant coûtent 0,4 fois leur prix d'avant
+	// (demande). Le coefficient ne bouge pas : 510 500 au lieu de 209 800 avant coefficient.
+	"cremerie": 510500.0 / 209800,
 	// les chewing-gums du palais (12/2026) : le four à chiclé et 14 machines, 5 960 000 de plus
 	"palais":   11792000.0 / 5834000,
 	"exotique": 1790000.0 / 1215000,

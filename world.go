@@ -294,6 +294,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Pha != nil {
 		ds = g.pharmaDrawables(dst, p, ds)
 	}
+	if p.ID == "port" { // la passerelle des piétons, au-dessus de tout (17/12)
+		ds = append(ds, drawable{y: 1e9, fn: func() { drawPortBridge(dst) }})
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
