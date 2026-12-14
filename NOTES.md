@@ -3159,3 +3159,44 @@ trois derniers champs pour qu'ils remplissent tout l'espace à eux trois ».
 - Puis : « La théière doit être achetable dès le début, comme le distilleur à saké. Chaque client en prend un en plus
   de ses plats et de son saké. » La théière passe en tête des déblocages, juste après le distilleur, sans rien
   attendre (le premier chef non plus) ; chaque client boit une tasse en plus de ses plats et de son saké.
+
+## 15/12 — La pharmacie
+
+Sa demande : la pharmacie, après le parc d'attractions. Des laboratoires en arrière-boutique (la première paillasse et
+son laborantin offerts, elle utilise la passiflore et la verveine ; les neuf autres transforment des plantes rares),
+des explorateurs achetés avec des points du collège (500, 1 000… 5 000, 10 au plus ; 10 minutes par plante ; 100 points
+= −30 s, 1 minute au moins), des paillasses et laborantins contre des points d'université, deux comptoirs, le
+pharmacien (10) et la pharmacienne (20) contre des points d'université, pas d'étal mais des armoires, des patients qui
+demandent 1 à 5 médicaments (s'il en manque : il paie ce qu'il a eu et repart mécontent), des clients selon la
+réputation. Réponses à mes questions : les patients demandent ce dont ils ont besoin, parmi les dix, sans regarder ce
+que la pharmacie a ou sait faire ; il faudra des drones et des camions vers l'hôpital, qui aura besoin des
+médicaments (pas encore construit : ils viendront avec lui).
+
+- Les dix remèdes (noms inventés) : Sérénix (passiflore + verveine, comprimés calmants), Brumaline (orchidée des
+  brumes, sirop contre la toux), Argentol (mousse d'argent, pommade cicatrisante), Dragonine (racine de dragon,
+  fortifiant), Givrex (fleur de givre, fièvre), Cimalgine (lys des cimes, maux de tête), Solaris (fougère solaire,
+  vitamines), Ambrazol (champignon d'ambre, digestion), Azurol (lotus azur, collyre), Nacrelle (baie de nacre,
+  allergies). Prix : Sérénix 15 000, puis 60 000 × 1,35 par remède ; les plantes 500 (elles ne se vendent pas).
+- sim/pharma.go. Les laboratoires : deux rangées de cinq paillasses (une machine de l'atelier, avec sa réserve de
+  plantes au-dessus et son laborantin : équipes « labo_1 » à « labo_10 », un laborantin par paillasse). Le Sérénix :
+  20 s par boîte. Une plante rare : 5 minutes de travail, 10 boîtes (Machine.Yield ; la condition « la sortie a la
+  place » tient maintenant compte du Yield, pour tous les lieux : Pile + Yield ≤ PileMax).
+- Les paillasses 2 à 10 s'achètent avec de l'argent (20 000 × 1,6 par paillasse, avant coefficient) ; leurs laborantins
+  10, 20… 90 points d'université. Coefficient (TestPaliers) : 1 089 ; tous les lieux suivants doublent (huilerie 3 735,
+  pizzeria 6 027…).
+- Les armoires (une par remède, 20 boîtes, « Armoires + » jusqu'à 100) sont dans le mur entre les laboratoires et la
+  boutique : on les remplit par derrière (zone côté laboratoire), on s'y sert côté boutique.
+- Les comptoirs : sans pharmacien, c'est le joueur, debout sur la case verte derrière le comptoir, qui sert (il va
+  chercher chaque remède, puis encaisse). Le pharmacien tient le premier comptoir, la pharmacienne le second : ils
+  vont aux armoires, reviennent, encaissent. Tout eu : réputation +, sinon −. Trop d'attente (150 s) : il part fâché.
+  Patients : 2 + 2 par étoile (12 au plus), en voiture par le parking.
+- Les explorateurs partent du camp, à gauche (tentes, feu de camp), par un sentier vers le nord ; chacun rapporte la
+  plante rare qui manque le plus aux paillasses achetées (aussi pendant l'absence : PharOffline).
+- La passiflore et la verveine : l'herboristerie a deux réserves (« Réserve : passiflore (pharmacie) », 30, remplies par
+  l'équipe des tisanes, rien à vendre) et un quai « → pharmacie » ; le camion arrive par la route du nord, au-dessus des
+  laboratoires. Les étagères de réserve (partout) montrent maintenant l'icône de ce qu'on y range, même vides.
+- Pas de rayon au supermarché, pas de voleurs ni d'incendie pour l'instant ; commandes des particuliers seulement.
+  Points d'école : paillasses (vitesse, rentabilité), marche, mains, service aux comptoirs, patience, absences,
+  cadeaux, gains, commandes. Badges : Docteur ès plantes, Toutes les paillasses, Officine au complet (laborantins et
+  pharmaciens), Pharmacie de confiance, Sommeil paisible (500 Sérénix), Remède rare (100 Nacrelle), Grande expédition
+  (10 explorateurs). Captures : `CAPPHARMA=1` (toute équipée, avec l'herboristerie) ou `2` (tout juste achetée).

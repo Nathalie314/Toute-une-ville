@@ -288,6 +288,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.Jap != nil {
 		return g.japonHint(p)
 	}
+	if p.Pha != nil {
+		return g.pharmaHint(p)
+	}
 	if p.ID == "pizzeria" {
 		if txt, at, arrow := g.pizzaCarryHint(p); txt != "" {
 			return txt, at, arrow
@@ -496,7 +499,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "herbo": "Herboristerie"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1400,6 +1403,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("patisserie", "Pâtisserie", 0xe0567f),
 		g.placeTile("herbo", "Herboristerie", 0x5a8a4a),
 		g.placeTile("parc", "Parc d'attractions", 0xff8a3d),
+		g.placeTile("pharma", "Pharmacie", 0x2f9a6a),
 		g.placeTile("huilerie", "L'huilerie", 0x8a8a2a),
 		g.placeTile("pizzeria", "Pizzeria", 0xc0392b),
 		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
@@ -1805,7 +1809,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2153,6 +2157,8 @@ func placeDesc(id string) string {
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
 		txt = "La bijouterie a huit zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+	case "pharma":
+		txt = "La pharmacie fabrique ses remèdes dans ses laboratoires, en arrière-boutique : le Sérénix avec la passiflore et la verveine de l'herboristerie, neuf autres avec des plantes rares que rapportent ses explorateurs (formés avec des points du collège). Les patients demandent 1 à 5 remèdes ; les pharmaciens (points d'université) les cherchent dans les armoires."
 	case "japon":
 		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":

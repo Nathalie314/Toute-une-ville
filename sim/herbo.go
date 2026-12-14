@@ -1,6 +1,10 @@
 package sim
 
-import "math/rand"
+import (
+	"math/rand"
+
+	"ville/tr"
+)
 
 // L'herboristerie (14/12, après la pâtisserie) : une boutique, ses herbes qui poussent derrière,
 // une caisse et sa caissière, des clients, des commandes de particuliers, des drones et des camions
@@ -285,6 +289,17 @@ func newHerbo(g *Game) *Place {
 		p.Stations = append(p.Stations, s)
 	}
 
+	// (15/12) les réserves de passiflore et de verveine pour la pharmacie : ses drones les portent au quai
+	// « → pharmacie » (aucun client ne s'y sert ; elles ne servent qu'une fois la pharmacie achetée)
+	for j, it := range []Item{Passiflore, Verveine} {
+		cx := HerbColX(1, 4) - 115 + 230*float64(j)
+		s := &Station{ID: "reserve_pharma_" + itoa(int(it)), Name: tr.F("Réserve : {plante} (pharmacie)", "plante", Items[it].Name), Kind: Shelf, Item: it,
+			StockMax: 30, NoSale: true, Team: "tisanes", Built: true}
+		s.Body = Rect{cx - 100, shelfY, 200, shelfH}
+		s.Zone = Rect{cx - 108, shelfY - 95, 216, 92}
+		s.Spot = V{cx, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, s)
+	}
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -299,6 +314,7 @@ func newHerbo(g *Game) *Place {
 	p.dock("quai", "super", 2600)
 	p.dock("quai_pizzeria", "pizzeria", 2900)
 	p.dock("quai_glace", "glacier", 3200)
+	p.dock("quai_pharma", "pharma", 3500) // (15/12 : la passiflore et la verveine de la pharmacie)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 

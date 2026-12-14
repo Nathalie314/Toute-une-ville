@@ -61,6 +61,8 @@ func teamZonesOf(place string) []*ShopZone {
 		return palaisZones
 	case "herbo":
 		return herbZones
+	case "pharma":
+		return pharmaZones
 	}
 	return nil
 }

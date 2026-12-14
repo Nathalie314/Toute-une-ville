@@ -364,6 +364,7 @@ type Place struct {
 	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
 	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
 	Jap            *Japon    // le restaurant japonais : chefs, tapis roulant, clients
+	Pha            *Pharma   // la pharmacie : patients, pharmaciens, explorateurs
 
 	spawnT   float64
 	queueSeq int
@@ -510,6 +511,9 @@ func (p *Place) step(dt float64, active bool) {
 	if p.Crep != nil {
 		defer p.stepCreperie(dt, active) // (la cuisine comme un atelier, puis la salle)
 	}
+	if p.Pha != nil {
+		defer p.stepPharma(dt, active) // (les laboratoires comme un atelier, puis la boutique)
+	}
 	// une caissière sans client s'ennuie (elle sifflote : dessin)
 	// (un incendie : elle fuit au vestiaire, comme les autres employés ; devant des voleurs, elle
 	// reste et lève les bras)
@@ -563,7 +567,7 @@ func (p *Place) step(dt float64, active bool) {
 		case Oven:
 			p.stepOven(s, dt)
 		case Machine:
-			ok := s.Pile < s.PileMax
+			ok := s.Pile+max(1, s.Yield) <= s.PileMax // (15/12 : une fabrication qui donne 10 boîtes attend la place pour les 10)
 			if ok && p.Crep != nil && s.Item != p.Crep.cfg.base && p.crepDemand(s.Item) <= 0 {
 				ok = false // (crêperie : les crêpes garnies seulement sur commande)
 			}
@@ -643,7 +647,7 @@ func (p *Place) step(dt float64, active bool) {
 				p.superSpawn()
 			}
 		}
-	} else if p.spawnT <= 0 && p.Crep == nil {
+	} else if p.spawnT <= 0 && p.Crep == nil && p.Pha == nil {
 		p.spawnT = p.spawnInterval() * (0.6 + 0.8*p.rng.Float64())
 		n := 0
 		for _, s := range p.Stations {
@@ -1537,6 +1541,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	if p.Jap != nil {
 		return p.japSpotVisible(sp)
 	}
+	if p.Pha != nil {
+		return p.phaSpotVisible(sp)
+	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]
 		switch sp.ID {
@@ -1784,7 +1791,7 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "port" && s.Kind == Machine: // (le séchoir à algues : vitesse seulement)
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo") && s.Kind == Machine:
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

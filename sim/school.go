@@ -982,6 +982,10 @@ func (p *Place) pointKinds() []PointKind {
 		}
 		return ks
 	}
+	if p.Pha != nil { // (pas d'incendie ni de vol)
+		p.pharPointKinds(add)
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()

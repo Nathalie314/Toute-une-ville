@@ -101,7 +101,7 @@ func (g *Game) afterSuper() int {
 
 // NoThieves : un lieu où les voleurs ne viennent jamais (le centre aquatique, lieu tranquille ;
 // la mine, où il n'y a personne).
-func NoThieves(id string) bool { return id == "aqua" || id == "mine" }
+func NoThieves(id string) bool { return id == "aqua" || id == "mine" || id == "pharma" } // (la pharmacie : pas encore)
 
 // thievesActive : les voleurs sont-ils arrivés en ville (le supermarché est ouvert) ?
 func (g *Game) thievesActive() bool {

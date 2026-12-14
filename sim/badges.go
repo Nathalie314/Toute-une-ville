@@ -422,6 +422,9 @@ func staffFull(p *Place) bool {
 		}
 		return p.JapCashierHired()
 	}
+	if p.Pha != nil && (!p.PharServerHired(0) || !p.PharServerHired(1)) {
+		return false // (à la pharmacie : les laborantins, le pharmacien et la pharmacienne)
+	}
 	for _, u := range p.PlaceUpgrades() {
 		if p.Parc != nil && (strings.HasPrefix(u.Key, p.key("caissiere")) || strings.HasPrefix(u.Key, p.key("operateur_"))) && g.Levels[u.Key] < u.Max {
 			return false // (au parc : toutes les caissières et tous les employés des attractions)
@@ -623,6 +626,12 @@ func init() {
 		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
 		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar),
 		madeBadge("japon_the", "japon", "Cérémonie du thé", "Servir 1 000 tasses de thé vert.", TheVert, 1000, IconHeart))
+	// la pharmacie (15/12)
+	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
+	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),
+		madeBadge("pharma_nacrelle", "pharma", "Remède rare", "Fabriquer 100 boîtes de Nacrelle.", Nacrelle, 100, IconFlower),
+		Badge{ID: "pharma_explorateurs", Place: "pharma", Name: "Grande expédition", Desc: "Avoir 10 explorateurs à la pharmacie.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.Levels["pharma.explorateurs"] >= 10 }})
 	// la pâtisserie
 	B(placeBadges("patisserie", "pâtisserie", "Bec sucré", "Toute la vitrine", "Pâtissiers au complet", "Pâtisserie étoilée", 1000, IconCake)...)
 	B(madeBadge("patisserie_tartes", "patisserie", "Tarte aux pommes", "Faire 100 tartes aux pommes.", TartePommes, 100, IconCake),

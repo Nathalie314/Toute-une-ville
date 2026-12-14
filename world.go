@@ -288,6 +288,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Jap != nil {
 		ds = g.japonDrawables(dst, p, ds)
 	}
+	if p.Pha != nil {
+		ds = g.pharmaDrawables(dst, p, ds)
+	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)
 	ds = g.patrolDrawables(dst, p, ds) // (un lieu protégé : la patrouille passe)
 	ds = decorDrawables(dst, dec, ds, tl, br, p.ID == "exotique")
@@ -771,6 +774,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Jap != nil && japOwnStation(s) {
 		return // (le restaurant japonais aussi : japonDrawables)
 	}
+	if p.Pha != nil && g.drawPharmaStation(dst, p, s) {
+		return // (la pharmacie : ses paillasses, ses armoires, ses comptoirs)
+	}
 	if p.ID == "exotique" && strings.HasPrefix(s.ID, "pressoir_") {
 		drawExoPress(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1217,6 +1223,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	}
 	if place == "japon" {
 		return japonLook(n)
+	}
+	if place == "pharma" {
+		return pharmaLook(n)
 	}
 	if place == "zoostand" { // au zoo, les employés des stands : polo vert, tablier blanc
 		lk := lookFrom(n)
@@ -2118,6 +2127,9 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.Jap != nil {
 		ty = sim.JapRoadY + 65 // (13/12 : la route du nord, au-dessus de la cuisine)
 	}
+	if p.Pha != nil {
+		ty = sim.PharTop + 65 // (la pharmacie aussi : au-dessus des laboratoires)
+	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	stop := 260.0
 	if p.ID == "super" {
@@ -2403,6 +2415,8 @@ func placeShort(id string) string {
 		return "huilerie"
 	case "herbo":
 		return "herboristerie"
+	case "pharma":
+		return "pharmacie"
 	case "palais":
 		return "Palais des Douceurs"
 	case "creperie":
@@ -2597,6 +2611,8 @@ func drawStorageRack(dst *ebiten.Image, s *sim.Station, t float64) {
 	// le remplissage, sur une plaque
 	roundRect(dst, b.C().X-40, b.Y+b.H+4, 80, 24, 6, rgba(0x2b2140, 0.85))
 	say(dst, itoa(s.Stock)+"/"+itoa(s.StockMax), b.C().X, b.Y+b.H+16, 15, true, 0, rgb(0xffffff))
+	circle(dst, b.C().X-56, b.Y+b.H+16, 15, rgb(0xffffff)) // (ce qu'on y range, même vide)
+	drawItem(dst, s.Item, b.C().X-56, b.Y+b.H+16, 10)
 	if s.Stock == 0 && math.Mod(t, 1) < 0.6 {
 		roundRect(dst, b.C().X-34, top-30, 68, 26, 6, rgb(0xe74c3c))
 		say(dst, "VIDE", b.C().X, top-17, 17, true, 0, rgb(0xffffff))
