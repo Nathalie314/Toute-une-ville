@@ -535,7 +535,9 @@ func (g *game) drawGains(dst *ebiten.Image) {
 	h = math.Min(h, scr.VH-40) // (10/12, demande : trop de lieux pour la hauteur → un ascenseur)
 	x, y := g.panelFrame(dst, "Gains par lieu", w, h)
 	// les lignes des lieux qui tiennent entre l'en-tête et le total (le total reste en bas, toujours visible)
-	vis := max(1, int((h-210-70-2*(rh+6))/(rh+6))) // (y+h-210 : au-dessus de « Fermer » ; y+70 : l'en-tête)
+	// (14/12 : l'ancien calcul gardait 68 points de trop → l'ascenseur dès deux lieux ; le total, sous la
+	// dernière ligne, doit finir au-dessus de « Fermer » (y+h-190), l'en-tête commençant à y+70)
+	vis := max(1, int((h-190-70-rh-10)/(rh+6))-1)
 	scroll := len(rows) > vis
 	all := rows
 	mins := int(math.Round(g.gains.span / 60))
