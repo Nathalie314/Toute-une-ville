@@ -109,6 +109,12 @@ func newSaveShots(dir, file string) *saveShots {
 			n, _ := strconv.Atoi(v)
 			g.sim.JapShowcase(n)
 		}
+		if v := os.Getenv("CAPHOP"); v != "" { // CAPHOP=1 : un hôpital tout équipé (2 : le début)
+			n, _ := strconv.Atoi(v)
+			g.sim.HerboShowcase(1)
+			g.sim.PharShowcase(1)
+			g.sim.HopShowcase(n)
+		}
 		if v := os.Getenv("CAPPHARMA"); v != "" { // CAPPHARMA=1 : une pharmacie toute équipée (2 : tout juste achetée)
 			n, _ := strconv.Atoi(v)
 			g.sim.HerboShowcase(1)
@@ -336,6 +342,12 @@ func newSaveShots(dir, file string) *saveShots {
 						g.goPlace(p)
 						if k == 0 && os.Getenv("CAPVOL") != "" { // CAPVOL=1 : des voleurs attaquent le lieu
 							g.sim.StartTheft(p.ID)
+						}
+						if k == 0 && os.Getenv("CAPEPID") != "" { // CAPEPID=1 : une épidémie ferme le lieu
+							g.sim.StartEpid(p.ID)
+							for t := 0.0; t < 8; t += 1.0 / 30 {
+								g.sim.Step(1.0 / 30)
+							}
 						}
 						if k == 0 && os.Getenv("CAPFEU") != "" { // CAPFEU=1 : le lieu prend feu
 							g.sim.StartFire(p.ID)

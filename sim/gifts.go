@@ -51,6 +51,8 @@ func giftOf(who string) string {
 		return "prison"
 	case whoCaserne:
 		return "caserne"
+	case whoHopital:
+		return "hopital"
 	case "le maire":
 		return "maire"
 	case "le garagiste":
@@ -118,6 +120,8 @@ func giftDesc(kind, place string, m int) string {
 		return tr.F("réinsertion {n} fois plus efficace à la prison", "n", itoa(m))
 	case "caserne":
 		return tr.F("points de prévention incendie {n} fois plus rapides", "n", itoa(m))
+	case "hopital":
+		return tr.F("les médecins guérissent {n} fois plus souvent", "n", itoa(m))
 	case "maire":
 		if m == 2 {
 			return tr.T("tous les lieux à moitié prix")
@@ -201,6 +205,10 @@ func (b *Boost) Text() string {
 		return tr.F("PPI ×{n}", "n", itoa(m))
 	case "caserne_malus":
 		return tr.T("PPI ÷2")
+	case "hopital":
+		return tr.F("Guérisons ×{n}", "n", itoa(m))
+	case "hopital_malus":
+		return tr.T("Guérisons ÷2")
 	case "maire":
 		if m == 2 {
 			return tr.T("Lieux à moitié prix")
@@ -390,7 +398,7 @@ func (o *Order) FailText() string {
 	switch o.Gift {
 	case "zoo":
 		return o.zooFailText()
-	case "parc", "ecole", "police", "prison", "caserne":
+	case "parc", "ecole", "police", "prison", "caserne", "hopital":
 		b := &Boost{Kind: o.Gift + "_malus"}
 		return tr.F("{cadeau} pendant {duree}", "cadeau", lowerFirst(b.Text()), "duree", durText(BoostTime))
 	}

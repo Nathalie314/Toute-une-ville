@@ -131,10 +131,20 @@ type eventGroup struct {
 	vol   bool   // les voleurs (gen est nil : on lance un vol)
 	feu   bool   // un incendie (gen est nil : le feu prend… ou non)
 	act   func() // un événement sans commande (les cars du centre aquatique)
+	epid  bool   // une épidémie (epidemie.go)
 }
 
-// eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore).
+// eventGroups : les groupes possibles dans ce lieu (vide : rien ne s'y passe encore) ; dès le
+// parc d'attractions, les épidémies partout où des gens travaillent (epidemie.go).
 func (g *Game) eventGroups(id string) []eventGroup {
+	gs := g.eventGroups0(id)
+	if w := g.EpidWeight(id); w > 0 {
+		gs = append(gs, eventGroup{poids: w, epid: true})
+	}
+	return gs
+}
+
+func (g *Game) eventGroups0(id string) []eventGroup {
 	var gs []eventGroup
 	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), seulement des cars de nageurs
 		return g.aqBusEvent()
@@ -161,6 +171,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 		}
 		if g.shopOrder(id) != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
+		}
+		if g.hopitalOrder(id) != nil { // (16/12 : l'hôpital y commande la trousse de secours de son personnel)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
 		}
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
 			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
@@ -204,6 +217,9 @@ func (g *Game) eventGroups(id string) []eventGroup {
 	}
 	if o := g.caserneOrder(id); o != nil { // la caserne de pompiers
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.caserneOrder(id) }})
+	}
+	if o := g.hopitalOrder(id); o != nil { // l'hôpital
+		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
 	}
 	if o := g.prisonOrder(id); o != nil { // la prison
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.prisonOrder(id) }})
@@ -253,6 +269,10 @@ func (g *Game) nextEvent() (o *Order, vol bool) {
 		g.tryFire(id)
 		return nil, true
 	}
+	if pick.epid {
+		g.startEpid(id)
+		return nil, true
+	}
 	if pick.act != nil {
 		pick.act()
 		g.orderT = g.eventGap()
@@ -293,7 +313,7 @@ func (g *Game) stepOrders(dt float64) {
 			case "zoo": // (le zoo : ses stands ferment 5 min, ou ses animaux perdent un peu de bonheur)
 				g.zooFail(o)
 				txt += " " + tr.F("(pénalité : {quoi})", "quoi", o.zooFailText())
-			case "parc", "ecole", "police", "prison", "caserne":
+			case "parc", "ecole", "police", "prison", "caserne", "hopital":
 				g.Boost = &Boost{Kind: o.Gift + "_malus", Left: BoostTime, Total: BoostTime}
 				txt += " " + tr.F("(pénalité : {quoi} pendant {duree})", "quoi", lowerFirst(g.Boost.Text()), "duree", durText(BoostTime))
 			default:

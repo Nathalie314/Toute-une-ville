@@ -706,7 +706,7 @@ func init() {
 	// la prison
 	B(Badge{ID: "prison_ouvert", Place: "prison", Name: "Derrière les barreaux", Desc: "Ouvrir la prison (elle s'ouvre avec la première garde à vue).", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Place("prison").Owned }},
-		Badge{ID: "prison_directeur", Place: "prison", Name: "Monsieur le directeur", Desc: "Faire venir le directeur de la prison.", Icon: IconWorker,
+		Badge{ID: "prison_directeur", Place: "prison", Name: "Bienvenue, docteur", Desc: "Faire venir le directeur de la prison.", Icon: IconWorker,
 			Check: func(g *Game) bool { return g.HasWarden() }},
 		Badge{ID: "prison_cellules", Place: "prison", Name: "Quartier de haute sécurité", Desc: "Acheter les 20 cellules.", Icon: IconStar,
 			Check: func(g *Game) bool { return g.prisLv("cellule_"+itoa(PrisCellN)) > 0 }},
@@ -725,6 +725,36 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["caserne.sauves"] > 0 }},
 		Badge{ID: "caserne_evite", Place: "caserne", Name: "Mieux vaut prévenir", Desc: "La prévention évite un incendie.", Icon: IconStar,
 			Check: func(g *Game) bool { return g.Levels["caserne.evites"] > 0 }})
+	// l'hôpital (16/12)
+	B(Badge{ID: "hopital_ouvert", Place: "hopital", Name: "Premiers secours", Desc: "Ouvrir l'hôpital (il s'ouvre avec le parc d'attractions).", Icon: IconStar,
+		Check: func(g *Game) bool { return g.Place("hopital").Owned }},
+		Badge{ID: "hopital_directeur", Place: "hopital", Name: "Monsieur le directeur", Desc: "Faire venir le directeur de l'hôpital.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.HasDirector() }},
+		Badge{ID: "hopital_gueri", Place: "hopital", Name: "Sur pied !", Desc: "Guérir un premier patient.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.HopCured() > 0 }},
+		Badge{ID: "hopital_cent", Place: "hopital", Name: "Ville en bonne santé", Desc: "Guérir 100 patients.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.HopCured() >= 100 }},
+		Badge{ID: "hopital_facteur", Place: "hopital", Name: "Fin de l'épidémie", Desc: "Faire descendre le facteur épidémiologique à 1 ou moins.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["epid.init"] > 0 && g.Levels["epid.f10"] <= 10 }},
+		Badge{ID: "hopital_specialites", Place: "hopital", Name: "Toutes les spécialités", Desc: "Guérir un patient dans chacune des dix spécialités.", Icon: IconStar,
+			Check: func(g *Game) bool {
+				for _, s := range HopSpecs {
+					if g.Levels["hopital.gueris_"+s.ID] == 0 {
+						return false
+					}
+				}
+				return true
+			}},
+		Badge{ID: "hopital_complet", Place: "hopital", Name: "Centre hospitalier", Desc: "Tout acheter à l'hôpital, personnel compris.", Icon: IconWorker,
+			Check: func(g *Game) bool {
+				p := g.Place("hopital")
+				for _, u := range p.ups {
+					if g.Levels[u.Key] < u.Max {
+						return false
+					}
+				}
+				return true
+			}})
 	// le parc d'attractions
 	parc := func(g *Game) *Place { return g.Place("parc") }
 	B(placeBadges("parc", "parc d'attractions", "Ticket d'entrée", "Tout le parc", "Équipe au complet", "Parc étoilé", 1000, IconHeart)...)

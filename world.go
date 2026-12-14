@@ -100,7 +100,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	theftPlace, firePlace = "", ""
 	if th := g.sim.Theft; th != nil && th.Fire {
 		firePlace = th.Place
-	} else if th != nil {
+	} else if th != nil && !th.Epid { // (une épidémie : personne ne lève les bras)
 		theftPlace = th.Place
 	}
 	cam = g.worldView(scr.K)
@@ -275,6 +275,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	}
 	if p.Cas != nil {
 		ds = g.caserneDrawables(dst, p, ds)
+	}
+	if p.Hop != nil {
+		ds = g.hopitalDrawables(dst, p, ds)
 	}
 	if p.ID == "palais" {
 		ds = g.palaisDrawables(dst, p, ds, tl, br)

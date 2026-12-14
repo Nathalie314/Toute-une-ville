@@ -407,6 +407,9 @@ func (g *game) hint() (string, V, bool) {
 			}
 		}
 	}
+	if p.Hop != nil {
+		return g.hopitalHint(p)
+	}
 	if p.Pol != nil || p.Pris != nil || p.Cas != nil {
 		return "", V{}, false // (au commissariat : le tutoriel, et l'aide « ? »)
 	}
@@ -1422,7 +1425,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("commissariat", "Commissariat", 0x2b4f8a),
 		g.placeTile("prison", "Prison", 0x5d6d7e),
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
-		{id: "hopital", name: "Hôpital", status: "Bientôt", col: 0xe74c3c},
+		g.placeTile("hopital", "Hôpital", 0xe74c3c),
 	}
 	cols := max(7, (len(tiles)+2)/3) // trois rangées en haut (plus de colonnes s'il le faut), puis la rangée à part
 	gap := 26.0
@@ -1482,6 +1485,9 @@ func (g *game) drawMap(dst *ebiten.Image) {
 			lbl, col := "Des voleurs !", uint32(0xd9342b)
 			if vol.Fire {
 				lbl, col = "Au feu !", 0xe8601a
+			}
+			if vol.Epid {
+				lbl, col = "Épidémie !", 0x8e44ad
 			}
 			roundRect(dst, x+tw/2-tw*0.3, y+th-30-3*k, tw*0.6, 36, 12, rgb(col))
 			sayFit(dst, lbl, x+tw/2, y+th-12-3*k, 16, true, 0, tw*0.58, rgb(0xffffff))
@@ -1591,6 +1597,9 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 	case "vetements":
 		// le personnage lui-même
 		scaled(bx, by, 1.4, func() { g.drawHero(dst, V{X: bx, Y: by + 10}, V{Y: 1}, 0, false, nil) })
+	case "hopital": // un bâtiment blanc, sa croix rouge
+		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, 0xf4f4f4, 0x9aa4ae)
+		drawHopCross(dst, bx, by-34, 22)
 	case "caserne": // un bâtiment rouge, ses portes de garage
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, wall, shadeHex(wall, 0.6))
 		for k := 0; k < 3; k++ {
@@ -1809,7 +1818,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2238,6 +2247,18 @@ func (g *game) placeTile(id, name string, col uint32) tile {
 			t.status = "Il lui faut un commandant"
 		default:
 			t.status = tr.F("Ouverte : {n} PPI à répartir", "n", itoa(g.sim.PPI()))
+		}
+		t.fn = func() { g.goPlace(sup) }
+		return t
+	}
+	if id == "hopital" { // (offert : il s'ouvre avec le parc d'attractions)
+		switch {
+		case !sup.Owned:
+			t.open, t.status = false, "S'ouvre avec le parc d'attractions"
+		case !g.sim.HasDirector():
+			t.status = "Il lui faut un directeur d'hôpital"
+		default:
+			t.status = tr.F("Facteur épidémiologique : {f}", "f", g.sim.EpidRiskText())
 		}
 		t.fn = func() { g.goPlace(sup) }
 		return t

@@ -322,6 +322,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.prisonGround(dst, p, tl, br)
 	case "caserne":
 		g.caserneGround(dst, p, tl, br)
+	case "hopital":
+		g.hopitalGround(dst, p, tl, br)
 	default:
 		g.workshopGround(dst, p, tl, br)
 	}

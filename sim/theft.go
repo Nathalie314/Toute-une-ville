@@ -38,6 +38,7 @@ type Theft struct {
 	Stolen  float64 // ce qui a été pris dans les caisses
 	robbed  map[int]bool
 	Fire    bool         // un incendie (pas de voleurs : à la fin, le lieu brûle ; fire.go)
+	Epid    bool         // une épidémie (pas de voleurs : le lieu est fermé ; epidemie.go)
 	Spotted bool         // repérés par la vidéosurveillance : ils seront arrêtés en partant
 	targets []V          // les caisses (ou, sans caisse, quelques points du lieu)
 	tables  []*CrepTable // à la crêperie : les tables, dont ils raflent les pourboires
@@ -327,6 +328,16 @@ func (g *Game) stepTheft(dt float64) {
 			g.orderT = g.eventGap()
 			return
 		}
+		if th.Epid { // (l'épidémie est passée : tout le monde revient)
+			if p != nil {
+				for _, w := range p.Workers {
+					w.Hidden = false
+				}
+				g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: p.Gate, Text: tr.F("L'épidémie est passée : {lieu} rouvre.", "lieu", theName(p.ID))})
+			}
+			g.orderT = g.eventGap()
+			return
+		}
 		g.hist(th.Place, -1, tr.F("Des voleurs ont attaqué {lieu} : {prix} volés.", "lieu", theName(th.Place), "prix", moneyText(th.Stolen)))
 		if th.Spotted {
 			g.arrest(th.Place, len(th.Robbers), CustodyTime)
@@ -343,7 +354,7 @@ func (g *Game) stepTheft(dt float64) {
 	if th.Scared {
 		g.playerFlee(p, dt)
 	}
-	if th.Fire {
+	if th.Fire || th.Epid {
 		return
 	}
 	for i, r := range th.Robbers {
@@ -523,6 +534,7 @@ type TheftSave struct {
 	Repere  bool    `json:",omitempty"` // repérés par la vidéosurveillance
 	Voleurs int     `json:",omitempty"` // combien ils sont (0 : 5)
 	Feu     bool    `json:",omitempty"` // un incendie
+	Epid    bool    `json:",omitempty"` // une épidémie
 }
 
 func (g *Game) theftSave() *TheftSave {
@@ -530,7 +542,7 @@ func (g *Game) theftSave() *TheftSave {
 	if th == nil {
 		return nil
 	}
-	ts := &TheftSave{Lieu: th.Place, Reste: th.Left, Duree: th.Total, Vole: th.Stolen, Taux: g.placeRate(th.Place), Repere: th.Spotted, Voleurs: len(th.Robbers), Feu: th.Fire}
+	ts := &TheftSave{Lieu: th.Place, Reste: th.Left, Duree: th.Total, Vole: th.Stolen, Taux: g.placeRate(th.Place), Repere: th.Spotted, Voleurs: len(th.Robbers), Feu: th.Fire, Epid: th.Epid}
 	for k, done := range th.robbed {
 		if done {
 			ts.Caisses = append(ts.Caisses, k)
@@ -552,6 +564,19 @@ func (g *Game) placeRate(id string) float64 {
 
 func (g *Game) theftRestore(ts *TheftSave) {
 	if ts == nil {
+		return
+	}
+	if ts.Epid { // une épidémie : finie pendant l'absence, rien ; sinon, le lieu reste fermé
+		p := g.Place(ts.Lieu)
+		if p == nil || !p.Owned || ts.Reste <= 0 {
+			return
+		}
+		g.Order = nil
+		g.Theft = &Theft{Place: ts.Lieu, Left: math.Min(ts.Reste, ts.Duree), Total: ts.Duree, Epid: true, robbed: map[int]bool{}}
+		for _, w := range p.Workers {
+			w.Hidden = true
+		}
+		g.emit(Event{Kind: EvLevel, Place: p.ID, Pos: p.Gate, Text: tr.F("L'épidémie n'est pas finie {alieu} : encore {duree}.", "alieu", placeAt(p.ID), "lieu", theName(p.ID), "duree", durText(ts.Reste))})
 		return
 	}
 	if ts.Feu { // un incendie : fini pendant l'absence, le lieu a brûlé ; sinon, il brûle encore

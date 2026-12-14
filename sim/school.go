@@ -891,7 +891,7 @@ func (p *Place) cooks() bool {
 
 // sells : lieux qui reçoivent des clients.
 func (p *Place) sells() bool {
-	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
 }
 
 // EarnsMoney : le lieu gagne-t-il de l'argent (des clients) ? L'école, la ferme
@@ -901,7 +901,7 @@ func (p *Place) EarnsMoney() bool { return p.sells() || p.ID == "mine" }
 
 // hasStaff : lieux qui ont des employés (marche, charge).
 func (p *Place) hasStaff() bool {
-	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne"
+	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
 } // (au parc, personne ne marche)
 
 // hasOrders : lieux où l'on livre des commandes.
@@ -980,6 +980,10 @@ func (p *Place) pointKinds() []PointKind {
 				}
 			}
 		}
+		return ks
+	}
+	if p.Hop != nil { // (l'hôpital : la radio, le scanner, l'IRM)
+		p.hopPointKinds(add)
 		return ks
 	}
 	if p.Pha != nil { // (pas d'incendie ni de vol)
