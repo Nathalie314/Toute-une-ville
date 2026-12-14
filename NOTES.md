@@ -3234,3 +3234,10 @@ l'imagerie (4 tables) ; le ménage retourne s'asseoir dans sa salle (2 tables, m
 et le personnel des salles sont maintenant des personnages (HopStaff) : sans patient ni salle sale, au bout de 20 s, ils
 vont en pause ; un patient envoyé dans leur salle les rappelle, et l'examen ne commence qu'à leur retour.
 TestHopitalPause.
+
+## 17/12 — École : le couloir deux fois plus large
+
+Demande : « pour que les écoliers puissent se croiser sans se rentrer dedans ». La rangée du bas (SchoolRow2Y) descend
+de 120 (1040 → 1160) : le couloir passe de 120 à 240. L'enceinte, la cour des petits, la façade et son portail
+descendent d'autant (l'école finit à 1664, la route est à 1760) ; l'entrée (Inside, Start) suit ; le point de repos
+des surveillants reste au milieu du couloir. La cour de récréation (en haut) ne bouge pas.

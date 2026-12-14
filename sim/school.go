@@ -235,7 +235,7 @@ const (
 	SchoolX0    = 760.0  // première colonne de salles
 	SchoolColW  = 540.0  // largeur d'une colonne (salle + mur)
 	SchoolRow1Y = 540.0  // rangée du haut
-	SchoolRow2Y = 1040.0 // rangée du bas
+	SchoolRow2Y = 1160.0 // rangée du bas (17/12, demande : le couloir deux fois plus large, 240, pour que les écoliers se croisent ; 1040 avant)
 	SchoolRoomH = 380.0
 	SchoolW     = 5940.0
 )
@@ -341,9 +341,9 @@ func newSchool(g *Game) *Place {
 	p.SpawnL = V{350, roadY + 40}
 	p.SpawnR = V{SchoolW - 300, roadY + 40}
 	p.Gate = V{gx, roadY + 40}
-	p.Inside = V{gx, 1480}
-	p.RestSpot = V{gx, 980}
-	p.Start = V{gx, 1480}
+	p.Inside = V{gx, 1600}
+	p.RestSpot = V{gx, 1040} // (au milieu du couloir)
+	p.Start = V{gx, 1600}
 
 	// salles : P1 P2 P3 C1 C2 C3 L1 L2 en haut ; P6 P5 P4 en bas ; l'amphithéâtre à droite
 	add := func(level, n, row int, b Rect) {
