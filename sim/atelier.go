@@ -97,7 +97,9 @@ var cremerieSpec = workshopSpec{
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
 	sign: "Vitrine", bio: "Fermier",
-	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes) docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon"}, shift2: true, tall: true, dockNear: true,
+	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
+	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
+	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon"}, shift2: true, tall: true, dockNear: true,
 	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses quais : 4150 de large pour le 8e, 13/12)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }

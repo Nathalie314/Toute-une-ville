@@ -3292,3 +3292,12 @@ criée reprend sa longueur d'avant (PortCrieeY1 = 3350).
 Partie recommencée : avec deux lieux (ferme, supermarché), le tableau ne montrait que la ferme et il fallait
 cliquer sur « Bas ». Le calcul du nombre de lignes visibles retirait 68 points de trop. Corrigé : toutes les
 lignes s'affichent tant qu'elles tiennent (12 sur un écran 1080), l'ascenseur n'apparaît qu'au-delà.
+
+## 15/12 — La crèmerie ne livrait plus (le glacier sans crème)
+
+Signalé par son testeur : « Le glacier ne peut plus faire de glace car la crèmerie ne livre plus de crème ! ».
+En passant la crèmerie sur deux rangées (milk-shakes, 17/12), la liste de ses quais s'était retrouvée au bout
+d'un commentaire, sur la même ligne : le jeu ne la lisait plus. La crèmerie n'avait plus que le quai du
+supermarché : plus rien vers le glacier, la boulangerie, la pâtisserie, la crêperie, la pizzeria, le palais ni
+le japonais. Trois réglages perdus avec (bâtiment haut, 2e rangée décalée, quais près des vitrines) sont
+revenus aussi. Test ajouté (sim/docks_test.go) : la crèmerie a bien un quai vers chacun de ces lieux.
