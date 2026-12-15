@@ -63,7 +63,7 @@ func TestSuperPaliers(t *testing.T) {
 			if u.Key != sup.key(teamKey(z.ID)) {
 				continue
 			}
-			for l, it := range z.Items {
+			for l, it := range g.superOrder(z.Items) { // (le k-ième magasinier : le k-ième produit rencontré)
 				if l < len(u.Costs) {
 					mag[g.SourceOf(it)] += u.Costs[l]
 				}
@@ -71,15 +71,51 @@ func TestSuperPaliers(t *testing.T) {
 		}
 	}
 	for id, r := range ray {
-		q := g.Place(id)
-		if q == nil || PriceRank(id) < palierFrom {
+		_, pr := g.superSource(firstOf(g, id))
+		if pr <= 0 {
 			continue
 		}
-		if math.Abs(r/(superRayons*q.Price)-1) > 0.05 {
-			t.Errorf("%s : ses rayons coûtent %.3g au lieu de %.3g", id, r, superRayons*q.Price)
+		// (15/12) au moins la règle : plus si un lieu commençait moins cher que la fin du précédent
+		if r < superRayons*pr*0.95 {
+			t.Errorf("%s : ses rayons coûtent %.3g au lieu d'au moins %.3g", id, r, superRayons*pr)
 		}
-		if math.Abs(mag[id]/(superMagas*q.Price)-1) > 0.05 {
-			t.Errorf("%s : ses magasiniers coûtent %.3g au lieu de %.3g", id, mag[id], superMagas*q.Price)
+		if mag[id] < superMagas*pr*0.95 {
+			t.Errorf("%s : ses magasiniers coûtent %.3g au lieu d'au moins %.3g", id, mag[id], superMagas*pr)
 		}
 	}
+	// (15/12, demande) dans chaque espace, dans l'ordre où on rencontre les produits, les prix montent
+	for _, z := range SuperZones {
+		prev := 0.0
+		for _, it := range g.superOrder(z.Items) {
+			for _, u := range sup.Unlocks {
+				if u.ID == fmt.Sprintf("r_%d", it) && u.Cost > 0 {
+					if u.Cost < prev {
+						t.Errorf("espace %s : le rayon %s (%.0f) coûte moins que le précédent (%.0f)", z.ID, Items[it].Name, u.Cost, prev)
+					}
+					prev = u.Cost
+				}
+			}
+		}
+		for _, u := range sup.ups {
+			if u.Key == sup.key(teamKey(z.ID)) {
+				for l := 1; l < len(u.Costs) && l < len(z.Items); l++ {
+					if u.Costs[l] < u.Costs[l-1] {
+						t.Errorf("espace %s : le magasinier %d coûte moins que le précédent", z.ID, l+1)
+					}
+				}
+			}
+		}
+	}
+}
+
+// firstOf : un produit vendu au supermarché qui vient du lieu id.
+func firstOf(g *Game, id string) Item {
+	for _, z := range SuperZones {
+		for _, it := range z.Items {
+			if g.SourceOf(it) == id {
+				return it
+			}
+		}
+	}
+	return 0
 }

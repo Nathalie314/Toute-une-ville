@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"sort"
 )
 
 // Le supermarché de Clairbourg : il ne vend que ce que produit la ferme.
@@ -529,9 +530,16 @@ func (g *Game) fixRayonCosts() {
 // ensemble superRayons × son prix d'achat, ses magasiniers superMagas × son prix. Le k-ième
 // magasinier d'un espace coûte selon le k-ième produit de l'espace (dans l'ordre d'arrivée).
 // Les produits de la ferme (début du jeu, tutoriel) gardent leurs prix d'avant.
+// (15/12, demande : « que les prix croissent au lieu de ces bizarreries étranges ») La crèmerie a gardé son
+// prix d'achat d'avant la règle (22 000, ses machines 1,46 M) : sa base est ce que coûtent ses machines, sinon
+// ses rayons étaient à 250 €. Et dans un espace, en suivant l'ordre des lieux (ferme, crèmerie, ferme
+// exotique…), les prix montent : les produits d'un même lieu se partagent le même total qu'avant, en prix qui
+// croissent de superCroit ; et un lieu ne commence jamais moins cher que la fin du précédent (plus d'ananas
+// à 12 500 € juste après des figues à 259 000 €).
 const (
 	superRayons = 0.25
 	superMagas  = 0.5
+	superCroit  = 1.1
 )
 
 // SourceOf : le lieu qui fabrique un produit vendu au supermarché ("" : inconnu).
@@ -561,7 +569,22 @@ func (g *Game) superSource(it Item) (string, float64) {
 	if q == nil || PriceRank(id) < palierFrom {
 		return id, 0
 	}
+	if PriceRank(id) < scaleFrom { // (la crèmerie : son prix d'achat d'avant la règle ; ses machines comptent)
+		sum := 0.0
+		for _, u := range q.Unlocks {
+			sum += u.Cost
+		}
+		return id, math.Max(q.Price, sum)
+	}
 	return id, q.Price
+}
+
+// superOrder : les produits d'un espace dans l'ordre où on les rencontre en jouant
+// (le rang du lieu d'origine, puis l'ordre de l'espace).
+func (g *Game) superOrder(items []Item) []Item {
+	o := append([]Item(nil), items...)
+	sort.SliceStable(o, func(a, b int) bool { return PriceRank(g.SourceOf(o[a])) < PriceRank(g.SourceOf(o[b])) })
+	return o
 }
 
 func (g *Game) superPrices() {
@@ -587,19 +610,80 @@ func (g *Game) superPrices() {
 			u.Cost = round(superRayons * pr / float64(n[id]))
 		}
 	}
+	rayon := map[Item]*Unlock{}
+	for _, u := range sup.Unlocks {
+		var it Item
+		if _, err := fmt.Sscanf(u.ID, "r_%d", &it); err == nil {
+			rayon[it] = u
+		}
+	}
 	for _, z := range SuperZones {
+		order := g.superOrder(z.Items)
+		// les produits d'un même lieu dans l'espace : même total qu'avant, mais en prix qui montent
+		// (×superCroit de l'un à l'autre) ; puis, d'un lieu au suivant, jamais moins cher que le précédent
+		grow := func(get func(i int, it Item) float64, set func(i int, it Item, v float64)) {
+			prev := 0.0
+			for i := 0; i < len(order); {
+				j := i
+				id, pr := g.superSource(order[i])
+				for j < len(order) && g.SourceOf(order[j]) == id {
+					j++
+				}
+				if pr > 0 { // (la ferme garde ses prix d'avant, qui montent déjà)
+					tot := 0.0
+					for k := i; k < j; k++ {
+						tot += get(k, order[k])
+					}
+					m := float64(j - i)
+					c0 := tot * (superCroit - 1) / (math.Pow(superCroit, m) - 1)
+					for k := i; k < j; k++ {
+						set(k, order[k], round(c0*math.Pow(superCroit, float64(k-i))))
+					}
+				}
+				for k := i; k < j; k++ {
+					if v := get(k, order[k]); v > 0 {
+						if v < round(prev*superCroit) {
+							v = round(prev * superCroit)
+							set(k, order[k], v)
+						}
+						prev = v
+					}
+				}
+				i = j
+			}
+		}
+		grow(func(_ int, it Item) float64 {
+			if u := rayon[it]; u != nil {
+				return u.Cost
+			}
+			return 0
+		}, func(_ int, it Item, v float64) {
+			if u := rayon[it]; u != nil && u.Cost > 0 {
+				u.Cost = v
+			}
+		})
 		for _, u := range sup.ups {
 			if u.Key != sup.key(teamKey(z.ID)) {
 				continue
 			}
-			for l, it := range z.Items {
-				if l >= len(u.Costs) {
-					break
-				}
-				if id, pr := g.superSource(it); pr > 0 {
-					u.Costs[l] = round(superMagas * pr / float64(n[id]))
+			// le k-ième magasinier : selon le k-ième produit rencontré
+			for l, it := range order {
+				if l < len(u.Costs) {
+					if id, pr := g.superSource(it); pr > 0 {
+						u.Costs[l] = round(superMagas * pr / float64(n[id]))
+					}
 				}
 			}
+			grow(func(l int, _ Item) float64 {
+				if l < len(u.Costs) {
+					return u.Costs[l]
+				}
+				return 0
+			}, func(l int, _ Item, v float64) {
+				if l < len(u.Costs) {
+					u.Costs[l] = v
+				}
+			})
 		}
 	}
 }
