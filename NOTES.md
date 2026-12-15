@@ -3301,3 +3301,18 @@ d'un commentaire, sur la même ligne : le jeu ne la lisait plus. La crèmerie n'
 supermarché : plus rien vers le glacier, la boulangerie, la pâtisserie, la crêperie, la pizzeria, le palais ni
 le japonais. Trois réglages perdus avec (bâtiment haut, 2e rangée décalée, quais près des vitrines) sont
 revenus aussi. Test ajouté (sim/docks_test.go) : la crèmerie a bien un quai vers chacun de ces lieux.
+
+## 15/12 — Supermarché : des prix qui montent (rayons et magasiniers)
+
+Demande : « les prix de la ferme, des légumes et des fruits sont chers (juste assez pour une ou deux minutes),
+et soudain ceux de la crèmerie sont presque donnés. […] Que les prix croissent au lieu de ces bizarreries ».
+- La crèmerie a gardé son prix d'achat d'avant la règle (22 000 €, ses machines 1,46 M) : ses rayons étaient à
+  250 €, ses magasiniers 500 € (21 produits avec les milk-shakes). Sa base devient ce que coûtent ses machines
+  (choix A) : rayons 11 550 → 28 000 €, magasiniers 23 000 → 55 600 €.
+- Dans chaque espace, dans l'ordre où on rencontre les produits (lieu d'origine : ferme, crèmerie, ferme
+  exotique…), les prix montent : les produits d'un même lieu se partagent le même total qu'avant, mais
+  croissent de 10 % de l'un à l'autre ; un lieu ne commence jamais moins cher que la fin du précédent. Fruits :
+  après les figues (rayon 21 800, magasinier 259 200), les fruits exotiques vont de 24 000 / 285 100 à
+  46 750 / 555 550 (avant : 6 250 / 12 500). Boissons : les milk-shakes d'abord, puis limonade et jus d'orange.
+- Le k-ième magasinier d'un espace suit le k-ième produit dans cet ordre (avant : l'ordre d'affichage).
+- TestSuperPaliers : chaque lieu coûte au moins la règle (¼ et ½), et les prix montent dans chaque espace.

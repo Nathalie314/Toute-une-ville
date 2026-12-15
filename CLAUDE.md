@@ -25,7 +25,7 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
 - **Prix : la règle des paliers** (sim/prices.go). Dans chaque lieu (dès la crèmerie), tout débloquer coûte
   1,2 fois le prix du lieu suivant : on peut finir un lieu avant de passer au suivant. Le coefficient de chaque lieu
   en découle. Supermarché : les produits d'un lieu y ont des rayons qui coûtent ensemble ¼ de son prix d'achat, et
-  des magasiniers ½ (superPrices, sim/super.go) ; tout nouveau produit vendu doit avoir son lieu d'origine (SourceOf). Marchandises ajoutées à un lieu existant : plus chères que les précédentes, sans faire baisser les
+  des magasiniers ½ (superPrices, sim/super.go ; crèmerie : ½ et ¼ de ses machines), et dans chaque espace les prix montent (+10 % d'un produit au suivant, jamais moins cher que le lieu d'avant) ; tout nouveau produit vendu doit avoir son lieu d'origine (SourceOf). Marchandises ajoutées à un lieu existant : plus chères que les précédentes, sans faire baisser les
   anciennes (monter `extension[lieu]`) ; `go test ./sim` (TestPaliers) le vérifie. Nouveau lieu : ajouter son
   coefficient au test. Ne jamais figer ni bricoler un prix à la main hors de cette règle.
 - Tableau des gains (clic sur l'argent) : tout lieu qui gagne de l'argent y apparaît, nouveaux lieux compris (son nom
