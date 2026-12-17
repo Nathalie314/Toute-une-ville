@@ -3316,3 +3316,15 @@ et soudain ceux de la crèmerie sont presque donnés. […] Que les prix croisse
   46 750 / 555 550 (avant : 6 250 / 12 500). Boissons : les milk-shakes d'abord, puis limonade et jus d'orange.
 - Le k-ième magasinier d'un espace suit le k-ième produit dans cet ordre (avant : l'ordre d'affichage).
 - TestSuperPaliers : chaque lieu coûte au moins la règle (¼ et ½), et les prix montent dans chaque espace.
+
+## 17/12 — Supermarché : l'espace Boissons juste après la crèmerie
+
+Demande : « mettre le rayon boisson juste après la crèmerie, afin de voir apparaître vite la possibilité de vendre
+les milk-shakes ». Ordre des espaces : ferme, légumes, fruits, crèmerie, **boissons**, épicerie, boulangerie…
+Dans l'espace : les 12 milk-shakes d'abord, puis limonade et jus d'orange, puis les boissons du domaine.
+L'espace s'ouvre aussi dès qu'une machine à milk-shake est construite à la crèmerie (avant : le domaine, ou un
+pressoir de la ferme exotique). Les rayons gardent leur identité (un par produit) : rien ne bouge dans les parties
+en cours, sauf la place des rayons. Prix des magasiniers de l'épicerie : rang d'avant gardé (rank 4).
+Elle l'a vu en jouant : sous le premier milk-shake, « Ouvre son rayon au supermarché » alors qu'il n'y avait
+rien à ouvrir (l'espace Boissons restait fermé sans domaine ni pressoir). Avec l'ouverture au premier milk-shake,
+le rayon s'achète (comme tous les rayons, ce n'est pas automatique), puis le drone de l'étal est proposé.
