@@ -5,6 +5,7 @@ import (
 	"math"
 	"math/rand"
 	"sort"
+	"strings"
 )
 
 // Le supermarché de Clairbourg : il ne vend que ce que produit la ferme.
@@ -35,16 +36,25 @@ var SuperZones = []*SuperZone{
 	{ID: "fruits", Name: "Fruits", Items: append(append(append([]Item{}, Fruits...), ExoFruits...), Raisin, Olive), Cols: 4, // (le raisin du domaine, puis les olives d'un futur lieu)
 		open: func(g *Game) bool { return g.farm().Station("fraisier").Built }},
 	{ID: "cremerie", Name: "Crèmerie", Items: CremerieSold, Cols: 3, open: ownedFn("cremerie")},
-	{ID: "epicerie", Name: "Épicerie", Items: EpicerieSold, Cols: 3, open: ownedFn("exotique")},
-	{ID: "alcool", Name: "Boissons", rank: 10, // (juste après l'épicerie ; ses magasiniers gardent leur prix)
-		Items: append(append([]Item{Limonade, JusOrange}, DrinksSold...), MilkShakes...), Cols: 3, // (17/12 : les milk-shakes de la crèmerie, à la fin) // (limonade et jus d'orange de la ferme exotique en premier ; puis jus, vins, bière, cidre, alcools du domaine)
+	{ID: "alcool", Name: "Boissons", rank: 10, // (rank : ses magasiniers gardent leur prix d'avant)
+		// (17/12, demande : juste après la crèmerie, pour vendre vite les milk-shakes ; eux d'abord, puis limonade
+		// et jus d'orange de la ferme exotique, puis jus, vins, bière, cidre, alcools du domaine)
+		Items: append(append(append([]Item{}, MilkShakes...), Limonade, JusOrange), DrinksSold...), Cols: 3,
 		open: func(g *Game) bool {
 			if q := g.Place("domaine"); q != nil && q.Owned {
 				return true
 			}
+			if q := g.Place("cremerie"); q != nil && q.Owned { // (un milk-shake fabriqué : l'espace s'ouvre)
+				for _, s := range q.Stations {
+					if s.Built && s.Kind == Machine && strings.HasPrefix(s.ID, "ms_") {
+						return true
+					}
+				}
+			}
 			q := g.Place("exotique") // (les jus de la ferme exotique arrivent souvent avant le domaine)
 			return q != nil && q.Owned && (q.Station("pressoir_citron").Built || q.Station("pressoir_orange").Built)
 		}},
+	{ID: "epicerie", Name: "Épicerie", rank: 4, Items: EpicerieSold, Cols: 3, open: ownedFn("exotique")}, // (rank : sa place d'avant)
 	{ID: "boulangerie", Name: "Boulangerie", Items: BakerySold, Cols: 3, open: ownedFn("boulangerie")},
 	{ID: "glace", Name: "Glaces", Items: IceSold, Cols: 2, open: ownedFn("glacier")},
 	{ID: "poisson", Name: "Poissonnerie", Items: PortSold, Cols: 3, open: ownedFn("port")}, // (le port s'ouvre avant la boucherie)
@@ -264,7 +274,7 @@ func newSuper(g *Game) *Place {
 		if z.rank > 0 {
 			r = z.rank
 		} else if zi > 5 {
-			r = zi - 1 // (les espaces après les boissons gardent le prix de leur ancienne place)
+			r = zi - 1 // (les espaces après l'épicerie et les boissons gardent le prix de leur ancienne place)
 		}
 		f := math.Pow(2.2, float64(r))
 		var costs []float64
