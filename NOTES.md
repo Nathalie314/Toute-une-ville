@@ -3428,3 +3428,16 @@ le temps réellement écoulé depuis l'image d'avant ; dans un navigateur, une m
 
 Question : les points « Machines : vitesse » et « rentabilité » s'appliquent-ils aux pressoirs à citrons et à
 oranges ? Oui (toutes les machines de la ferme exotique) ; seul le texte de la tuile les oubliait : ajoutés.
+
+## 18/12 — Hôpital : plateaux repas en chambre
+
+Demande (son testeur s'étonnait de l'absence de cantine) : quand un patient attend dans sa chambre, prévoir son
+attente ; au-delà de 25 s (HopMealWait), un plateau repas lui est livré. Ni coût, ni gain : pour le décor.
+- hopWaitEst : pour chacun de ses examens, la salle qui se libère le plus tôt (examen en cours, ménage), plus
+  les patients arrivés avant lui qui attendent le même examen, répartis entre les salles ; le plus court
+  compte (une chimiothérapie en cours : son temps). Calculé chaque seconde, un plateau par séjour.
+- Un infirmier libre (après les nouveaux patients et les médicaments) le prend au chariot « Repas » du poste
+  de soins et le pose sur le lit ; le patient mange 30 s (s'il part à un examen, il le retrouve au retour),
+  le plateau vide passe sur la table de chevet, le ménage l'emporte en nettoyant la chambre.
+- Les tâches d'un patient parti sont maintenant oubliées (avant, elles restaient dans la liste).
+- Test : TestHopitalRepas. Aide de l'hôpital : une ligne.

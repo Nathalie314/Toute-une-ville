@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"slices"
 
 	"ville/tr"
 )
@@ -181,6 +182,18 @@ const HopChimioMed = 9
 
 // HopChimioT : la perfusion, dans le lit (ou sur la chaise).
 const HopChimioT = 60.0
+
+// (18/12, demande : « l'absence de cantine à l'hôpital ») un patient qui va attendre longtemps dans sa
+// chambre reçoit un plateau repas, qu'un infirmier libre va chercher au chariot du poste de soins. Ça ne
+// coûte ni ne rapporte rien : c'est pour le décor (et l'infirmier y passe un peu de temps).
+const (
+	HopMealWait = 25.0 // l'attente prévue au-delà de laquelle on lui apporte un plateau
+	HopMealT    = 30.0 // le temps du repas (le plateau vide reste sur la table de chevet jusqu'au ménage)
+)
+
+// HopMealCart : le chariot des plateaux repas, au poste de soins ; HopMealTake : où l'infirmier se sert.
+func HopMealCart() Rect { ns := HopNurseStation(); return Rect{ns.C().X - 50, ns.Y + 160, 100, 56} }
+func HopMealTake() V    { c := HopMealCart(); return V{c.C().X, c.Y + c.H + 22} }
 
 // HopExamN : les salles de chaque sorte (les postes de prise de sang).
 var HopExamN = map[string]int{"radio": 3, "echo": 3, "scanner": 3, "irm": 3, "sang": 4, "bloc": 2, "accouch": 2, "radiot": 2}
@@ -405,6 +418,8 @@ type HopRoom struct {
 	cleaner *HopCleaner
 	Staff   *HopStaff // son employé (son médecin), une fois embauché
 	Anes    *HopStaff // (un bloc) son anesthésiste (18/12, demande : sans lui, pas d'opération)
+	Tray    int       // (une chambre) son plateau repas : 0 aucun, 1 servi, 2 vide (18/12)
+	Eat     float64   // le repas en cours
 }
 
 // AnesKey : l'anesthésiste d'un bloc.
@@ -496,6 +511,8 @@ type HopPatient struct {
 	Perf      float64 // la perfusion de chimiothérapie : le temps qu'il reste (dessin)
 	pendLab   int
 	nurse     *HopNurse
+	meal      bool    // son plateau repas est demandé (une fois par séjour)
+	mealT     float64 // (le prochain calcul de son attente)
 }
 
 // Visible : hors de l'ambulance.
@@ -510,6 +527,7 @@ type hopMed struct {
 	k     int
 	taken bool
 	toPat bool // (la chimiothérapie : au patient, pas au médecin)
+	meal  bool // (un plateau repas : du chariot du poste de soins à sa chambre)
 }
 
 // HopNurse : un infirmier.
@@ -522,6 +540,7 @@ type HopNurse struct {
 	pat   *HopPatient
 	med   *hopMed
 	rest  hopRest
+	Tray  bool // il porte un plateau repas (dessin)
 }
 
 // hopRest : la pause d'un infirmier, d'un médecin, d'un employé (le temps sans rien faire, sa chaise).
@@ -1056,6 +1075,13 @@ func (p *Place) stepHopital(dt float64, active bool) {
 	}
 	p.hopRooms(dt)
 	p.hopLabStep(dt)
+	meds := h.meds[:0] // (ce qui reste à apporter à un patient parti ne sert plus)
+	for _, m := range h.meds {
+		if m.taken || (m.pat.State != HpLeave && m.pat.State != HpGone) {
+			meds = append(meds, m)
+		}
+	}
+	h.meds = meds
 	alive := h.Patients[:0]
 	for _, c := range h.Patients {
 		if c.State != HpGone {
@@ -1299,6 +1325,22 @@ func (p *Place) hopPatientStep(c *HopPatient, dt float64) {
 			}
 		}
 	case HpChair:
+		if b := c.Bed; b != nil && !c.Moving && c.Pos.Dist(b.Pos) < 1 {
+			if b.Tray == 1 { // (il mange)
+				b.Eat += dt
+				if b.Eat >= HopMealT {
+					b.Tray = 2
+				}
+			}
+			c.mealT -= dt
+			if !c.meal && b.Tray == 0 && c.mealT <= 0 {
+				c.mealT = 1
+				if p.hopWaitEst(c) > HopMealWait {
+					c.meal = true
+					p.Hop.meds = append(p.Hop.meds, &hopMed{pat: c, meal: true})
+				}
+			}
+		}
 		if c.Perf > 0 { // (la chimiothérapie coule)
 			c.Perf -= dt
 			if c.Perf <= 0 {
@@ -1398,6 +1440,69 @@ func (p *Place) hopDur(c *HopPatient) float64 {
 	return hopExamT[r.Kind]
 }
 
+// hopKindT : la durée d'un examen de ce type.
+func (p *Place) hopKindT(kind string) float64 {
+	switch kind {
+	case "radio", "echo", "scanner", "irm":
+		return hopExamT[kind] / (1 + p.ptsF("pts_"+kind))
+	}
+	return hopExamT[kind]
+}
+
+// hopWaitEst : (18/12) combien de temps ce patient va-t-il encore attendre dans sa chambre, à peu près ?
+// Pour chacun de ses examens : la salle qui se libère le plus tôt (l'examen en cours, le ménage), plus
+// ceux arrivés avant lui qui attendent le même examen, répartis entre les salles ; on garde le plus court.
+func (p *Place) hopWaitEst(c *HopPatient) float64 {
+	if c.Perf > 0 {
+		return c.Perf // (sa chimiothérapie coule)
+	}
+	if c.Phase != 1 || len(c.Todo) == 0 {
+		return 0
+	}
+	best := math.Inf(1)
+	for _, kind := range c.Todo {
+		if !p.hopKindReady(kind) {
+			continue
+		}
+		et := p.hopKindT(kind)
+		n, soon := 0, math.Inf(1)
+		for _, r := range p.Hop.Rooms {
+			if r.Kind != kind || !p.g.HopReady(r) {
+				continue
+			}
+			n++
+			rem := 0.0
+			switch {
+			case r.Busy != nil && r.Dur > 0:
+				rem = r.Dur - r.T
+			case r.Busy != nil:
+				rem = et + 10 // (le patient y marche)
+			}
+			if r.Dirty || r.Busy != nil {
+				rem += HopCleanT
+			}
+			soon = math.Min(soon, rem)
+		}
+		if n == 0 {
+			continue
+		}
+		ahead := 0
+		for _, o := range p.Hop.Patients {
+			if o == c {
+				break
+			}
+			if o.State == HpChair && o.Phase == 1 && slices.Contains(o.Todo, kind) {
+				ahead++
+			}
+		}
+		best = math.Min(best, soon+float64(ahead)/float64(n)*(et+HopCleanT))
+	}
+	if math.IsInf(best, 1) {
+		return 0
+	}
+	return best
+}
+
 // hopBack : il retourne à sa chaise (à sa chambre).
 func (p *Place) hopBack(c *HopPatient) {
 	c.State = HpWalk
@@ -1453,7 +1558,7 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 	move := func() bool { return walkPath(&a.Pos, &a.Face, &a.Moving, &a.WalkT, &n.path, speed, dt) }
 	home := func() {
 		n.State, n.pat, n.med = 0, nil, nil
-		a.Carry = nil
+		a.Carry, n.Tray = nil, false
 		n.path = hopPath(a.Pos, HopNurseHome(n.I))
 	}
 	switch n.State {
@@ -1474,14 +1579,19 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 				return
 			}
 		}
-		for _, m := range h.meds { // un médicament à apporter
-			if !m.taken && m.pat.State != HpGone && m.pat.State != HpLeave {
-				p.hopWork(&n.rest)
-				m.taken = true
-				n.med = m
-				n.path = hopPath(a.Pos, HopShelfTake(m.k))
-				n.State = 3
-				return
+		for _, meal := range []bool{false, true} { // un médicament à apporter ; sinon, un plateau repas
+			for _, m := range h.meds {
+				if m.meal == meal && !m.taken && m.pat.State != HpGone && m.pat.State != HpLeave {
+					p.hopWork(&n.rest)
+					m.taken = true
+					n.med = m
+					n.path = hopPath(a.Pos, HopShelfTake(m.k))
+					if meal {
+						n.path = hopPath(a.Pos, HopMealTake())
+					}
+					n.State = 3
+					return
+				}
 			}
 		}
 		p.hopIdle(a, &n.rest, &n.path, dt, "pause")
@@ -1520,6 +1630,16 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 		a.Face = V{0, -1}
 		m := n.med
 		p.hopDropMed(m)
+		if m.meal { // (le plateau : à sa chambre)
+			if b := m.pat.Bed; b != nil && m.pat.State != HpLeave && m.pat.State != HpGone {
+				n.Tray = true
+				n.path = hopPath(a.Pos, b.Pos.Add(V{70, 20}))
+				n.State = 4
+				return
+			}
+			home()
+			return
+		}
 		if h.Stock[m.k] <= 0 { // (plus de boîte : demande ratée)
 			m.pat.pendMeds--
 			m.pat.Failed++
@@ -1542,6 +1662,14 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 			return
 		}
 		m := n.med
+		if m.meal { // (le plateau, posé sur le lit ; si le patient est à un examen, il l'y retrouvera)
+			if b := m.pat.Bed; b != nil && b.Tray == 0 {
+				b.Tray, b.Eat = 1, 0
+				a.Face = V{-1, 0}
+			}
+			home()
+			return
+		}
 		if m.toPat {
 			c := m.pat
 			if c.State == HpLeave || c.State == HpGone {
@@ -1617,6 +1745,7 @@ func (p *Place) hopCleanerStep(c *HopCleaner, dt float64) {
 			return
 		}
 		c.room.Dirty, c.room.CleanT, c.room.cleaner = false, 0, nil
+		c.room.Tray, c.room.Eat = 0, 0 // (le plateau repas part avec le ménage)
 		c.room = nil
 		c.State = 0
 		home, _ := HopCleanHome(c.I)

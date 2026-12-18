@@ -270,6 +270,26 @@ func drawChamBed(dst *ebiten.Image, c V) {
 	circle(dst, c.X+89, c.Y-67, 10, rgb(0xfff4c0))
 }
 
+// drawMealTray : un plateau repas vu de dessus (18/12) : l'assiette, le verre, le pain, le dessert ;
+// vide : l'assiette nettoyée, des miettes.
+func drawMealTray(dst *ebiten.Image, x, y float64, empty bool) {
+	roundRect(dst, x-27, y-17, 58, 38, 6, rgba(0x000000, 0.15))
+	roundRect(dst, x-29, y-19, 58, 38, 6, rgb(0xd9c7a8))
+	roundRect(dst, x-26, y-16, 52, 32, 5, rgb(0xeadbc0))
+	circle(dst, x-8, y, 12, rgb(0xffffff))
+	if !empty {
+		circle(dst, x-11, y-2, 5, rgb(0xd98a3a))           // (le plat)
+		circle(dst, x-4, y+3, 4, rgb(0x6aa84f))            // (les légumes)
+		circle(dst, x+14, y+8, 5, rgb(0xf6e3a6))           // (le dessert)
+		roundRect(dst, x+8, y-14, 14, 8, 4, rgb(0xd9a35a)) // (le pain)
+	} else {
+		circle(dst, x+14, y+8, 5, rgb(0xffffff))
+		circle(dst, x+10, y-10, 1.5, rgb(0xc9a06a))
+		circle(dst, x+16, y-8, 1.5, rgb(0xc9a06a))
+	}
+	circle(dst, x+18, y-4, 5, rgba(0xbfe3f5, 0.9)) // (le verre d'eau)
+}
+
 // hopStains : une salle sale (quelques taches au sol).
 func hopStains(dst *ebiten.Image, r sim.Rect, k int) {
 	for j := 0; j < 4; j++ {
@@ -401,6 +421,12 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			add(c.X, c.Y-100, func() { drawHopBed(dst, rm.Kind, c, t) })
 		case "chambre":
 			add(c.X, c.Y-100, func() { drawChamBed(dst, c) })
+			switch rm.Tray { // (18/12) son plateau repas : sur ses genoux, puis vide sur la table de chevet
+			case 1:
+				add(c.X, c.Y+2, func() { drawMealTray(dst, c.X, c.Y+38, false) })
+			case 2:
+				add(c.X, c.Y-99, func() { drawMealTray(dst, c.X+89, c.Y-58, true) })
+			}
 		}
 		if st := rm.Staff; st != nil && !(rm.Kind == "bureau" && st.AtPost()) { // (le médecin à son bureau : drawOffice)
 			a := st.A
@@ -453,6 +479,19 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			rect(dst, x-110, y+54, 210, 16, rgb(hopRed))
 			sayFit(dst, "Poste de soins", x-5, y+28, 16, true, 0, 190, rgb(0x2b3a5a))
 		})
+		cr := sim.HopMealCart() // (18/12) le chariot des plateaux repas
+		add(cr.C().X, cr.Y+cr.H, func() {
+			roundRect(dst, cr.X+4, cr.Y+6, cr.W, cr.H, 8, rgba(0x000000, 0.16))
+			roundRect(dst, cr.X, cr.Y, cr.W, cr.H, 8, rgb(0xc8ced6))
+			roundRect(dst, cr.X+4, cr.Y+4, cr.W-8, cr.H-8, 6, rgb(0xe4e8ee))
+			for k := 0; k < 3; k++ {
+				rect(dst, cr.X+10, cr.Y+10+float64(k)*14, cr.W-20, 8, rgb(0xd9c7a8))
+			}
+			for _, dx := range []float64{12, cr.W - 12} {
+				circle(dst, cr.X+dx, cr.Y+cr.H+2, 5, rgb(0x4a4f57))
+			}
+			sayFit(dst, "Repas", cr.C().X, cr.Y-12, 14, true, 0, cr.W+20, rgb(0x2b3a5a))
+		})
 	}
 	// les infirmiers, le ménage
 	for _, n := range h.Nurses {
@@ -464,6 +503,9 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 				lk.sit, lk.stool = true, true
 			}
 			drawPerson(dst, a.Pos, a.Face, a.WalkT, a.Moving, lk, a.Carry)
+			if n.Tray { // (un plateau repas, porté devant lui)
+				drawMealTray(dst, a.Pos.X+a.Face.X*14, a.Pos.Y-62, false)
+			}
 			if n.Talking() {
 				speechBubble(dst, a.Pos.X+10, a.Pos.Y-150, []string{"bla", "bla bla", "bla bla bla"}[int(t*1.5+float64(n.I))%3], 0x2f6aa8)
 			}
