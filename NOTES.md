@@ -3375,3 +3375,11 @@ radiothérapie, chimiothérapie) :
 - Demande en cours de route : « Dans chaque salle particulière de l'hôpital, indique ce dont il s'agit » : chaque
   salle a sa plaque (hopPlate), pâle tant qu'elle n'est pas achetée ; les chambres « CHAMBRE 12 ».
 - Mesure (tout équipé, 240 patients/h, 1 h) : 52 guéris, 9 chimiothérapies ; chacune des 14 spécialités guérit.
+
+## 18/12 — Le sapotillier juste après l'oranger (ferme exotique)
+
+Demande : « rendre achetable le sapotillier après l'oranger et pas en tout dernier ». Il est désormais
+proposé juste après l'oranger, à 39 000 (entre l'oranger, 38 000, et le pressoir à citrons, 40 000).
+Pour ne pas changer le budget de la ferme exotique (règle des paliers, extension inchangée), les
+151 000 retirés passent à la réserve de sève (210 000 → 361 000), qui ne s'ouvre qu'avec le Palais
+des Douceurs. Question posée en même temps : la crèmerie a bien 21 crémiers pour 21 machines (fait le 17/12).
