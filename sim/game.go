@@ -531,7 +531,7 @@ func (g *Game) Buy(u *Upgrade) bool {
 	if l >= u.Max {
 		return false
 	}
-	if !g.hireOK(u.Key) || !g.droneOK(u.Key) || !g.schoolOK(u.Key) {
+	if !g.hireOK(u.Key) || !g.droneBuyable(u.Key) || !g.schoolOK(u.Key) {
 		return false // les ouvriers de la ferme s'embauchent dans l'ordre
 	}
 	c := u.Cost(l)

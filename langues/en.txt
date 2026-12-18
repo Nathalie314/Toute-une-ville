@@ -989,6 +989,7 @@ Animaux = Animals
 # ---- Divers / Misc
 OUVRIERS = WORKERS
 Vestiaire = Locker room
+Vestiaire  [P] = Locker room [P]
 Tu l'aides = You're helping
 ça va plus vite ! = it goes faster!
 Tab = Tab
@@ -1896,6 +1897,7 @@ Mlle Bertrand = Miss Bertrand
 M. Henry = Mr. Henry
 Mme Dumas = Mrs. Dumas
 le libraire = the bookseller
+le cordonnier = the shoemaker
 Des voleurs attaquent {lieu} ! Tout s'arrête pendant {duree}. = Thieves are attacking {lieu}! Everything stops for {duree}.
 Les voleurs sont partis de {lieu}. Tout reprend. = The thieves have left {lieu}. Everything starts again.
 Les voleurs ont vidé une caisse : −{prix} = The thieves emptied a register: −{prix}

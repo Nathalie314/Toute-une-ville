@@ -75,6 +75,26 @@ func (g *Game) droneOK(key string) bool {
 	return true
 }
 
+// droneBuyable : ce que le joueur peut acheter (18/12, demande : le premier drone d'un étal, dès que
+// l'étal existe, même si aucun lieu ne veut encore son produit ou que son rayon n'est pas ouvert ;
+// il attendra). droneOK reste le choix prudent des bots (pas de drone inutile).
+func (g *Game) droneBuyable(key string) bool {
+	for _, p := range g.Places {
+		if !p.hasDrones() {
+			continue
+		}
+		for _, s := range p.Stations {
+			if s.Kind == Shelf && key == p.key(droneKey(s.Item)) {
+				if l := g.Levels[key]; l > 0 {
+					return l < p.DroneMax(s)
+				}
+				return s.Built
+			}
+		}
+	}
+	return true
+}
+
 // DroneMax : drones qu'on peut avoir maintenant pour cet étal, dans tous les
 // lieux : un par lieu (acheté) qui demande son produit (deux lieux : deux drones…).
 // Chaque drone de plus coûte 3 fois le précédent.
@@ -290,9 +310,10 @@ func (p *Place) dockServes(q *Station, s *Station) bool {
 		return true
 	}
 	if to.ID == "super" {
-		// son rayon est ouvert, ou on peut déjà l'acheter
+		// le supermarché a un rayon pour ce produit (18/12, demande : même pas encore acheté, ni son espace ;
+		// le drone attend alors que le rayon ouvre, dockAccepts)
 		for _, u := range to.Unlocks {
-			if u.ID == "r_"+itoa(int(s.Item)) && (u.Done || u.Requires == nil || u.Requires()) {
+			if u.ID == "r_"+itoa(int(s.Item)) {
 				return true
 			}
 		}
@@ -300,50 +321,6 @@ func (p *Place) dockServes(q *Station, s *Station) bool {
 	}
 	// le lieu s'en sert (même sans la machine : ex. le beurre, dès que la boulangerie est achetée)
 	return to.pallet(s.Item) != nil
-}
-
-// DroneLock : (deux lignes séparées par « | ») pourquoi le drone de cet étal n'est pas encore proposé ("" s'il l'est,
-// s'il est déjà acheté, ou s'il est trop tôt pour en parler).
-func (p *Place) DroneLock(sp *Spot) string {
-	if p.ID == "mine" { // (les drones de l'entrepôt vers le train des bijoux : il faut la bijouterie)
-		for i := range MineOres {
-			if MineToBij(i) && sp.ID == MineDroneKey(i) && p.g.Levels[p.key(sp.ID)] == 0 && p.mineBij() == nil {
-				return "Il faut la|bijouterie"
-			}
-		}
-		return ""
-	}
-	s := sp.Shelf
-	if s == nil || !s.Built || p.g.Levels[p.key(sp.ID)] > 0 || p.droneUseful(s) || !p.droneDest() {
-		return ""
-	}
-	// où ce produit pourrait-il aller ? (le rayon du supermarché, ou la palette d'un lieu :
-	// le blé du silo va sur sa palette au domaine, pas au supermarché)
-	for _, q := range p.Stations {
-		if q.Kind != Dock {
-			continue
-		}
-		to := p.g.Place(q.To)
-		if to == nil || !to.Owned {
-			continue
-		}
-		for _, st := range to.Stations {
-			if st.Kind == Pallet && st.Item == s.Item && !st.Built {
-				return "Achète sa palette|" + placeAt(to.ID)
-			}
-		}
-	}
-	if sup := p.g.Place("super"); sup != nil {
-		for _, u := range sup.Unlocks {
-			if u.ID == "r_"+itoa(int(s.Item)) {
-				if !sup.Owned {
-					return "Il faut le|supermarché"
-				}
-				return "Ouvre son rayon|au supermarché"
-			}
-		}
-	}
-	return ""
 }
 
 // dronePrice : prix d'un drone, le même pour tous les étals d'un lieu.

@@ -3390,3 +3390,16 @@ Demande (avec l'image d'un milk-shake, « pour les couleurs ») : garder des mac
 de la crème, du beurre et du fromage, mais sans le marron. Elles ont maintenant un mur rose très pâle, un toit
 rose, une couche de chocolat fondu au faîtage et au bord du toit qui coule en gouttes (« comme de la neige qui
 tombe du toit ») et une cerise au sommet (chocoRoof, world.go). Seul le dessin change.
+
+## 18/12 — Drones toujours achetables, « P » sur le vestiaire, le cordonnier
+
+- Demande : « on doit pouvoir acheter les drones, même si le rayon correspondant n'a pas été acheté au
+  supermarché… même si aucun lieu ne le demande encore ». Le drone d'un étal se propose dès que l'étal est
+  construit (droneBuyable, sim/drones.go ; SpotVisible) ; plus de case « Ouvre son rayon au supermarché » ni
+  « Il faut le supermarché » (DroneLock supprimé). Le drone attend tant qu'aucun quai ne prend le produit.
+  À la mine, les drones vers le train des bijoux se proposent sans la bijouterie. Les drones suivants
+  (un par lieu qui demande le produit) gardent leur règle ; les bots n'achètent toujours que des drones utiles
+  (droneOK). Test : TestDronesToujoursAchetables.
+- Le panneau du vestiaire dit « Vestiaire [P] » (le raccourci clavier).
+- Commandes des particuliers : « le pharmacien » devient « le cordonnier » (la pharmacie existe ; les
+  commandes déjà en cours dans une sauvegarde gardent leur nom).
