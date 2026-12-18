@@ -4,6 +4,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"syscall/js"
 )
 
@@ -45,9 +46,30 @@ func writeSaveData(b []byte) {
 	}
 	// l'ancienne sauvegarde devient la copie de secours
 	if v := ls.Call("getItem", webSaveKey); !v.IsNull() && !v.IsUndefined() {
-		ls.Call("setItem", webSaveKey+"_secours", v.String())
+		if !lsSet(ls, webSaveKey+"_secours", v.String()) {
+			ls.Call("removeItem", webSaveKey+"_secours")
+		}
 	}
-	ls.Call("setItem", webSaveKey, string(b))
+	if !lsSet(ls, webSaveKey, string(b)) {
+		// (18/12) la mémoire du navigateur est pleine (Safari : environ 5 Mo par site) : on libère la
+		// copie de secours et la sauvegarde abîmée, puis on réessaie
+		ls.Call("removeItem", webSaveKey+"_secours")
+		ls.Call("removeItem", webSaveKey+"_abimee")
+		lsSet(ls, webSaveKey, string(b))
+	}
+}
+
+// lsSet : enregistre dans localStorage ; faux si le navigateur refuse (mémoire pleine…).
+// Avant, son refus devenait une erreur qui arrêtait tout le jeu (l'image restait figée).
+func lsSet(ls js.Value, key, val string) (ok bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			println("Toute une Ville : enregistrement refusé :", key, fmt.Sprint(r))
+			ok = false
+		}
+	}()
+	ls.Call("setItem", key, val)
+	return true
 }
 
 // readBackupData : la copie de secours.
@@ -70,7 +92,7 @@ func keepBrokenSave() {
 		return
 	}
 	if v := ls.Call("getItem", webSaveKey); !v.IsNull() && !v.IsUndefined() {
-		ls.Call("setItem", webSaveKey+"_abimee", v.String())
+		lsSet(ls, webSaveKey+"_abimee", v.String())
 		ls.Call("removeItem", webSaveKey)
 	}
 }

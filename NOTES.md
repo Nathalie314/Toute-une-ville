@@ -3403,3 +3403,15 @@ tombe du toit ») et une cerise au sommet (chocoRoof, world.go). Seul le dessin 
 - Le panneau du vestiaire dit « Vestiaire [P] » (le raccourci clavier).
 - Commandes des particuliers : « le pharmacien » devient « le cordonnier » (la pharmacie existe ; les
   commandes déjà en cours dans une sauvegarde gardent leur nom).
+
+## 18/12 — iPhone : le jeu figé dans l'application (écran d'accueil)
+
+Une testeuse (iPhone 17 Pro Max, Safari) : depuis l'icône de l'écran d'accueil, « Bon retour à Clairbourg »
+s'affiche puis plus rien ne bouge ni ne répond ; dans Safari directement, ça bouge. Pas reproductible ici
+(Chromium : tout marche). Dans un navigateur, une erreur du jeu arrêtait tout sans rien dire (image figée).
+- crash.go : Update et Draw attrapent une erreur et affichent un écran rouge qui la décrit (avec les
+  fonctions du jeu concernées) ; la partie est enregistrée. Une photo de cet écran suffira pour corriger.
+- Piste la plus probable : la mémoire d'un site est limitée (Safari : environ 5 Mo) et le jeu y gardait
+  la partie deux fois (avec sa copie de secours), en JSON indenté ; une grosse partie dépassait, le
+  navigateur refusait, et ce refus arrêtait le jeu. Désormais (save_web.go) : JSON sans espaces (deux fois
+  plus petit), un refus n'arrête plus rien, la copie de secours est sacrifiée si la place manque.
