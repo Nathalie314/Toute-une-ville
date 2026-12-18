@@ -72,6 +72,7 @@ type button struct {
 }
 
 type game struct {
+	crash      string     // l'erreur qui a arrêté le jeu (crash.go)
 	wheelAcc   float64    // crans de molette pas encore utilisés par une liste
 	light      bool       // « Image légère » : pas de sur-échantillonnage (gardé dans la sauvegarde)
 	windowed   bool       // PC : le joueur préfère jouer en fenêtre (gardé dans la sauvegarde)
@@ -170,6 +171,10 @@ func (g *game) Update() error {
 	if g.shots != nil {
 		return g.shots.update(g)
 	}
+	if g.crash != "" {
+		return nil // (l'écran d'erreur reste affiché)
+	}
+	defer g.catch("Update")
 	if g.quit {
 		return errQuit
 	}
@@ -400,6 +405,11 @@ func (g *game) toggleMute() {
 // Draw dessine tout dans une image deux fois plus grande que l'écran puis la
 // réduit : c'est l'anticrénelage, bien plus rapide que de lisser chaque forme.
 func (g *game) Draw(screen *ebiten.Image) {
+	if g.crash != "" {
+		g.drawCrash(screen)
+		return
+	}
+	defer g.catch("Draw")
 	k := 2.0
 	if scr.H > 1500 {
 		k = 1.5

@@ -44,6 +44,9 @@ func (g *game) save() {
 		f.SansPetits, f.SansTel, f.SansMusique = g.snd.noSmall, g.snd.noPhone, g.snd.noMusic
 	}
 	b, err := json.MarshalIndent(f, "", " ")
+	if isWeb {
+		b, err = json.Marshal(f) // (18/12 : sans les espaces, deux fois plus petite : la mémoire d'un site est limitée)
+	}
 	if err != nil {
 		return
 	}

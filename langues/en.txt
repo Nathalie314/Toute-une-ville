@@ -4032,3 +4032,5 @@ Bon repos = Sweet dreams
 Avoir les 50 chambres de l'hôpital. = Have all 50 hospital rooms.
 Courage ! = Hang in there!
 Faire une première chimiothérapie. = Give a first chemotherapy.
+Oups ! Le jeu a rencontré une erreur et s'est arrêté. = Oops! The game ran into an error and stopped.
+Ta partie est enregistrée. Fais une photo de cet écran pour la conceptrice, puis recharge la page. = Your game is saved. Take a picture of this screen for the designer, then reload the page.
