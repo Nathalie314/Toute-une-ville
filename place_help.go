@@ -193,6 +193,16 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "fleuriste":
+		return []string{
+			"Le fleuriste fait tout sur place, en trois étages : en haut le jardin, au milieu la chambre froide, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
+			"Le jardin : douze fleurs (tulipes, offertes avec la boutique, puis jonquilles, marguerites, jacinthes, œillets, iris, pivoines, dahlias, lys, rosiers, jasmin et orchidées, ces dernières dans une serre chauffée). Les fleurs ne se vendent pas seules : les jardiniers les cueillent et les rangent dans la chambre froide, un casier par fleur.",
+			"L'atelier : une table de composition par bouquet. Le fleuriste de la table va chercher ses fleurs dans les casiers, compose, puis pose le bouquet dans sa vitrine. Bouquets d'une seule fleur (tulipes, jonquilles, roses…), bouquets mélangés (printanier, d'été, romantique, de mariée) et compositions (centre de table, couronne de fleurs, orchidée en pot).",
+			"Deux espaces, chacun avec ses employés (un par champ, un par table) : les jardiniers ne quittent pas le jardin, les fleuristes ne quittent pas l'atelier.",
+			"Les fleurs de ma ferme ne servent qu'aux ruches : le fleuriste ne reçoit rien en camion, et rien de chez lui ne part au supermarché.",
+			"Commandes des particuliers (parfois un mariage : un bouquet de mariée, des couronnes et des centres de table). Les voleurs vident sa caisse ; il ne peut pas brûler.",
+			"Points d'école : les jardiniers, les champs, les tables (vitesse et rentabilité), la caisse, les gains et les commandes.",
+		}
 	case "japon":
 		return []string{
 			"Le restaurant japonais n'a ni entrée ni dessert, ni serveur ni commis. En haut, la cuisine : la réserve, le cuiseur à riz, les plans de travail des chefs. Le tapis roulant en fait le tour et plonge dans la salle en cinq comptoirs, bordés de tabourets (6 au départ, case « Tabouret +1 », 30 au plus).",

@@ -1615,6 +1615,9 @@ func (s *Station) Stockable() bool {
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
 	}
+	if s.IsCasier() {
+		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
+	}
 	if s.ID == "seve" {
 		return false // (le tonneau de sève du sapotillier : pas de place pour la case, il se vide vite)
 	}
@@ -1802,7 +1805,9 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "port" && s.Kind == Machine: // (le séchoir à algues : vitesse seulement)
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma") && s.Kind == Machine:
+	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
+		return 1, 0
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

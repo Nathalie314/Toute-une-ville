@@ -121,6 +121,10 @@ func newSaveShots(dir, file string) *saveShots {
 			n, _ := strconv.Atoi(v)
 			g.sim.JapShowcase(n)
 		}
+		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
+			n, _ := strconv.Atoi(v)
+			g.sim.FleurShowcase(n)
+		}
 		if v := os.Getenv("CAPHOP"); v != "" { // CAPHOP=1 : un hôpital tout équipé (2 : le début)
 			n, _ := strconv.Atoi(v)
 			g.sim.HerboShowcase(1)

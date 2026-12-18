@@ -124,6 +124,9 @@ func (p *Place) pickJob(w *Agent) *job {
 				continue
 			}
 			for _, src := range p.Stations {
+				if src == dst {
+					continue // (un casier de la chambre froide du fleuriste : à la fois source et destination de sa fleur)
+				}
 				ovenSrc := src.Kind == Oven && src.Buf[it] > 0 && dst.Kind == Shelf // (les pizzas cuites, du four au comptoir)
 				if !ovenSrc && (!src.Built || src.Dredged || (src.Item != it && !(src.Two && src.Item2 == it)) || (src.Kind != Field && src.Kind != Animal && src.Kind != Machine && src.Kind != Pallet)) {
 					continue

@@ -15,8 +15,8 @@ const (
 )
 
 func init() {
-	if mureEnd != NItems {
-		panic("mure.go : NItems à mettre à jour (items.go)")
+	if mureEnd != FleurFirst {
+		panic("mure.go : FleurFirst à mettre à jour (items.go)")
 	}
 	Items[Mure] = ItemInfo{"Mûres", 60}
 	Items[GlaceMure] = ItemInfo{"Glace à la mûre", 300}

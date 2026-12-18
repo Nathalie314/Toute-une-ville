@@ -3466,3 +3466,25 @@ tarte à la pâtisserie, confiture au Palais des Douceurs (pas de crêpe).
 - Badges : « Moustache violette » (100 milk-shakes à la mûre), « Tarte des haies », « Langue violette »,
   « Confiture de grand-mère ». Aide : ferme, crèmerie (treize parfums), glacier, pâtisserie, palais. README.
 - Captures : CAPFERME=1 (ma ferme toute équipée, Showcase). Test : TestMurier (colonne, palettes, quais).
+
+## 18/12 — Le fleuriste
+
+Proposition discutée puis validée : tout se fait sur place (la réserve de fleurs de ma ferme disparaît ; ses
+fleurs ne servent plus qu'aux ruches), un lieu après le restaurant japonais.
+- Objets (sim/fleuriste.go, FleurFirst = BijFirst+190, à la fin : sauvegardes) : 12 fleurs (non vendues) et
+  18 produits : 11 bouquets d'une fleur, 4 bouquets mélangés (printanier, d'été, romantique, de mariée),
+  centre de table, couronne de fleurs, orchidée en pot. Pas de bouquet champêtre (demande).
+- Trois étages : le jardin (12 champs, les orchidées sous une serre chauffée ; équipe « jardin »), la chambre
+  froide (un casier par fleur : une Machine dont l'entrée est sa propre fleur, Shared — les jardiniers y
+  déposent, les fleuristes y prennent ; pickJob ignore maintenant une source égale à sa destination), l'atelier
+  (une table de composition par produit, équipe « atelier »), puis la boutique (une vitrine par produit, caisse).
+  Un employé par champ, un par table (teamZonesOf).
+- Prix : coefficient 9,954e5 (TestPaliers) ; tulipes et leur table offertes, le reste de 4 000 à 400 000.
+  Produits : 2e7 × 1,12^k (mesuré au début à 2,6 fois le japonais avec 2,5e7 : baissé).
+- Commandes des particuliers (fleurOrder ; 1 sur 4 : un mariage — bouquet de mariée, couronnes, centres de
+  table) ; voleurs oui ; pas de commandes des lieux spéciaux, pas d'incendie, rien au supermarché (demande).
+- Points d'école : Agronomes (champs), « Fleuristes » : tables (vitesse, rentabilité).
+- Badges : les 4 du lieu, « La vie en rose », « Vive les mariés ! », « Langage des fleurs ».
+- Dessin (fleuriste_draw.go) : fleurs du jardin (douze formes), casiers vitrés avec leurs seaux, tables avec
+  ruban et bouquet, icônes. Carte, bus, gains, aide, page des badges, README. Captures : CAPFLEUR=1.
+- Test : TestFleuriste.

@@ -449,7 +449,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -646,10 +646,6 @@ func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0xffd6ec)
 		drawItem(dst, s.Item, s.Zone.C().X-34, s.Zone.C().Y, 18)
 		say(dst, itoa(s.Stock)+"/"+itoa(s.StockMax), s.Zone.C().X+22, s.Zone.C().Y, 22, true, 0, rgb(0x6a2d50))
-		// la base prévue pour le drone (il viendra avec le fleuriste)
-		pad := s.StorePad()
-		dashedRect(dst, pad.X, pad.Y, pad.W, pad.H, 3, 10, 0, rgba(0x8a3d6a, 0.5))
-		say(dst, "Drone : avec le fleuriste", pad.C().X, pad.C().Y, 13, false, 0, rgba(0x6a2d50, 0.8))
 	case sim.Pallet:
 		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0xffffff)
 		if sim.IsSeed(s.Item) {
@@ -793,6 +789,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.ID == "herbo" && s.Kind == sim.Machine {
 		drawHerbMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "fleuriste" && s.Kind == sim.Machine {
+		drawFleurMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
@@ -1022,8 +1023,6 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		g.drawOrderBox(dst, s)
 	case "etang":
 		drawPond(dst, b, g.t)
-	case "reserve_fleurs":
-		drawFlowerStore(dst, s)
 	case "vestiaire":
 		g.drawVestiaire(dst, p, s)
 	case "kiosque":
@@ -1269,6 +1268,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0x6a6a22, 0xf0e6cc
 		case "herbo":
 			lk.shirt, lk.apron = 0x4a7a3a, 0xf4ece0
+		case "fleuriste":
+			lk.shirt, lk.apron = 0xc04a7a, 0x6a9a4a
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
@@ -1307,6 +1308,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
 		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
+	case "fleuriste": // fleuriste : chemise rose, tablier vert, chapeau de paille au jardin
+		lk.shirt, lk.pants = 0xf49ac1, 0x4a4a5a
+		lk.apron = 0x5a8a3a
+		lk.hat, lk.hatC = 2, 0xe8c86a
 	case "herbo": // herboriste : chemise vert sauge, tablier de lin, chapeau de paille
 		lk.shirt, lk.pants = 0x8aa87a, 0x5a4a3a
 		lk.apron = 0xf4ece0
@@ -2434,6 +2439,8 @@ func placeShort(id string) string {
 		return "zoo"
 	case "japon":
 		return "restaurant japonais"
+	case "fleuriste":
+		return "fleuriste"
 	}
 	return id
 }

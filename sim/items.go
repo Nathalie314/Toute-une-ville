@@ -351,7 +351,9 @@ const (
 	SapoFirst = BijFirst + 154
 	// le mûrier (18/12, mure.go) : ses mûres, puis le milk-shake, la glace, la tarte et la confiture à la mûre
 	MureFirst = BijFirst + 185
-	NItems    = BijFirst + 190
+	// le fleuriste (18/12, fleuriste.go) : ses douze fleurs, ses bouquets et ses compositions
+	FleurFirst = BijFirst + 190
+	NItems     = BijFirst + 220
 )
 
 type ItemInfo struct {

@@ -643,6 +643,12 @@ func init() {
 		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
 		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar),
 		madeBadge("japon_the", "japon", "Cérémonie du thé", "Servir 1 000 tasses de thé vert.", TheVert, 1000, IconHeart))
+	// le fleuriste (18/12)
+	B(placeBadges("fleuriste", "fleuriste", "Jardin secret", "Tout le jardin", "Fleuristes au complet", "Fleuriste réputé", 1000, IconFlower)...)
+	B(madeBadge("fleuriste_roses", "fleuriste", "La vie en rose", "Composer 500 bouquets de roses.", BqRoses, 500, IconFlower),
+		madeBadge("fleuriste_mariee", "fleuriste", "Vive les mariés !", "Composer 50 bouquets de mariée.", BqMariee, 50, IconHeart),
+		Badge{ID: "fleuriste_tous", Place: "fleuriste", Name: "Langage des fleurs", Desc: "Composer au moins une fois chacun des 18 bouquets et compositions.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, FleurSold) }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

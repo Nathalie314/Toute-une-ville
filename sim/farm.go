@@ -143,15 +143,8 @@ func newFarm(g *Game) *Place {
 		column(VergerIDs[i], fruitNames[i], it, VergerX+float64(i)*ColumnW, 8+float64(i), false)
 	}
 	field("fleurs", "Champ de fleurs", Fleur, FleursX, 14, "fleurs", 16000, 6) // (doublé : 6 colonnes)
-	// réserve de fleurs, à droite du champ : elle garde le surplus pour le
-	// futur fleuriste (un drone viendra s'y servir : sa base est prévue dessous)
-	{
-		f := p.Station("fleurs").Body
-		st := &Station{ID: "reserve_fleurs", Name: "Réserve de fleurs", Kind: Store, Item: Fleur, StockMax: 40, Unlock: "fleuriste"} // invisible tant que le fleuriste n'existe pas
-		st.Body = Rect{f.X + f.W + 15, fieldY + 10, 160, 132}
-		st.Zone = Rect{st.Body.X - 5, st.Body.Y + st.Body.H + 10, 170, 80}
-		p.Stations = append(p.Stations, st)
-	}
+	// (18/12, demande : plus de réserve de fleurs pour le fleuriste ; il fait pousser les siennes, et les
+	// fleurs de ma ferme ne servent qu'aux ruches)
 	// l'étang (décor) au-dessus du maïs et du blé, là où la serre et le verger montent
 	etang := &Station{ID: "etang", Name: "Étang", Kind: Trash, Built: true}
 	etang.Body = Rect{330, -330, 860, 330} // (étape 6 : plus petit, le grenier à foin est à côté)
