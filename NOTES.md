@@ -3423,3 +3423,8 @@ Le personnage avançait par pas de simulation entiers (1/60 s) : selon l'image, 
 inégaux, très visibles à grande vitesse. Désormais (main.go, Update) : le personnage et la caméra avancent selon
 le temps réellement écoulé depuis l'image d'avant ; dans un navigateur, une mise à jour par image affichée
 (SetTPS(SyncWithFPS)). La simulation (ouvriers, clients…) suit toujours l'horloge par pas de 1/60 s.
+
+## 18/12 — Ferme exotique : les pressoirs dans la tuile « Machines : vitesse »
+
+Question : les points « Machines : vitesse » et « rentabilité » s'appliquent-ils aux pressoirs à citrons et à
+oranges ? Oui (toutes les machines de la ferme exotique) ; seul le texte de la tuile les oubliait : ajoutés.
