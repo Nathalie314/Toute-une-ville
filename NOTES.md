@@ -3383,3 +3383,10 @@ proposé juste après l'oranger, à 39 000 (entre l'oranger, 38 000, et le press
 Pour ne pas changer le budget de la ferme exotique (règle des paliers, extension inchangée), les
 151 000 retirés passent à la réserve de sève (210 000 → 361 000), qui ne s'ouvre qu'avec le Palais
 des Douceurs. Question posée en même temps : la crèmerie a bien 21 crémiers pour 21 machines (fait le 17/12).
+
+## 18/12 — Les machines à milk-shakes de la crèmerie : roses, nappées de chocolat
+
+Demande (avec l'image d'un milk-shake, « pour les couleurs ») : garder des machines différentes de celles
+de la crème, du beurre et du fromage, mais sans le marron. Elles ont maintenant un mur rose très pâle, un toit
+rose, une couche de chocolat fondu au faîtage et au bord du toit qui coule en gouttes (« comme de la neige qui
+tombe du toit ») et une cerise au sommet (chocoRoof, world.go). Seul le dessin change.

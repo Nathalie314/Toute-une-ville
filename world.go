@@ -2557,7 +2557,14 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	if s.PlaceID() == "glacier" {
 		wall, roof = 0xf0d6a8, 0x9a5a3a // (toutes les fabriques de glace pareilles)
 	}
+	shake := s.PlaceID() == "cremerie" && strings.HasPrefix(s.ID, "ms_")
+	if shake { // (18/12, demande) les milk-shakes : rose, avec du chocolat fondu qui coule du toit
+		wall, roof = 0xfdeef2, 0xf2a2bb
+	}
 	building(dst, b, wall, roof)
+	if shake {
+		chocoRoof(dst, b)
+	}
 	// une grande vitrine qui montre ce qu'on fabrique
 	roundRect(dst, b.C().X-42, b.Y+b.H-82, 84, 70, 12, rgb(0x5a3a2a))
 	roundRect(dst, b.C().X-36, b.Y+b.H-76, 72, 58, 10, rgb(0xfff8ea))
@@ -2568,6 +2575,41 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 			circle(dst, b.X+b.W-40+math.Sin(ph*6)*6, b.Y-10-ph*60, 10+ph*12, rgba(0xeeeeee, 0.6*(1-ph)))
 		}
 	}
+}
+
+// chocoRoof : le toit rose d'une machine à milk-shakes, nappé de chocolat fondu qui coule
+// (au faîtage et au bord du toit, comme de la neige), une cerise au sommet.
+func chocoRoof(dst *ebiten.Image, b sim.Rect) {
+	if cam.iso {
+		upright(b.C().X, b.Y+b.H, func() { chocoRoof(dst, b) })
+		return
+	}
+	choco, light := rgb(0x5b3420), rgb(0x84503a)
+	drip := func(x, y, l, w float64) {
+		rect(dst, x-w/2, y, w, l, choco)
+		circle(dst, x, y+l, w/2+1, choco)
+		rect(dst, x-w/2+2, y+2, 2, l-4, light)
+	}
+	// au faîtage : une couche de chocolat et ses coulures sur les deux versants
+	roundRect(dst, b.X+24, b.Y-40, b.W-48, 16, 8, choco)
+	rect(dst, b.X+32, b.Y-37, b.W-64, 3, light)
+	n := int((b.W - 60) / 22)
+	for i := 0; i <= n; i++ {
+		x := b.X + 30 + float64(i)*(b.W-60)/float64(max(1, n))
+		drip(x+float64((i*29)%7)-3, b.Y-28, []float64{6, 16, 9, 22, 5, 12, 18}[i%7], 9)
+	}
+	// au bord du toit : le chocolat déborde et coule sur le mur
+	polygon(dst, []V{{X: b.X - 16, Y: b.Y + 50}, {X: b.X + b.W + 16, Y: b.Y + 50}, {X: b.X + b.W + 10, Y: b.Y + 62}, {X: b.X - 10, Y: b.Y + 62}}, choco)
+	rect(dst, b.X-10, b.Y+51, b.W+20, 3, light)
+	n = int((b.W + 10) / 18)
+	for i := 0; i <= n; i++ {
+		x := b.X - 6 + float64(i)*(b.W+12)/float64(max(1, n))
+		drip(x+float64((i*31)%5)-2, b.Y+58, []float64{8, 20, 5, 14, 26, 10, 4, 17}[i%8], 10)
+	}
+	// une cerise sur le dessus
+	line(dst, b.C().X+2, b.Y-44, b.C().X+10, b.Y-62, 2.5, rgb(0x4a6b2a))
+	circle(dst, b.C().X, b.Y-46, 9, rgb(0xd0202e))
+	circle(dst, b.C().X-3, b.Y-49, 3, rgb(0xff8a8a))
 }
 
 // drawDroneShape : un petit drone à quatre hélices.
