@@ -221,6 +221,7 @@ func newExotic(g *Game) *Place {
 	unlock("avocatier", "Avocatier", 34000, fruitHint)
 	unlock("citronnier", "Citronnier", 36000, fruitHint) // (prix relevés avec l'avocatier : migrateAvocatier)
 	unlock("oranger", "Oranger", 38000, fruitHint)
+	unlock("sapotillier", "Sapotillier", 39000, "Ses sapotilles ont un goût de caramel et de poire. Dès le Palais des Douceurs, il donne aussi de la sève (les chewing-gums).")
 	unlock("pressoir_citron", "Pressoir à citrons", 40000, "Les citrons deviennent de la limonade (le supermarché la vend au rayon « Boissons »).")
 	unlock("pressoir_orange", "Pressoir à oranges", 43000, "Les oranges deviennent du jus d'orange (le supermarché le vend au rayon « Boissons »).")
 	unlock("cafe", "Caféiers", 38000, "Le café vert ne se vend pas : il part au torréfacteur.")
@@ -244,10 +245,9 @@ func newExotic(g *Game) *Place {
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
 	}
-	// (17/12) le sapotillier, après l'oranger (et plus cher que tout le reste : on l'ajoute après coup) ;
-	// sa sève, dès que le Palais des Douceurs est acheté
-	unlock("sapotillier", "Sapotillier", 190000, "Ses sapotilles ont un goût de caramel et de poire. Dès le Palais des Douceurs, il donne aussi de la sève (les chewing-gums).")
-	unlock("stock_seve", "Réserve de sève", 210000, "Les sapotilliers donnent leur sève ; les ouvriers des fruits la rangent ici, un drone la porte au bateau du Palais des Douceurs (les chewing-gums).")
+	// (17/12) la sève du sapotillier, dès que le Palais des Douceurs est acheté (le sapotillier lui-même suit
+	// l'oranger, 18/12 : son prix d'avant, 190 000, passe en partie à la réserve de sève ; le total ne bouge pas)
+	unlock("stock_seve", "Réserve de sève", 361000, "Les sapotilliers donnent leur sève ; les ouvriers des fruits la rangent ici, un drone la porte au bateau du Palais des Douceurs (les chewing-gums).")
 	{
 		u := p.Unlocks[len(p.Unlocks)-1]
 		c := rs.Body.C()

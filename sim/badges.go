@@ -755,7 +755,7 @@ func init() {
 			Check: func(g *Game) bool { return g.HopCured() >= 100 }},
 		Badge{ID: "hopital_facteur", Place: "hopital", Name: "Fin de l'épidémie", Desc: "Faire descendre le facteur épidémiologique à 1 ou moins.", Icon: IconStar,
 			Check: func(g *Game) bool { return g.Levels["epid.init"] > 0 && g.Levels["epid.f10"] <= 10 }},
-		Badge{ID: "hopital_specialites", Place: "hopital", Name: "Toutes les spécialités", Desc: "Guérir un patient dans chacune des dix spécialités.", Icon: IconStar,
+		Badge{ID: "hopital_specialites", Place: "hopital", Name: "Toutes les spécialités", Desc: "Guérir un patient dans chacune des quatorze spécialités.", Icon: IconStar,
 			Check: func(g *Game) bool {
 				for _, s := range HopSpecs {
 					if g.Levels["hopital.gueris_"+s.ID] == 0 {
@@ -764,6 +764,10 @@ func init() {
 				}
 				return true
 			}},
+		Badge{ID: "hopital_chambres", Place: "hopital", Name: "Bon repos", Desc: "Avoir les 50 chambres de l'hôpital.", Icon: IconStar, // (18/12)
+			Check: func(g *Game) bool { return g.hopLv("chambre_"+itoa(HopChambreN)) > 0 }},
+		Badge{ID: "hopital_chimio", Place: "hopital", Name: "Courage !", Desc: "Faire une première chimiothérapie.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.Levels["hopital.chimios"] > 0 }},
 		Badge{ID: "hopital_complet", Place: "hopital", Name: "Centre hospitalier", Desc: "Tout acheter à l'hôpital, personnel compris.", Icon: IconWorker,
 			Check: func(g *Game) bool {
 				p := g.Place("hopital")

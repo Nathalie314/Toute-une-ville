@@ -53,7 +53,8 @@ func hopCleanLook(i int) look {
 
 // hopRoomName : le nom peint au sol de chaque salle du bas.
 var hopRoomName = map[string]string{"direction": "DIRECTEUR", "hall": "ACCUEIL", "reserve": "RÉSERVE", "sang": "PRISE DE SANG",
-	"menage": "MÉNAGE", "bloc_1": "BLOC 1", "bloc_2": "BLOC 2", "accouch_1": "MATERNITÉ 1", "accouch_2": "MATERNITÉ 2"}
+	"menage": "MÉNAGE", "bloc_1": "BLOC 1", "bloc_2": "BLOC 2", "accouch_1": "MATERNITÉ 1", "accouch_2": "MATERNITÉ 2",
+	"radiot_1": "RADIOTHÉRAPIE 1", "radiot_2": "RADIOTHÉRAPIE 2"}
 
 func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	gs := g.sim
@@ -61,14 +62,18 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	bx, by, bw, bh := sim.HopBldX, sim.HopBldY, sim.HopBldW, sim.HopBldH
 	dx := sim.HopDoorX()
 	rect(dst, dx-100, by+bh, 200, sim.RoadY-16-by-bh, rgb(0xd6d2c8))
+	ws := sim.HopWingSlots() // (18/12 : l'aile des chambres, au-dessus, juste de sa largeur)
+	wx0, wx1 := ws[0].X-60, ws[len(ws)/2-1].X+ws[0].W+60
+	slab(dst, wx0, sim.HopWingY, wx1-wx0, by-sim.HopWingY+40, 8, 16, 0xc8d0d8)
 	slab(dst, bx, by, bw, bh, 8, 16, 0xc8d0d8)
+	g.hopWingGround(dst, p)
 	// le couloir
 	rect(dst, bx+40, sim.HopCorY, bw-80, sim.HopCorH, rgb(0xdfe7ee))
 	for x := bx + 40; x < bx+bw-40; x += 90 {
 		rect(dst, x, sim.HopMidY-3, 45, 6, rgba(0x6fb0e0, 0.35)) // (la ligne bleue à suivre)
 	}
 	// la rangée du haut
-	for i := 0; i < sim.HopSpecN+9; i++ {
+	for i := 0; i < sim.HopTopN(); i++ {
 		r := sim.HopTop(i)
 		var rm *sim.HopRoom
 		name := ""
@@ -77,22 +82,32 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			rm = p.HopRoomOf("bureau", i+1)
 			name = sim.HopSpecs[i].Doctor
 		} else {
-			kind := []string{"radio", "scanner", "irm"}[(i-sim.HopSpecN)/3]
+			kind := sim.HopTopKinds[(i-sim.HopSpecN)/3]
 			rm = p.HopRoomOf(kind, (i-sim.HopSpecN)%3+1)
 			name = sim.HopExamName[kind]
 			col = 0xd6e6f2
+			if kind == "echo" {
+				col = 0xe2dcf0
+			}
 		}
 		al := 1.0
 		if !gs.HopBuilt(rm) {
 			al = 0.35
 		}
 		rect(dst, r.X, r.Y, r.W, r.H, rgba(col, al))
-		sayFit(dst, name, r.C().X, r.Y+22, 16, true, 0, r.W-20, rgba(0x2b3a5a, 0.5+0.3*al))
+		hopPlate(dst, name, r.C().X, r.Y+24, r.W-30, al) // (18/12, demande : chaque salle dit ce qu'elle est)
 		if rm.Dirty {
 			hopStains(dst, r, i)
 		}
 	}
 	breakFloorL(dst, sim.HopPauseMed(), "PAUSE DES MÉDECINS") // (17/12, demande)
+	if ps := sim.HopPass(); true {                            // le passage vers les chambres
+		rect(dst, ps.X, ps.Y, ps.W, ps.H+4, rgb(0xdfe7ee))
+		for y := ps.Y + 20; y < ps.Y+ps.H; y += 90 {
+			rect(dst, ps.C().X-3, y, 6, 45, rgba(0x6fb0e0, 0.35))
+		}
+		sayFit(dst, "CHAMBRES", ps.C().X, sim.HopBldY+90, 18, true, 0, ps.W-20, rgba(0x2b3a5a, 0.55))
+	}
 	// la rangée du bas
 	for i, id := range sim.HopBotIDs() {
 		r := sim.HopBot(id)
@@ -114,6 +129,9 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		case "accouch_1", "accouch_2":
 			col = 0xf6dde8
 			built = gs.HopBuilt(p.HopRoomOf("accouch", int(id[8]-'0')))
+		case "radiot_1", "radiot_2":
+			col = 0xd8dcc8
+			built = gs.HopBuilt(p.HopRoomOf("radiot", int(id[7]-'0')))
 		}
 		al := 1.0
 		if !built {
@@ -132,7 +150,7 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 				line(dst, r.X, y, r.X+r.W, y, 1, rgba(0xa8b8c8, 0.4))
 			}
 		}
-		say(dst, hopRoomName[id], r.C().X, r.Y+r.H-22, 16, true, 0, rgba(0x2b3a5a, 0.55*al+0.15))
+		hopPlate(dst, hopRoomName[id], r.C().X, r.Y+r.H-26, r.W-30, al)
 		_ = i
 	}
 	for _, rm := range p.Hop.Rooms { // (les salles du bas à salir : les blocs, les postes)
@@ -143,13 +161,16 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	// les murs, avec leurs portes sur le couloir
 	wall := rgb(0x5a6470)
 	door := 130.0
-	for i := 0; i < sim.HopSpecN+9; i++ {
+	for i := 0; i < sim.HopTopN(); i++ {
 		r := sim.HopTop(i)
 		rect(dst, r.X+r.W+sim.HopGap/2-6, r.Y-20, 12, r.H+20, wall)
 		rect(dst, r.X-sim.HopGap/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
 		rect(dst, r.X+(r.W+door)/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
 	}
 	if r := sim.HopPauseMed(); true {
+		ps := sim.HopPass() // (les murs du passage : le premier est celui de la pause des médecins)
+		rect(dst, ps.X+ps.W+sim.HopGap/2-6, ps.Y+sim.HopChamH, 12, sim.HopCorY-ps.Y-sim.HopChamH, wall)
+		rect(dst, r.X+r.W+sim.HopGap/2-6, ps.Y+sim.HopChamH, 12, r.Y-ps.Y-sim.HopChamH, wall)
 		rect(dst, r.X+r.W+sim.HopGap/2-6, r.Y-20, 12, r.H+20, wall)
 		rect(dst, r.X-sim.HopGap/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
 		rect(dst, r.X+(r.W+door)/2, r.Y+r.H-6, (r.W-door)/2+sim.HopGap/2, 12, wall)
@@ -176,6 +197,77 @@ func (g *game) hopitalGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	sayFit(dst, "Facteur épidémiologique", bxx+165, byy+22, 16, true, 0, 310, rgb(0xcfe0f0))
 	say(dst, gs.EpidRiskText(), bxx+165, byy+58, 30, true, 0, rgb(0xffe066))
 	sayFit(dst, tr.F("{n} patients par heure", "n", itoa(gs.HopPerHour())), bxx+165, byy+90, 14, false, 0, 310, rgb(0xcfe0f0))
+}
+
+// hopWingGround : l'aile des chambres (18/12) : son couloir, les chambres, le poste de soins, les murs.
+func (g *game) hopWingGround(dst *ebiten.Image, p *sim.Place) {
+	gs := g.sim
+	slots := sim.HopWingSlots()
+	x0, x1 := slots[0].X-20, slots[len(slots)/2-1].X+slots[0].W+20
+	rect(dst, x0, sim.HopWingCorY, x1-x0, sim.HopWingCorH, rgb(0xdfe7ee))
+	for x := x0 + 20; x < x1-20; x += 90 {
+		rect(dst, x, sim.HopWingMidY-3, 45, 6, rgba(0x6fb0e0, 0.35))
+	}
+	ns := sim.HopNurseStation()
+	rect(dst, ns.X, ns.Y, ns.W, ns.H, rgb(0xe8f0f6))
+	for _, rm := range p.Hop.Rooms {
+		if rm.Kind != "chambre" {
+			continue
+		}
+		r := rm.Area
+		al := 1.0
+		if !gs.HopBuilt(rm) {
+			al = 0.35
+		}
+		rect(dst, r.X, r.Y, r.W, r.H, rgba(0xf3ece0, al))
+		ty := r.Y + r.H - 20
+		if sim.HopChamRow(rm.N) == 1 {
+			ty = r.Y + 20
+		} else { // (la fenêtre, sur le mur du dehors)
+			rect(dst, r.X+60, r.Y-8, r.W-120, 8, rgba(0x9fd3ff, 0.5+0.5*al))
+		}
+		hopPlate(dst, tr.F("CHAMBRE {n}", "n", itoa(rm.N)), r.C().X, ty, r.W-30, al)
+		if rm.Dirty {
+			hopStains(dst, r, rm.N)
+		}
+	}
+	wall := rgb(0x5a6470)
+	door := 110.0
+	ps := sim.HopPass()
+	for i, r := range slots {
+		rect(dst, r.X+r.W+sim.HopGap/2-6, r.Y, 12, r.H, wall)
+		if i == 0 || i == len(slots)/2 {
+			rect(dst, r.X-sim.HopGap/2-6, r.Y, 12, r.H, wall)
+		}
+		y := r.Y + r.H - 6 // (la rangée du haut : porte en bas)
+		if r.Y > sim.HopWingCorY {
+			if r.X == ps.X {
+				continue // (le passage : ouvert)
+			}
+			y = r.Y - 6
+		}
+		rect(dst, r.X-sim.HopGap/2, y, (r.W-door)/2+sim.HopGap/2, 12, wall)
+		rect(dst, r.X+(r.W+door)/2, y, (r.W-door)/2+sim.HopGap/2, 12, wall)
+	}
+}
+
+// hopPlate : la plaque qui dit ce qu'est une salle (18/12, demande : « dans chaque salle, indique ce dont il
+// s'agit ») ; pâle tant que la salle n'est pas achetée.
+func hopPlate(dst *ebiten.Image, name string, x, y, maxW, al float64) {
+	w := math.Min(maxW, textWidth(tr.T(name), 17, true)+28)
+	roundRect(dst, x-w/2, y-15, w, 30, 8, rgba(0xffffff, 0.35+0.5*al))
+	sayFit(dst, name, x, y, 17, true, 0, w-14, rgba(0x2b3a5a, 0.45+0.5*al))
+}
+
+// drawChamBed : le lit d'une chambre (vu de dessus, l'oreiller en haut) et sa table de chevet.
+func drawChamBed(dst *ebiten.Image, c V) {
+	roundRect(dst, c.X-44, c.Y-90, 92, 186, 12, rgba(0x000000, 0.14))
+	roundRect(dst, c.X-46, c.Y-96, 92, 184, 12, rgb(0xb8c4d0))
+	roundRect(dst, c.X-40, c.Y-90, 80, 172, 10, rgb(0xffffff))
+	roundRect(dst, c.X-30, c.Y-86, 60, 30, 12, rgb(0xf2f4f6))  // (l'oreiller)
+	roundRect(dst, c.X-40, c.Y-20, 80, 102, 10, rgb(0x8fc3e8)) // (la couverture)
+	roundRect(dst, c.X+64, c.Y-90, 50, 46, 6, rgb(0xc8a878))   // (la table de chevet)
+	circle(dst, c.X+89, c.Y-67, 10, rgb(0xfff4c0))
 }
 
 // hopStains : une salle sale (quelques taches au sol).
@@ -297,7 +389,7 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 				}
 				drawOffice(dst, o)
 			})
-		case "radio", "scanner", "irm":
+		case "radio", "echo", "scanner", "irm", "radiot":
 			add(c.X, c.Y-100, func() { drawHopMachine(dst, rm.Kind, c, rm.Busy != nil, t) }) // (sous le patient allongé)
 		case "sang":
 			add(c.X, c.Y+30, func() {
@@ -307,6 +399,8 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			})
 		case "bloc", "accouch":
 			add(c.X, c.Y-100, func() { drawHopBed(dst, rm.Kind, c, t) })
+		case "chambre":
+			add(c.X, c.Y-100, func() { drawChamBed(dst, c) })
 		}
 		if st := rm.Staff; st != nil && !(rm.Kind == "bureau" && st.AtPost()) { // (le médecin à son bureau : drawOffice)
 			a := st.A
@@ -332,12 +426,33 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 				drawPerson(dst, a.Pos, a.Face, wt, a.Moving || cleaning, lk, nil)
 			})
 		}
+		if st := rm.Anes; st != nil { // (18/12) l'anesthésiste, à la tête du patient
+			a := st.A
+			add(a.Pos.X, a.Pos.Y, func() {
+				lk := hopCoatLook(200+rm.N*11, true)
+				lk.shirt, lk.pants = 0x4a7ab8, 0x4a7ab8
+				if st.Resting() {
+					lk.sit, lk.stool = true, true
+				}
+				drawPerson(dst, a.Pos, a.Face, a.WalkT, a.Moving, lk, nil)
+			})
+		}
 		if rm.Busy != nil && rm.Dur > 0 && rm.Kind != "bureau" { // (la progression de l'examen)
 			k := math.Min(1, rm.T/rm.Dur)
 			x, y := c.X-60, c.Y-150
 			roundRect(dst, x, y, 120, 12, 6, rgba(0x000000, 0.35))
 			roundRect(dst, x+2, y+2, 116*k, 8, 4, rgb(0x2fa86b))
 		}
+	}
+	// le poste de soins de l'aile des chambres
+	if ns := sim.HopNurseStation(); gs.HopBuilt(p.HopRoomOf("chambre", 1)) {
+		add(ns.C().X, ns.Y+150, func() {
+			x, y := ns.C().X, ns.Y+70
+			roundRect(dst, x-104, y+8, 210, 70, 10, rgba(0x000000, 0.16))
+			roundRect(dst, x-110, y, 210, 70, 10, rgb(0xf4f4f4))
+			rect(dst, x-110, y+54, 210, 16, rgb(hopRed))
+			sayFit(dst, "Poste de soins", x-5, y+28, 16, true, 0, 190, rgb(0x2b3a5a))
+		})
 	}
 	// les infirmiers, le ménage
 	for _, n := range h.Nurses {
@@ -381,8 +496,9 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 		if !c.Woman {
 			lk.skirt = 0
 		}
-		lying := c.State == sim.HpRoom && c.Room != nil && c.Room.Kind != "bureau" && c.Room.Kind != "sang"
-		seated := (c.State == sim.HpChair) || (c.State == sim.HpRoom && c.Room != nil && (c.Room.Kind == "bureau" || c.Room.Kind == "sang"))
+		inBed := c.State == sim.HpChair && c.Bed != nil // (dans le lit de sa chambre)
+		lying := inBed || c.State == sim.HpRoom && c.Room != nil && c.Room.Kind != "bureau" && c.Room.Kind != "sang"
+		seated := (c.State == sim.HpChair && !inBed) || (c.State == sim.HpRoom && c.Room != nil && (c.Room.Kind == "bureau" || c.Room.Kind == "sang"))
 		add(c.Pos.X, c.Pos.Y+1, func() {
 			switch {
 			case lying:
@@ -396,6 +512,16 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			}
 		})
 		add(c.Pos.X, c.Pos.Y+3000, func() { g.drawHopNeed(dst, c, seated, lying) })
+		if c.Perf > 0 { // (18/12) la chimiothérapie : la poche sur son pied, qui se vide
+			px, py := c.Pos.X-60, c.Pos.Y
+			k := c.Perf / sim.HopChimioT
+			add(px, py+20, func() {
+				line(dst, px, py-150, px, py+10, 4, rgb(0x8a96a4))
+				roundRect(dst, px-14, py-170, 28, 40, 8, rgba(0xffffff, 0.9))
+				roundRect(dst, px-11, py-167+34*(1-k), 22, 34*k+1, 6, rgb(0xf5c518))
+				line(dst, px, py-130, c.Pos.X-15, py-40, 2, rgba(0xf5c518, 0.8))
+			})
+		}
 	}
 	// les ambulances
 	for _, a := range h.Ambs {
@@ -490,6 +616,24 @@ func drawHopMachine(dst *ebiten.Image, kind string, c V, busy bool, t float64) {
 		roundRect(dst, c.X-100, c.Y-170, 200, 120, 30, rgb(0xb8c4d0))
 		roundRect(dst, c.X-50, c.Y-150, 100, 100, 40, rgb(0x3d434b))
 		rect(dst, c.X-96, c.Y-160, 12, 100, rgb(0x6fb0e0))
+	case "echo": // (18/12) le chariot, son écran et sa sonde
+		roundRect(dst, c.X+58, c.Y-80, 56, 90, 8, rgb(0xeef2f4))
+		roundRect(dst, c.X+64, c.Y-74, 44, 34, 4, rgb(0x1d2a33))
+		if busy {
+			ellipse(dst, c.X+86, c.Y-57, 14, 9, rgba(0xd8e8f0, 0.4+0.3*math.Sin(t*5)))
+		}
+		line(dst, c.X+70, c.Y-20, c.X+30, c.Y-10, 3, rgb(0x5a6470))
+		roundRect(dst, c.X+20, c.Y-18, 14, 20, 5, rgb(0xd0d8e0))
+	case "radiot": // (18/12) l'accélérateur : un grand bras tournant au-dessus de la table
+		a := 0.0
+		if busy {
+			a = math.Sin(t*0.8) * 0.6
+		}
+		cx, cy := c.X+math.Sin(a)*30, c.Y-130
+		roundRect(dst, cx-90, cy-50, 180, 70, 24, rgb(0xd8dcc8))
+		roundRect(dst, cx-40, cy-20, 80, 50, 14, rgb(0x6a7060))
+		circle(dst, cx, cy+10, 14, rgb(0xfff4a0))
+		rect(dst, c.X-130, c.Y-200, 260, 10, rgba(0xf5c518, 0.8)) // (la bande jaune : le bunker)
 	}
 }
 

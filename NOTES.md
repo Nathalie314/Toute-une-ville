@@ -3328,3 +3328,58 @@ en cours, sauf la place des rayons. Prix des magasiniers de l'épicerie : rang d
 Elle l'a vu en jouant : sous le premier milk-shake, « Ouvre son rayon au supermarché » alors qu'il n'y avait
 rien à ouvrir (l'espace Boissons restait fermé sans domaine ni pressoir). Avec l'ouverture au premier milk-shake,
 le rayon s'achète (comme tous les rayons, ce n'est pas automatique), puis le drone de l'étal est proposé.
+
+## 18/12 — Hôpital : les chambres (1re étape)
+
+Demande (son testeur teste l'hôpital) : « Le patient arrive, voit le médecin. Celui-ci demande des examens. Si au moins
+un est disponible, le patient se rend dans une chambre. Il y attend qu'un de ses examens se libère, puis retourne
+dans sa chambre… jusqu'à ce que tous ses examens aient été réalisés. Il retourne alors voir le médecin (quitte à
+attendre) et repart. Le personnel de service nettoie la chambre. » 50 chambres (« au moins 20, mais 50 serait super »).
+Ses réponses : achat **à l'unité** (« les 10 premières aisément achetables par un joueur arrivé au parc, les autres
+demandent des gains bien plus élevés ») ; sans chambre libre, il reste sur sa chaise (« et du coup, moins de patients
+arrivent ») ; ménage 10 au plus, sa salle agrandie.
+- **L'aile des chambres**, au-dessus du bâtiment : un couloir, 25 chambres de chaque côté (lit, table de chevet,
+  fenêtre côté dehors, numéro). On y monte par un passage ouvert entre la pause des médecins et la radio (les salles
+  d'imagerie se décalent d'une case) ; en face du passage, le poste de soins. Les chambres s'achètent dans l'ordre,
+  les plus proches du passage d'abord (HopChambre, hopChamSlots). La première demande le ménage.
+- Prix : PlacePrice(12)/10 × 1,3 par chambre jusqu'à la 10e (12,8 M → 136 M : ~545 M les dix, le prix du parc),
+  puis × 1,25 (la 50e : ~1 000 milliards, la fin du jeu).
+- Le patient (HopPatient.Bed) : après la 1re consultation, si au moins un examen est possible et une chambre libre
+  et propre, il quitte sa chaise (elle se libère) ; il part de sa chambre au premier de ses examens qui se libère
+  (avant : dans l'ordre de la liste), y revient, puis va à la consultation finale. En partant, la chambre est sale :
+  seul le ménage la nettoie. Les chemins passent par le couloir de l'aile et le passage (hopRoute).
+- Ménage : 10 au plus (HopCleanMax), sa salle passe de 640 à 1 100 de large, 4 tables.
+- Mesure (hôpital tout équipé, 240 patients/h, 45 min) : 53 guéris au lieu de 41 (plus de patients entrent).
+- Test TestHopitalChambres. À venir : échographie et quatre spécialités (gynécologie, urologie, proctologie,
+  oncologie), anesthésistes dans les blocs, radiothérapie, chimiothérapie en chambre (le 10e médicament).
+
+## 18/12 (suite) — Hôpital : échographie, quatre spécialités, anesthésistes, radiothérapie, chimiothérapie
+
+Propositions validées (son testeur proposait échographie, gynécologie, urologie, proctologie, oncologie, anesthésie,
+radiothérapie, chimiothérapie) :
+- **Échographie** : 3 salles dans l'imagerie, juste après la radio (les moins chères : PlacePrice 14, 17, 20), un
+  échographiste (points du lycée), 25 s, accélérée par les points du primaire (pts_echo). Demandée pour l'estomac, le
+  foie, le cœur, et la grossesse à la place de la radio.
+- **Quatre spécialités** (bureaux 11 à 14, au bout : PlacePrice 24 à 27) : gynécologie (Ventre : échographie, prise de
+  sang), urologie (Reins : échographie, scanner, prise de sang), proctologie (Intestin : scanner, chirurgie),
+  oncologie (Tumeur : scanner, IRM, prise de sang, radiothérapie, chimiothérapie). Chacune a aussi ses médicaments.
+- **Anesthésie** (option A) : un anesthésiste par bloc (100 points d'université), à la tête du patient ; sans lui,
+  pas d'opération (HopReady). Attention : un bloc déjà équipé s'arrête tant que son anesthésiste n'est pas venu.
+- **Radiothérapie** : 2 salles au bout de la rangée du bas (PlacePrice 25 et 27), un manipulateur (60 puis 120
+  points du lycée), 2 minutes ; l'accélérateur tourne au-dessus de la table.
+- **Chimiothérapie** (pas de salle) : « le 10e médicament qu'on a inventé sert à la chimio » (PharUse[9] : « Pour la
+  chimiothérapie » ; l'œil n'en demande plus). Un infirmier prend la poche à la réserve et l'apporte au patient, dans
+  son lit (ou sur sa chaise) ; elle coule une minute (pied de perfusion), puis la demande est remplie.
+- Badges : « Bon repos » (les 50 chambres), « Courage ! » (une première chimiothérapie) ; « Toutes les spécialités »
+  en compte quatorze.
+- Demande en cours de route : « Dans chaque salle particulière de l'hôpital, indique ce dont il s'agit » : chaque
+  salle a sa plaque (hopPlate), pâle tant qu'elle n'est pas achetée ; les chambres « CHAMBRE 12 ».
+- Mesure (tout équipé, 240 patients/h, 1 h) : 52 guéris, 9 chimiothérapies ; chacune des 14 spécialités guérit.
+
+## 18/12 — Le sapotillier juste après l'oranger (ferme exotique)
+
+Demande : « rendre achetable le sapotillier après l'oranger et pas en tout dernier ». Il est désormais
+proposé juste après l'oranger, à 39 000 (entre l'oranger, 38 000, et le pressoir à citrons, 40 000).
+Pour ne pas changer le budget de la ferme exotique (règle des paliers, extension inchangée), les
+151 000 retirés passent à la réserve de sève (210 000 → 361 000), qui ne s'ouvre qu'avec le Palais
+des Douceurs. Question posée en même temps : la crèmerie a bien 21 crémiers pour 21 machines (fait le 17/12).

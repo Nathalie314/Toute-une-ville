@@ -29,9 +29,9 @@ import (
 // de la salle, 5 fois plus lentement). Les points du primaire accélèrent la radio, le scanner, l'IRM.
 
 const (
-	HopSpecN     = 10
+	HopSpecN     = 14 // (18/12 : + gynécologie, urologie, proctologie, oncologie)
 	HopNurseMax  = 10
-	HopCleanMax  = 5
+	HopCleanMax  = 10 // (18/12, demande : 10 avec les chambres ; leur salle s'agrandit)
 	HopChairs    = 20
 	HopStockMax  = 10    // boîtes de chaque médicament dans la réserve
 	HopPatience  = 300.  // 5 minutes sans infirmier, ou sans son médecin
@@ -55,15 +55,87 @@ const (
 	HopBotH      = 400.0
 	HopBldH      = 60 + HopRoomH + HopCorH + HopBotH + 60
 	HopParkY     = roadY + 240
-	hopTopN      = HopSpecN + 9 // les bureaux, puis 3 radios, 3 scanners, 3 IRM
-	HopPauseMedW = 1200.0       // la salle de pause des médecins (entre les bureaux et l'imagerie)
+	hopTopN      = HopSpecN + 12 // les bureaux, puis 3 radios, 3 échographies, 3 scanners, 3 IRM
+	HopPauseMedW = 1200.0        // la salle de pause des médecins (entre les bureaux et l'imagerie)
+	// (18/12, demande) l'aile des chambres, au-dessus du bâtiment : deux rangées de chambres de part et
+	// d'autre d'un couloir ; on y monte par un passage ouvert entre la pause des médecins et la radio
+	HopChambreN = 50
+	HopChamW    = 280.0
+	HopChamH    = 250.0
+	HopWingCorH = 170.0
+	HopWingY    = HopBldY - (60 + HopChamH + HopWingCorH + HopChamH + 40) // le haut de l'aile
+	HopWingCorY = HopWingY + 60 + HopChamH                                // le haut du couloir de l'aile
+	HopWingMidY = HopWingCorY + HopWingCorH/2
+	HopWingBotY = HopWingCorY + HopWingCorH // le haut de la rangée B (contre le bâtiment)
 )
 
 // HopBldW, HopW : la largeur du bâtiment, de l'hôpital.
 var (
-	HopBldW = 120 + math.Max(hopTopN*(HopRoomW+HopGap)+HopPauseMedW, hopBotTotal())
-	HopW    = HopBldW + 2*HopBldX
+	HopBldW = 120 + math.Max(hopTopN*(HopRoomW+HopGap)+HopPauseMedW+HopChamW+HopGap, hopBotTotal())
+	HopW    = HopBldX + math.Max(HopBldW, HopPass().X+13*(HopChamW+HopGap)+HopChamW+60-HopBldX) + HopBldX // (l'aile peut dépasser)
 )
+
+// HopPass : le passage vers l'aile des chambres (de son couloir au grand couloir).
+func HopPass() Rect {
+	x := hopX0() + HopSpecN*(HopRoomW+HopGap) + HopPauseMedW + HopGap
+	return Rect{x, HopWingBotY, HopChamW, HopCorY - HopWingBotY}
+}
+
+// hopWingSlot : la case k de la rangée (0 : la rangée du haut, A ; 1 : celle contre le bâtiment, B) de
+// l'aile ; k = 0 est au-dessus du passage (le poste de soins en A, le passage en B), de -12 à 13.
+func hopWingSlot(row, k int) Rect {
+	x := HopPass().X + float64(k)*(HopChamW+HopGap)
+	if row == 0 {
+		return Rect{x, HopWingY + 60, HopChamW, HopChamH}
+	}
+	return Rect{x, HopWingBotY, HopChamW, HopChamH}
+}
+
+// hopChamSlots : la place de chaque chambre (les plus proches du passage d'abord : on les achète dans
+// cet ordre) ; HopChambre(n) : la chambre n° n (1…).
+var hopChamSlots = func() [][2]int {
+	var out [][2]int
+	for d := 1; d <= 13; d++ {
+		for _, k := range []int{-d, d} {
+			if k < -12 {
+				continue
+			}
+			for _, row := range []int{1, 0} {
+				out = append(out, [2]int{row, k})
+			}
+		}
+	}
+	return out[:HopChambreN]
+}()
+
+func HopChambre(n int) Rect { s := hopChamSlots[n-1]; return hopWingSlot(s[0], s[1]) }
+
+// HopChamRow : la rangée de la chambre n° n (0 : en haut, porte en bas ; 1 : contre le bâtiment, porte en haut).
+func HopChamRow(n int) int { return hopChamSlots[n-1][0] }
+
+// HopNurseStation : le poste de soins (en face du passage).
+func HopNurseStation() Rect { return hopWingSlot(0, 0) }
+
+// HopWingSlots : toutes les cases de l'aile (dessin : les murs).
+func HopWingSlots() []Rect {
+	var out []Rect
+	for row := 0; row < 2; row++ {
+		for k := -12; k <= 13; k++ {
+			out = append(out, hopWingSlot(row, k))
+		}
+	}
+	return out
+}
+
+// hopChamCost : le prix de la chambre n° n (18/12, demande : les 10 premières à la portée d'un joueur
+// arrivé au parc d'attractions ; les autres demandent des gains bien plus élevés).
+func hopChamCost(n int) float64 {
+	c := PlacePrice(12) / 10 * math.Pow(1.3, float64(min(n, 10)-1))
+	if n > 10 {
+		c *= math.Pow(1.25, float64(n-10))
+	}
+	return niceRound(c)
+}
 
 // hopBotTotal : la largeur de la rangée du bas.
 func hopBotTotal() float64 {
@@ -83,55 +155,88 @@ type HopSpec struct {
 	Meds             []int    // les médicaments (PharMed)
 }
 
-// HopSpecs : les dix spécialités, dans l'ordre des bureaux (les plus simples d'abord).
+// HopSpecs : les spécialités, dans l'ordre des bureaux (les plus simples d'abord). (18/12, propositions
+// validées : l'échographie pour l'estomac, le foie, la grossesse (à la place de la radio), le cœur ; quatre
+// spécialités de plus, au bout : leurs bureaux 11 à 14 ; l'oncologie, la plus chère, avec la radiothérapie
+// et la chimiothérapie, posée dans la chambre (le 10e médicament de la pharmacie) ; l'œil n'a plus que ses gouttes)
 var HopSpecs = []HopSpec{
 	{"dent", "Dent", "Dentiste", []string{"radio"}, []int{5, 2}},
 	{"main", "Main", "Chirurgien de la main", []string{"radio", "bloc"}, []int{2}},
 	{"pied", "Pied", "Podologue", []string{"radio", "bloc"}, []int{5}},
-	{"oeil", "Œil", "Ophtalmologue", []string{"scanner", "bloc"}, []int{8, 9}},
-	{"estomac", "Estomac", "Gastro-entérologue", []string{"scanner", "sang"}, []int{7, 6}},
+	{"oeil", "Œil", "Ophtalmologue", []string{"scanner", "bloc"}, []int{8}},
+	{"estomac", "Estomac", "Gastro-entérologue", []string{"echo", "scanner", "sang"}, []int{7, 6}},
 	{"poumon", "Poumon", "Pneumologue", []string{"radio", "scanner", "sang"}, []int{1, 4}},
-	{"foie", "Foie", "Hépatologue", []string{"scanner", "irm", "sang", "bloc"}, []int{7}},
-	{"grossesse", "Grossesse", "Sage-femme", []string{"sang", "radio", "accouch"}, []int{6}},
-	{"coeur", "Cœur", "Cardiologue", []string{"scanner", "irm", "sang", "bloc"}, []int{3, 0}},
+	{"foie", "Foie", "Hépatologue", []string{"echo", "scanner", "irm", "sang", "bloc"}, []int{7}},
+	{"grossesse", "Grossesse", "Sage-femme", []string{"sang", "echo", "accouch"}, []int{6}},
+	{"coeur", "Cœur", "Cardiologue", []string{"echo", "scanner", "irm", "sang", "bloc"}, []int{3, 0}},
 	{"cerveau", "Cerveau", "Neurologue", []string{"scanner", "irm", "sang", "bloc"}, []int{5, 0}},
+	{"gyneco", "Ventre", "Gynécologue", []string{"echo", "sang"}, []int{6, 4}},
+	{"uro", "Reins", "Urologue", []string{"echo", "scanner", "sang"}, []int{4, 1}},
+	{"procto", "Intestin", "Proctologue", []string{"scanner", "bloc"}, []int{7, 2}},
+	{"onco", "Tumeur", "Oncologue", []string{"scanner", "irm", "sang", "radiot", "chimio"}, []int{3}},
 }
 
-// HopExamN : les salles de chaque sorte (les postes de prise de sang).
-var HopExamN = map[string]int{"radio": 3, "scanner": 3, "irm": 3, "sang": 4, "bloc": 2, "accouch": 2}
+// HopChimioMed : le médicament de la chimiothérapie (18/12, demande : « le 10e médicament qu'on a inventé »).
+const HopChimioMed = 9
 
-// HopExamKinds : les sortes d'examens, dans l'ordre des menus.
-var HopExamKinds = []string{"radio", "scanner", "irm", "sang", "bloc", "accouch"}
+// HopChimioT : la perfusion, dans le lit (ou sur la chaise).
+const HopChimioT = 60.0
+
+// HopExamN : les salles de chaque sorte (les postes de prise de sang).
+var HopExamN = map[string]int{"radio": 3, "echo": 3, "scanner": 3, "irm": 3, "sang": 4, "bloc": 2, "accouch": 2, "radiot": 2}
+
+// HopExamKinds : les sortes d'examens qui ont leurs salles, dans l'ordre des menus (la chimiothérapie
+// n'en a pas : elle se fait dans la chambre).
+var HopExamKinds = []string{"radio", "echo", "scanner", "irm", "sang", "bloc", "accouch", "radiot"}
+
+// HopTopKinds : l'imagerie, en haut après les bureaux (trois salles de chaque).
+var HopTopKinds = []string{"radio", "echo", "scanner", "irm"}
 
 // HopExamName : le nom d'une sorte d'examen (et de sa salle).
-var HopExamName = map[string]string{"radio": "Radio", "scanner": "Scanner", "irm": "IRM", "sang": "Prise de sang",
-	"bloc": "Chirurgie", "accouch": "Accouchement"}
+var HopExamName = map[string]string{"radio": "Radio", "echo": "Échographie", "scanner": "Scanner", "irm": "IRM", "sang": "Prise de sang",
+	"bloc": "Chirurgie", "accouch": "Accouchement", "radiot": "Radiothérapie", "chimio": "Chimiothérapie"}
 
 // HopStaffName : l'employé de chaque sorte de salle.
-var HopStaffName = map[string]string{"radio": "Manipulateur radio", "scanner": "Manipulateur scanner", "irm": "Manipulateur IRM",
-	"sang": "Préleveur", "bloc": "Chirurgien", "accouch": "Gynécologue"}
+var HopStaffName = map[string]string{"radio": "Manipulateur radio", "echo": "Échographiste", "scanner": "Manipulateur scanner", "irm": "Manipulateur IRM",
+	"sang": "Préleveur", "bloc": "Chirurgien", "accouch": "Gynécologue", "radiot": "Manipulateur en radiothérapie"}
 
 // hopExamT : la durée d'un examen (avant les points du primaire).
-var hopExamT = map[string]float64{"radio": 30, "scanner": 60, "irm": 90, "sang": 20, "bloc": 180, "accouch": 180}
+var hopExamT = map[string]float64{"radio": 30, "echo": 25, "scanner": 60, "irm": 90, "sang": 20, "bloc": 180, "accouch": 180, "radiot": 120}
 
-// hopRanks : le prix de chaque salle (le rang du lieu dont elle coûte le prix : PlacePrice).
-var hopRanks = map[string][]int{"radio": {15, 18, 21}, "scanner": {17, 20, 23}, "irm": {19, 22, 25},
-	"sang": {15, 17, 19, 21}, "bloc": {18, 22}, "accouch": {17, 21}}
+// hopRanks : le prix de chaque salle (le rang du lieu dont elle coûte le prix : PlacePrice). L'échographie : la
+// moins chère ; la radiothérapie : parmi les plus chères (l'oncologie arrive en dernier).
+var hopRanks = map[string][]int{"radio": {15, 18, 21}, "echo": {14, 17, 20}, "scanner": {17, 20, 23}, "irm": {19, 22, 25},
+	"sang": {15, 17, 19, 21}, "bloc": {18, 22}, "accouch": {17, 21}, "radiot": {25, 27}}
 
 // hopStaffPts : le prix de l'employé de la salle n° n (points ; sorte de points).
 func hopStaffPts(kind string, n int) (float64, string) {
 	switch kind {
 	case "bloc", "accouch":
 		return 100, "formation"
-	case "radio", "sang":
+	case "radio", "sang", "echo":
 		return float64(20 * n), "comptable"
 	case "scanner":
 		return float64(30 * n), "comptable"
+	case "radiot":
+		return float64(60 * n), "comptable"
 	}
 	return float64(40 * n), "comptable"
 }
 
 // ---------------------------------------------------------------- géométrie
+
+// hopTopIndex : la place de cette imagerie dans HopTopKinds.
+func hopTopIndex(kind string) int {
+	for i, k := range HopTopKinds {
+		if k == kind {
+			return i
+		}
+	}
+	return -1
+}
+
+// HopTopN : les salles de la rangée du haut (bureaux, imagerie).
+func HopTopN() int { return hopTopN }
 
 func hopX0() float64 { return HopBldX + 60 }
 
@@ -140,7 +245,7 @@ func hopX0() float64 { return HopBldX + 60 }
 func HopTop(i int) Rect {
 	x := hopX0() + float64(i)*(HopRoomW+HopGap)
 	if i >= HopSpecN {
-		x += HopPauseMedW + HopGap
+		x += HopPauseMedW + HopGap + HopChamW + HopGap // (la pause des médecins, puis le passage vers les chambres)
 	}
 	return Rect{x, HopBldY + 60, HopRoomW, HopRoomH}
 }
@@ -153,8 +258,8 @@ func HopPauseMed() Rect {
 // hopBotW : les salles du bas, de gauche à droite.
 // (16/12, demande : une salle de pause, comme à la caserne, entre le ménage et les blocs ; 17/12 : elle
 // est celle des infirmiers et du personnel des salles ; le ménage a ses tables dans sa salle)
-var hopBotIDs = []string{"direction", "hall", "reserve", "sang", "menage", "pause", "bloc_1", "bloc_2", "accouch_1", "accouch_2"}
-var hopBotW = []float64{400, 1300, 700, 1000, 640, 1500, 440, 440, 440, 440}
+var hopBotIDs = []string{"direction", "hall", "reserve", "sang", "menage", "pause", "bloc_1", "bloc_2", "accouch_1", "accouch_2", "radiot_1", "radiot_2"}
+var hopBotW = []float64{400, 1300, 700, 1000, 1100, 1500, 440, 440, 440, 440, 560, 560} // (18/12 : le ménage, 10 personnes ; la radiothérapie)
 
 // HopBot : une salle de la rangée du bas (direction, hall, reserve, sang, menage, bloc_1…).
 func HopBot(id string) Rect {
@@ -215,7 +320,7 @@ func HopCleanHome(i int) (V, V) { return HopPauseSeat("menage", i) }
 
 // les salles de pause : "pause" (en bas : les infirmiers et le personnel des salles), "med" (en haut,
 // à côté des bureaux : les médecins), "menage" (le ménage, dans sa salle).
-var hopPauseTables = map[string]int{"pause": 5, "med": 4, "menage": 2}
+var hopPauseTables = map[string]int{"pause": 5, "med": 4, "menage": 4}
 
 // HopPauseRoom : la pièce de cette salle de pause.
 func HopPauseRoom(k string) Rect {
@@ -289,7 +394,7 @@ type Hopital struct {
 
 // HopRoom : une salle (un bureau, une salle d'examen, un poste de prise de sang, un bloc…).
 type HopRoom struct {
-	Kind    string // bureau, radio, scanner, irm, sang, bloc, accouch
+	Kind    string // bureau, radio, scanner, irm, sang, bloc, accouch, chambre
 	N       int    // son numéro (1…) ; un bureau : sa spécialité + 1
 	Area    Rect
 	Pos     V // le patient
@@ -299,7 +404,11 @@ type HopRoom struct {
 	T, Dur  float64 // l'examen en cours (dessin)
 	cleaner *HopCleaner
 	Staff   *HopStaff // son employé (son médecin), une fois embauché
+	Anes    *HopStaff // (un bloc) son anesthésiste (18/12, demande : sans lui, pas d'opération)
 }
+
+// AnesKey : l'anesthésiste d'un bloc.
+func (r *HopRoom) AnesKey() string { return "bloc_anes_" + itoa(r.N) }
 
 // HopStaff : le médecin d'un bureau, l'employé d'une salle (17/12 : sans patient, il va en pause).
 type HopStaff struct {
@@ -353,7 +462,7 @@ func (r *HopRoom) StaffKey() string {
 const (
 	HpAmb   = iota // dans l'ambulance
 	HpWalk         // il marche
-	HpChair        // sur sa chaise
+	HpChair        // sur sa chaise, ou dans le lit de sa chambre (Bed)
 	HpRoom         // dans une salle (examen, consultation)
 	HpLeave        // il s'en va
 	HpGone
@@ -370,18 +479,21 @@ type HopPatient struct {
 	Spec      int // la spécialité (-1 : pas encore interrogé)
 	Phase     int // 0 : attend son médecin ; 1 : examens ; 2 : consultation finale
 	Todo      []string
-	N         int  // ses demandes
-	Done      int  // remplies
-	Failed    int  // ratées
-	Talk      bool // il parle (avec l'infirmier, le médecin)
-	Cured     int  // 1 : guéri ; -1 : pas guéri ; 0 : pas encore
-	Angry     bool // reparti sans soin
-	Chair     int
-	Room      *HopRoom
+	N         int      // ses demandes
+	Done      int      // remplies
+	Failed    int      // ratées
+	Talk      bool     // il parle (avec l'infirmier, le médecin)
+	Cured     int      // 1 : guéri ; -1 : pas guéri ; 0 : pas encore
+	Angry     bool     // reparti sans soin
+	Chair     int      // sa chaise (-1 : dans sa chambre)
+	Room      *HopRoom // la salle où il va, où il est
+	Bed       *HopRoom // sa chambre (18/12)
 	path      []V
 	wait      float64
 	stay      float64
 	pendMeds  int
+	chimio    bool    // sa chimiothérapie est en route (l'infirmier l'apporte, ou elle coule)
+	Perf      float64 // la perfusion de chimiothérapie : le temps qu'il reste (dessin)
 	pendLab   int
 	nurse     *HopNurse
 }
@@ -397,6 +509,7 @@ type hopMed struct {
 	pat   *HopPatient
 	k     int
 	taken bool
+	toPat bool // (la chimiothérapie : au patient, pas au médecin)
 }
 
 // HopNurse : un infirmier.
@@ -508,7 +621,7 @@ type HopAmb struct {
 
 func newHopital(g *Game) *Place {
 	W := HopW
-	p := &Place{ID: "hopital", Name: "L'hôpital", W: W, H: HopParkY + 520, Top: HopBldY - 150, g: g,
+	p := &Place{ID: "hopital", Name: "L'hôpital", W: W, H: HopParkY + 520, Top: HopWingY - 150, g: g,
 		rng: rand.New(rand.NewSource(311)), Rep: 3, Price: 0, SellMult: 1, MaxCust: 0}
 	h := &Hopital{}
 	p.Hop = h
@@ -564,8 +677,8 @@ func newHopital(g *Game) *Place {
 		for n := 1; n <= HopExamN[kind]; n++ {
 			rm := &HopRoom{Kind: kind, N: n}
 			switch kind {
-			case "radio", "scanner", "irm":
-				i := HopSpecN + 3*map[string]int{"radio": 0, "scanner": 1, "irm": 2}[kind] + n - 1
+			case "radio", "echo", "scanner", "irm":
+				i := HopSpecN + 3*hopTopIndex(kind) + n - 1
 				rm.Area = HopTop(i)
 				rm.Pos = V{rm.Area.C().X, rm.Area.Y + 165}
 			case "sang":
@@ -603,7 +716,29 @@ func newHopital(g *Game) *Place {
 				desc = "Un médecin : 100 points d'université."
 			}
 			up(rm.StaffKey(), HopStaffName[kind], []float64{c2}, pts, desc)
+			if kind == "bloc" { // (18/12) l'anesthésiste, après le chirurgien
+				up(rm.AnesKey(), "Anesthésiste", []float64{100}, "formation", "Il endort le patient : sans lui, pas d'opération. Un médecin : 100 points d'université.")
+				spot(rm.AnesKey(), "Anesthésiste", rm.StaffKey(), at(V{c.X, rm.Area.Y + 290}, -150), func() string { return tr.F("{qui} est arrivé !", "qui", tr.T("Anesthésiste")) })
+			}
 		}
+	}
+	// (18/12, demande) les chambres : entre ses examens, le patient s'y repose (sa chaise se libère)
+	for n := 1; n <= HopChambreN; n++ {
+		r := HopChambre(n)
+		rm := &HopRoom{Kind: "chambre", N: n, Area: r}
+		if HopChamRow(n) == 0 {
+			rm.Pos = V{r.C().X - 20, r.Y + 95}
+		} else {
+			rm.Pos = V{r.C().X - 20, r.Y + 140}
+		}
+		h.Rooms = append(h.Rooms, rm)
+		prev := "menage" // (sans ménage, personne ne nettoierait les chambres)
+		if n > 1 {
+			prev = "chambre_" + itoa(n-1)
+		}
+		up(rm.Key(), "Chambre", []float64{hopChamCost(n)}, "", "Entre ses examens, le patient s'y repose au lieu d'occuper une chaise de la salle d'attente. Le ménage la nettoie après lui.")
+		nn := n
+		spot(rm.Key(), "Chambre", prev, at(r.C(), 0), func() string { return tr.F("Nouvelle chambre : la {n} !", "n", itoa(nn)) })
 	}
 	lb := HopLabo()
 	up("laborantin", "Laborantin", []float64{40}, "comptable", "Formé avec des points du lycée, il analyse les prises de sang (40 s chacune). Sans lui, pas de prise de sang.")
@@ -632,7 +767,13 @@ func (g *Game) HopStaffed(r *HopRoom) bool { return g.hopLv(r.StaffKey()) > 0 }
 // HopReady : la salle peut recevoir des patients (achetée, avec son employé, et le directeur ; la
 // prise de sang : avec le laborantin).
 func (g *Game) HopReady(r *HopRoom) bool {
+	if r.Kind == "chambre" { // (pas d'employé : le ménage la nettoie)
+		return g.HasDirector() && g.HopBuilt(r)
+	}
 	if !g.HasDirector() || !g.HopBuilt(r) || !g.HopStaffed(r) {
+		return false
+	}
+	if r.Kind == "bloc" && g.hopLv(r.AnesKey()) == 0 {
 		return false
 	}
 	return r.Kind != "sang" || g.hopLv("laborantin") > 0
@@ -650,6 +791,9 @@ func (p *Place) HopRoomOf(kind string, n int) *HopRoom {
 
 // hopKindReady : au moins une salle de cette sorte peut recevoir des patients.
 func (p *Place) hopKindReady(kind string) bool {
+	if kind == "chimio" { // (pas de salle : un infirmier la pose, dans la chambre)
+		return p.g.HopNurses() > 0
+	}
 	for _, r := range p.Hop.Rooms {
 		if r.Kind == kind && p.g.HopReady(r) {
 			return true
@@ -734,8 +878,61 @@ func hopDoor(v V) (V, bool) {
 	return V{}, false
 }
 
-// hopRoute : d'un point à un autre (par les portes et le couloir).
+// hopInWing : ce point est dans l'aile des chambres (pas dans le passage).
+func hopInWing(v V) bool { return v.Y < HopWingBotY+HopChamH+20 && !hopInPass(v) }
+
+func hopInPass(v V) bool {
+	r := HopPass()
+	return v.Y > HopWingBotY && v.Y < HopCorY && v.X >= r.X-HopGap/2 && v.X <= r.X+r.W+HopGap/2
+}
+
+// hopSlotAt : la case de l'aile où se trouve ce point.
+func hopSlotAt(v V) (Rect, bool) {
+	for _, r := range HopWingSlots() {
+		if v.X >= r.X-HopGap/2 && v.X <= r.X+r.W+HopGap/2 && v.Y >= r.Y-10 && v.Y <= r.Y+r.H+10 {
+			return r, true
+		}
+	}
+	return Rect{}, false
+}
+
+// hopWingIn : de ce point de l'aile jusqu'au milieu de son couloir (par la porte de sa chambre).
+func hopWingIn(v V) []V {
+	r, ok := hopSlotAt(v)
+	switch {
+	case ok && r.Y < HopWingCorY:
+		return []V{{r.C().X, r.Y + r.H - 30}, {r.C().X, HopWingMidY}}
+	case ok:
+		return []V{{r.C().X, r.Y + 30}, {r.C().X, HopWingMidY}}
+	}
+	return []V{{v.X, HopWingMidY}}
+}
+
+func hopReverse(pts []V) []V {
+	out := make([]V, 0, len(pts))
+	for i := len(pts) - 1; i >= 0; i-- {
+		out = append(out, pts[i])
+	}
+	return out
+}
+
+// hopRoute : d'un point à un autre (par les portes et le couloir ; l'aile des chambres, par son
+// couloir et le passage).
 func hopRoute(from, to V) []V {
+	fw, tw := hopInWing(from), hopInWing(to)
+	pass := V{HopPass().C().X, HopMidY}
+	passTop := V{pass.X, HopWingMidY}
+	switch {
+	case fw && tw:
+		return append(append(hopWingIn(from), hopReverse(hopWingIn(to))...), to)
+	case fw:
+		return append(append(hopWingIn(from), passTop, pass), hopRoute(pass, to)...)
+	case tw:
+		return append(append(hopRoute(from, pass), passTop), append(hopReverse(hopWingIn(to)), to)...)
+	}
+	if hopInPass(from) {
+		from = V{from.X, HopMidY}
+	}
 	var pts []V
 	if d, ok := hopDoor(from); ok {
 		pts = append(pts, d, V{d.X, HopMidY})
@@ -828,6 +1025,10 @@ func (p *Place) stepHopital(dt float64, active bool) {
 			post, face := hopStaffPost(r)
 			r.Staff = &HopStaff{Room: r, Post: post, Face: face, A: &Agent{Kind: WorkerAgent, Pos: post, Face: face}}
 		}
+		if r.Kind == "bloc" && r.Anes == nil && g.hopLv(r.AnesKey()) > 0 { // (à la tête du patient)
+			post, face := r.Pos.Add(V{-90, -95}), V{1, 0}
+			r.Anes = &HopStaff{Room: r, Post: post, Face: face, A: &Agent{Kind: WorkerAgent, Pos: post, Face: face}}
+		}
 	}
 	if !g.HasDirector() {
 		return
@@ -848,6 +1049,9 @@ func (p *Place) stepHopital(dt float64, active bool) {
 	for _, r := range h.Rooms {
 		if r.Staff != nil {
 			p.hopStaffStep(r.Staff, dt)
+		}
+		if r.Anes != nil {
+			p.hopStaffStep(r.Anes, dt)
 		}
 	}
 	p.hopRooms(dt)
@@ -966,7 +1170,47 @@ func (p *Place) hopSend(c *HopPatient, r *HopRoom) {
 	c.Room = r
 	c.State = HpWalk
 	c.wait = 0
+	if c.Bed != nil { // (de sa chambre)
+		c.path = hopRoute(c.Pos, r.Pos)
+		return
+	}
 	c.path = hopFromChair(c.Chair, r.Pos)
+}
+
+// hopFreeBed : une chambre libre et propre ; nil : aucune.
+func (p *Place) hopFreeBed() *HopRoom {
+	for _, r := range p.Hop.Rooms {
+		if r.Kind == "chambre" && r.Busy == nil && !r.Dirty && r.cleaner == nil && p.g.HopReady(r) {
+			return r
+		}
+	}
+	return nil
+}
+
+// hopToBed : (18/12, demande) le médecin a demandé des examens et au moins un est possible : le patient
+// quitte sa chaise pour une chambre (s'il y en a une de libre ; sinon il reste sur sa chaise).
+func (p *Place) hopToBed(c *HopPatient) {
+	if c.Bed != nil || c.Chair < 0 || c.Phase != 1 {
+		return
+	}
+	ok := false
+	for _, k := range c.Todo {
+		if p.hopKindReady(k) {
+			ok = true
+		}
+	}
+	if !ok {
+		return
+	}
+	b := p.hopFreeBed()
+	if b == nil {
+		return
+	}
+	p.Hop.chairs[c.Chair] = nil
+	c.path = hopFromChair(c.Chair, b.Pos)
+	c.Chair = -1
+	c.Bed, b.Busy = b, c
+	c.State = HpWalk
 }
 
 // hopDispatch : qui va où (la consultation finale d'abord, puis la première, puis les examens).
@@ -974,7 +1218,7 @@ func (p *Place) hopDispatch() {
 	g, h := p.g, p.Hop
 	for _, ph := range []int{2, 0, 1} {
 		for _, c := range h.Patients {
-			if c.State != HpChair || c.Spec < 0 || c.Phase != ph || c.Talk {
+			if c.State != HpChair || c.Spec < 0 || c.Phase != ph || c.Talk || c.chimio {
 				continue
 			}
 			switch ph {
@@ -988,12 +1232,27 @@ func (p *Place) hopDispatch() {
 				}
 				p.hopSend(c, r)
 			case 1:
-				for c.State == HpChair && len(c.Todo) > 0 {
-					kind := c.Todo[0]
-					if !p.hopKindReady(kind) { // (pas de salle, ou pas d'employé : demande ratée)
-						c.Todo = c.Todo[1:]
+				todo := c.Todo[:0]
+				for _, kind := range c.Todo {
+					if p.hopKindReady(kind) {
+						todo = append(todo, kind)
+					} else { // (pas de salle, ou pas d'employé : demande ratée)
 						c.Failed++
-						continue
+					}
+				}
+				c.Todo = todo
+				p.hopToBed(c)
+				if c.State != HpChair {
+					break
+				}
+				// (18/12) le premier de ses examens qui se libère ; la chimiothérapie : un infirmier la lui apporte
+				for i, kind := range c.Todo {
+					if kind == "chimio" {
+						c.Todo = append(c.Todo[:i:i], c.Todo[i+1:]...)
+						c.chimio = true
+						c.pendMeds++
+						h.meds = append(h.meds, &hopMed{pat: c, k: HopChimioMed, toPat: true})
+						break
 					}
 					var best *HopRoom
 					for _, r := range h.Rooms {
@@ -1003,10 +1262,10 @@ func (p *Place) hopDispatch() {
 						}
 					}
 					if best != nil {
-						c.Todo = c.Todo[1:]
+						c.Todo = append(c.Todo[:i:i], c.Todo[i+1:]...)
 						p.hopSend(c, best)
+						break
 					}
-					break
 				}
 				if c.State == HpChair && len(c.Todo) == 0 {
 					c.Phase = 2
@@ -1034,9 +1293,22 @@ func (p *Place) hopPatientStep(c *HopPatient, dt float64) {
 			} else {
 				c.State = HpChair
 				c.Face = V{0, -1}
+				if c.Bed != nil {
+					c.Face = V{0, 1}
+				}
 			}
 		}
 	case HpChair:
+		if c.Perf > 0 { // (la chimiothérapie coule)
+			c.Perf -= dt
+			if c.Perf <= 0 {
+				c.Perf, c.chimio = 0, false
+				c.pendMeds--
+				c.Done++
+				g.Levels["hopital.chimios"]++
+			}
+			return
+		}
 		if c.Talk || c.nurse != nil {
 			return
 		}
@@ -1057,6 +1329,9 @@ func (p *Place) hopPatientStep(c *HopPatient, dt float64) {
 	case HpRoom:
 		r := c.Room
 		if r.Staff == nil || !r.Staff.AtPost() { // (il attend que son médecin, l'employé, revienne de sa pause)
+			return
+		}
+		if r.Kind == "bloc" && (r.Anes == nil || !r.Anes.AtPost()) { // (… et l'anesthésiste)
 			return
 		}
 		r.T += dt
@@ -1117,15 +1392,19 @@ func (p *Place) hopDur(c *HopPatient) float64 {
 			return HopConsultT
 		}
 		return HopFinalT
-	case "radio", "scanner", "irm":
+	case "radio", "echo", "scanner", "irm":
 		return hopExamT[r.Kind] / (1 + p.ptsF("pts_"+r.Kind))
 	}
 	return hopExamT[r.Kind]
 }
 
-// hopBack : il retourne à sa chaise.
+// hopBack : il retourne à sa chaise (à sa chambre).
 func (p *Place) hopBack(c *HopPatient) {
 	c.State = HpWalk
+	if c.Bed != nil {
+		c.path = hopRoute(c.Pos, c.Bed.Pos)
+		return
+	}
 	ch := HopChair(c.Chair)
 	c.path = append(hopRoute(c.Pos, V{ch.X, HopBotY + 40}), ch)
 }
@@ -1135,6 +1414,10 @@ func (p *Place) hopLeave(c *HopPatient, angry bool) {
 	h := p.Hop
 	if c.Chair >= 0 && h.chairs[c.Chair] == c {
 		h.chairs[c.Chair] = nil
+	}
+	if b := c.Bed; b != nil { // (sa chambre : à nettoyer)
+		b.Busy, c.Bed = nil, nil
+		b.Dirty = true
 	}
 	if c.Room != nil && c.Room.Busy == c {
 		c.Room.Busy = nil
@@ -1240,20 +1523,41 @@ func (p *Place) hopNurseStep(n *HopNurse, dt float64) {
 		if h.Stock[m.k] <= 0 { // (plus de boîte : demande ratée)
 			m.pat.pendMeds--
 			m.pat.Failed++
+			m.pat.chimio = false
 			home()
 			return
 		}
 		h.Stock[m.k]--
 		a.Carry = []Item{PharMed(m.k)}
 		p.g.emit(Event{Kind: EvTake, Pos: HopShelfTake(m.k), It: PharMed(m.k)})
-		o := p.HopRoomOf("bureau", m.pat.Spec+1)
-		n.path = hopRoute(a.Pos, V{o.Area.C().X + 80, o.Area.Y + o.Area.H - 50})
+		if m.toPat { // (la chimiothérapie : au lit du patient, ou à sa chaise)
+			n.path = hopPath(a.Pos, m.pat.Pos.Add(V{70, 20}))
+		} else {
+			o := p.HopRoomOf("bureau", m.pat.Spec+1)
+			n.path = hopRoute(a.Pos, V{o.Area.C().X + 80, o.Area.Y + o.Area.H - 50})
+		}
 		n.State = 4
 	case 4:
 		if !move() {
 			return
 		}
 		m := n.med
+		if m.toPat {
+			c := m.pat
+			if c.State == HpLeave || c.State == HpGone {
+				home()
+				return
+			}
+			if c.State == HpChair && a.Pos.Dist(c.Pos.Add(V{70, 20})) > 5 { // (il a bougé : on le suit)
+				n.path = hopPath(a.Pos, c.Pos.Add(V{70, 20}))
+				return
+			}
+			c.Perf = HopChimioT // (la perfusion commence)
+			a.Face = V{-1, 0}
+			p.g.emit(Event{Kind: EvDrop, Pos: a.Pos, It: PharMed(m.k)})
+			home()
+			return
+		}
 		m.pat.pendMeds--
 		m.pat.Done++
 		p.g.emit(Event{Kind: EvDrop, Pos: a.Pos, It: PharMed(m.k)})
@@ -1397,6 +1701,7 @@ func (p *Place) hopPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_radio", "ouvrier", "Imagerie", "Radio", "Les radios vont plus vite (+1 % par point).", pctVal)
 	add("pts_scanner", "ouvrier", "Imagerie", "Scanner", "Les scanners vont plus vite (+1 % par point).", pctVal)
 	add("pts_irm", "ouvrier", "Imagerie", "IRM", "Les IRM vont plus vite (+1 % par point).", pctVal)
+	add("pts_echo", "ouvrier", "Imagerie", "Échographie", "Les échographies vont plus vite (+1 % par point).", pctVal)
 }
 
 // ---------------------------------------------------------------- commandes
@@ -1415,6 +1720,9 @@ func (g *Game) hopitalCrew() (dir, docs, staff, pats int) {
 		if g.HopBuilt(r) && g.HopStaffed(r) {
 			if r.Kind == "bureau" || r.Kind == "bloc" || r.Kind == "accouch" {
 				docs++
+				if r.Kind == "bloc" && g.hopLv(r.AnesKey()) > 0 {
+					docs++
+				}
 			} else {
 				staff++
 			}
