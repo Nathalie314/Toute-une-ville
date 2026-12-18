@@ -547,8 +547,8 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 		return false
 	}
 	for i := range MineOres {
-		if MineHasDrone(i) && sp.ID == MineDroneKey(i) { // (le drone : dès la machine construite ; cadenas tant que la bijouterie manque)
-			return p.stationBuilt(MineOres[i].Mach) && (MineToCity(i) || p.mineBij() != nil)
+		if MineHasDrone(i) && sp.ID == MineDroneKey(i) { // (le drone : dès la machine construite, même sans la bijouterie, 18/12)
+			return p.stationBuilt(MineOres[i].Mach)
 		}
 		for k := 0; k < 3; k++ {
 			switch sp.ID {

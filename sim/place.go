@@ -1568,7 +1568,7 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 		}
 	}
 	if sp.Shelf != nil {
-		return p.g.Levels[p.key(sp.ID)] > 0 || p.droneUseful(sp.Shelf)
+		return p.g.Levels[p.key(sp.ID)] > 0 || sp.Shelf.Built // (18/12 : le drone, dès l'étal construit)
 	}
 	if sp.Team != "" && p.ID == "super" {
 		z := superZone(sp.Team)

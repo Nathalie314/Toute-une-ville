@@ -109,7 +109,7 @@ func (g *game) drawVestiaire(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	line(dst, d.C().X-16, d.Y+30, d.C().X, d.Y+18, 3, rgb(0xf2f2e6))
 	line(dst, d.C().X+16, d.Y+30, d.C().X, d.Y+18, 3, rgb(0xf2f2e6))
 	line(dst, d.C().X-16, d.Y+30, d.C().X+16, d.Y+30, 3, rgb(0xf2f2e6))
-	sign(dst, b.C().X, b.Y+40, "Vestiaire")
+	sign(dst, b.C().X, b.Y+40, "Vestiaire  [P]") // (18/12, demande : le raccourci clavier)
 	// paillasson : on s'y arrête
 	z := p.Vestiaire
 	hot := g.canBuyGear()

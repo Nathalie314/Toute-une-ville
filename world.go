@@ -177,13 +177,11 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 		}
 		if p.SpotVisible(sp) {
 			g.drawSpot(dst, p, sp)
-		} else if why, title := p.DroneLock(sp), "Drone"; why != "" || p.HireLock(sp) != "" {
-			// pas encore achetable : on dit pourquoi
-			if why == "" {
-				why, title = p.HireLock(sp), "Ouvrier"
-				if p.ID == "bijouterie" {
-					title = "Vendeur"
-				}
+		} else if why := p.HireLock(sp); why != "" {
+			// pas encore achetable : on dit pourquoi (les drones, eux, s'achètent dès leur étal : 18/12)
+			title := "Ouvrier"
+			if p.ID == "bijouterie" {
+				title = "Vendeur"
 			}
 			r := sp.Zone
 			roundRect(dst, r.X, r.Y, r.W, r.H, 14, rgba(0x000000, 0.10))
