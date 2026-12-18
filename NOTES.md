@@ -3328,3 +3328,27 @@ en cours, sauf la place des rayons. Prix des magasiniers de l'épicerie : rang d
 Elle l'a vu en jouant : sous le premier milk-shake, « Ouvre son rayon au supermarché » alors qu'il n'y avait
 rien à ouvrir (l'espace Boissons restait fermé sans domaine ni pressoir). Avec l'ouverture au premier milk-shake,
 le rayon s'achète (comme tous les rayons, ce n'est pas automatique), puis le drone de l'étal est proposé.
+
+## 18/12 — Hôpital : les chambres (1re étape)
+
+Demande (son testeur teste l'hôpital) : « Le patient arrive, voit le médecin. Celui-ci demande des examens. Si au moins
+un est disponible, le patient se rend dans une chambre. Il y attend qu'un de ses examens se libère, puis retourne
+dans sa chambre… jusqu'à ce que tous ses examens aient été réalisés. Il retourne alors voir le médecin (quitte à
+attendre) et repart. Le personnel de service nettoie la chambre. » 50 chambres (« au moins 20, mais 50 serait super »).
+Ses réponses : achat **à l'unité** (« les 10 premières aisément achetables par un joueur arrivé au parc, les autres
+demandent des gains bien plus élevés ») ; sans chambre libre, il reste sur sa chaise (« et du coup, moins de patients
+arrivent ») ; ménage 10 au plus, sa salle agrandie.
+- **L'aile des chambres**, au-dessus du bâtiment : un couloir, 25 chambres de chaque côté (lit, table de chevet,
+  fenêtre côté dehors, numéro). On y monte par un passage ouvert entre la pause des médecins et la radio (les salles
+  d'imagerie se décalent d'une case) ; en face du passage, le poste de soins. Les chambres s'achètent dans l'ordre,
+  les plus proches du passage d'abord (HopChambre, hopChamSlots). La première demande le ménage.
+- Prix : PlacePrice(12)/10 × 1,3 par chambre jusqu'à la 10e (12,8 M → 136 M : ~545 M les dix, le prix du parc),
+  puis × 1,25 (la 50e : ~1 000 milliards, la fin du jeu).
+- Le patient (HopPatient.Bed) : après la 1re consultation, si au moins un examen est possible et une chambre libre
+  et propre, il quitte sa chaise (elle se libère) ; il part de sa chambre au premier de ses examens qui se libère
+  (avant : dans l'ordre de la liste), y revient, puis va à la consultation finale. En partant, la chambre est sale :
+  seul le ménage la nettoie. Les chemins passent par le couloir de l'aile et le passage (hopRoute).
+- Ménage : 10 au plus (HopCleanMax), sa salle passe de 640 à 1 100 de large, 4 tables.
+- Mesure (hôpital tout équipé, 240 patients/h, 45 min) : 53 guéris au lieu de 41 (plus de patients entrent).
+- Test TestHopitalChambres. À venir : échographie et quatre spécialités (gynécologie, urologie, proctologie,
+  oncologie), anesthésistes dans les blocs, radiothérapie, chimiothérapie en chambre (le 10e médicament).

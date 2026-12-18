@@ -125,3 +125,32 @@ func TestHopitalPause(t *testing.T) {
 		t.Fatalf("en pause : ménage %d, infirmiers %d, médecins %d, salles %d", men, inf, med, sal)
 	}
 }
+
+// (18/12, demande) Les chambres : entre ses examens, le patient y attend ; la chambre est nettoyée après lui.
+func TestHopitalChambres(t *testing.T) {
+	g := NewGame()
+	g.HopShowcase(1)
+	p := g.Place("hopital")
+	inBed, cleaned := 0, 0
+	for i := 0; i < 30*600; i++ {
+		p.step(1.0/30, false)
+		for _, c := range p.Hop.Patients {
+			if c.Bed != nil && c.State == HpChair && c.Pos.Dist(c.Bed.Pos) < 1 {
+				inBed++
+			}
+		}
+		for _, c := range p.Hop.Cleaners {
+			if c.Cleaning() && c.room != nil && c.room.Kind == "chambre" {
+				cleaned++
+			}
+		}
+	}
+	if inBed == 0 || cleaned == 0 {
+		t.Fatalf("patients en chambre %d, chambres nettoyées %d", inBed, cleaned)
+	}
+	for n := 2; n <= HopChambreN; n++ {
+		if hopChamCost(n) <= hopChamCost(n-1) {
+			t.Fatalf("la chambre %d ne coûte pas plus que la %d", n, n-1)
+		}
+	}
+}
