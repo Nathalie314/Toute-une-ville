@@ -57,8 +57,8 @@ var ColumnOrder = []columnBuy{
 	{"pdt", "Pommes de terre", 30000, false},
 	{"abricotier", "Abricotier", 35000, true},
 	{"figuier", "Figuier", 42000, true},
+	{"murier", "Mûrier", 45000, true}, // (18/12, demande : juste après le figuier)
 	{"concombre", "Concombres", 48000, false},
-	{"murier", "Mûrier", 58000, true}, // (18/12 : après le champ de fleurs, voir plus bas)
 }
 
 func newFarm(g *Game) *Place {
@@ -311,12 +311,12 @@ func newFarm(g *Game) *Place {
 	unlock("chevrerie", "Chèvrerie", 3500, "Les chèvres mangent du blé : lait de chèvre.")
 	unlock("bergerie", "Bergerie", 5000, "Les brebis mangent du blé : lait de brebis.")
 	for _, c := range ColumnOrder {
-		if c.id == "murier" {
-			continue // (il vient après le champ de fleurs : plus cher)
-		}
 		hint := "Un légume de la serre : il repousse tout seul après chaque récolte. Achète des cases au-dessus pour en avoir plus."
 		if c.fruit {
 			hint = "Un arbre : on récolte sans replanter. Achète des cases au-dessus pour en avoir plus."
+		}
+		if c.id == "murier" {
+			hint = "Un arbre : on récolte sans replanter. Ses mûres se vendent ici et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs."
 		}
 		if c.id == "carotte" {
 			hint = "La serre ! " + hint
@@ -324,7 +324,6 @@ func newFarm(g *Game) *Place {
 		unlock(c.id, c.name, c.cost, hint)
 	}
 	unlock("fleurs", "Champ de fleurs", 50000, "Les fleurs nourrissent les abeilles.")
-	unlock("murier", "Mûrier", ColumnOrder[len(ColumnOrder)-1].cost, "Un arbre : on récolte sans replanter. Ses mûres se vendent ici et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.")
 	unlock("ruche", "Ruches", 65000, "Les abeilles transforment les fleurs en miel.")
 	unlock("grenier", "Grenier à foin", 20000, "Le blé devient du foin, pour les bovins et les ovins de la ferme d'élevage.")
 	{

@@ -16,7 +16,7 @@ func placeHelp(id string) []string {
 			"Son foin, son maïs et ses pommes de terre partent à la ferme d'élevage.",
 			"Son blé, ses pommes, ses poires et ses pommes de terre partent au domaine.",
 			"Ses pommes, ses cerises, ses fraises, sa farine de blé, son lait et ses œufs partent à la pâtisserie.",
-			"Le mûrier (le 7e arbre du verger, après le champ de fleurs) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.",
+			"Le mûrier (le 7e arbre du verger, acheté juste après le figuier) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : maximiser la production. Commencer par la vitesse des champs, puis la vitesse des animaux (pour les machines, attendre d'avoir débloqué la boulangerie). Augmenter ce que portent les ouvriers et leur vitesse. Dès le supermarché débloqué, améliorer les drones et les camions. Ne pas améliorer les gains liés à la ferme : cela ne sert à rien, ils sont minimes de toute façon.",
 		}

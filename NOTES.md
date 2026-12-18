@@ -3450,8 +3450,8 @@ tarte à la pâtisserie, confiture au Palais des Douceurs (pas de crêpe).
 - Objets (sim/mure.go, MureFirst = BijFirst+185, à la fin : sauvegardes) : Mûres, Milk-shake à la mûre, Glace à
   la mûre, Tarte aux mûres, Confiture de mûres. Les feuilles (seconde sortie, comme la sève du sapotillier)
   viendront avec La Filature.
-- Ferme : colonne « murier » après le figuier (Fruits, VergerIDs) ; s'achète après le champ de fleurs (58 000,
-  avant les ruches) ; fleurs, ruches, étal du miel et compost décalés de 150 (FleursX : 7 colonnes) ; un 7e ouvrier
+- Ferme : colonne « murier » après le figuier (Fruits, VergerIDs) ; s'achète juste après le figuier (45 000,
+  avant les concombres et les fleurs ; demande) ; fleurs, ruches, étal du miel et compost décalés de 150 (FleursX : 7 colonnes) ; un 7e ouvrier
   du verger (190 000) ; dessin : feuillage vert, petites grappes violet-noir ; badge « Verger en fleurs » : 7 arbres.
 - Recettes : ms_mure (crèmerie, visible dès le début, bloquée par le mûrier), glace_mure (160 000), tarte_mures,
   conf_mure (140 000, à la fin des confitures) ; un employé de plus à la crèmerie, au glacier, à la pâtisserie.
