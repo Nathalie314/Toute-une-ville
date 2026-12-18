@@ -67,7 +67,7 @@ func PharMedK(it Item) int {
 
 // PharUse : à quoi sert chaque médicament (aide, fiches).
 var PharUse = []string{"Comprimés calmants", "Sirop contre la toux", "Pommade cicatrisante", "Fortifiant", "Contre la fièvre",
-	"Contre les maux de tête", "Vitamines", "Pour la digestion", "Gouttes pour les yeux", "Contre les allergies"}
+	"Contre les maux de tête", "Vitamines", "Pour la digestion", "Gouttes pour les yeux", "Pour la chimiothérapie"} // (18/12, demande : le 10e sert à la chimiothérapie de l'hôpital)
 
 func init() {
 	if pharEnd != SapoFirst {

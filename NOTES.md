@@ -3352,3 +3352,26 @@ arrivent ») ; ménage 10 au plus, sa salle agrandie.
 - Mesure (hôpital tout équipé, 240 patients/h, 45 min) : 53 guéris au lieu de 41 (plus de patients entrent).
 - Test TestHopitalChambres. À venir : échographie et quatre spécialités (gynécologie, urologie, proctologie,
   oncologie), anesthésistes dans les blocs, radiothérapie, chimiothérapie en chambre (le 10e médicament).
+
+## 18/12 (suite) — Hôpital : échographie, quatre spécialités, anesthésistes, radiothérapie, chimiothérapie
+
+Propositions validées (son testeur proposait échographie, gynécologie, urologie, proctologie, oncologie, anesthésie,
+radiothérapie, chimiothérapie) :
+- **Échographie** : 3 salles dans l'imagerie, juste après la radio (les moins chères : PlacePrice 14, 17, 20), un
+  échographiste (points du lycée), 25 s, accélérée par les points du primaire (pts_echo). Demandée pour l'estomac, le
+  foie, le cœur, et la grossesse à la place de la radio.
+- **Quatre spécialités** (bureaux 11 à 14, au bout : PlacePrice 24 à 27) : gynécologie (Ventre : échographie, prise de
+  sang), urologie (Reins : échographie, scanner, prise de sang), proctologie (Intestin : scanner, chirurgie),
+  oncologie (Tumeur : scanner, IRM, prise de sang, radiothérapie, chimiothérapie). Chacune a aussi ses médicaments.
+- **Anesthésie** (option A) : un anesthésiste par bloc (100 points d'université), à la tête du patient ; sans lui,
+  pas d'opération (HopReady). Attention : un bloc déjà équipé s'arrête tant que son anesthésiste n'est pas venu.
+- **Radiothérapie** : 2 salles au bout de la rangée du bas (PlacePrice 25 et 27), un manipulateur (60 puis 120
+  points du lycée), 2 minutes ; l'accélérateur tourne au-dessus de la table.
+- **Chimiothérapie** (pas de salle) : « le 10e médicament qu'on a inventé sert à la chimio » (PharUse[9] : « Pour la
+  chimiothérapie » ; l'œil n'en demande plus). Un infirmier prend la poche à la réserve et l'apporte au patient, dans
+  son lit (ou sur sa chaise) ; elle coule une minute (pied de perfusion), puis la demande est remplie.
+- Badges : « Bon repos » (les 50 chambres), « Courage ! » (une première chimiothérapie) ; « Toutes les spécialités »
+  en compte quatorze.
+- Demande en cours de route : « Dans chaque salle particulière de l'hôpital, indique ce dont il s'agit » : chaque
+  salle a sa plaque (hopPlate), pâle tant qu'elle n'est pas achetée ; les chambres « CHAMBRE 12 ».
+- Mesure (tout équipé, 240 patients/h, 1 h) : 52 guéris, 9 chimiothérapies ; chacune des 14 spécialités guérit.
