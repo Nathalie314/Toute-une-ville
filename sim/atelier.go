@@ -66,7 +66,7 @@ var bakerySpec = workshopSpec{
 // fait avec la crème de la crèmerie (les employés la portent au baratteur).
 var cremerieSpec = workshopSpec{
 	id: "cremerie", name: "La crèmerie", price: 22000, seed: 41,
-	inputs: []Item{Lait, LaitChevre, LaitBrebis, Fraise, Cerise, Miel, Vanille, SucrePoudre, Chocolat, Banane, CafeMoulu, Mangue, NoixCoco, Sapotille, Sel, Noisette},
+	inputs: []Item{Lait, LaitChevre, LaitBrebis, Fraise, Cerise, Miel, Vanille, SucrePoudre, Chocolat, Banane, CafeMoulu, Mangue, NoixCoco, Sapotille, Sel, Noisette, Mure},
 	recipes: []recipe{
 		{"creme", "Écrémeuse", Creme, []Item{Lait}, 3, 0, "", ""},
 		{"beurre", "Baratte à beurre", Beurre, []Item{Creme}, 4, 2400, "La crème devient du beurre.", ""},
@@ -83,19 +83,20 @@ var cremerieSpec = workshopSpec{
 		// milk-shakes coûtent plus que le fromage de brebis sans dépasser, les machines d'avant ont baissé
 		// (17/12, demande : 0,4 fois leur prix d'avant)
 		{"ms_fraise", "Milk-shakes à la fraise", MSFraise, []Item{Lait, Fraise}, 4, 25000, "Lait et fraises.", "ferme:fraisier"},
-		{"ms_cerise", "Milk-shakes à la cerise", MSCerise, []Item{Lait, Cerise}, 4, 27000, "Lait et cerises.", "ferme:cerisier"},
-		{"ms_miel", "Milk-shakes au miel", MSMiel, []Item{Lait, Miel}, 4, 29000, "Lait et miel.", "ferme:ruche"},
-		{"ms_vanille", "Milk-shakes à la vanille", MSVanille, []Item{Lait, Vanille, SucrePoudre}, 4, 31000, "Lait, vanille et sucre.", "exotique"},
-		{"ms_chocolat", "Milk-shakes au chocolat", MSChocolat, []Item{Lait, Chocolat}, 4, 33000, "Lait et chocolat.", "exotique"},
-		{"ms_banane", "Milk-shakes à la banane", MSBanane, []Item{Lait, Banane}, 4, 35000, "Lait et bananes.", "exotique"},
-		{"ms_cafe", "Milk-shakes au café", MSCafe, []Item{Lait, CafeMoulu, SucrePoudre}, 4, 36500, "Lait, café moulu et sucre.", "exotique"},
-		{"ms_mangue", "Milk-shakes à la mangue", MSMangue, []Item{Lait, Mangue}, 4, 38000, "Lait et mangues.", "exotique"},
-		{"ms_coco", "Milk-shakes à la noix de coco", MSCoco, []Item{Lait, NoixCoco}, 4, 40000, "Lait et noix de coco.", "exotique"},
-		{"ms_sapotille", "Milk-shakes à la sapotille", MSSapotille, []Item{Lait, Sapotille}, 4, 42000, "Lait et sapotilles.", "exotique:sapotillier"},
-		{"ms_caramel", "Milk-shakes caramel au beurre salé", MSCaramel, []Item{Lait, SucrePoudre, Beurre, Sel}, 5, 44000, "Lait, sucre, beurre et sel.", "port"},
-		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 46000, "Lait et noisettes.", "huilerie"},
+		{"ms_cerise", "Milk-shakes à la cerise", MSCerise, []Item{Lait, Cerise}, 4, 26400, "Lait et cerises.", "ferme:cerisier"},
+		{"ms_miel", "Milk-shakes au miel", MSMiel, []Item{Lait, Miel}, 4, 27800, "Lait et miel.", "ferme:ruche"},
+		{"ms_vanille", "Milk-shakes à la vanille", MSVanille, []Item{Lait, Vanille, SucrePoudre}, 4, 29200, "Lait, vanille et sucre.", "exotique"},
+		{"ms_chocolat", "Milk-shakes au chocolat", MSChocolat, []Item{Lait, Chocolat}, 4, 30600, "Lait et chocolat.", "exotique"},
+		{"ms_banane", "Milk-shakes à la banane", MSBanane, []Item{Lait, Banane}, 4, 32000, "Lait et bananes.", "exotique"},
+		{"ms_cafe", "Milk-shakes au café", MSCafe, []Item{Lait, CafeMoulu, SucrePoudre}, 4, 33400, "Lait, café moulu et sucre.", "exotique"},
+		{"ms_mangue", "Milk-shakes à la mangue", MSMangue, []Item{Lait, Mangue}, 4, 34800, "Lait et mangues.", "exotique"},
+		{"ms_coco", "Milk-shakes à la noix de coco", MSCoco, []Item{Lait, NoixCoco}, 4, 36200, "Lait et noix de coco.", "exotique"},
+		{"ms_sapotille", "Milk-shakes à la sapotille", MSSapotille, []Item{Lait, Sapotille}, 4, 37600, "Lait et sapotilles.", "exotique:sapotillier"},
+		{"ms_caramel", "Milk-shakes caramel au beurre salé", MSCaramel, []Item{Lait, SucrePoudre, Beurre, Sel}, 5, 39000, "Lait, sucre, beurre et sel.", "port"},
+		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 40400, "Lait et noisettes.", "huilerie"},
+		{"ms_mure", "Milk-shakes à la mûre", MSMure, []Item{Lait, Mure}, 4, 41800, "Lait et mûres.", "ferme:murier"}, // (18/12)
 	},
-	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
+	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000, 40960000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
 	sign: "Vitrine", bio: "Fermier",
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
@@ -110,31 +111,32 @@ var cremerieSpec = workshopSpec{
 // vanille, chocolat, café moulu). Rien n'est offert : même la tarte s'achète.
 // Les prix de l'éclair et du fraisier (7/12 : ils passent après le donut ; avant 40 000 et 60 000).
 const (
-	patEclair   = 62000.0
-	patFraisier = 70000.0
+	patEclair   = 52700.0 // (18/12 : ×0,85 comme toute la pâtisserie, voir prices.go)
+	patFraisier = 59500.0
 )
 
 var patisserieSpec = workshopSpec{
 	id: "patisserie", name: "La pâtisserie", price: 64000000, seed: 83,
-	inputs: []Item{Pomme, Beurre, Farine, Riz, Lait, Vanille, Cerise, Oeuf, Chocolat, CafeMoulu, Citron, Fraise, SucrePoudre, Rhum, Sapotille},
+	inputs: []Item{Pomme, Beurre, Farine, Riz, Lait, Vanille, Cerise, Oeuf, Chocolat, CafeMoulu, Citron, Fraise, SucrePoudre, Rhum, Sapotille, Mure},
 	// (7/12, demande : les machines dans l'ordre du nombre d'ingrédients, du moins au plus ; le donut
 	// et le cannelé arrivent, l'éclair et le fraisier passent après : leurs prix montent, ce qui était
 	// payé reste payé : migratePatisserie)
 	recipes: []recipe{
-		{"tarte_pommes", "Tartes aux pommes", TartePommes, []Item{Pomme, Beurre, Farine}, 5, 5000, "Pommes, beurre et farine.", "cremerie:beurre,ferme:pommier"},
-		{"riz_lait", "Riz au lait", RizLait, []Item{Riz, Lait, Vanille}, 5, 9000, "Riz, lait et vanille.", "exotique:riz,exotique:vanille"},
-		{"clafoutis", "Clafoutis aux cerises", Clafoutis, []Item{Cerise, Farine, Oeuf, Lait}, 6, 15000, "Cerises, farine, œufs et lait.", "ferme:cerisier"},
-		{"gateau", "Gâteaux au chocolat", Gateau, []Item{Chocolat, Beurre, Farine, Oeuf}, 6, 25000, "Chocolat, beurre, farine et œufs.", "exotique:chocolaterie,cremerie:beurre"},
-		{"tarte_citron", "Tartes au citron meringuées", TarteCitron, []Item{Oeuf, Citron, Farine, Beurre}, 7, 50000, "Œufs, citrons, farine et beurre.", "exotique:citronnier,cremerie:beurre"},
-		{"donut", "Donuts", Donut, []Item{Lait, SucrePoudre, Oeuf, Farine}, 6, 55000, "Lait, sucre, œufs et farine.", "exotique:moulin_sucre"},
+		{"tarte_pommes", "Tartes aux pommes", TartePommes, []Item{Pomme, Beurre, Farine}, 5, 4200, "Pommes, beurre et farine.", "cremerie:beurre,ferme:pommier"},
+		{"riz_lait", "Riz au lait", RizLait, []Item{Riz, Lait, Vanille}, 5, 7600, "Riz, lait et vanille.", "exotique:riz,exotique:vanille"},
+		{"clafoutis", "Clafoutis aux cerises", Clafoutis, []Item{Cerise, Farine, Oeuf, Lait}, 6, 12800, "Cerises, farine, œufs et lait.", "ferme:cerisier"},
+		{"gateau", "Gâteaux au chocolat", Gateau, []Item{Chocolat, Beurre, Farine, Oeuf}, 6, 21200, "Chocolat, beurre, farine et œufs.", "exotique:chocolaterie,cremerie:beurre"},
+		{"tarte_citron", "Tartes au citron meringuées", TarteCitron, []Item{Oeuf, Citron, Farine, Beurre}, 7, 42500, "Œufs, citrons, farine et beurre.", "exotique:citronnier,cremerie:beurre"},
+		{"donut", "Donuts", Donut, []Item{Lait, SucrePoudre, Oeuf, Farine}, 6, 46800, "Lait, sucre, œufs et farine.", "exotique:moulin_sucre"},
 		{"eclair", "Éclairs au café", Eclair, []Item{Farine, Oeuf, Lait, Beurre, CafeMoulu}, 7, patEclair, "Farine, œufs, lait, beurre et café moulu.", "exotique:moulin_cafe,cremerie:beurre"},
 		{"fraisier", "Fraisiers", Fraisier, []Item{Farine, Oeuf, Lait, Beurre, Fraise}, 7, patFraisier, "Farine, œufs, lait, beurre et fraises.", "ferme:fraisier,cremerie:beurre"},
-		{"canele", "Cannelés", Canele, []Item{Lait, Farine, Rhum, SucrePoudre, Beurre, Oeuf, Vanille}, 8, 90000, "Lait, farine, rhum, sucre, beurre, œufs et vanille.", "domaine:rhum,exotique:moulin_sucre,exotique:vanille,cremerie:beurre"},
-		{"tarte_sapotille", "Tartes à la sapotille", TarteSapotille, []Item{Sapotille, Farine, Beurre, SucrePoudre}, 7, 100000, "Sapotilles, farine, beurre et sucre.", "exotique:sapotillier,exotique:moulin_sucre,cremerie:beurre"}, // (17/12)
+		{"canele", "Cannelés", Canele, []Item{Lait, Farine, Rhum, SucrePoudre, Beurre, Oeuf, Vanille}, 8, 76500, "Lait, farine, rhum, sucre, beurre, œufs et vanille.", "domaine:rhum,exotique:moulin_sucre,exotique:vanille,cremerie:beurre"},
+		{"tarte_sapotille", "Tartes à la sapotille", TarteSapotille, []Item{Sapotille, Farine, Beurre, SucrePoudre}, 7, 85000, "Sapotilles, farine, beurre et sucre.", "exotique:sapotillier,exotique:moulin_sucre,cremerie:beurre"}, // (17/12)
+		{"tarte_mures", "Tartes aux mûres", TarteMures, []Item{Mure, Farine, Beurre, SucrePoudre}, 7, 97800, "Mûres, farine, beurre et sucre.", "ferme:murier,exotique:moulin_sucre,cremerie:beurre"},                                // (18/12)
 	},
-	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000, 4000000, 9000000, 19000000}, upBase: 12000, // (un par machine)
+	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000, 4000000, 9000000, 19000000, 40000000}, upBase: 12000, // (un par machine)
 	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, gap: 260,
-	perRow: 5, shelfStep: 280, // (9 machines : deux rangées de 5 et 4 ; vitrines écartées, un lieu aéré)
+	perRow: 6, shelfStep: 280, // (deux rangées de 6 avec la tarte aux mûres, 18/12 ; vitrines écartées, un lieu aéré)
 	docks: []string{"super", "pizzeria"}, // (les desserts de la pizzeria : 1 gâteau = 8 parts)
 }
 
@@ -142,7 +144,7 @@ var patisserieSpec = workshopSpec{
 // glaces : crème, œufs et le parfum (vanille, café, noix de coco, chocolat, poire et chocolat).
 var iceSpec = workshopSpec{
 	id: "glacier", name: "Le glacier", price: 80000, seed: 37, w: 3300,
-	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille},
+	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille, Mure},
 	recipes: []recipe{
 		{"sorbet_fraise", "Sorbet à la fraise", SorbetFraise, []Item{Fraise}, 3, 0, "", ""},
 		{"sorbet_mangue", "Sorbet à la mangue", SorbetMangue, []Item{Mangue}, 4, 15000, "Des mangues (ferme exotique).", "exotique:manguier"},
@@ -154,9 +156,10 @@ var iceSpec = workshopSpec{
 		{"glace_poire", "Glace poire-chocolat", GlacePoireChoco, []Item{Creme, Oeuf, Poire, Chocolat}, 7, 90000, "Crème, œufs, poires et chocolat.", "cremerie:creme,exotique:chocolaterie"},
 		{"glace_menthe", "Glace à la menthe", GlaceMenthe, []Item{Creme, Oeuf, Menthe}, 6, 120000, "Crème, œufs et menthe fraîche (herboristerie).", "cremerie:creme,herbo:menthe"}, // (14/12)
 		{"glace_sapotille", "Glace à la sapotille", GlaceSapotille, []Item{Creme, Oeuf, Sapotille}, 6, 140000, "Crème, œufs et sapotilles.", "cremerie:creme,exotique:sapotillier"}, // (17/12)
+		{"glace_mure", "Glace à la mûre", GlaceMure, []Item{Creme, Oeuf, Mure}, 6, 160000, "Crème, œufs et mûres.", "cremerie:creme,ferme:murier"},                                  // (18/12)
 	},
-	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000, 6800000, 14000000}, upBase: 9000, // (un par fabrique)
-	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true, perRow: 5, // (14/12 : cinq fabriques par rangée avec la glace à la menthe)
+	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000, 6800000, 14000000, 29000000}, upBase: 9000, // (un par fabrique)
+	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true, perRow: 6, // (14/12 : cinq fabriques par rangée avec la glace à la menthe ; six avec la glace à la mûre, 18/12)
 	gap: 320, dockNear: true, docks: []string{"super", "creperie"}, // (fabriques larges : on circule bien entre elles ; la glace vanille part aussi à la crêperie)
 	shelfStep: 280, // (vitrines écartées comme à la crèmerie)
 }
@@ -406,7 +409,7 @@ func needsText(needs string) string {
 		"huilerie:noisetier": "les noisetiers (huilerie)", "huilerie:noyer": "les noyers (huilerie)", "huilerie:presse_tournesol": "la presse à tournesol (huilerie)",
 		"domaine:alcool_poire": "l'alcool de poire (domaine)", "domaine:vodka": "la vodka (domaine)", "palais:pectine": "le chaudron à pectine",
 		"palais:four_chicle": "le four à chiclé", "exotique:stock_seve": "la réserve de sève (ferme exotique)", "exotique:sapotillier": "le sapotillier (ferme exotique)",
-		"herbo:menthe": "la menthe (herboristerie)", "herbo:eucalyptus": "l'eucalyptus (herboristerie)"}
+		"herbo:menthe": "la menthe (herboristerie)", "ferme:murier": "le mûrier (ma ferme)", "herbo:eucalyptus": "l'eucalyptus (herboristerie)"}
 	var parts []string
 	for _, n := range strings.Split(needs, ",") {
 		t := txt[n]

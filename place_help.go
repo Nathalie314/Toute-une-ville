@@ -16,6 +16,7 @@ func placeHelp(id string) []string {
 			"Son foin, son maïs et ses pommes de terre partent à la ferme d'élevage.",
 			"Son blé, ses pommes, ses poires et ses pommes de terre partent au domaine.",
 			"Ses pommes, ses cerises, ses fraises, sa farine de blé, son lait et ses œufs partent à la pâtisserie.",
+			"Le mûrier (le 7e arbre du verger, après le champ de fleurs) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : maximiser la production. Commencer par la vitesse des champs, puis la vitesse des animaux (pour les machines, attendre d'avoir débloqué la boulangerie). Augmenter ce que portent les ouvriers et leur vitesse. Dès le supermarché débloqué, améliorer les drones et les camions. Ne pas améliorer les gains liés à la ferme : cela ne sert à rien, ils sont minimes de toute façon.",
 		}
@@ -31,7 +32,7 @@ func placeHelp(id string) []string {
 			"Elle reçoit les trois laits (vache, chèvre, brebis) de la ferme.",
 			"Tous ses produits partent au supermarché.",
 			"Son beurre part aussi à la boulangerie et à la pâtisserie, sa crème chez le glacier.",
-			"Les milk-shakes (douze parfums) : chaque machine apparaît quand le lieu de son parfum est acheté (ma ferme dès le début, puis la ferme exotique, le port, l'huilerie). Ils partent au supermarché, au rayon « Boissons ».",
+			"Les milk-shakes (treize parfums) : chaque machine apparaît quand le lieu de son parfum est acheté (ma ferme dès le début, puis la ferme exotique, le port, l'huilerie). Ils partent au supermarché, au rayon « Boissons ».",
 			cantine,
 			"Conseil : la crème et le beurre seront très demandés. Augmenter la vitesse de production des machines mais aussi leur rentabilité est nécessaire. Augmenter le temps pour réaliser les commandes, car les commandes de l'école sont énormes.",
 		}
@@ -59,6 +60,7 @@ func placeHelp(id string) []string {
 			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat, menthe).",
 			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique, et la menthe de l'herboristerie.",
 			"La glace à la sapotille arrive avec le sapotillier de la ferme exotique.",
+			"La glace à la mûre arrive avec le mûrier de ma ferme.",
 			"Tous ses produits partent au supermarché.",
 			"Des habitants, la cantine de l'école et le parc d'attractions lui passent des commandes.",
 			"Conseil : les sorbets sont faciles à réaliser, mais les glaces demandent de la crème : il faut donc augmenter la crèmerie, ainsi que ses drones et ses camions, pour assurer l'approvisionnement. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
@@ -147,6 +149,7 @@ func placeHelp(id string) []string {
 			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits, chewing-gums. Comme au supermarché : en haut les entrepôts, puis les machines (interdits aux clients), puis les vitrines, et en bas, une rangée de caisses près de l'entrée.",
 			"Presque tout demande du sucre en poudre, du citron ou du chocolat (ferme exotique), avec des fruits de ma ferme et de la ferme exotique, du beurre et de la crème (crèmerie), du sel (port), des noisettes, des noix et de l'huile de tournesol (huilerie), des alcools (domaine). Les camions de ces lieux livrent les palettes des espaces qui en ont besoin.",
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
+			"La confiture de mûres arrive avec le mûrier de ma ferme.",
 			"Les chewing-gums demandent du chiclé : le four à chiclé cuit la sève du sapotillier (ferme exotique), et les confiseurs le portent aux autres machines, qui y ajoutent du sucre et un parfum (menthe et eucalyptus de l'herboristerie, fruits, cannelle, café).",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
 			"Pour embaucher : les confiseurs, sur la ligne du haut de ta zone (sous la route, une case par espace) ; la caissière de chaque caisse, sur la case à droite de sa caisse, dès que la caisse est achetée.",
@@ -234,6 +237,7 @@ func placeHelp(id string) []string {
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des tartes au citron meringuées, des donuts, des éclairs au café, des fraisiers et des cannelés (ses machines vont du dessert qui a le moins d'ingrédients à celui qui en a le plus).",
 			"Elle reçoit les pommes, les cerises, les fraises, la farine de blé, le lait et les œufs de la ferme, le beurre de la crèmerie, le riz, la vanille, le chocolat, le café et le sucre de la ferme exotique, et le rhum du domaine.",
 			"La tarte à la sapotille arrive avec le sapotillier de la ferme exotique.",
+			"La tarte aux mûres arrive avec le mûrier de ma ferme.",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 		}

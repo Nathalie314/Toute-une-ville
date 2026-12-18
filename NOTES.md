@@ -3441,3 +3441,28 @@ attente ; au-delà de 25 s (HopMealWait), un plateau repas lui est livré. Ni co
   le plateau vide passe sur la table de chevet, le ménage l'emporte en nettoyant la chambre.
 - Les tâches d'un patient parti sont maintenant oubliées (avant, elles restaient dans la liste).
 - Test : TestHopitalRepas. Aide de l'hôpital : une ligne.
+
+## 18/12 — Le mûrier (7e arbre du verger) et ses recettes
+
+Discussion du « temple du tissu » : avant La Filature (vers à soie nourris de feuilles de mûrier), la ferme
+reçoit un mûrier. Demande : les mûres se vendent comme un fruit ; milk-shake à la crèmerie, glace au glacier,
+tarte à la pâtisserie, confiture au Palais des Douceurs (pas de crêpe).
+- Objets (sim/mure.go, MureFirst = BijFirst+185, à la fin : sauvegardes) : Mûres, Milk-shake à la mûre, Glace à
+  la mûre, Tarte aux mûres, Confiture de mûres. Les feuilles (seconde sortie, comme la sève du sapotillier)
+  viendront avec La Filature.
+- Ferme : colonne « murier » après le figuier (Fruits, VergerIDs) ; s'achète après le champ de fleurs (58 000,
+  avant les ruches) ; fleurs, ruches, étal du miel et compost décalés de 150 (FleursX : 7 colonnes) ; un 7e ouvrier
+  du verger (190 000) ; dessin : feuillage vert, petites grappes violet-noir ; badge « Verger en fleurs » : 7 arbres.
+- Recettes : ms_mure (crèmerie, visible dès le début, bloquée par le mûrier), glace_mure (160 000), tarte_mures,
+  conf_mure (140 000, à la fin des confitures) ; un employé de plus à la crèmerie, au glacier, à la pâtisserie.
+  Glacier et pâtisserie : 6 machines par rangée (deux rangées de 6).
+- Prix : la crèmerie et la pâtisserie étaient au bord de la norme des paliers (tout débloquer : 3 fois le lieu
+  suivant). Pour que la nouveauté coûte plus que les autres sans la dépasser : les milk-shakes montent de 1 400
+  en 1 400 (25 000 → 41 800 au lieu de 25 000 → 46 000) ; toutes les machines de la pâtisserie coûtent 0,85 fois leur
+  prix d'avant (tarte aux mûres : 97 800). Extensions : crèmerie 518 200, pâtisserie 506 600, glacier 742 000,
+  palais 11 932 000 (coefficients inchangés). TestIncendieOrdre compare maintenant la première machine toute
+  améliorée à la plus chère de celles qui valent moins qu'elle.
+- Supermarché : mûres au rayon Fruits, milk-shake au rayon Boissons, glace et tarte dans leurs espaces.
+- Badges : « Moustache violette » (100 milk-shakes à la mûre), « Tarte des haies », « Langue violette »,
+  « Confiture de grand-mère ». Aide : ferme, crèmerie (treize parfums), glacier, pâtisserie, palais. README.
+- Captures : CAPFERME=1 (ma ferme toute équipée, Showcase). Test : TestMurier (colonne, palettes, quais).

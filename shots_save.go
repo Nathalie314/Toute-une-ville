@@ -97,6 +97,9 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.ExoShowcase()
 		}
+		if os.Getenv("CAPFERME") != "" { // CAPFERME=1 : ma ferme toute équipée (le verger et son mûrier)
+			g.sim.Showcase("ferme")
+		}
 		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
 			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")
 		}

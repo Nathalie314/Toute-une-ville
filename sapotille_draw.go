@@ -25,6 +25,7 @@ var sapoTaste = map[sim.Item]uint32{
 	sim.MSFraise: 0xffb3c7, sim.MSCerise: 0xe8789a, sim.MSMiel: 0xf6d98a, sim.MSVanille: 0xfbf3d6,
 	sim.MSChocolat: 0x8a5a3a, sim.MSBanane: 0xf8eb9a, sim.MSCafe: 0xc49a72, sim.MSMangue: 0xf9bd5a,
 	sim.MSCoco: 0xfbfaf4, sim.MSSapotille: 0xd8b088, sim.MSCaramel: 0xd9a05a, sim.MSNoisette: 0xc8a07a,
+	sim.MSMure: 0xb06a9e, // (18/12 : le mûrier)
 }
 
 // sapFlowing : la réserve de sève est construite (les sapotilliers ont leurs godets).
@@ -140,17 +141,7 @@ func drawItemSapo(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 			ellipse(dst, x-r*0.5+float64(k)*r*0.45, y+r*0.55, r*0.08, r*0.05, rgba(0xffffff, 0.6))
 		}
 	case it >= sim.MSFraise && it <= sim.MSNoisette:
-		// un grand verre évasé, la chantilly et une paille
-		col := sapoTaste[it]
-		polygon(dst, []V{{X: x - r*0.55, Y: y - r*0.45}, {X: x + r*0.55, Y: y - r*0.45}, {X: x + r*0.35, Y: y + r*0.9}, {X: x - r*0.35, Y: y + r*0.9}}, rgba(0xe8f4f8, 0.9))
-		polygon(dst, []V{{X: x - r*0.5, Y: y - r*0.35}, {X: x + r*0.5, Y: y - r*0.35}, {X: x + r*0.32, Y: y + r*0.84}, {X: x - r*0.32, Y: y + r*0.84}}, rgb(col))
-		circle(dst, x-r*0.25, y-r*0.5, r*0.25, rgb(0xfffdf6))
-		circle(dst, x+r*0.2, y-r*0.52, r*0.27, rgb(0xfffdf6))
-		circle(dst, x, y-r*0.72, r*0.22, rgb(0xfffdf6))
-		line(dst, x+r*0.15, y-r*0.6, x+r*0.45, y-r*1.05, r*0.1, rgb(0xe0304a))
-		if it == sim.MSCerise {
-			circle(dst, x-r*0.05, y-r*0.95, r*0.13, rgb(0x9e1530))
-		}
+		drawMilkShake(dst, it, x, y, r)
 	case it == sim.TarteSapotille:
 		// une tarte ronde, des quartiers de sapotille en rosace, un filet de caramel
 		ellipse(dst, x, y+r*0.2, r*0.95, r*0.55, rgb(0xc98a3d))
@@ -168,4 +159,23 @@ func drawItemSapo(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		circle(dst, x+r*0.12, y-r*0.98, r*0.14, rgb(0x9a6a3e))
 	}
 	return true
+}
+
+// drawMilkShake : un grand verre évasé, la chantilly et une paille (la couleur du parfum).
+func drawMilkShake(dst *ebiten.Image, it sim.Item, x, y, r float64) {
+	col := sapoTaste[it]
+	polygon(dst, []V{{X: x - r*0.55, Y: y - r*0.45}, {X: x + r*0.55, Y: y - r*0.45}, {X: x + r*0.35, Y: y + r*0.9}, {X: x - r*0.35, Y: y + r*0.9}}, rgba(0xe8f4f8, 0.9))
+	polygon(dst, []V{{X: x - r*0.5, Y: y - r*0.35}, {X: x + r*0.5, Y: y - r*0.35}, {X: x + r*0.32, Y: y + r*0.84}, {X: x - r*0.32, Y: y + r*0.84}}, rgb(col))
+	circle(dst, x-r*0.25, y-r*0.5, r*0.25, rgb(0xfffdf6))
+	circle(dst, x+r*0.2, y-r*0.52, r*0.27, rgb(0xfffdf6))
+	circle(dst, x, y-r*0.72, r*0.22, rgb(0xfffdf6))
+	line(dst, x+r*0.15, y-r*0.6, x+r*0.45, y-r*1.05, r*0.1, rgb(0xe0304a))
+	if it == sim.MSCerise {
+		circle(dst, x-r*0.05, y-r*0.95, r*0.13, rgb(0x9e1530))
+	}
+	if it == sim.MSMure {
+		for k := 0; k < 3; k++ {
+			circle(dst, x-r*0.12+float64(k%2)*r*0.14, y-r*0.98+float64(k/2)*r*0.12, r*0.08, rgb(0x3a1440))
+		}
+	}
 }

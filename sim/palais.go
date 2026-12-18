@@ -70,6 +70,7 @@ var palaisZoneSpecs = []*palaisZone{
 		{"conf_cerise", "Confiture de cerises", ConfCerise, []Item{Cerise, SucrePoudre, Vanille, Citron}, 7, 85000, "Cerises, sucre, vanille et citron.", "ferme:cerisier," + pzSucre + "," + pzVan + "," + pzCitr},
 		{"conf_ananas", "Confiture d'ananas", ConfAnanas, []Item{Ananas, SucrePoudre, Vanille, Citron}, 7, 100000, "Ananas, sucre, vanille et citron.", "exotique:ananas," + pzSucre + "," + pzVan + "," + pzCitr},
 		{"conf_coco", "Confiture de noix de coco", ConfCoco, []Item{NoixCoco, SucrePoudre, Vanille, Citron, Cannelle}, 8, 125000, "Noix de coco, sucre, vanille, citron et cannelle.", "exotique:cocotier,exotique:cannelle," + pzSucre + "," + pzVan + "," + pzCitr},
+		{"conf_mure", "Confiture de mûres", ConfMure, []Item{Mure, SucrePoudre, Citron}, 6, 140000, "Mûres, sucre et citron.", "ferme:murier," + pzSucre + "," + pzCitr}, // (18/12 : le mûrier)
 	}},
 	{id: "bonbons", name: "Bonbons", perRow: 4, recipes: []recipe{
 		{"sucre_orge", "Sucres d'orge", SucreOrge, []Item{SucrePoudre}, 5, 5000, "Du sucre.", pzSucre},
@@ -151,7 +152,7 @@ var palaisItems = map[Item]ItemInfo{
 	ConfFraise: {"Confiture de fraises", 1700000}, ConfPomme: {"Confiture de pommes", 1700000}, ConfPoire: {"Confiture de poires", 1750000},
 	ConfBanane: {"Confiture de bananes", 1800000}, ConfLait: {"Confiture de lait", 1850000}, ConfAbricot: {"Confiture d'abricots", 1900000},
 	ConfFigue: {"Confiture de figues", 1950000}, ConfMangue: {"Confiture de mangues", 2000000}, ConfCerise: {"Confiture de cerises", 2200000},
-	ConfAnanas: {"Confiture d'ananas", 2300000}, ConfCoco: {"Confiture de noix de coco", 2600000},
+	ConfAnanas: {"Confiture d'ananas", 2300000}, ConfCoco: {"Confiture de noix de coco", 2600000}, ConfMure: {"Confiture de mûres", 2650000},
 	SucreOrge: {"Sucres d'orge", 1100000}, CaramelMou: {"Caramels mous", 1150000}, OeufSucre: {"Œufs en sucre", 1200000}, BarbePapa: {"Barbe à papa", 1200000},
 	BonbonFraise: {"Bonbons à la fraise", 1400000}, SucetteCerise: {"Sucettes à la cerise", 1450000}, BonbonMiel: {"Bonbons au miel", 1500000},
 	Pralines: {"Pralines", 1650000}, PommeAmour: {"Pommes d'amour", 1800000}, CaramelSale: {"Caramels au beurre salé", 1900000}, Nougat: {"Nougat", 2300000},

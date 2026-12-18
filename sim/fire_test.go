@@ -297,11 +297,26 @@ func TestIncendieOrdre(t *testing.T) {
 		if cheap == nil || u.Cost < cheap.Cost {
 			cheap = u
 		}
-		if dear == nil || u.Cost > dear.Cost {
+	}
+	// ce que vaut la machine la moins chère, toute améliorée ; la plus chère qui vaut moins qu'elle
+	// (18/12 : avec la tarte aux mûres, la dernière machine vaut plus que la première toute améliorée)
+	ups := p.stationUps(cheap.ID)
+	for _, u := range ups {
+		g.Levels[u.Key] = u.Max
+	}
+	val := cheap.Cost
+	for _, u := range ups {
+		val += g.spent(u)
+	}
+	for _, u := range ups {
+		g.Levels[u.Key] = 0
+	}
+	for _, u := range p.Unlocks {
+		if u != cheap && u.Done && u.Cost < val && (dear == nil || u.Cost > dear.Cost) {
 			dear = u
 		}
 	}
-	if cheap == nil || cheap == dear {
+	if dear == nil || dear.Cost <= cheap.Cost {
 		t.Fatal("il faut deux machines améliorables")
 	}
 	first := func() *Unlock {
@@ -315,15 +330,8 @@ func TestIncendieOrdre(t *testing.T) {
 	if first() != dear {
 		t.Fatal("sans amélioration, la machine la plus chère passe d'abord")
 	}
-	for _, u := range p.stationUps(cheap.ID) {
+	for _, u := range ups {
 		g.Levels[u.Key] = u.Max
-	}
-	val := cheap.Cost
-	for _, u := range p.stationUps(cheap.ID) {
-		val += g.spent(u)
-	}
-	if val <= dear.Cost {
-		t.Fatalf("essai sans effet : %.0f ≤ %.0f", val, dear.Cost)
 	}
 	if first() != cheap {
 		t.Fatalf("la machine améliorée (%.0f) doit passer devant la plus chère (%.0f)", val, dear.Cost)

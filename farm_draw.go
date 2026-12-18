@@ -14,6 +14,7 @@ import (
 var cropCol = map[sim.Item]uint32{
 	sim.Carotte: 0xf08a24, sim.Tomate: 0xe23b2e, sim.Courgette: 0x3f8f3a, sim.Poireau: 0xdfe8c8, sim.Chou: 0x9fe07a, sim.PommeDeTerre: 0xc9a46a, sim.Concombre: 0x2f7a32,
 	sim.Fraise: 0xe8333f, sim.Pomme: 0xd9342b, sim.Poire: 0xc9d24a, sim.Cerise: 0x9e1530, sim.Abricot: 0xf5a03a, sim.Figue: 0x6b3a6e,
+	sim.Mure: 0x3a1440,
 }
 
 // serreRect : la serre couvre ses colonnes (vide tant qu'on ne l'a pas achetée).
@@ -377,6 +378,12 @@ func drawCrop(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
 			circle(dst, fx, fy+1, 5, fc)
 			polygon(dst, []V{{X: fx - 3, Y: fy - 2}, {X: fx + 3, Y: fy - 2}, {X: fx, Y: fy - 9}}, fc)
 		})
+	case sim.Mure: // (18/12 : le mûrier, des grappes de petits grains)
+		tree(1.05, 0x3a8a3c, func(fx, fy float64) {
+			for k := 0; k < 4; k++ {
+				circle(dst, fx+float64(k%2)*4-2, fy+float64(k/2)*4-2, 2.6, fc)
+			}
+		})
 	}
 	if ripe {
 		a := math.Max(0, math.Sin(t*3))
@@ -455,7 +462,7 @@ func drawOrchard(dst *ebiten.Image, it sim.Item, x, y, young, gr, t float64) {
 		}
 		return
 	}
-	leaf := map[sim.Item]uint32{sim.Pomme: 0x4aa043, sim.Poire: 0x55a84a, sim.Cerise: 0x3f9a45, sim.Abricot: 0x5aae4a, sim.Figue: 0x2f7a3a}[it]
+	leaf := map[sim.Item]uint32{sim.Pomme: 0x4aa043, sim.Poire: 0x55a84a, sim.Cerise: 0x3f9a45, sim.Abricot: 0x5aae4a, sim.Figue: 0x2f7a3a, sim.Mure: 0x3a8a3c}[it]
 	th := 44 * size
 	ellipse(dst, x, y+2, 30*size, 8, rgba(0x000000, 0.2))
 	rect(dst, x-4*size-1, y-th, 8*size+2, th, rgb(0x8a5a33))
@@ -481,6 +488,10 @@ func drawOrchard(dst *ebiten.Image, it sim.Item, x, y, young, gr, t float64) {
 		case sim.Figue:
 			circle(dst, fx, fy+fr*0.2, fr, fc)
 			polygon(dst, []V{{X: fx - fr*0.6, Y: fy - fr*0.4}, {X: fx + fr*0.6, Y: fy - fr*0.4}, {X: fx, Y: fy - fr*1.8}}, fc)
+		case sim.Mure: // une mûre : une petite grappe allongée de grains
+			for j := 0; j < 5; j++ {
+				circle(dst, fx+float64(j%2)*fr*0.7-fr*0.35, fy+float64(j/2)*fr*0.6-fr*0.6, fr*0.5, fc)
+			}
 		default: // pommes, abricots
 			circle(dst, fx, fy, fr, fc)
 		}
@@ -565,6 +576,12 @@ func drawItemNew(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		circle(dst, x, y+r*0.3, r*0.62, fc)
 		polygon(dst, []V{{X: x - r*0.45, Y: y}, {X: x + r*0.45, Y: y}, {X: x, Y: y - r*0.8}}, fc)
 		circle(dst, x, y+r*0.3, r*0.2, rgba(0xd9768f, 0.8))
+	case sim.Mure: // (18/12) une mûre : des grains serrés, un reflet, une petite queue
+		polygon(dst, []V{{X: x - r*0.45, Y: y - r*0.55}, {X: x, Y: y - r*0.95}, {X: x + r*0.45, Y: y - r*0.55}, {X: x, Y: y - r*0.65}}, rgb(0x4f9b3a))
+		for _, d := range [][2]float64{{-0.3, -0.35}, {0.3, -0.35}, {0, -0.3}, {-0.38, 0.05}, {0, 0.05}, {0.38, 0.05}, {-0.25, 0.42}, {0.25, 0.42}, {0, 0.75}} {
+			circle(dst, x+d[0]*r, y+d[1]*r, r*0.27, fc)
+			circle(dst, x+d[0]*r-r*0.08, y+d[1]*r-r*0.08, r*0.07, rgba(0xffffff, 0.45))
+		}
 	case sim.GrainesCarotte, sim.GrainesTomate, sim.GrainesCourgette, sim.GrainesPoireau, sim.GrainesChou, sim.PlantsPdt:
 		for v, sd := range sim.SeedOf {
 			if sd == it {

@@ -26,13 +26,13 @@ const (
 	SerreX    = 2980.0
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
-	FleursX   = VergerX + 6*ColumnW + 100
-	FarmW     = FleursX + 910 // (champ de fleurs doublé : 6 colonnes)
+	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
+	FarmW     = FleursX + 910             // (champ de fleurs doublé : 6 colonnes)
 	FarmTop   = -420.0
 )
 
 // ColumnIDs : les colonnes de la serre puis du verger (= ID du champ et de son équipe).
-var ColumnIDs = []string{"carotte", "tomate", "courgette", "poireau", "chou", "pdt", "concombre", "fraisier", "pommier", "poirier", "cerisier", "abricotier", "figuier"}
+var ColumnIDs = []string{"carotte", "tomate", "courgette", "poireau", "chou", "pdt", "concombre", "fraisier", "pommier", "poirier", "cerisier", "abricotier", "figuier", "murier"}
 
 // SerreIDs, VergerIDs : les colonnes de la serre, puis celles du verger.
 var SerreIDs, VergerIDs = ColumnIDs[:NSerre], ColumnIDs[NSerre:]
@@ -58,6 +58,7 @@ var ColumnOrder = []columnBuy{
 	{"abricotier", "Abricotier", 35000, true},
 	{"figuier", "Figuier", 42000, true},
 	{"concombre", "Concombres", 48000, false},
+	{"murier", "Mûrier", 58000, true}, // (18/12 : après le champ de fleurs, voir plus bas)
 }
 
 func newFarm(g *Game) *Place {
@@ -134,7 +135,7 @@ func newFarm(g *Game) *Place {
 		p.Stations = append(p.Stations, m)
 	}
 	vegNames := []string{"Carottes", "Tomates", "Courgettes", "Poireaux", "Salades", "Pommes de terre", "Concombres"}
-	fruitNames := []string{"Fraisiers", "Pommier", "Poirier", "Cerisier", "Abricotier", "Figuier"}
+	fruitNames := []string{"Fraisiers", "Pommier", "Poirier", "Cerisier", "Abricotier", "Figuier", "Mûrier"}
 	for i, it := range Legumes {
 		column(ColumnIDs[i], vegNames[i], it, SerreX+float64(i)*ColumnW, 9+float64(i), true)
 	}
@@ -230,8 +231,8 @@ func newFarm(g *Game) *Place {
 	reg.QueueHead = V{285, shelfY + shelfH + 40}
 	trash := &Station{ID: "poubelle", Name: "Compost", Kind: Trash}
 	// à côté de l'étal du miel (un peu à droite, pas collé)
-	trash.Body = Rect{5440, shelfY - 10, 84, 76} // (avant le décalage de la ferme ; +150 : le concombre)
-	trash.Zone = Rect{5420, shelfY - 100, 124, 180}
+	trash.Body = Rect{5590, shelfY - 10, 84, 76} // (avant le décalage de la ferme ; +150 : le concombre ; +150 : le mûrier)
+	trash.Zone = Rect{5570, shelfY - 100, 124, 180}
 	// quais d'expédition : un par destination (servent une fois le lieu acheté)
 	// (les quais ne sont pas décalés avec la ferme : x définitifs ; chacun près de ce qu'il emporte)
 	p.dock("quai", "super", 1700)
@@ -278,7 +279,7 @@ func newFarm(g *Game) *Place {
 			// toute la serre, tout le verger
 			cx := SerreX + NSerre*ColumnW/2
 			if t.ID == "verger" {
-				cx = VergerX + 3*ColumnW
+				cx = VergerX + float64(len(VergerIDs))*ColumnW/2
 			}
 			z = Rect{cx - 150, 684, 300, 92}
 		}
@@ -310,6 +311,9 @@ func newFarm(g *Game) *Place {
 	unlock("chevrerie", "Chèvrerie", 3500, "Les chèvres mangent du blé : lait de chèvre.")
 	unlock("bergerie", "Bergerie", 5000, "Les brebis mangent du blé : lait de brebis.")
 	for _, c := range ColumnOrder {
+		if c.id == "murier" {
+			continue // (il vient après le champ de fleurs : plus cher)
+		}
 		hint := "Un légume de la serre : il repousse tout seul après chaque récolte. Achète des cases au-dessus pour en avoir plus."
 		if c.fruit {
 			hint = "Un arbre : on récolte sans replanter. Achète des cases au-dessus pour en avoir plus."
@@ -320,6 +324,7 @@ func newFarm(g *Game) *Place {
 		unlock(c.id, c.name, c.cost, hint)
 	}
 	unlock("fleurs", "Champ de fleurs", 50000, "Les fleurs nourrissent les abeilles.")
+	unlock("murier", "Mûrier", ColumnOrder[len(ColumnOrder)-1].cost, "Un arbre : on récolte sans replanter. Ses mûres se vendent ici et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.")
 	unlock("ruche", "Ruches", 65000, "Les abeilles transforment les fleurs en miel.")
 	unlock("grenier", "Grenier à foin", 20000, "Le blé devient du foin, pour les bovins et les ovins de la ferme d'élevage.")
 	{
@@ -442,13 +447,13 @@ var FarmTeams = func() []*Team {
 	// la serre et le verger : une équipe chacun (un ouvrier n'est pas attaché à un
 	// légume ou à un fruit : il va où il y a du travail), autant d'ouvriers que de colonnes
 	ts = append(ts, &Team{ID: "serre", Name: "de la serre", Max: NSerre + 1, Items: append([]Item{}, Legumes...), Field: "la serre"},
-		&Team{ID: "verger", Name: "du verger", Max: 6, Items: append([]Item{}, Fruits...), Field: "le verger"})
+		&Team{ID: "verger", Name: "du verger", Max: 7, Items: append([]Item{}, Fruits...), Field: "le verger"})
 	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel}, Field: "le champ de fleurs"})
 }()
 
 // HireOrder : ordre conseillé des embauches ; il fixe les prix (le 1er le moins cher).
 var HireOrder = []string{"mais", "ble", "mais", "ble", "serre", "ble", "serre", "verger", "ble", "serre", "verger", "ble",
-	"serre", "verger", "serre", "verger", "mais", "serre", "verger", "verger", "fleurs", "fleurs", "mais", "serre", "serre"}
+	"serre", "verger", "serre", "verger", "mais", "serre", "verger", "verger", "fleurs", "fleurs", "mais", "serre", "serre", "verger"}
 
 // teamAnchor : le champ d'une équipe (serre : la colonne des carottes ; verger : les fraisiers).
 func teamAnchor(id string) string {
@@ -496,7 +501,7 @@ func (p *Place) columnsBuiltOf(team string) int {
 }
 
 var HireCosts = []float64{250, 1000, 3500, 6000, 7000, 8000, 9000, 10000, 12000, 13000, 14000, 16000,
-	18000, 20000, 23000, 26000, 30000, 34000, 40000, 48000, 60000, 75000, 95000, 120000, 150000}
+	18000, 20000, 23000, 26000, 30000, 34000, 40000, 48000, 60000, 75000, 95000, 120000, 150000, 190000} // (18/12 : un 7e ouvrier du verger, le mûrier)
 
 func teamOf(it Item) string {
 	for _, t := range FarmTeams {

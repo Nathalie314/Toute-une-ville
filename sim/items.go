@@ -349,7 +349,9 @@ const (
 	// le sapotillier (17/12, sapotille.go) : ses sapotilles, sa sève et le chiclé, les chewing-gums du palais,
 	// les milk-shakes de la crèmerie, la tarte de la pâtisserie et la glace du glacier
 	SapoFirst = BijFirst + 154
-	NItems    = BijFirst + 185
+	// le mûrier (18/12, mure.go) : ses mûres, puis le milk-shake, la glace, la tarte et la confiture à la mûre
+	MureFirst = BijFirst + 185
+	NItems    = BijFirst + 190
 )
 
 type ItemInfo struct {
@@ -602,7 +604,7 @@ var DrinksSold = []Item{JusRaisin, JusPomme, VinBlanc, VinRouge, Biere, Cidre, A
 
 // Legumes, Fruits : la serre et le verger (une colonne chacun), et leurs graines.
 var Legumes = []Item{Carotte, Tomate, Courgette, Poireau, Chou, PommeDeTerre, Concombre}
-var Fruits = []Item{Fraise, Pomme, Poire, Cerise, Abricot, Figue}
+var Fruits = []Item{Fraise, Pomme, Poire, Cerise, Abricot, Figue, Mure} // (18/12 : le mûrier)
 var SeedOf = map[Item]Item{Carotte: GrainesCarotte, Tomate: GrainesTomate, Courgette: GrainesCourgette, Poireau: GrainesPoireau, Chou: GrainesChou, PommeDeTerre: PlantsPdt}
 
 // IsSeed : un sachet de graines (ou des plants de pommes de terre).
@@ -618,11 +620,11 @@ var FarmSold = append(append(append([]Item{Mais, FarineMais, Oeuf, Farine, Lait,
 // pains d'épices iront à la future pâtisserie.
 // PatisserieSold : ce que fabrique la pâtisserie (chaque recette : au moins 3 ingrédients).
 // (dans l'ordre des machines : du moins d'ingrédients au plus)
-var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron, Donut, Eclair, Fraisier, Canele, TarteSapotille}
+var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron, Donut, Eclair, Fraisier, Canele, TarteSapotille, TarteMures}
 
 var BakerySold = []Item{Pain, PainMie, BaguetteMais, PainMele, Brioche, Croissant, PainChoco}
 var CremerieSold = []Item{Creme, Beurre, FromageBlanc, Yaourt, Fromage, YaourtChevre, FromageChevre, YaourtBrebis, FromageBrebis}
-var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceMenthe, GlaceSapotille}
+var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceMenthe, GlaceSapotille, GlaceMure}
 
 // ExoFruits : les arbres de la ferme exotique (une colonne chacun, comme le verger).
 var ExoFruits = []Item{Ananas, Banane, NoixCoco, Mangue, Avocat, Citron, Orange, Sapotille} // (17/12 : le sapotillier)
