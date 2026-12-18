@@ -3415,3 +3415,11 @@ s'affiche puis plus rien ne bouge ni ne répond ; dans Safari directement, ça b
   la partie deux fois (avec sa copie de secours), en JSON indenté ; une grosse partie dépassait, le
   navigateur refusait, et ce refus arrêtait le jeu. Désormais (save_web.go) : JSON sans espaces (deux fois
   plus petit), un refus n'arrête plus rien, la copie de secours est sacrifiée si la place manque.
+
+## 18/12 — iPhone : déplacements hachés
+
+La testeuse (iPhone, chaussures niveau 9/12) : « ça fonctionne mais les déplacements du personnage sont hachés ».
+Le personnage avançait par pas de simulation entiers (1/60 s) : selon l'image, 0, 1 ou 2 pas, donc des bonds
+inégaux, très visibles à grande vitesse. Désormais (main.go, Update) : le personnage et la caméra avancent selon
+le temps réellement écoulé depuis l'image d'avant ; dans un navigateur, une mise à jour par image affichée
+(SetTPS(SyncWithFPS)). La simulation (ouvriers, clients…) suit toujours l'horloge par pas de 1/60 s.

@@ -188,7 +188,9 @@ func (g *game) Update() error {
 	// un appel de rattrapage du navigateur, déjà compté, n'avance pas le jeu)
 	now := time.Now()
 	n := 1
+	real := dt // (le temps vraiment écoulé depuis l'image d'avant : le personnage et la caméra le suivent)
 	if !g.lastTick.IsZero() {
+		real = math.Min(0.1, now.Sub(g.lastTick).Seconds())
 		g.lag += math.Min(0.25, now.Sub(g.lastTick).Seconds())
 		n = max(0, min(10, int(math.Floor(g.lag/dt+0.5)))) // (arrondi : un léger flottement de l'horloge ne saccade pas)
 		g.lag = math.Max(-dt, math.Min(dt, g.lag-float64(n)*dt))
@@ -196,7 +198,10 @@ func (g *game) Update() error {
 	g.lastTick = now
 	step := float64(n) * dt
 	g.t += step
-	g.input(step)
+	// (18/12, une testeuse sur iPhone : « les déplacements du personnage sont hachés », avec des chaussures
+	// rapides) : le personnage avançait par pas de simulation entiers (0, 1 ou 2 selon l'image) ; il avance
+	// maintenant selon le temps réel, d'un mouvement régulier, comme la caméra qui le suit
+	g.input(real)
 	g.updateBus(step)
 	for i := 0; i < n; i++ {
 		g.sim.Step(dt)
@@ -205,7 +210,7 @@ func (g *game) Update() error {
 	g.updateTuto(step)
 	g.updateParticles(step)
 	if g.scene == scenePlace && g.sim.Cur != nil {
-		g.updateCamera(g.sim.Cur, step)
+		g.updateCamera(g.sim.Cur, real)
 	}
 	g.saveT += step
 	if g.saveT > 20 {
@@ -559,6 +564,12 @@ func main() {
 	ebiten.SetWindowClosingHandled(true)
 	ebiten.SetRunnableOnUnfocused(true)
 	ebiten.SetTPS(60)
+	if isWeb {
+		// (18/12) dans un navigateur : une mise à jour par image affichée (sinon, quand l'image n'arrive pas
+		// pile toutes les 1/60 s, deux mises à jour tombent sur la même image puis aucune : ça saccade ;
+		// la simulation suit toujours l'horloge, voir Update)
+		ebiten.SetTPS(ebiten.SyncWithFPS)
+	}
 	ebiten.SetWindowSize(1280, 720)
 	if isWeb {
 		onPageHide(g.save) // (navigateur : on enregistre quand on quitte la page)
