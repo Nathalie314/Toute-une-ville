@@ -58,7 +58,12 @@ func YardRowY() float64 { return yardRow1 }
 
 // MinX, MaxX : bornes du terrain (la zone du joueur peut déborder du lieu).
 // (marge de 360 : la caméra peut centrer la zone, qui n'est plus cachée par les encadrés en haut à gauche)
-func (p *Place) MinX() float64 { return min(0, p.Yard.X-360) }
+func (p *Place) MinX() float64 {
+	if p.ID == "port" {
+		return min(PortJettyX0-60, p.Yard.X-360) // (19/12 : la jetée s'allonge vers l'ouest, le parc à huîtres perlières)
+	}
+	return min(0, p.Yard.X-360)
+}
 func (p *Place) MaxX() float64 { return max(p.W, p.Yard.X+p.Yard.W+360) }
 
 // setupYard : place la zone du joueur (x : bord gauche de la dalle), y range les

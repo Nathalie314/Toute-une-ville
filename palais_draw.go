@@ -191,7 +191,7 @@ func drawPalaisCarts(dst *ebiten.Image, p *sim.Place) {
 var palaisItemCol = map[sim.Item]uint32{
 	sim.Pectine: 0xf2ecc8, sim.MarmCitron: 0xf5d63d, sim.MarmOrange: 0xf39a2b,
 	sim.ConfFraise: 0xd8283c, sim.ConfPomme: 0xe8b04a, sim.ConfPoire: 0xd9c25a, sim.ConfBanane: 0xf0d86a, sim.ConfLait: 0xb9773a,
-	sim.ConfAbricot: 0xf0942a, sim.ConfFigue: 0x7a2f5a, sim.ConfMangue: 0xf7a830, sim.ConfCerise: 0x9a1530, sim.ConfAnanas: 0xf2cc3a, sim.ConfCoco: 0xf4efe4,
+	sim.ConfAbricot: 0xf0942a, sim.ConfFigue: 0x7a2f5a, sim.ConfMangue: 0xf7a830, sim.ConfCerise: 0x9a1530, sim.ConfAnanas: 0xf2cc3a, sim.ConfCoco: 0xf4efe4, sim.ConfMure: 0x4a1a4a,
 	sim.SucreOrge: 0xff6fa8, sim.CaramelMou: 0xd9963a, sim.CaramelSale: 0xc4782a, sim.OeufSucre: 0xbfe3ff, sim.BonbonFraise: 0xff4d6d,
 	sim.SucetteCerise: 0xc8102e, sim.BonbonMiel: 0xf2b417, sim.PommeAmour: 0xd81b2b, sim.BarbePapa: 0xffb6dc, sim.Nougat: 0xf6f0e0, sim.Pralines: 0xd77a8f,
 	sim.PereNoel: 0x6b3a22, sim.OeufPaques: 0x7a4428, sim.RocherCoco: 0x5a3220, sim.BouchPoire: 0x5a3220, sim.BouchWhisky: 0x5a3220,
@@ -218,7 +218,7 @@ func drawItemPalais(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		roundRect(dst, x-r*0.55, y-r*0.6, r*1.1, r*1.3, r*0.2, rgba(0xffffff, 0.8))
 		rect(dst, x-r*0.5, y-r*0.05, r, r*0.6, rgb(col))
 		rect(dst, x-r*0.6, y-r*0.75, r*1.2, r*0.2, rgb(0x9ccf4a))
-	case it >= sim.MarmCitron && it <= sim.ConfLait: // un pot de confiture, couvercle à carreaux
+	case it >= sim.MarmCitron && it <= sim.ConfLait || it == sim.ConfMure: // un pot de confiture, couvercle à carreaux
 		roundRect(dst, x-r*0.6, y-r*0.45, r*1.2, r*1.15, r*0.25, rgb(col))
 		roundRect(dst, x-r*0.45, y-r*0.15, r*0.9, r*0.5, r*0.1, rgb(0xfffaf0))
 		circle(dst, x, y+r*0.1, r*0.16, rgb(col))

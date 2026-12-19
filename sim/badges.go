@@ -130,7 +130,7 @@ var Badges = []Badge{
 	{ID: "f_moulin", Place: "ferme", Name: "Moulin à fond", Desc: "Agrandir au maximum le stock du moulin.", Icon: IconMill, Check: stationMax("moulin")},
 	{ID: "f_moulin_mais", Place: "ferme", Name: "Farine dorée", Desc: "Agrandir au maximum le stock du moulin à maïs.", Icon: IconCorn, Check: stationMax("moulin_mais")},
 	{ID: "f_chevre", Place: "ferme", Name: "Chevrier", Desc: "Agrandir au maximum le stock de la chèvrerie.", Icon: IconMilk, Check: stationMax("chevrerie")},
-	{ID: "f_verger", Place: "ferme", Name: "Verger en fleurs", Desc: "Planter les 6 arbres du verger.", Icon: IconFruit, Check: columnsBuilt(VergerIDs)},
+	{ID: "f_verger", Place: "ferme", Name: "Verger en fleurs", Desc: "Planter les 7 arbres du verger.", Icon: IconFruit, Check: columnsBuilt(VergerIDs)},
 	{ID: "f_poules", Place: "ferme", Name: "Poules en forme", Desc: "Agrandir au maximum le stock du poulailler.", Icon: IconEgg, Check: stationMax("poulailler")},
 	{ID: "f_etable", Place: "ferme", Name: "Vaches heureuses", Desc: "Agrandir au maximum le stock de l'étable.", Icon: IconMilk, Check: stationMax("etable")},
 	{ID: "f_ruche", Place: "ferme", Name: "Reine des abeilles", Desc: "Agrandir au maximum le stock des ruches.", Icon: IconHoney, Check: stationMax("ruche")},
@@ -184,7 +184,7 @@ var Badges = []Badge{
 		}},
 	{ID: "c_recettes", Place: "cremerie", Name: "Toute la crèmerie", Desc: "Construire toutes les machines de la crèmerie.", Icon: IconStar,
 		Check: func(g *Game) bool { return allBuilt(g.Place("cremerie")) }},
-	{ID: "c_milkshakes", Place: "cremerie", Name: "Paille rayée", Desc: "Faire au moins une fois chacun des 12 milk-shakes.", Icon: IconMilk, // (17/12)
+	{ID: "c_milkshakes", Place: "cremerie", Name: "Paille rayée", Desc: "Faire au moins une fois chacun des 13 milk-shakes.", Icon: IconMilk, // (17/12)
 		Check: func(g *Game) bool { return allMade(g, MilkShakes) }},
 	{ID: "c_1000", Place: "cremerie", Name: "Bon appétit", Desc: "Servir 1 000 clients à la crèmerie.", Icon: IconHeart,
 		Check: func(g *Game) bool { return g.Place("cremerie").Served >= 1000 }},
@@ -623,6 +623,7 @@ func init() {
 	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
 	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(BijZoneOf("or"), 0), 500, IconHeart),
 		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(BijZoneOf("diamant"), 9), 1, IconStar),
+		madeBadge("bijouterie_perles", "bijouterie", "Rang de perles", "Fabriquer 100 colliers de perles.", BijItem(BijZoneOf("perle"), 6), 100, IconStar), // (19/12)
 		madeBadge("bijouterie_argenterie", "bijouterie", "Argenterie", "Fabriquer 200 bagues en argent.", BijItem(BijZoneOf("argent"), 0), 200, IconHeart),
 		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Six écrins", Desc: "Avoir les six zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
 			Check: func(g *Game) bool {
@@ -643,6 +644,36 @@ func init() {
 		madeBadge("japon_nems", "japon", "Croustillant", "Préparer 300 nems au poulet.", JapDish(14), 300, IconHeart),
 		madeBadge("japon_sake", "japon", "Kanpai !", "Distiller 1 000 sakés.", Sake, 1000, IconStar),
 		madeBadge("japon_the", "japon", "Cérémonie du thé", "Servir 1 000 tasses de thé vert.", TheVert, 1000, IconHeart))
+	// le fleuriste (18/12)
+	B(placeBadges("fleuriste", "fleuriste", "Jardin secret", "Tout le jardin", "Fleuristes au complet", "Fleuriste réputé", 1000, IconFlower)...)
+	B(madeBadge("fleuriste_roses", "fleuriste", "La vie en rose", "Composer 500 bouquets de roses.", BqRoses, 500, IconFlower),
+		madeBadge("fleuriste_mariee", "fleuriste", "Vive les mariés !", "Composer 50 bouquets de mariée.", BqMariee, 50, IconHeart),
+		Badge{ID: "fleuriste_tous", Place: "fleuriste", Name: "Langage des fleurs", Desc: "Composer au moins une fois chacun des 18 bouquets et compositions.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, FleurSold) }})
+	// la teinturerie (19/12)
+	B(placeBadges("teinturerie", "teinturerie", "Première couleur", "Toute la palette", "Teinturiers au complet", "Teinturerie réputée", 1000, IconFlower)...)
+	B(madeBadge("teinture_coffret", "teinturerie", "L'artiste est servi", "Assembler 50 coffrets de l'artiste.", CoffretArtiste, 50, IconStar),
+		madeBadge("teinture_encre", "teinturerie", "Plume d'or", "Fabriquer 500 encres noires.", EncreNoire, 500, IconHeart),
+		Badge{ID: "teinture_toutes", Place: "teinturerie", Name: "Arc-en-ciel", Desc: "Obtenir au moins une fois chacun des 11 pigments.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, TeintPigments) }})
+	// la parfumerie (19/12)
+	B(placeBadges("parfumerie", "parfumerie", "Premier flacon", "Tous les alambics", "Parfumeurs au complet", "Parfumerie réputée", 1000, IconFlower)...)
+	B(madeBadge("parfum_coffret", "parfumerie", "Cadeau parfait", "Assembler 50 coffrets parfumés.", CoffretParfum, 50, IconHeart),
+		madeBadge("parfum_clairbourg", "parfumerie", "L'esprit de Clairbourg", "Fabriquer 500 flacons de parfum « Clairbourg ».", ParfClairbourg, 500, IconStar),
+		Badge{ID: "parfum_essences", Place: "parfumerie", Name: "Nez d'or", Desc: "Obtenir au moins une fois chacune des 12 essences.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, ParfEssences) }})
+	// la filature (19/12)
+	B(placeBadges("filature", "filature", "Première bobine", "Tout le filage", "Tisserands au complet", "Mercerie réputée", 1000, IconHeart)...)
+	B(madeBadge("filature_orient", "filature", "Tapis volant", "Tisser 50 tapis d'Orient.", TapisOrient, 50, IconStar),
+		madeBadge("filature_tricot", "filature", "Mamie tricote", "Assembler 100 kits de tricot.", KitTricot, 100, IconHeart),
+		Badge{ID: "filature_fibres", Place: "filature", Name: "Toutes les fibres", Desc: "Obtenir au moins une fois chacune des 7 fibres.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, FilFibres) }})
+	// la Maison de la Mode (19/12)
+	B(placeBadges("mode", "Maison de la Mode", "Premier tee-shirt", "Toutes les collections", "Ateliers au complet", "Maison de renom", 1000, IconStar)...)
+	B(madeBadge("mode_mariee", "mode", "Oui, je le veux", "Coudre 20 robes de mariée.", modeIt("robe_mariee"), 20, IconHeart),
+		madeBadge("mode_selle", "mode", "En selle !", "Faire 50 selles de cheval.", modeIt("selle"), 50, IconStar),
+		Badge{ID: "mode_defiles", Place: "mode", Name: "Sous les projecteurs", Desc: "Voir 10 défilés de mode.", Icon: IconFlower,
+			Check: func(g *Game) bool { return g.Levels["mode.defiles"] >= 10 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),
@@ -655,7 +686,12 @@ func init() {
 		madeBadge("patisserie_fraisier", "patisserie", "Cerise sur le gâteau", "Faire un fraisier.", Fraisier, 1, IconCake),
 		madeBadge("patisserie_donuts", "patisserie", "La pause des policiers", "Faire 100 donuts.", Donut, 100, IconCake),
 		madeBadge("patisserie_sapotille", "patisserie", "Fruit inconnu", "Faire 50 tartes à la sapotille.", TarteSapotille, 50, IconCake), // (17/12)
-		madeBadge("glacier_sapotille", "glacier", "Goût de caramel", "Faire 100 glaces à la sapotille.", GlaceSapotille, 100, IconIce))
+		madeBadge("glacier_sapotille", "glacier", "Goût de caramel", "Faire 100 glaces à la sapotille.", GlaceSapotille, 100, IconIce),
+		// (18/12) le mûrier et ses mûres
+		madeBadge("cremerie_mure", "cremerie", "Moustache violette", "Faire 100 milk-shakes à la mûre.", MSMure, 100, IconMilk),
+		madeBadge("patisserie_mures", "patisserie", "Tarte des haies", "Faire 50 tartes aux mûres.", TarteMures, 50, IconCake),
+		madeBadge("glacier_mure", "glacier", "Langue violette", "Faire 100 glaces à la mûre.", GlaceMure, 100, IconIce),
+		madeBadge("palais_mure", "palais", "Confiture de grand-mère", "Faire 200 pots de confiture de mûres.", ConfMure, 200, IconFruit))
 	// l'herboristerie (14/12)
 	B(placeBadges("herbo", "herboristerie", "Herboriste en herbe", "Toutes les herbes", "Herboristes au complet", "Herboristerie réputée", 1000, IconFlower)...)
 	B(madeBadge("herbo_tisanes", "herbo", "L'heure de la tisane", "Préparer 500 tisanes « Nuit calme ».", TisNuitCalme, 500, IconMoon),

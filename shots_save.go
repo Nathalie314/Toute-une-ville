@@ -97,6 +97,18 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.ExoShowcase()
 		}
+		if os.Getenv("CAPFERME") != "" { // CAPFERME=1 : ma ferme toute équipée (le verger et son mûrier)
+			g.sim.Showcase("ferme")
+			if os.Getenv("CAPFERME") == "2" { // (2 : tous les lieux achetés, pour voir tous les quais)
+				for _, q := range g.sim.Places {
+					q.Owned = true
+				}
+			}
+		}
+		if os.Getenv("CAPPERLES") != "" { // CAPPERLES=1 : le port tout équipé, avec le parc à huîtres perlières (19/12)
+			g.sim.Place("bijouterie").Owned = true
+			g.sim.Showcase("port")
+		}
 		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
 			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")
 		}
@@ -117,6 +129,54 @@ func newSaveShots(dir, file string) *saveShots {
 		if v := os.Getenv("CAPJAPON"); v != "" { // CAPJAPON=1 : un restaurant japonais tout équipé (2 : tout juste acheté)
 			n, _ := strconv.Atoi(v)
 			g.sim.JapShowcase(n)
+		}
+		if v := os.Getenv("CAPTEINT"); v != "" { // CAPTEINT=1 : une teinturerie toute équipée
+			n, _ := strconv.Atoi(v)
+			if n == 3 { // (3 : avec ma ferme, l'huilerie et le fleuriste, pour la cire, le brou et les réserves de fleurs)
+				g.sim.Place("teinturerie").Owned = true
+				for _, id := range []string{"ferme", "ferme", "huilerie", "huilerie"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.FleurShowcase(1)
+				n = 1
+			}
+			g.sim.TeintShowcase(n)
+		}
+		if v := os.Getenv("CAPPARF"); v != "" { // CAPPARF=1 : une parfumerie toute équipée (3 : avec ses fournisseurs)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.Place("parfumerie").Owned = true
+				for _, id := range []string{"ferme", "ferme", "huilerie", "huilerie", "exotique", "domaine", "herbo"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.FleurShowcase(1)
+				n = 1
+			}
+			g.sim.ParfShowcase(n)
+		}
+		if v := os.Getenv("CAPFIL"); v != "" { // CAPFIL=1 : une filature toute équipée (3 : avec ses fournisseurs)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.Place("filature").Owned = true
+				for _, id := range []string{"ferme", "ferme"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.TeintShowcase(1)
+				n = 1
+			}
+			g.sim.FilShowcase(n)
+		}
+		if v := os.Getenv("CAPMODE"); v != "" { // CAPMODE=1 : une Maison de la Mode toute équipée (2 : tout juste achetée ; 3 : avec la mine et la bijouterie, le train)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.BijShowcase(1)
+				n = 1
+			}
+			g.sim.ModeShowcase(n)
+		}
+		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
+			n, _ := strconv.Atoi(v)
+			g.sim.FleurShowcase(n)
 		}
 		if v := os.Getenv("CAPHOP"); v != "" { // CAPHOP=1 : un hôpital tout équipé (2 : le début)
 			n, _ := strconv.Atoi(v)

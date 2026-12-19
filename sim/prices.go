@@ -73,25 +73,42 @@ var extension = map[string]float64{
 	"boulangerie": 108800.0 / 108000,
 	"boucherie":   900000.0 / 890000,
 	// la glace à la menthe (14/12, la menthe de l'herboristerie) : 120 000 de plus ; les autres prix ne bougent pas
-	"glacier": 582000.0 / 322000, // (17/12 : + la glace à la sapotille, 140 000)
+	"glacier": 742000.0 / 322000, // (17/12 : + la glace à la sapotille, 140 000 ; 18/12 : + la glace à la mûre, 160 000)
 	// le séchoir à algues (4/12, la nori à la place des crabes) : 620 000 de plus au port
-	"port": 8097000.0 / 7477000,
+	"port": 8097000.0 / 7477000 * 1.284 / 1.072, // (19/12 : le parc à huîtres perlières)
 	// les huit scooters (5/12, étape 3 de la pizzeria) : 569 000 de plus, les autres prix ne bougent pas
 	"pizzeria": 2200000.0 / 1631000,
+	// (19/12, la teinturerie) l'huilerie : la réserve de brou (190 000) ; le fleuriste : les réserves de dahlias et
+	// d'iris (450 000 et 480 000) ; les autres prix ne bougent pas
+	"huilerie": 1506000.0 / 1316000,
+	// (19/12, la parfumerie) le fleuriste : les réserves de lys, de roses et de jasmin (500 000, 520 000, 540 000)
+	"fleuriste": 5190130.0 / 2700130,
+	// (19/12, la filature) la teinturerie : les réserves de rouge, de bleu et de jaune (520 000, 540 000, 560 000)
+	"teinturerie": 5425100.0 / 3805100,
+	// (19/12, la Maison de la Mode) la ferme d'élevage : les réserves de peaux (90 000, 100 000, 110 000) et leurs
+	// drones (un quai de plus : un drone de plus possible par frigo)
+	"elevage": 49.36 / 27.87,
+	// (19/12, la Maison de la Mode) la filature : les réserves pour la Mode (tissus, pelotes, fils : 620 000, 640 000, 660 000)
+	"filature": 5971471.7 / 4051216.9,
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas
 	// les douze milk-shakes de la crèmerie (12/2026) : plus chers que le fromage de brebis ; pour rester dans la
 	// norme (tout débloquer : 2,9 fois le lieu suivant), les machines d'avant coûtent 0,4 fois leur prix d'avant
 	// (demande). Le coefficient ne bouge pas : 510 500 au lieu de 209 800 avant coefficient.
-	"cremerie": 510500.0 / 209800,
+	// le milk-shake à la mûre (18/12) : la crèmerie était à la limite de la norme ; pour qu'il coûte plus que les
+	// autres sans la dépasser, les milk-shakes montent de 1 400 en 1 400 (25 000 à 41 800) au lieu de 2 000
+	"cremerie": 518200.0 / 209800,
 	// les chewing-gums du palais (12/2026) : le four à chiclé et 14 machines, 5 960 000 de plus
-	"palais":   11792000.0 / 5834000,
-	"exotique": 1790000.0 / 1215000,
+	"palais":   11932000.0 / 5834000,                  // (18/12 : + la confiture de mûres, 140 000)
+	"exotique": 1790000.0 / 1215000 * 0.9877 / 0.8073, // (19/12 : les hévéas de la Maison de la Mode, 400 000, et leur ouvrier)
 	"domaine":  1311000.0 / 851000,
 	// le donut et le cannelé (7/12) : 145 000 de plus, et l'éclair (40 000 → 62 000) et le fraisier
 	// (60 000 → 70 000) montent en passant après le donut ; les autres prix ne bougent pas
-	"patisserie": 481000.0 / 204000, // (17/12 : + la tarte à la sapotille, 100 000)
+	// la tarte à la sapotille (17/12, 100 000) ; la tarte aux mûres (18/12) : la pâtisserie était à la limite de la
+	// norme ; pour qu'elle coûte plus que les autres sans la dépasser, toutes ses machines coûtent 0,85 fois leur
+	// prix d'avant (comme la crèmerie et ses milk-shakes) ; le coefficient ne bouge pas
+	"patisserie": 506600.0 / 204000,
 	// l'argent (12/12) : sa grotte (trois sources) et sa fonderie, 183 000 de plus ; les autres prix ne bougent pas
 	// le topaze et l'obsidienne (13/12) : deux grottes (trois sources chacune) et deux laveries ; les autres prix ne bougent pas
 	"mine": 12563400.0 / 12380400 * 17725428 / 12575449,
@@ -100,7 +117,7 @@ var extension = map[string]float64{
 	// les zones du topaze et de l'obsidienne (13/12, leurs bijoutiers) : les autres prix ne bougent pas
 	// la théière du restaurant japonais (14/12, le thé de la ferme exotique) : 1 600 000 de plus ; les autres prix ne bougent pas
 	"japon":      7244769.647305448 / 5644769.647305448,
-	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938,
+	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).

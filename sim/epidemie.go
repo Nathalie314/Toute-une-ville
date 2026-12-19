@@ -21,8 +21,7 @@ const (
 
 // EpidActive : les épidémies existent (le parc d'attractions est acheté).
 func (g *Game) EpidActive() bool {
-	q := g.Place("parc")
-	return q != nil && q.Owned
+	return g.reached("parc") // (19/12 : ou un lieu après lui, s'il n'est jamais acheté)
 }
 
 // EpidFactor : le facteur de risque épidémiologique.

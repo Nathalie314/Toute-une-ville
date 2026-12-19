@@ -106,8 +106,7 @@ func NoThieves(id string) bool { return id == "aqua" || id == "mine" }
 
 // thievesActive : les voleurs sont-ils arrivés en ville (le supermarché est ouvert) ?
 func (g *Game) thievesActive() bool {
-	q := g.Place("super")
-	return q != nil && q.Owned
+	return g.reached("super") // (19/12 : ou un lieu après lui, s'il n'est jamais acheté)
 }
 
 // TheftAt : le vol en cours dans ce lieu (nil sinon).

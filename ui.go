@@ -502,7 +502,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "herbo": "Herboristerie", "pharma": "Pharmacie"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1418,7 +1418,11 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("mine", "La mine", 0x7d6a55),
 		g.placeTile("bijouterie", "Bijouterie", 0x9b59b6),
 		g.placeTile("japon", "Restaurant japonais", 0xb8322a),
-		{id: "fleuriste", name: "Fleuriste", status: "Bientôt", col: 0xff6fa8},
+		g.placeTile("fleuriste", "Fleuriste", 0xff6fa8),
+		g.placeTile("teinturerie", "Teinturerie", 0x2a5a8a),
+		g.placeTile("parfumerie", "Parfumerie", 0x7a4a8a),
+		g.placeTile("filature", "Filature", 0x8a5a3a),
+		g.placeTile("mode", "Maison de la Mode", 0x2a2a3a),
 		{id: "restaurant", name: "Restaurant", status: "Bientôt", col: 0xe67e22},
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
 	}
@@ -1820,7 +1824,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2167,9 +2171,17 @@ func placeDesc(id string) string {
 	case "mine":
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
-		txt = "La bijouterie a huit zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+		txt = "La bijouterie a neuf zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne, le diamant et la perle. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine (les perles viennent du port, en camion), et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "pharma":
 		txt = "La pharmacie fabrique ses remèdes dans ses laboratoires, en arrière-boutique : le Sérénix avec la passiflore et la verveine de l'herboristerie, neuf autres avec des plantes rares que rapportent ses explorateurs (formés avec des points du collège). Les patients demandent 1 à 5 remèdes ; les pharmaciens (points d'université) les cherchent dans les armoires."
+	case "parfumerie":
+		txt = "La parfumerie fait des parfums avec des fleurs : violettes, mimosa, fleur d'oranger, tubéreuses, ylang-ylang, patchouli, vétiver, et les roses, le jasmin, les lys et les iris du fleuriste. Les alambics en tirent des essences ; l'atelier en fait des eaux de toilette et des parfums (à la vodka du domaine), des savons (à l'huile d'olive de l'huilerie), des bougies (à la cire d'abeille de ma ferme) et un coffret."
+	case "filature":
+		txt = "La filature fait du tissu, comme autrefois : du coton, du lin et du chanvre dans ses champs ; des moutons mérinos, des chèvres cachemire et des lapins angora (nourris au foin et aux carottes de ma ferme), des vers à soie (aux feuilles du mûrier). Le filage en fait des bobines et des pelotes ; l'atelier, sur son tapis roulant, des toiles, des cordes, des rideaux, des tapis (aux pigments de la teinturerie). La boutique est une mercerie."
+	case "teinturerie":
+		txt = "La teinturerie fait des couleurs avec des plantes, comme autrefois : garance, pastel, gaude, coquelicots, indigo, sureau, safran, et les dahlias et les iris du fleuriste. Les cuves en font des pigments, l'atelier des peintures (à l'huile de lin de l'huilerie), des encres et des aquarelles (à la gomme de ses acacias), des pastels (à la cire d'abeille de ma ferme), des boîtes et le coffret de l'artiste."
+	case "fleuriste":
+		txt = "Le fleuriste fait pousser ses fleurs dans son jardin (tulipes, roses, lys… et des orchidées sous serre) ; les jardiniers les rangent dans la chambre froide, et les fleuristes en font des bouquets et des compositions sur leurs tables, puis les posent en vitrine. Il a ses clients, ses commandes, et les voleurs aiment sa caisse."
 	case "japon":
 		txt = "Le restaurant japonais n'a ni serveur ni commis : chaque chef va chercher ses ingrédients à la réserve et pose son plat sur le tapis roulant, qui passe devant les clients assis aux comptoirs. Chacun prend autant de plats que le restaurant a d'étoiles, ses préférés d'abord, et paie à la caisse en sortant."
 	case "aqua":

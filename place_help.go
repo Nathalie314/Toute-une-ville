@@ -16,6 +16,7 @@ func placeHelp(id string) []string {
 			"Son foin, son maïs et ses pommes de terre partent à la ferme d'élevage.",
 			"Son blé, ses pommes, ses poires et ses pommes de terre partent au domaine.",
 			"Ses pommes, ses cerises, ses fraises, sa farine de blé, son lait et ses œufs partent à la pâtisserie.",
+			"Le mûrier (le 7e arbre du verger, acheté juste après le figuier) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs. Quand tu as la filature, le panier de feuilles (à côté) recueille ses feuilles pour les vers à soie : il s'achète avec sa réserve, et un quai les envoie en camion.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : maximiser la production. Commencer par la vitesse des champs, puis la vitesse des animaux (pour les machines, attendre d'avoir débloqué la boulangerie). Augmenter ce que portent les ouvriers et leur vitesse. Dès le supermarché débloqué, améliorer les drones et les camions. Ne pas améliorer les gains liés à la ferme : cela ne sert à rien, ils sont minimes de toute façon.",
 		}
@@ -31,7 +32,7 @@ func placeHelp(id string) []string {
 			"Elle reçoit les trois laits (vache, chèvre, brebis) de la ferme.",
 			"Tous ses produits partent au supermarché.",
 			"Son beurre part aussi à la boulangerie et à la pâtisserie, sa crème chez le glacier.",
-			"Les milk-shakes (douze parfums) : chaque machine apparaît quand le lieu de son parfum est acheté (ma ferme dès le début, puis la ferme exotique, le port, l'huilerie). Ils partent au supermarché, au rayon « Boissons ».",
+			"Les milk-shakes (treize parfums) : chaque machine apparaît quand le lieu de son parfum est acheté (ma ferme dès le début, puis la ferme exotique, le port, l'huilerie). Ils partent au supermarché, au rayon « Boissons ».",
 			cantine,
 			"Conseil : la crème et le beurre seront très demandés. Augmenter la vitesse de production des machines mais aussi leur rentabilité est nécessaire. Augmenter le temps pour réaliser les commandes, car les commandes de l'école sont énormes.",
 		}
@@ -43,6 +44,7 @@ func placeHelp(id string) []string {
 			"Ses mangues, ses ananas, ses noix de coco, sa vanille, son café moulu et son chocolat partent chez le glacier.",
 			"Son riz, sa vanille, son chocolat et son café moulu partent à la pâtisserie.",
 			"Le sapotillier (après l'oranger) donne des sapotilles ; dès le Palais des Douceurs, il donne aussi de la sève : les ouvriers des fruits la rangent dans la réserve de sève, un drone la porte au bateau du palais (les chewing-gums). Les sapotilles partent aussi à la crèmerie, à la pâtisserie et chez le glacier.",
+			"Les hévéas (au bout des épices) : dès que tu as la Maison de la Mode, ils s'achètent ; on les saigne, leur latex est rangé dans sa réserve, et un drone le porte au bateau de la Mode (les semelles en caoutchouc).",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : augmenter à la fois les champs et la vitesse des machines, car le sucre sera très demandé. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
 		}
@@ -59,6 +61,7 @@ func placeHelp(id string) []string {
 			"Le glacier fait des sorbets (fraise, mangue, ananas) et des glaces (vanille, café, noix de coco, chocolat, poire-chocolat, menthe).",
 			"Il reçoit les fraises, les poires et les œufs de la ferme, la crème de la crèmerie, les fruits, la vanille, le café et le chocolat de la ferme exotique, et la menthe de l'herboristerie.",
 			"La glace à la sapotille arrive avec le sapotillier de la ferme exotique.",
+			"La glace à la mûre arrive avec le mûrier de ma ferme.",
 			"Tous ses produits partent au supermarché.",
 			"Des habitants, la cantine de l'école et le parc d'attractions lui passent des commandes.",
 			"Conseil : les sorbets sont faciles à réaliser, mais les glaces demandent de la crème : il faut donc augmenter la crèmerie, ainsi que ses drones et ses camions, pour assurer l'approvisionnement. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
@@ -68,6 +71,7 @@ func placeHelp(id string) []string {
 			"Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse des coquillages et des crustacés (huîtres, moules, saint-jacques, gambas) avec ses dragues.",
 			"Le second ponton, plus au sud, a huit bassins : bigorneaux, palourdes, algues, tourteaux, araignées de mer, langoustines, homards et langoustes, chacun avec sa drague. Les algues fraîches ne se vendent pas : le séchoir à algues (dans la criée, à acheter à part) en fait de la nori.",
 			"Au nord de la criée, le marais salant : dans ses bassins, l'eau de mer s'évapore jusqu'à ce qu'ils soient tout blancs ; le râteau mécanique ramasse le sel. On achète les bassins depuis le bord.",
+			"Le sel part aussi, en camion, à la crèmerie (le milk-shake caramel) et à la Maison de la Mode (la tannerie).",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 			"Conseil : impossible d'aller pêcher soi-même, alors mieux vaut augmenter la capacité de pêche des bateaux et des dragues !",
@@ -77,6 +81,7 @@ func placeHelp(id string) []string {
 			"La ferme d'élevage élève volailles, bovins, ovins et porcs, puis les abat. Elle ne reçoit pas de clients.",
 			"Elle reçoit le maïs, le foin et les pommes de terre de la ferme.",
 			"Toute sa viande part en camion frigorifique à la boucherie.",
+			"La Maison de la Mode : quand tu l'as achetée, les abattoirs des bœufs, des veaux et des moutons donnent aussi une peau (leur deuxième sortie, à droite). Achète la réserve de chaque peau (à côté de son frigo) : les éleveurs l'y rangent, et un drone la porte au camion de la Mode (la tannerie).",
 			"Conseil : améliorer les drones et les camions pour que les livraisons à la boucherie soient régulières.",
 		}
 	case "boucherie":
@@ -147,6 +152,7 @@ func placeHelp(id string) []string {
 			"Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures et marmelades, bonbons, chocolats, pâtes de fruits, chewing-gums. Comme au supermarché : en haut les entrepôts, puis les machines (interdits aux clients), puis les vitrines, et en bas, une rangée de caisses près de l'entrée.",
 			"Presque tout demande du sucre en poudre, du citron ou du chocolat (ferme exotique), avec des fruits de ma ferme et de la ferme exotique, du beurre et de la crème (crèmerie), du sel (port), des noisettes, des noix et de l'huile de tournesol (huilerie), des alcools (domaine). Les camions de ces lieux livrent les palettes des espaces qui en ont besoin.",
 			"Les pâtes de fruits demandent de la pectine : le chaudron à pectine en fait sans arrêt avec des pommes, et les confiseurs la portent aux autres chaudrons.",
+			"La confiture de mûres arrive avec le mûrier de ma ferme.",
 			"Les chewing-gums demandent du chiclé : le four à chiclé cuit la sève du sapotillier (ferme exotique), et les confiseurs le portent aux autres machines, qui y ajoutent du sucre et un parfum (menthe et eucalyptus de l'herboristerie, fruits, cannelle, café).",
 			"Les confiseurs ne travaillent que dans leur espace (un par machine) : ils portent les ingrédients aux machines et garnissent les vitrines.",
 			"Pour embaucher : les confiseurs, sur la ligne du haut de ta zone (sous la route, une case par espace) ; la caissière de chaque caisse, sur la case à droite de sa caisse, dès que la caisse est achetée.",
@@ -164,13 +170,14 @@ func placeHelp(id string) []string {
 			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de topaze, 3 de saphir, 4 d'émeraude, 6 de rubis, 8 d'obsidienne et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine : 0,1 de moins tous les 10 points, jusqu'à 1 pour 1).",
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre, que les drones de leurs cases de l'entrepôt chargent dans ses wagons tant qu'il est à quai (achète-les, sous les cases ; il attend au moins 20 secondes) : d'abord un wagon, cinq au plus (case « Train de la ville : wagon +1 » ; juste en dessous, celle du train des bijoux).",
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
+			"La Maison de la Mode : le train des bijoux pousse jusqu'à elle (après la bijouterie) et décharge du cuivre et de l'argent sur ses palettes. Quand la Mode attend du cuivre et que le train de la ville n'en prend pas, le drone du cuivre en charge aussi dans le train des bijoux.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
 			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
 			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des deux trains (celui de la ville et celui des bijoux) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
 		}
 	case "bijouterie":
 		return []string{
-			"La bijouterie a huit zones côte à côte : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Seule celle de l'argent est ouverte au départ ; chaque zone ouvre la suivante. Chacune a sa porte, sa caisse et son parking, avec sa propre entrée et sa propre sortie ; au milieu du parking, une double voie : on arrive par celle du bas, on repart par celle du haut.",
+			"La bijouterie a neuf zones côte à côte : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne, le diamant et la perle. Seule celle de l'argent est ouverte au départ ; chaque zone ouvre la suivante. Chacune a sa porte, sa caisse et son parking, avec sa propre entrée et sa propre sortie ; au milieu du parking, une double voie : on arrive par celle du bas, on repart par celle du haut.",
 			"Dix bijoux par zone : bague, boucles d'oreilles, pendentif, bracelet, chaîne de cheville, broche, collier, montre, diadème et parure. Un bijoutier par bijou : l'acheter installe son établi (dans l'arrière-boutique) et sa vitrine (dans la boutique).",
 			"Le bijoutier ne quitte pas son établi. Les ouvriers de l'arrière-boutique (case « Ouvrier +1 », 5 par zone) lui apportent de la réserve l'argent ou l'or de sa zone (et, dans les zones de pierres, la pierre de la zone), puis portent le bijou fini dans sa vitrine (5 au plus). Sans ouvrier, rien n'est fabriqué. Les cinq plus beaux bijoux des pierres (broche, collier, montre, diadème, parure) mêlent l'or, l'argent et la pierre.",
 			"Le train des bijoux arrive de la mine par la voie de derrière : il s'arrête devant la trappe de chaque zone et remplit sa réserve. D'abord un wagon, cinq au plus (case « Train des bijoux : wagon +1 », à la mine, sous celle du train de la ville). À la mine, il faut un drone sous chaque case de l'entrepôt pour le charger.",
@@ -189,6 +196,68 @@ func placeHelp(id string) []string {
 			"Une armoire vide : le patient paie ce qu'il a eu, mais repart mécontent, et la réputation baisse ; tout eu : elle monte. Il repart fâché aussi s'il attend trop dans la file. La réputation fixe le nombre de patients (2 + 2 par étoile, 12 au plus).",
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
+		}
+	case "parfumerie":
+		return []string{
+			"La parfumerie fait des parfums avec des fleurs, en trois étages : en haut le jardin des parfums, au milieu les alambics, en bas l'atelier, puis la boutique (ses vitrines, leurs testeurs, sa caisse et sa caissière).",
+			"Le jardin : violettes, mimosas, orangers (la fleur d'oranger), tubéreuses, ylang-ylang, patchouli et vétiver. Les fleurs ne se vendent pas : elles partent à leur alambic.",
+			"Les alambics : chaque fleur y devient une essence (la fleur d'oranger : le néroli). Les roses, le jasmin, les lys et les iris arrivent du fleuriste, en camion ; les gousses de vanille de la ferme exotique infusent dans leur cuve. L'alambic des roses et celui de la fleur d'oranger donnent aussi de l'eau de rose et de l'eau de fleur d'oranger, qui se vendent telles quelles. Les distillateurs portent eux-mêmes les essences à l'atelier.",
+			"Les bases : l'eau de toilette et le parfum à la vodka (du domaine), le savon à l'huile d'olive (de l'huilerie), la bougie à la cire d'abeille (de ma ferme) ; l'eau de toilette à la lavande, à l'huile essentielle de l'herboristerie. Les flacons arrivent tout seuls.",
+			"L'atelier : six eaux de toilette, quatre parfums (« Clairbourg », « Soir d'été », « Oriental », « Boisé », chacun de trois essences), trois savons, deux bougies, et le coffret parfumé (un parfum « Clairbourg », un savon à la rose, une bougie à la vanille).",
+			"Deux espaces, chacun avec ses employés : les distillateurs (un par champ et par alambic) au jardin et aux alambics, les parfumeurs (un par machine) à l'atelier.",
+			"Le tapis roulant : il court entre les alambics et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage : les alambics, les palettes et l'atelier y posent ce qu'elle attend, et plus personne n'a à lui apporter ses ingrédients. Les parfumeurs n'ont plus qu'à remplir les vitrines. Points du primaire : la vitesse du tapis.",
+			"Ce qu'il faut ailleurs : au fleuriste, ses réserves de roses, de jasmin, de lys et d'iris (et leurs drones) ; au domaine, la vodka ; à l'herboristerie, l'alambic à lavande ; à l'huilerie, le moulin à huile d'olive ; à la ferme exotique, la vanille ; à ma ferme, la réserve de cire (et leurs drones). Rien n'est offert avec la boutique.",
+			"Onze machines de l'atelier boivent de la vodka : pense à tes points d'école au domaine (la vitesse de ses machines) et aux drones de son étal de vodka, sinon la palette se vide.",
+			"Commandes des particuliers (parfois un cadeau de mariage), de l'hôpital (des savons, de l'eau de rose pour les patients) et de l'école (la fête des mères : un cadeau par élève). Les voleurs vident sa caisse ; les alambics chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
+		}
+	case "mode":
+		return []string{
+			"La Maison de la Mode est immense : quatre maisons côte à côte (les vêtements, les chaussures, la maroquinerie, la haute couture), chacune avec sa porte, sa caisse et sa caissière, ses vitrines, et ses employés : couturières, cordonniers, maroquiniers, modélistes. Rien n'est offert : la première maison s'achète produit par produit, puis les suivantes.",
+			"En haut, les arrivages : une palette par marchandise qui vient d'ailleurs. De la filature, les tissus, les pelotes, le fil de soie et la corde ; de la ferme d'élevage, les peaux de vache, de veau et de mouton ; du port, le sel ; de la ferme exotique, le latex des hévéas ; de la mine, le cuivre et l'argent, que le train des bijoux apporte par la voie de derrière (le cuivre pour les premiers articles, l'argent pour les plus beaux).",
+			"L'atelier du cuir, entre les palettes : la tannerie (peau de vache et sel : du cuir), celle du veau (un cuir fin), la mégisserie (peau de mouton : la peau lainée qui fourre les bottes et les vestes) et la semellerie (latex : des semelles). Une peau donne plusieurs pièces. Les tanneurs ont leur embauche à gauche.",
+			"Au milieu, les ateliers des quatre maisons : une machine par article, en deux rangées, au-dessus et au-dessous d'un très long tapis roulant. Le tapis de chaque machine s'achète à part (la case au-dessus de la machine du haut, au-dessous de celle du bas) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
+			"71 articles : tee-shirts, shorts, pyjamas, pantalons, chemises, robes, pulls, bonnet, écharpe, gants, pantalons et vestes en cuir (homme, femme, garçon, fille) ; sandalettes, bottes, bottines, chaussures de ville, mocassins ; porte-clés, porte-monnaie, ceinture, laisse, collier et muselière de chien, trousses, gants de jardinage, de forgeron, de soirée, tablier de forgeron, cravache, bracelet, harnais, sac à main, selle ; foulard, cravate, manteaux, costume, robe de soirée, robe de mariée.",
+			"En bas, les boutiques : un client sur deux essaie avant de payer : la cabine puis le miroir aux vêtements et à la haute couture, le banc aux chaussures, le miroir à la maroquinerie.",
+			"Les défilés : de temps en temps, un défilé a lieu sur le podium de la haute couture ; pendant une minute et demie, trois fois plus de monde vient, surtout pour la haute couture.",
+			"Commandes des particuliers (parfois un mariage : la robe de mariée, le costume, des cravates, des robes de soirée), de l'hôpital (des pyjamas pour les patients), du commissariat, de la prison et de la caserne (leurs uniformes) et de l'école (le spectacle de fin d'année). Les voleurs vident ses caisses ; la tannerie chauffe et le tissu brûle vite : elle peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
+		}
+	case "filature":
+		return []string{
+			"La filature fait du tissu, en trois étages : en haut l'élevage et les champs, au milieu le filage, en bas l'atelier, puis la mercerie (ses vitrines, sa caisse et sa caissière).",
+			"Les champs : le coton, le lin textile (une autre variété que celui de l'huilerie) et le chanvre. Les plantes ne se vendent pas : elles partent au filage.",
+			"Les animaux, élevés pour leur fibre (jamais pour leur viande) : les moutons mérinos de la bergerie (la laine) et les chèvres cachemire de la chèvrerie mangent le foin de ma ferme, les lapins angora du clapier ses carottes ; les vers à soie de la magnanerie, les feuilles de son mûrier (achète le panier de feuilles et sa réserve, près du mûrier).",
+			"Le filage : l'égreneuse, les teilleuses (lin, chanvre), les rouets (laine, angora, cachemire) et le dévidoir à cocons. Les bobines et les pelotes se vendent telles quelles, et servent à l'atelier ; le fil de chanvre, lui, ne sert qu'à la corde, à la toile et au tapis de chanvre.",
+			"L'atelier : seize machines (toiles, drap de laine, corde, pelotes teintes, rideaux, tapis, soie, kit de tricot, et le tapis d'Orient). Les pigments rouge, bleu et jaune arrivent de la teinturerie, en camion.",
+			"Deux espaces, chacun avec ses employés : les éleveurs (un par champ, par bâtiment d'animaux et par machine du filage), les tisserands (un par machine) à l'atelier.",
+			"Le tapis roulant : il court entre le filage et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
+			"Ce qu'il faut ailleurs : à ma ferme, le grenier (le foin), les carottes et le panier de feuilles de mûrier ; à la teinturerie, les réserves de rouge, de bleu et de jaune (et leurs drones). Rien n'est offert avec la boutique.",
+			"La Maison de la Mode : quand tu l'as achetée, trois achats s'ouvrent à droite du filage : les réserves de tissus, de pelotes et de fils. Le surplus y est rangé (les vitrines d'abord), et un quai l'envoie en camion à la Mode ; un drone par réserve aide à la remplir.",
+			"Commandes des particuliers (l'hiver : des pelotes et des kits de tricot), de l'hôpital (des draps), du marin du port (des cordes) et de la caserne (des cordes). Les voleurs vident sa caisse ; la poussière de fibre des machines du filage peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des animaux (soins, « Sélection génétique »), des champs et des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
+		}
+	case "teinturerie":
+		return []string{
+			"La teinturerie fait des couleurs avec des plantes, comme autrefois, en trois étages : en haut le jardin des teintures, au milieu les cuves, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
+			"Le jardin : garance, pastel, gaude, acacias, coquelicots, indigotiers, sureaux et safran. Les plantes ne se vendent pas : elles partent à leur cuve. Les acacias donnent la gomme arabique, rangée dans sa réserve.",
+			"Les cuves : chaque plante y bout et devient un pigment, une poudre de couleur (rouge, bleu, jaune, rose, orange, vert, indigo, violet, brun, or). Le mélangeur fait le noir avec l'indigo, la garance et le brun de noix. Les dahlias et les iris arrivent du fleuriste, le brou de noix de l'huilerie, en camion.",
+			"Les bases, comme les vrais peintres : la peinture à l'huile de lin (de l'huilerie), l'encre et l'aquarelle à la gomme arabique (l'aquarelle avec un peu de miel de ma ferme), le pastel à la cire d'abeille (de ma ferme : les ruches en donnent dès que la teinturerie est achetée). Leurs palettes sont à gauche des cuves.",
+			"L'atelier : une machine par produit (peintures, encres, aquarelles, pastels), puis les boîtes (de peinture, de pastels) et le coffret de l'artiste, qui réunissent d'autres produits de l'atelier.",
+			"Deux espaces, chacun avec ses employés : les teinturiers (un par champ et par cuve) au jardin et aux cuves, les artisans (un par machine) à l'atelier.",
+			"Le tapis roulant : il court entre les cuves et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage : les cuves, les palettes et l'atelier y posent ce qu'elle attend, et plus personne n'a à lui apporter ses ingrédients. Les artisans n'ont plus qu'à remplir les vitrines. Points du primaire : la vitesse du tapis.",
+			"Ce qu'il faut ailleurs : au fleuriste, ses réserves de dahlias et d'iris (et leurs drones) ; à l'huilerie, la presse à lin et la réserve de brou ; à ma ferme, les ruches et la réserve de cire (et leurs drones).",
+			"Commandes des particuliers (parfois un élève des beaux-arts : un coffret, des encres, des pastels). Les voleurs vident sa caisse ; les cuves chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"La filature : quand tu l'as achetée et que la cuve de garance, d'indigo ou de gaude est construite, une réserve de ce pigment s'achète (à gauche, sous les cuves) : le surplus y est rangé, et un quai l'envoie en camion à la filature (l'atelier se sert d'abord). Un drone par réserve aide à la remplir.",
+		}
+	case "fleuriste":
+		return []string{
+			"Le fleuriste fait tout sur place, en trois étages : en haut le jardin, au milieu la chambre froide, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
+			"Le jardin : douze fleurs (tulipes, jonquilles, marguerites, jacinthes, œillets, iris, pivoines, dahlias, lys, rosiers, jasmin et orchidées, ces dernières dans une serre chauffée). Les fleurs ne se vendent pas seules : les jardiniers les cueillent et les rangent dans la chambre froide, un casier par fleur.",
+			"L'atelier : une table de composition par bouquet. Le fleuriste de la table va chercher ses fleurs dans les casiers, compose, puis pose le bouquet dans sa vitrine. Bouquets d'une seule fleur (tulipes, jonquilles, roses…), bouquets mélangés (printanier, d'été, romantique, de mariée) et compositions (centre de table, couronne de fleurs, orchidée en pot).",
+			"Deux espaces, chacun avec ses employés (un par champ, un par table) : les jardiniers ne quittent pas le jardin, les fleuristes ne quittent pas l'atelier.",
+			"Les fleurs de ma ferme ne servent qu'aux ruches : le fleuriste ne reçoit rien en camion, et rien de chez lui ne part au supermarché.",
+			"Commandes des particuliers (parfois un mariage : un bouquet de mariée, des couronnes et des centres de table). Les voleurs vident sa caisse ; il ne peut pas brûler.",
+			"Points d'école : les jardiniers, les champs, les tables (vitesse et rentabilité), la caisse, les gains et les commandes.",
 		}
 	case "japon":
 		return []string{
@@ -234,6 +303,7 @@ func placeHelp(id string) []string {
 			"La pâtisserie fait des tartes aux pommes, du riz au lait, des clafoutis, des gâteaux au chocolat, des tartes au citron meringuées, des donuts, des éclairs au café, des fraisiers et des cannelés (ses machines vont du dessert qui a le moins d'ingrédients à celui qui en a le plus).",
 			"Elle reçoit les pommes, les cerises, les fraises, la farine de blé, le lait et les œufs de la ferme, le beurre de la crèmerie, le riz, la vanille, le chocolat, le café et le sucre de la ferme exotique, et le rhum du domaine.",
 			"La tarte à la sapotille arrive avec le sapotillier de la ferme exotique.",
+			"La tarte aux mûres arrive avec le mûrier de ma ferme.",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 		}
@@ -271,6 +341,7 @@ func placeHelp(id string) []string {
 			"Les médicaments viennent de la pharmacie : elle livre la réserve de l'hôpital (10 boîtes de chaque), puisés dans ses armoires, et l'hôpital les lui paie comme une vente. Elle doit suivre le rythme de ses clients et de l'hôpital ! Les infirmiers apportent les boîtes au médecin.",
 			"Le ménage (points du collège, 10 au plus) nettoie chaque salle après son patient en quelques secondes ; sans lui, c'est l'employé de la salle, 5 fois plus lentement, et la salle attend. Entre deux salles, il retourne s'asseoir dans la sienne, autour de sa machine à café. Les infirmiers et le personnel des salles sans patient vont, au bout de 20 secondes, en salle de pause ; les médecins dans la leur, à côté de leurs bureaux. Un patient qui arrive les rappelle : l'examen commence quand ils sont revenus.",
 			"Les chambres (en haut, par le passage entre la pause des médecins et la radio ; 50 au plus, à acheter une par une, les 10 premières à petit prix) : quand le médecin a demandé des examens et qu'au moins un est possible, le patient quitte sa chaise pour une chambre. Il y attend qu'un de ses examens se libère, y va, revient, et ainsi de suite ; puis il retourne voir son médecin et repart. Sa chaise se libère : d'autres patients peuvent arriver. Sans chambre libre, il reste sur sa chaise (et moins de patients arrivent). Le ménage nettoie la chambre après lui.",
+			"Les repas : un patient qui va attendre longtemps dans sa chambre reçoit un plateau repas. Un infirmier libre le prend au chariot du poste de soins et le lui apporte ; le ménage remporte le plateau vide. Ça ne coûte ni ne rapporte rien.",
 			"Commandes de l'hôpital (directeur, médecins, personnel, patients) : à la boulangerie, à la crèmerie, à la pâtisserie, à la crêperie, à la pizzeria, au restaurant japonais et à la pharmacie (la trousse de secours du personnel). Livrée : les médecins guérissent 2 fois plus souvent pendant 5 minutes ; ratée : 2 fois moins.",
 		}
 	case "prison":

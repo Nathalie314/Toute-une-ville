@@ -23,7 +23,7 @@ var exoticZones = []*ShopZone{
 	{ID: "cacao", Name: "Cacao", X0: 3040, X1: 3460, RestY: 970, Costs: []float64{9000, 24000}},
 	{ID: "cafe", Name: "Café", X0: 3540, X1: 4360, RestY: 970, Costs: []float64{14000, 32000, 70000}},
 	{ID: "riz", Name: "Riz", X0: 4450, X1: 5330, RestY: 970, Costs: []float64{20000}},
-	{ID: "epices", Name: "Épices", X0: 5430, X1: 6890, RestY: 970, Costs: []float64{28000, 55000, 100000, 170000, 280000, 420000}}, // (6 ressources avec les poivriers et leur séchoir)
+	{ID: "epices", Name: "Épices", X0: 5430, X1: 7560, RestY: 970, Costs: []float64{28000, 55000, 100000, 170000, 280000, 420000, 600000}}, // (6 ressources avec les poivriers et leur séchoir ; 19/12 : les hévéas, une de plus)
 }
 
 // exoColumnIDs : les colonnes d'arbres exotiques.
@@ -33,7 +33,7 @@ var exoColumnIDs = []string{"ananas", "bananier", "cocotier", "manguier", "avoca
 const ExoDecoTop = -950.0
 
 func newExotic(g *Game) *Place {
-	W := 7240.0                                                                      // (aéré : on voit toutes les cases et on passe entre les champs)
+	W := 7740.0                                                                      // (aéré : on voit toutes les cases et on passe entre les champs)
 	p := &Place{ID: "exotique", Name: "La ferme exotique", W: W, H: 1800, Top: -400, // (on monte jusqu'à la rivière)
 		g: g, rng: rand.New(rand.NewSource(61)),
 		Rep: 3, Price: exoticPrice, SellMult: 1, SpawnBase: 5, WantMax: 3, MaxCust: 14, LeaveOff: V{170, 60}, RepGain: 0.012,
@@ -168,6 +168,15 @@ func newExotic(g *Game) *Place {
 	shelf("epices", Cannelle, 5840, 220, "cannelle", false)
 	shelf("epices", The, 6220, 220, "sechoir", false)
 	shelf("epices", Poivre, 6600, 220, "sechoir_poivre", false)
+	// (19/12, la Maison de la Mode) les hévéas : on les saigne, le latex coule ; dès que la Mode est achetée. Les
+	// ouvriers des épices rangent le latex dans sa réserve (à droite), un drone le porte au bateau de la Mode
+	field("hevea", "Hévéas", "epices", Latex, 6970, 9, 3, "hevea")
+	rl := &Station{ID: "stock_latex", Name: "Réserve de latex", Kind: Shelf, Item: Latex, StockMax: 30, Unlock: "hevea", NoSale: true, Team: "epices"}
+	rl.Body = Rect{7330, 250, 200, shelfH}
+	rl.Zone = Rect{7320, 250 + shelfH + 6, 220, 92}
+	rl.Spot = V{7430, 250 + shelfH + 38}
+	rl.PadOff = 170
+	p.Stations = append(p.Stations, rl)
 
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
@@ -191,6 +200,8 @@ func newExotic(g *Game) *Place {
 	p.riverDock("quai_japon", "japon", 5160)       // (13/12 : le riz et les avocats du restaurant japonais ; 14/12 : son thé)
 	p.riverDock("quai_palais", "palais", 4810)     // (le sucre, le chocolat, les agrumes, la vanille du Palais des Douceurs)
 	p.riverDock("quai_cremerie", "cremerie", 5510) // (17/12 : les parfums des milk-shakes)
+	p.riverDock("quai_parfum", "parfumerie", 5860) // (19/12 : la vanille de la parfumerie)
+	p.riverDock("quai_mode", "mode", 6210)         // (19/12 : le latex de la Maison de la Mode)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
@@ -254,6 +265,13 @@ func newExotic(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("palais"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le Palais des Douceurs", true
+	}
+	unlock("hevea", "Hévéas", 400000, "On saigne les hévéas : leur latex part au bateau de la Maison de la Mode (les semelles en caoutchouc).")
+	{
+		// (19/12) dès que la Maison de la Mode est achetée, sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		u.Requires = func() bool { return g.Owns("mode") }
+		u.Locked, u.Secret = "Il faut la Maison de la Mode", true
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

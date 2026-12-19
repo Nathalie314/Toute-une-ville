@@ -3423,3 +3423,259 @@ Le personnage avançait par pas de simulation entiers (1/60 s) : selon l'image, 
 inégaux, très visibles à grande vitesse. Désormais (main.go, Update) : le personnage et la caméra avancent selon
 le temps réellement écoulé depuis l'image d'avant ; dans un navigateur, une mise à jour par image affichée
 (SetTPS(SyncWithFPS)). La simulation (ouvriers, clients…) suit toujours l'horloge par pas de 1/60 s.
+
+## 18/12 — Ferme exotique : les pressoirs dans la tuile « Machines : vitesse »
+
+Question : les points « Machines : vitesse » et « rentabilité » s'appliquent-ils aux pressoirs à citrons et à
+oranges ? Oui (toutes les machines de la ferme exotique) ; seul le texte de la tuile les oubliait : ajoutés.
+
+## 18/12 — Hôpital : plateaux repas en chambre
+
+Demande (son testeur s'étonnait de l'absence de cantine) : quand un patient attend dans sa chambre, prévoir son
+attente ; au-delà de 25 s (HopMealWait), un plateau repas lui est livré. Ni coût, ni gain : pour le décor.
+- hopWaitEst : pour chacun de ses examens, la salle qui se libère le plus tôt (examen en cours, ménage), plus
+  les patients arrivés avant lui qui attendent le même examen, répartis entre les salles ; le plus court
+  compte (une chimiothérapie en cours : son temps). Calculé chaque seconde, un plateau par séjour.
+- Un infirmier libre (après les nouveaux patients et les médicaments) le prend au chariot « Repas » du poste
+  de soins et le pose sur le lit ; le patient mange 30 s (s'il part à un examen, il le retrouve au retour),
+  le plateau vide passe sur la table de chevet, le ménage l'emporte en nettoyant la chambre.
+- Les tâches d'un patient parti sont maintenant oubliées (avant, elles restaient dans la liste).
+- Test : TestHopitalRepas. Aide de l'hôpital : une ligne.
+
+## 18/12 — Le mûrier (7e arbre du verger) et ses recettes
+
+Discussion du « temple du tissu » : avant La Filature (vers à soie nourris de feuilles de mûrier), la ferme
+reçoit un mûrier. Demande : les mûres se vendent comme un fruit ; milk-shake à la crèmerie, glace au glacier,
+tarte à la pâtisserie, confiture au Palais des Douceurs (pas de crêpe).
+- Objets (sim/mure.go, MureFirst = BijFirst+185, à la fin : sauvegardes) : Mûres, Milk-shake à la mûre, Glace à
+  la mûre, Tarte aux mûres, Confiture de mûres. Les feuilles (seconde sortie, comme la sève du sapotillier)
+  viendront avec La Filature.
+- Ferme : colonne « murier » après le figuier (Fruits, VergerIDs) ; s'achète juste après le figuier (45 000,
+  avant les concombres et les fleurs ; demande) ; fleurs, ruches, étal du miel et compost décalés de 150 (FleursX : 7 colonnes) ; un 7e ouvrier
+  du verger (190 000) ; dessin : feuillage vert, petites grappes violet-noir ; badge « Verger en fleurs » : 7 arbres.
+- Recettes : ms_mure (crèmerie, visible dès le début, bloquée par le mûrier), glace_mure (160 000), tarte_mures,
+  conf_mure (140 000, à la fin des confitures) ; un employé de plus à la crèmerie, au glacier, à la pâtisserie.
+  Glacier et pâtisserie : 6 machines par rangée (deux rangées de 6).
+- Prix : la crèmerie et la pâtisserie étaient au bord de la norme des paliers (tout débloquer : 3 fois le lieu
+  suivant). Pour que la nouveauté coûte plus que les autres sans la dépasser : les milk-shakes montent de 1 400
+  en 1 400 (25 000 → 41 800 au lieu de 25 000 → 46 000) ; toutes les machines de la pâtisserie coûtent 0,85 fois leur
+  prix d'avant (tarte aux mûres : 97 800). Extensions : crèmerie 518 200, pâtisserie 506 600, glacier 742 000,
+  palais 11 932 000 (coefficients inchangés). TestIncendieOrdre compare maintenant la première machine toute
+  améliorée à la plus chère de celles qui valent moins qu'elle.
+- Supermarché : mûres au rayon Fruits, milk-shake au rayon Boissons, glace et tarte dans leurs espaces.
+- Badges : « Moustache violette » (100 milk-shakes à la mûre), « Tarte des haies », « Langue violette »,
+  « Confiture de grand-mère ». Aide : ferme, crèmerie (treize parfums), glacier, pâtisserie, palais. README.
+- Captures : CAPFERME=1 (ma ferme toute équipée, Showcase). Test : TestMurier (colonne, palettes, quais).
+
+## 18/12 — Le fleuriste
+
+Proposition discutée puis validée : tout se fait sur place (la réserve de fleurs de ma ferme disparaît ; ses
+fleurs ne servent plus qu'aux ruches), un lieu après le restaurant japonais.
+- Objets (sim/fleuriste.go, FleurFirst = BijFirst+190, à la fin : sauvegardes) : 12 fleurs (non vendues) et
+  18 produits : 11 bouquets d'une fleur, 4 bouquets mélangés (printanier, d'été, romantique, de mariée),
+  centre de table, couronne de fleurs, orchidée en pot. Pas de bouquet champêtre (demande).
+- Trois étages : le jardin (12 champs, les orchidées sous une serre chauffée ; équipe « jardin »), la chambre
+  froide (un casier par fleur : une Machine dont l'entrée est sa propre fleur, Shared — les jardiniers y
+  déposent, les fleuristes y prennent ; pickJob ignore maintenant une source égale à sa destination), l'atelier
+  (une table de composition par produit, équipe « atelier »), puis la boutique (une vitrine par produit, caisse).
+  Un employé par champ, un par table (teamZonesOf).
+- Prix : coefficient 9,954e5 (TestPaliers) ; tulipes et leur table offertes, le reste de 4 000 à 400 000.
+  Produits : 2e7 × 1,12^k (mesuré au début à 2,6 fois le japonais avec 2,5e7 : baissé).
+- Commandes des particuliers (fleurOrder ; 1 sur 4 : un mariage — bouquet de mariée, couronnes, centres de
+  table) ; voleurs oui ; pas de commandes des lieux spéciaux, pas d'incendie, rien au supermarché (demande).
+- Points d'école : Agronomes (champs), « Fleuristes » : tables (vitesse, rentabilité).
+- Badges : les 4 du lieu, « La vie en rose », « Vive les mariés ! », « Langage des fleurs ».
+- Dessin (fleuriste_draw.go) : fleurs du jardin (douze formes), casiers vitrés avec leurs seaux, tables avec
+  ruban et bouquet, icônes. Carte, bus, gains, aide, page des badges, README. Captures : CAPFLEUR=1.
+- Test : TestFleuriste.
+
+## 19/12 — La teinturerie
+
+Discussion : la teinturerie et la parfumerie deviennent deux lieux (« s'ils n'ont pas de fleurs en commun, à quoi
+bon les mettre au même endroit ? ») : le fleuriste, la teinturerie, la parfumerie, La Filature, la Maison de la Mode.
+Ses fleurs : les siennes, plus les dahlias et les iris du fleuriste. Bases (demande : « il faut une base ») :
+huile de lin (huilerie), gomme arabique (ses acacias), miel et cire d'abeille (ma ferme).
+- Objets (sim/teinture.go, TeintFirst = BijFirst+220, à la fin : sauvegardes) : 8 plantes (garance, pastel, gaude,
+  coquelicots, safran, indigo, sureau, gomme), cire d'abeille, brou de noix, 11 pigments (non vendus), 15 produits :
+  peintures (rouge, bleue, jaune, verte), petite et grande boîte d'aquarelles, pastels (rose, orange, violet),
+  encres (bleue, brune, noire), boîte de peinture, boîte de pastels, coffret de l'artiste (une boîte vaut 1,3 fois
+  ce qu'elle contient).
+- Trois rangées : le jardin (8 champs), les cuves (11 : une par pigment, le mélangeur du noir ; à gauche les
+  palettes d'huile de lin, de miel, de cire et la réserve de gomme, un « casier » comme au fleuriste ; les palettes
+  de dahlias, d'iris et de brou juste avant leur cuve), l'atelier (une machine par produit), la boutique. Deux
+  espaces : « Jardin et cuves » (19 teinturiers : un par champ et par cuve), « Atelier » (15 artisans). Les cuves
+  n'ont pas de case « Stock + » (rangée aérée).
+- Offerts : la garance, sa cuve, la palette d'huile de lin et la peinture rouge. Le reste : 5 000 → 500 000 avant
+  le coefficient (TestPaliers : 1,445e6). Produits : 1,25e8 × 1,12^k ; tout équipée, elle rapporte 4,6e7/s
+  (le fleuriste : 2,4e7/s).
+- Ailleurs : ma ferme — le cirier (la cire, dès que la teinturerie est achetée et les ruches là), la réserve de cire,
+  son drone, le quai « → teinturerie » (le miel y part aussi) ; l'huilerie — le bac à brou (selon les noyers
+  adultes, comme la sève), la réserve de brou (190 000), le quai ; le fleuriste — les réserves de dahlias et d'iris
+  (450 000, 480 000 ; les jardiniers n'y mettent que le surplus : score × 0,12), leurs drones, le quai.
+  Extensions : huilerie 1 506 000 / 1 316 000, fleuriste 3 458 230 / 2 528 230.
+- Commandes des particuliers (1 sur 5 : un élève des beaux-arts) ; voleurs ; incendie (les cuves) ; rien au
+  supermarché ; plus tard, les pigments iront à La Filature.
+- Badges : les 4 du lieu, « L'artiste est servi », « Plume d'or », « Arc-en-ciel » (les 11 pigments).
+- Dessin (teinture_draw.go) : plantes, cuves de cuivre (feu, vapeur, couleur), réserve de gomme (bocaux), établis,
+  icônes ; le cirier de ma ferme, le bac à brou. Captures : CAPTEINT=1 (3 : avec ma ferme, l'huilerie, le fleuriste).
+- Tests : TestTeinturerie, TestTeintureCamions (la cire, le miel, l'huile, le brou, les dahlias, les iris arrivent).
+
+## 19/12 — La parfumerie
+
+Proposition acceptée telle quelle (« 1. oui 2. oui 3. vodka parfait 4. je n'ai pas prévu de faire de verre. Ils sont
+fournis de manière magique 5. oui 6. c'est parfait 7. super 8. oui »). sim/parfum.go, parfum_draw.go, comme la
+teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
+
+- **Jardin** : violettes, mimosas, orangers (fleur d'oranger), tubéreuses, ylang-ylang, patchouli, vétiver.
+- **Alambics** : une essence par fleur (la fleur d'oranger : le néroli) ; roses, jasmin, lys et iris du fleuriste ;
+  cuve d'infusion pour la vanille de la ferme exotique. L'alambic des roses et celui de la fleur d'oranger ont deux
+  sorties (Two, comme le pré de l'élevage) : l'essence et l'eau florale, vendue telle quelle.
+- **Bases** : vodka du domaine (eaux de toilette, parfums), huile d'olive de l'huilerie (savons), cire d'abeille de
+  ma ferme (bougies), huile essentielle de lavande de l'herboristerie (eau de toilette et savon à la lavande).
+  Les flacons arrivent tout seuls. Onze machines prennent de la vodka ; j'avais fait compter une bouteille pour 5,
+  refusé (« Inutile de booster la vodka. Le joueur n'est pas un débutant. Il utilisera ses points école pour
+  accélérer sa production au domaine ») : l'aide le lui conseille.
+- **Atelier** (16 machines, 18 vitrines avec les eaux florales) : 6 eaux de toilette, 4 parfums de trois essences
+  (« Clairbourg », « Soir d'été », « Oriental », « Boisé »), 3 savons, 2 bougies, le coffret (Clairbourg + savon à la
+  rose + bougie à la vanille). Testeurs dessinés sur les vitrines ; un client arrêté devant sent le parfum (un nuage
+  rose), sans effet sur ses achats.
+- **Employés** : distillateurs (jardin et alambics), parfumeurs (atelier). Mesuré : les parfumeurs étaient débordés
+  (98 % du temps occupés, l'eau de toilette à la violette ne se faisait jamais). J'avais d'abord fait porter les
+  essences par les distillateurs (teamAllows) ; remplacé par le tapis roulant (ci-dessous). La palette de vodka est au
+  milieu de la rangée.
+- **Rien n'est offert** (demande : « Le joueur n'est plus un débutant ») : les violettes, leur alambic et l'eau de
+  toilette à la violette (avec la palette de vodka) sont les trois premiers achats.
+- **Prix** : 1,7e8 × 1,12^k (rapporte ~1,8 fois la teinturerie tout équipée) ; coefficient 2,572e6 (prices_test).
+- **Commandes** : particuliers (parfois un cadeau de mariage), hôpital (savons à la rose et à la lavande, eau de rose
+  pour les patients), école : la fête des mères (WhoMeres, un cadeau par élève selon sa classe, cadeau d'école).
+  Voleurs, incendie (les alambics). Rien au supermarché.
+- **Fournisseurs** : fleuriste — réserves de lys, roses, jasmin (500 000, 520 000, 540 000 ; secrètes jusqu'à la
+  parfumerie), celle d'iris sert la teinturerie OU la parfumerie (« Réserve : Iris »), quai → parfumerie ;
+  extension du fleuriste relevée. Ferme — la réserve de cire s'ouvre avec la teinturerie ou la parfumerie ; quai →
+  parfumerie à 6950 : la ferme s'élargit de 350 (FarmW). Domaine — quai tout en haut (DomTop −170). Herboristerie,
+  huilerie, ferme exotique (bateau) : un quai de plus ; leurs étals ont déjà leurs drones.
+- Badges : placeBadges + « Cadeau parfait » (50 coffrets), « L'esprit de Clairbourg » (500 parfums), « Nez d'or »
+  (les 12 essences). TestCommissariat : 27 lieux en haut.
+
+## 19/12 — Le tapis roulant des ateliers, et rien n'est offert
+
+Demande : « un système de tapis roulant, comme à la mine, est-il envisageable ? avec des points primaire pour
+accélérer leur vitesse ». Ses réponses : les machines se servent toutes seules ; un tapis s'achète par machine ; les
+bases (vodka, huile, cire…) y vont aussi ; la teinturerie pareil ; et tout s'achète.
+- **sim/tapis.go** : à la teinturerie et à la parfumerie, une boucle dans l'allée entre la rangée du milieu et
+  l'atelier (TapisY 385 vers la droite, TapisY2 435 au retour, demi-tours aux bouts). Chaque machine de l'atelier a
+  sa case « Tapis » (au-dessus d'elle, moitié du prix de la machine, 2 500 au moins). Une machine branchée prend au
+  passage ce qui lui manque, sur l'un ou l'autre brin ; plus aucun employé ne lui apporte ses ingrédients (need = 0).
+  Les cuves, les alambics, les palettes et les machines de l'atelier (boîtes, coffrets) posent sur le brin du haut ce
+  qu'attendent les machines branchées, moins ce qui roule déjà, un objet tous les 40 au moins.
+- Points du primaire « Tapis : vitesse » (+3 % par point, pts_tapis_vit, les deux lieux).
+- Sauvegarde : ce qui roule va dans la machine qui l'attend (sinon sur le tas de qui le fabrique) ; l'incendie vide
+  le tapis. Le hack des distillateurs qui portaient les essences est retiré.
+- Mesuré (15 min, tout équipé) : parfumerie 610 → 779 produits à l'atelier ; teinturerie 482 → 1 093.
+- Dessin (tapis_draw.go) : bâti à la couleur du lieu, bande grise à rayures qui défilent ; le parquet de l'atelier
+  commence plus bas (462).
+- **Rien n'est offert** non plus à la teinturerie (garance, sa cuve, la peinture rouge avec la palette d'huile de lin
+  sont les trois premiers achats) ni au fleuriste (tulipes, bouquet de tulipes). Coefficients recalculés : fleuriste
+  9,32e5 (extension 5190130/2700130), teinturerie 1,323e6.
+
+## 19/12 — La filature
+
+Demande : « On passe à la Filature » ; liste validée (la mercerie ici plutôt qu'à la Maison de la Mode ; deux
+variétés de lin ; des tapis de plusieurs couleurs, des rideaux, des bobines ; le tapis roulant ; commandes : pas
+l'école). Rangée après la parfumerie ; en anglais The Spinning Mill.
+- **sim/filature.go** : trois rangées comme la parfumerie. En haut, les champs (coton, lin textile, chanvre) et
+  quatre bâtiments d'animaux élevés pour leur fibre (bergerie : foin → laine ; clapier : carottes → angora ;
+  chèvrerie : foin → cachemire ; magnanerie : feuilles de mûrier → cocons), des machines de l'espace « Élevage et
+  champs » (éleveurs). Au milieu, le filage (égreneuse, teilleuses lin et chanvre, rouets laine/angora/cachemire,
+  dévidoir) et six palettes (foin, carottes, feuilles ; rouge, bleu, jaune). En bas, l'atelier (16 machines, espace
+  « Atelier », tisserands) sur le tapis roulant (un tapis par machine). 22 produits à la mercerie (je lui avais dit
+  21) : bobines, pelotes (nature, rouge, bleue, jaune, angora, cachemire), toiles, drap, corde, rideaux, tapis de
+  chanvre, de laine et d'Orient, soie, soie teinte, kit de tricot. Rien n'est offert (30 achats, 6 000 → 600 000).
+- Rendements : une tonte donne 4 laines, le rouet 3 pelotes, la teilleuse 2 fils de chanvre (sinon six machines se
+  disputaient la laine et la corde ne sortait jamais).
+- Tapis roulant : chaque objet posé est désormais **adressé** à la machine qui en manque le plus ; une machine ne
+  prend que ce qui lui est adressé (ou ce dont la destinataire n'a plus besoin). Les machines à gauche de la source
+  ne restaient plus sans rien (vaut aussi pour la teinturerie et la parfumerie).
+- Fournisseurs : à ma ferme, le panier de feuilles du mûrier et sa réserve (95 000, secret jusqu'à la filature et le
+  mûrier ; l'équipe du verger s'en occupe), un quai « → filature » (FarmW +350 pour lui faire de la place). À la
+  teinturerie, trois réserves (rouge, bleu, jaune : 520 000 à 560 000, secrètes jusqu'à la filature et leur cuve),
+  avec drones (10 000), et un quai « → filature » près d'elles (x 1450 : tout au bout, les drones n'arrivaient pas).
+- Commandes : particuliers (l'hiver, une fois sur cinq : de quoi tricoter), l'hôpital (draps de lin et de coton), le
+  marin du port (cordes, si le port est acheté), la caserne (cordes). Voleurs ; incendie (les machines du filage).
+- École : « Sélection génétique » (pts_soin_rent) pour les animaux, vitesse des soigneurs, des machines, du tapis.
+- Badges : les quatre habituels + « Tapis volant » (50 tapis d'Orient), « Mamie tricote » (100 kits), « Toutes les
+  fibres ». Commissariat : 28 lieux en haut, un 12e bureau de capitaine (tests mis à jour).
+- Prix : FilBase 2,4e8 (+12 % par produit), coefficient 4,969e6 ; mesuré tout équipé : 5,4e8/s contre 3,0e8/s à la
+  parfumerie.
+- Dessin (filature_draw.go) : le pré et sa clôture, les abris et enclos (moutons, chèvres, lapins), la serre des vers
+  à soie, l'égreneuse, les teilleuses à roue, les rouets, le dévidoir et sa bassine, les métiers à tisser (bandes de
+  couleur pour les tapis), la corderie, les bacs de teinture ; la mercerie et sa frise rouge-bleu-jaune, des bobines
+  géantes en devanture. CAPFIL=1 (3 : avec ma ferme et la teinturerie) pour les captures.
+
+## 19/12 — La Maison de la Mode
+
+Demandée juste après la filature, « immense, quitte à la séparer en plusieurs zones » ; en anglais The Fashion House.
+- **sim/mode.go** : quatre maisons côte à côte (vêtements 33 produits, chaussures 12, maroquinerie 19, haute couture 7 :
+  71 en tout, du t-shirt à la robe de mariée), chacune avec son atelier, ses vitrines, ses caisses, ses cabines
+  d'essayage et ses miroirs. Un très long tapis roulant traverse les ateliers. Un atelier du cuir (tannerie, tannerie
+  du veau, mégisserie, semellerie) à gauche ; rendements (6, 4, 3, 4) sinon le cuir affamait la maroquinerie.
+  Clients : ils choisissent, essaient en cabine, se regardent au miroir, puis passent en caisse. Défilés (commande de
+  l'école « spectacle ») : trois fois plus de clients pendant le défilé. Rien n'est offert.
+- Fournisseurs (tout est secret jusqu'à l'achat de la Mode) : peaux de vache, veau et mouton à la ferme d'élevage (les
+  abattoirs ont une **double sortie** : carcasse et peau, Station.Both ; trois réserves, 90 000 à 110 000) ; latex
+  d'un **hévéa** à la ferme exotique (400 000, la ferme s'élargit) ; sel du port (nouveau quai) ; tissus, pelotes et
+  fils de la filature (14 réserves regroupées en **3 achats**, 620 000 à 660 000 : séparées, elles coûtaient près de
+  4 fois le prix du lieu suivant, la règle des paliers l'interdit) ; cuivre (premiers articles) et argent (les plus
+  fins) de la mine, par le **train de la bijouterie** qui pousse jusqu'à la Mode (états 8 à 11).
+- Commandes : particuliers (une fois sur huit, un mariage), l'hôpital (pyjamas), le commissariat, la prison et la
+  caserne (uniformes, bottes, gants), l'école (défilé). Voleurs ; incendie.
+- Corrigé au passage : placeTo donnait « à à la teinturerie/parfumerie/filature » dans les commandes.
+- Prix : ModeBase 9e7, coefficient 1,035e6 ; mesuré tout équipé 1,22e9/s (filature 5,4e8). Extensions de l'élevage,
+  de la filature et de la ferme exotique montées pour leurs nouveaux achats.
+- École : vitesse des machines, du tapis, rendement. Badges : les quatre habituels + « La mariée », « Sellier »,
+  « Défilés ». Commissariat : 29 lieux, 13 bureaux. CAPMODE=1 (2 : juste achetée ; 3 : avec la mine et la bijouterie).
+
+## 19/12 (suite) — Ma ferme raccourcie, route du nord ; ordre des milk-shakes et des glaces ; compost du port
+
+- Ma ferme s'arrête après les ruches (FarmW = FleursX + 910 ; avant + 1 610, rallongée pour les quais). Les quais qui
+  dépassaient (Palais des Douceurs, teinturerie, parfumerie, filature) passent sur une **route du nord**, faite
+  seulement pour les camions de livraison : la route au-dessus du verger, une voie de livraison dessous, les quais
+  (Station.North, northDock) ; on dépose juste dessous, les drones aussi. FarmTop -420 → -540 (on monte jusqu'aux
+  quais), DecoTop pour voir la route. Les arbres du haut passent au-dessus de la route là où sont les quais.
+  À l'avenir : un nouveau quai de ma ferme qui ne tient plus en bas va au nord.
+- Crèmerie : le milk-shake à la mûre passe juste avant celui au miel (l'ordre de ma ferme), les prix des machines
+  suivent leur place (25 000 → 41 800, de 1 400 en 1 400) ; au supermarché, son rayon aussi (MilkShakes, rayon
+  Boissons) ; le prix de vente des milk-shakes suit leur rang (95 + 5 × rang).
+- Glacier : sorbet à la fraise, glace à la mûre (ma ferme), sorbets mangue et ananas, glaces vanille, café, coco,
+  chocolat, poire-chocolat, sapotille, et la menthe (herboristerie, bien plus tard) en dernier : on peut les acheter
+  dans l'ordre. Les prix des fabriques suivent leur place ; au supermarché, IceSold dans le même ordre.
+- Port : le compost (en bas de la criée) avait sa zone dans l'eau, où le joueur ne va pas : remonté à droite du
+  séchoir à algues.
+- CAPFERME=2 : ma ferme avec tous les lieux achetés (tous les quais).
+
+## 19/12 (suite) — Les événements arrivent même si on saute un lieu
+
+- Question : « Que se passe-t-il si un joueur n'ouvre jamais la boulangerie mais ouvre les lieux suivants ? » Rien
+  n'oblige à acheter dans l'ordre : sans boulangerie, jamais d'incendie (ni de caserne) ; sans supermarché, jamais de
+  voleur ; sans parc d'attractions, jamais d'épidémie (ni d'hôpital). Sa réponse : corriger.
+- reached(id) : ce lieu ou n'importe quel lieu qui vient après lui dans la rangée du haut de la carte est acheté.
+  Incendies et caserne : reached("boulangerie") ; voleurs et commissariat : reached("super") ; épidémies et
+  hôpital : reached("parc").
+
+## 19/12 (suite) — Les perles : le port, la bijouterie (9e zone) et la Maison de la Mode
+
+- Demande : des perles pour la Mode et la bijouterie ; « La bijouterie gagne une nouvelle zone, après les diamants. »
+- Port : la jetée s'allonge vers l'ouest (PortJettyX0 380 → -170 ; MinX du port suit) pour une 5e section : le
+  **parc à huîtres perlières** (1,6 M, secret tant que ni la bijouterie ni la Mode ne sont achetées), sa drague, son
+  panier ; les ouvriers rangent les perles dans la **réserve de perles** (en haut de la criée, à gauche du sel ;
+  jamais à l'étal), un drone les porte aux camions. Un quai de plus (→ bijouterie) ; la Mode avait déjà le sien.
+  extension["port"] remontée (les anciens prix ne bougent pas).
+- Nouveaux objets en fin de liste : Perle (36 M, plus qu'un diamant), puis les 10 bijoux de perles (BijPerleFirst).
+- Bijouterie : 9e zone « Perle » après le diamant (coefficient 60), or + perles, et l'argent pour les beaux bijoux ;
+  sa palette de perles arrive par camion du port (dockAccepts : la bijouterie prend tout ce qui a une palette chez
+  elle). Couleurs mauve et nacre ; dessin d'une perle (drawPearl). extension["bijouterie"] remontée.
+  Badge « Rang de perles » (100 colliers de perles).
+- Mode : la robe de soirée et la robe de mariée prennent des perles à la place de l'argent (palette de perles,
+  besoin « le parc à huîtres perlières (port) »).
+- Tests : TestPerles (du parc à la réserve de la zone des perles), TestModeCamions (les perles arrivent à la Mode).
+  Capture : CAPPERLES=1 (le port avec son parc à huîtres perlières).

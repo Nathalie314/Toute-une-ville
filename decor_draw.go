@@ -314,6 +314,16 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.huilerieGround(dst, p, tl, br)
 	case "herbo":
 		g.herboGround(dst, p, tl, br)
+	case "fleuriste":
+		g.fleurGround(dst, p, tl, br)
+	case "teinturerie":
+		g.teintGround(dst, p, tl, br)
+	case "parfumerie":
+		g.parfGround(dst, p, tl, br)
+	case "filature":
+		g.filGround(dst, p, tl, br)
+	case "mode":
+		g.modeGround(dst, p, tl, br)
 	case "pharma":
 		g.pharmaGround(dst, p, tl, br)
 	case "commissariat":

@@ -154,3 +154,37 @@ func TestHopitalChambres(t *testing.T) {
 		}
 	}
 }
+
+// TestHopitalRepas : (18/12, demande) un patient qui va attendre longtemps dans sa chambre reçoit un
+// plateau repas ; il le mange, et le ménage l'emporte avec le reste.
+func TestHopitalRepas(t *testing.T) {
+	g := NewGame()
+	g.HopShowcase(1)
+	p := g.Place("hopital")
+	served, eaten, carried := 0, 0, 0
+	var prev [64]int
+	for i := 0; i < 30*900; i++ {
+		p.step(1.0/30, false)
+		for k, r := range p.Hop.Rooms {
+			if r.Kind != "chambre" || k >= len(prev) {
+				continue
+			}
+			if r.Tray == 1 && prev[k] == 0 {
+				served++
+			}
+			if r.Tray == 2 && prev[k] == 1 {
+				eaten++
+			}
+			prev[k] = r.Tray
+		}
+		for _, n := range p.Hop.Nurses {
+			if n.Tray {
+				carried++
+			}
+		}
+	}
+	t.Logf("plateaux servis %d, mangés %d", served, eaten)
+	if served == 0 || eaten == 0 || carried == 0 {
+		t.Fatalf("plateaux servis %d, mangés %d, portés %d", served, eaten, carried)
+	}
+}

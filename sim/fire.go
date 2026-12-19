@@ -87,10 +87,21 @@ func HotPlaces() []string {
 	return out
 }
 
-// firesActive : les incendies arrivent dès que la boulangerie est ouverte.
-func (g *Game) firesActive() bool {
-	q := g.Place("boulangerie")
-	return q != nil && q.Owned
+// firesActive : les incendies arrivent dès que la boulangerie est ouverte (19/12, demande : ou un lieu qui vient
+// après elle sur la carte, pour qui n'achète jamais la boulangerie).
+func (g *Game) firesActive() bool { return g.reached("boulangerie") }
+
+// reached : le joueur a-t-il acheté ce lieu, ou un lieu qui vient après lui dans la rangée du haut de la carte ?
+// (19/12 : on peut sauter un lieu ; les événements qui naissent avec lui arrivent quand même)
+func (g *Game) reached(id string) bool {
+	seen := false
+	for _, m := range TopRow() {
+		seen = seen || m == id
+		if q := g.Place(m); seen && q != nil && q.Owned {
+			return true
+		}
+	}
+	return false
 }
 
 // Burning : ce lieu est en feu.
@@ -503,6 +514,9 @@ func (g *Game) burn(p *Place) {
 	}
 	if p.Jap != nil {
 		p.japBurn()
+	}
+	if p.Tap != nil { // (le tapis de l'atelier se vide)
+		p.Tap.Items = nil
 	}
 	if m := p.Mine; m != nil { // (les wagonnets brûlés disparaissent ; les tapis se vident)
 		m.Wagons = nil

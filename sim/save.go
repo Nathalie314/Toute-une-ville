@@ -139,6 +139,9 @@ func (g *Game) Snapshot(unix int64) *Save {
 				}
 			}
 		}
+		if p.Tap != nil && p.Owned {
+			p.tapisFlush(ps) // (ce qui roule sur le tapis de l'atelier)
+		}
 		if p.Mine != nil && p.Owned {
 			p.mineFlush(ps) // (après les tas et les machines : on y ajoute les wagonnets et les tapis)
 		}

@@ -27,7 +27,7 @@ const domainePrice = 32000000 // (remplacé par la courbe des prix : PlacePrice(
 // Géométrie du domaine.
 const (
 	DomW        = 4900.0
-	DomTop      = -1070.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum, puis de 170 pour le quai de la pâtisserie ; 10/12 : +170 pour celui du Palais)
+	DomTop      = -1240.0 // on monte jusqu'aux quais (7/12 : remontés de 300 pour le rhum, puis de 170 pour le quai de la pâtisserie ; 10/12 : +170 pour celui du Palais ; 19/12 : +170 pour celui de la parfumerie)
 	DomFieldY   = -170.0  // haut des champs (300 de haut)
 	DomStoreY   = 250.0   // stockage du raisin, jus de raisin
 	DomHopY     = 190.0   // haut du champ de houblon (plus bas que la vigne)
@@ -183,7 +183,7 @@ func newDomaine(g *Game) *Place {
 	// --- les quais, au nord de la réserve, contre la route verticale (la crêperie
 	// et le zoo n'existent pas encore : leurs quais restent invisibles)
 	// (7/12 : le quai de la pâtisserie, pour le rhum des cannelés, au-dessus des autres)
-	for i, to := range []string{"super", "creperie", "zoo", "patisserie", "palais"} {
+	for i, to := range []string{"super", "creperie", "zoo", "patisserie", "palais", "parfumerie"} {
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to
@@ -191,6 +191,9 @@ func newDomaine(g *Game) *Place {
 		y := DomDockY0 + float64(i)*DomDockStep
 		if to == "patisserie" {
 			y = DomDockY0 - DomDockStep
+		}
+		if to == "parfumerie" { // (19/12 : la vodka de la parfumerie ; tout en haut, au-dessus de celui du Palais)
+			y = DomDockY0 - 3*DomDockStep
 		}
 		if to == "palais" { // (10/12, signalé : 5e de la liste, il tombait dans les palettes de la réserve : tout en haut)
 			y = DomDockY0 - 2*DomDockStep

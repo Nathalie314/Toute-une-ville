@@ -292,6 +292,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Pha != nil {
 		ds = g.pharmaDrawables(dst, p, ds)
 	}
+	if p.Mode != nil {
+		ds = g.modeDrawables(dst, p, ds)
+	}
 	if p.ID == "port" { // la passerelle des piétons, au-dessus de tout (17/12)
 		ds = append(ds, drawable{y: 1e9, fn: func() { drawPortBridge(dst) }})
 	}
@@ -349,6 +352,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.ID == "super" && g.sim.Cur == p {
 		g.drawRayonBubble(dst, p) // pourquoi le rayon devant lequel on passe est vide
 	}
+	g.drawParfTesters(dst, p)
 	g.drawPetals(dst, p, tl, br)
 	g.drawParticles(dst)
 	g.drawGuide(dst, p)
@@ -365,7 +369,11 @@ var trees = func() []tree {
 	}
 	// en haut, au-dessus de la serre, du verger et de l'étang
 	for i := 0; i < 40; i++ {
-		ts = append(ts, tree{80 + float64(i)*170, sim.FarmTop + 70 - float64(i%2)*40, 0.9 + 0.3*math.Mod(float64(i)*0.53, 1)})
+		x, y := 80+float64(i)*170, -350-float64(i%2)*40
+		if x > sim.FarmNDocksX0-300 { // (19/12 : au-dessus des quais du nord, les arbres passent de l'autre côté de la route)
+			y = sim.FarmNRoadY - 70 - float64(i%2)*40
+		}
+		ts = append(ts, tree{x, y, 0.9 + 0.3*math.Mod(float64(i)*0.53, 1)})
 	}
 	return ts
 }()
@@ -449,7 +457,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) || drawTeintPlant(dst, it, x, y, gr, t) || drawParfPlant(dst, it, x, y, gr, t) || drawFilPlant(dst, it, x, y, gr, t) || drawModePlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -646,10 +654,6 @@ func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0xffd6ec)
 		drawItem(dst, s.Item, s.Zone.C().X-34, s.Zone.C().Y, 18)
 		say(dst, itoa(s.Stock)+"/"+itoa(s.StockMax), s.Zone.C().X+22, s.Zone.C().Y, 22, true, 0, rgb(0x6a2d50))
-		// la base prévue pour le drone (il viendra avec le fleuriste)
-		pad := s.StorePad()
-		dashedRect(dst, pad.X, pad.Y, pad.W, pad.H, 3, 10, 0, rgba(0x8a3d6a, 0.5))
-		say(dst, "Drone : avec le fleuriste", pad.C().X, pad.C().Y, 13, false, 0, rgba(0x6a2d50, 0.8))
 	case sim.Pallet:
 		zoneBox(dst, s.Zone, in(s.Zone), g.t, 0xffffff)
 		if sim.IsSeed(s.Item) {
@@ -793,6 +797,31 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.ID == "herbo" && s.Kind == sim.Machine {
 		drawHerbMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "fleuriste" && s.Kind == sim.Machine {
+		drawFleurMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "mode" && s.Kind == sim.Machine {
+		drawModeMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "filature" && s.Kind == sim.Machine {
+		drawFilMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "parfumerie" && s.Kind == sim.Machine {
+		drawParfMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "teinturerie" && s.Kind == sim.Machine {
+		drawTeintMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
@@ -1022,14 +1051,18 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		g.drawOrderBox(dst, s)
 	case "etang":
 		drawPond(dst, b, g.t)
-	case "reserve_fleurs":
-		drawFlowerStore(dst, s)
 	case "vestiaire":
 		g.drawVestiaire(dst, p, s)
 	case "kiosque":
 		g.drawKiosque(dst, p, s)
 	case "seve":
 		drawSeveBarrel(dst, s, g.t)
+	case "cire":
+		drawCirier(dst, s, g.t)
+	case "brou":
+		drawBrouBac(dst, s)
+	case "feuilles":
+		drawFeuillesPanier(dst, s)
 	case "poubelle":
 		// local à compost : bac en lattes de bois sous un petit toit
 		ellipse(dst, b.C().X, b.Y+b.H, b.W*0.6, 12, rgba(0x000000, 0.2))
@@ -1269,6 +1302,16 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0x6a6a22, 0xf0e6cc
 		case "herbo":
 			lk.shirt, lk.apron = 0x4a7a3a, 0xf4ece0
+		case "fleuriste":
+			lk.shirt, lk.apron = 0xc04a7a, 0x6a9a4a
+		case "teinturerie":
+			lk.shirt, lk.apron = 0x2a5a8a, 0xe8d8c0
+		case "parfumerie":
+			lk.shirt, lk.apron = 0x7a4a8a, 0xffffff
+		case "filature":
+			lk.shirt, lk.apron = 0x8a5a3a, 0xf2ead6
+		case "mode":
+			lk.shirt, lk.apron = 0x2a2a3a, 0xf0d890
 		case "patisserie":
 			lk.shirt, lk.apron = 0xe0567f, 0xffffff
 			lk.hat = 6
@@ -1307,6 +1350,23 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		lk.shirt, lk.pants = 0xd9c8f5, 0x6a5a7a
 		lk.apron, lk.stripe = 0xffd1e3, 0xffffff
 		lk.hat = 6
+	case "filature": // éleveur et tisserand : chemise de laine rouille, tablier de toile, béret
+		lk.shirt, lk.pants = 0xa8643a, 0x4a4a5a
+		lk.apron = 0xe8dcc0
+		lk.hat, lk.hatC = 2, 0x6a4a2a
+	case "mode": // couturière, cordonnier, maroquinier, modéliste : chemise noire, tablier crème, mètre de couturière
+		lk.shirt, lk.pants = 0x2a2a3a, 0x4a4a5a
+		lk.apron = 0xf0e6cc
+	case "parfumerie": // parfumeur : blouse blanche, tablier mauve
+		lk.shirt, lk.pants = 0xfaf6f8, 0x4a3a5a
+		lk.apron = 0xc8a8e0
+	case "teinturerie": // teinturier : chemise bleu indigo, tablier taché, foulard
+		lk.shirt, lk.pants = 0x3a5a9a, 0x4a3a2a
+		lk.apron = 0xd8c8a8
+	case "fleuriste": // fleuriste : chemise rose, tablier vert, chapeau de paille au jardin
+		lk.shirt, lk.pants = 0xf49ac1, 0x4a4a5a
+		lk.apron = 0x5a8a3a
+		lk.hat, lk.hatC = 2, 0xe8c86a
 	case "herbo": // herboriste : chemise vert sauge, tablier de lin, chapeau de paille
 		lk.shirt, lk.pants = 0x8aa87a, 0x5a4a3a
 		lk.apron = 0xf4ece0
@@ -2097,6 +2157,7 @@ func (g *game) farmGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	fence(60, gx-80)
 	fence(gx+80, p.W-60)
+	g.farmNorthRoad(dst, p, tl, br)
 	// panneau d'entrée
 	roundRect(dst, gx-100, 1475, 200, 46, 8, rgb(0x7a4a26))
 	say(dst, "MA FERME", gx, 1498, 26, true, 0, rgb(0xffe7a8))
@@ -2434,6 +2495,16 @@ func placeShort(id string) string {
 		return "zoo"
 	case "japon":
 		return "restaurant japonais"
+	case "fleuriste":
+		return "fleuriste"
+	case "teinturerie":
+		return "teinturerie"
+	case "parfumerie":
+		return "parfumerie"
+	case "filature":
+		return "filature"
+	case "mode":
+		return "Maison de la Mode"
 	}
 	return id
 }
@@ -2453,12 +2524,18 @@ func (g *game) drawDock(dst *ebiten.Image, s *sim.Station) {
 	}
 	b := s.Body
 	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0x9a6b3e))
+	if s.North {
+		defer g.drawNorthTruck(dst, s)
+	}
 	k := 0
 	for it := sim.Item(0); it < sim.NItems; it++ {
 		for n := 0; n < s.Buf[it] && k < 24; n++ {
 			drawItem(dst, it, b.X+16+float64(k%12)*17, b.Y+14-float64(k/12)*12, 11)
 			k++
 		}
+	}
+	if s.North {
+		return
 	}
 	left := g.sim.TruckLeft(s)
 	every := g.sim.DockEvery(s)
@@ -2499,7 +2576,7 @@ func drawLayBy(dst *ebiten.Image, p *sim.Place) {
 	}
 	x0, x1 := math.Inf(1), math.Inf(-1)
 	for _, s := range p.Stations {
-		if s.Kind == sim.Dock {
+		if s.Kind == sim.Dock && !s.North {
 			x0, x1 = math.Min(x0, s.Body.X), math.Max(x1, s.Body.X+s.Body.W)
 		}
 	}
@@ -2772,5 +2849,68 @@ func drawTopFigure(dst *ebiten.Image, s, d V, lk look, hs [2]V, feet []V) {
 		circle(dst, hc.X, hc.Y, 13, rgb(lk.hatC))
 		v := hd.Add(d.Mul(12))
 		circle(dst, v.X, v.Y, 8, shade(lk.hatC, 0.8))
+	}
+}
+
+// farmNorthRoad : la route du nord de ma ferme (19/12, demande) : seulement pour les camions de livraison qui ne
+// tiennent plus en bas ; une voie de livraison sous la route, devant les quais du nord.
+func (g *game) farmNorthRoad(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	x0, x1 := math.Inf(1), math.Inf(-1)
+	for _, s := range p.Stations {
+		if s.Kind == sim.Dock && s.North && g.sim.DockActive(s) {
+			x0, x1 = math.Min(x0, s.Body.X), math.Max(x1, s.Body.X+s.Body.W)
+		}
+	}
+	if x1 < x0 {
+		return // (aucun camion au nord : pas de route)
+	}
+	ry := sim.FarmNRoadY
+	rect(dst, tl.X-10, ry-8, br.X-tl.X+20, sim.FarmNRoadH+16, rgb(0xb9b3a6)) // (les bas-côtés)
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, sim.FarmNRoadH, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+sim.FarmNRoadH/2-3, 60, 6, rgb(0xf2f2f2))
+	}
+	// la voie de livraison
+	x0, x1 = x0-220, x1+220
+	y0, y1 := sim.FarmNLayBy, sim.FarmNLayBy+100
+	asphalt := rgb(0x62666b)
+	rect(dst, x0, y0-2, x1-x0, y1-y0+2, asphalt)
+	polygon(dst, []V{{X: x0, Y: y0}, {X: x0, Y: y1}, {X: x0 - 160, Y: y0}}, asphalt)
+	polygon(dst, []V{{X: x1, Y: y0}, {X: x1 + 160, Y: y0}, {X: x1, Y: y1}}, asphalt)
+	rect(dst, x0, y1, x1-x0, 6, rgb(0x93928a)) // (la bordure, côté quais)
+	for x := x0 + 20; x < x1-20; x += 60 {
+		rect(dst, x, y0-2, 30, 5, rgba(0xffffff, 0.8))
+	}
+	say(dst, "LIVRAISONS", (x0+x1)/2, y0+50, 22, true, 0, rgba(0xffffff, 0.35))
+}
+
+// drawNorthTruck : le camion d'un quai du nord de ma ferme : il attend dans la voie de livraison, au-dessus du
+// quai ; il arrive par la droite sur la route du nord et repart vers la gauche.
+func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
+	b := s.Body
+	left := g.sim.TruckLeft(s)
+	every := g.sim.DockEvery(s)
+	truckFrom, truckTo = s.PlaceID(), s.To
+	defer func() { truckFrom, truckTo = "ferme", "" }()
+	e := every - left
+	truckLeft = true
+	defer func() { truckLeft = false }()
+	x0, park, lane := b.C().X, sim.FarmNLayBy+50, sim.FarmNRoadY+sim.FarmNRoadH*0.72
+	truck := func(x, y float64) {
+		scaled(x, y, 0.75, func() { drawTruck(dst, x, y, true) })
+	}
+	go1 := math.Min(2.5, every*0.15)
+	at0, at1 := go1*0.6, go1*0.6+math.Min(3, every*0.2)
+	if e < go1 {
+		f := e / go1
+		truck(x0-2200*f*f, park+(lane-park)*math.Min(1, f*3))
+	}
+	switch {
+	case e >= at1:
+		scaled(x0, park, 0.75, func() { drawTruck(dst, x0, park, left < 2) })
+		sayOutlined(dst, "Départ dans "+itoa(int(left))+" s", x0, park-48, 16, 0, rgb(0xffffff), rgb(0x2b2b2b))
+	case e >= at0:
+		f := (e - at0) / (at1 - at0)
+		truck(x0+2200*(1-f)*(1-f), lane+(park-lane)*math.Max(0, (f-0.66)*3))
 	}
 }

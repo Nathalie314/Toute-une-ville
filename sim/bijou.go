@@ -57,6 +57,18 @@ var BijZones = []BijZoneDef{
 	{ID: "rubis", Name: "Rubis", Gem: Rubis, Metal: LingotOr, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes", Base: BijFirst + 30},
 	{ID: "obsidienne", Name: "Obsidienne", Gem: Obsidienne, Metal: LingotOr, Adj: "obsidienne", Cost: 25, Locked: "D'abord la zone des rubis", Base: BijObsFirst}, // (13/12)
 	{ID: "diamant", Name: "Diamant", Gem: Diamant, Metal: LingotOr, Adj: "diamant", Cost: 40, Locked: "D'abord la zone des obsidiennes", Base: BijFirst + 40},
+	{ID: "perle", Name: "Perle", Gem: Perle, Metal: LingotOr, Adj: "de perles", Cost: 60, Locked: "D'abord la zone des diamants", Base: BijPerleFirst}, // (19/12 : les perles du port)
+}
+
+// PerlePrice : le prix d'une perle (plus qu'un diamant : la zone des perles vient après).
+const PerlePrice = 36e6
+
+// bijMatPrice : le prix d'une matière d'un bijou (la mine ; la perle vient du port).
+func bijMatPrice(it Item) float64 {
+	if it == Perle {
+		return PerlePrice
+	}
+	return mineItems[it].Price
 }
 
 // BijZoneOf : le numéro de la zone de cet id (-1 : aucune).
@@ -124,12 +136,13 @@ func BijNeeds(z, k int) []BijNeed {
 func bijMarkup(k int) float64 { return 3 * (1 + 0.06*float64(k)) }
 
 func init() {
+	Items[Perle] = ItemInfo{"Perle", PerlePrice} // (19/12 : le parc à huîtres perlières du port)
 	for z, zd := range BijZones {
 		for k, kd := range BijKinds {
 			// (mineItems et non Items : l'init de mine.go passe après celui-ci)
 			mat := 0.0
 			for _, n := range BijNeeds(z, k) {
-				mat += float64(n.N) * mineItems[n.It].Price
+				mat += float64(n.N) * bijMatPrice(n.It)
 			}
 			Items[BijItem(z, k)] = ItemInfo{kd.Name + " " + zd.Adj, math.Round(mat * bijMarkup(k))}
 		}
@@ -322,7 +335,7 @@ func bijCrossXs() []float64 {
 
 // Bijou : ce qui vit à la bijouterie.
 type Bijou struct {
-	Zones [8]*BijZone
+	Zones [9]*BijZone
 	Train BijTrain // le train des bijoux (bijtrain.go)
 }
 

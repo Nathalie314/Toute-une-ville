@@ -4,8 +4,12 @@ import "strings"
 
 // ExoShowcase : (captures) une ferme exotique toute équipée : tout débloqué, colonnes pleines,
 // ouvriers embauchés.
-func (g *Game) ExoShowcase() {
-	p := g.Place("exotique")
+func (g *Game) ExoShowcase() { g.Showcase("exotique") }
+
+// Showcase : (captures) un lieu à champs tout débloqué, champs pleins, employés embauchés
+// (CAPFERME=1 : ma ferme, 18/12, pour le mûrier).
+func (g *Game) Showcase(id string) {
+	p := g.Place(id)
 	p.Owned = true
 	for _, u := range p.Unlocks {
 		if !u.Done && (u.Requires == nil || u.Requires()) {

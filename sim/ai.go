@@ -22,6 +22,9 @@ func (p *Place) need(s *Station, it Item) int {
 			return n - s.claim[it]
 		}
 	case Machine:
+		if p.HasTapis(s) {
+			return 0 // (19/12 : branchée sur le tapis roulant, elle se sert toute seule)
+		}
 		for _, in := range s.Inputs {
 			if in == it {
 				return s.BufMax - s.Buf[it] - s.claim[it]
@@ -124,6 +127,9 @@ func (p *Place) pickJob(w *Agent) *job {
 				continue
 			}
 			for _, src := range p.Stations {
+				if src == dst {
+					continue // (un casier de la chambre froide du fleuriste : à la fois source et destination de sa fleur)
+				}
 				ovenSrc := src.Kind == Oven && src.Buf[it] > 0 && dst.Kind == Shelf // (les pizzas cuites, du four au comptoir)
 				if !ovenSrc && (!src.Built || src.Dredged || (src.Item != it && !(src.Two && src.Item2 == it)) || (src.Kind != Field && src.Kind != Animal && src.Kind != Machine && src.Kind != Pallet)) {
 					continue
@@ -165,8 +171,8 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Dock {
 					score *= 0.6 // la boutique de la ferme d'abord
 				}
-				if dst.Kind == Store {
-					score *= 0.12 // la réserve : seulement le surplus
+				if dst.Kind == Store || (dst.Kind == Shelf && dst.NoSale && (p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "filature")) {
+					score *= 0.12 // la réserve : seulement le surplus (le fleuriste : les bouquets d'abord)
 				}
 				if dst.Kind == Field {
 					score = 2.2 * float64(n) / float64(p.needMax(dst)) // replanter passe avant presque tout
@@ -538,6 +544,11 @@ func (p *Place) spawnCustomer() {
 		from = p.SpawnR
 	}
 	c.Pos = from
+	if p.ID == "mode" { // (19/12) une maison, ses vitrines, sa porte
+		if shelves = p.modeShelves(c, shelves); len(shelves) == 0 {
+			return
+		}
+	}
 	if p.ID == "palais" {
 		p.palaisWants(c, shelves) // (avec un caddie : une liste comme au supermarché)
 		if len(c.Wants) == 0 {
@@ -589,7 +600,7 @@ func (p *Place) spawnCustomer() {
 			}
 		}
 	}
-	c.path = []V{p.Gate.Add(V{(p.rand() - 0.5) * 60, 0}), p.Inside.Add(V{(p.rand() - 0.5) * 80, 0})}
+	c.path = []V{p.custGate(c).Add(V{(p.rand() - 0.5) * 60, 0}), p.custInside(c).Add(V{(p.rand() - 0.5) * 80, 0})}
 	if p.ID == "palais" {
 		// on prend un caddie devant la porte
 		p.cartsOut++
@@ -670,10 +681,20 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		p.cartOut(c)
 		p.leaveByCar(c)
 	}
+	if c.pause > 0 { // (la Mode : dans la cabine, devant le miroir)
+		c.pause -= dt
+		c.Moving = false
+		return
+	}
 	if len(c.path) > 0 {
 		if p.cWalk(c, c.path[0], speed, dt) {
 			p.atCartSpot(c)
 			c.path = c.path[1:]
+			if len(c.pauses) > 0 {
+				c.pause, c.pauseK = c.pauses[0], 2-len(c.pauses)
+				c.pauses = c.pauses[1:]
+				c.Face = V{0, -1}
+			}
 			if len(c.path) == 0 && c.State == cLeave {
 				c.State = cGone
 				if c.veh != nil && c.veh.State == 1 {
@@ -700,6 +721,9 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 				if c.Pos.X > p.Gate.X {
 					c.path[2] = p.SpawnR
 				}
+				if c.zone > 0 {
+					c.path = []V{p.custInside(c), p.custGate(c), p.custEnd(c)}
+				}
 				if p.ID == "super" || p.ID == "palais" {
 					c.path = p.leavePath(c)
 				}
@@ -708,8 +732,14 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 				p.reputation(-0.12)
 				return
 			}
+			if p.ID == "mode" && p.modeTry(c) {
+				return // (il essaie d'abord : la cabine, le miroir)
+			}
 			c.State = cQueue
 			c.reg = p.pickRegister()
+			if p.ID == "mode" {
+				c.reg = p.modeRegister(c)
+			}
 			if p.ID == "super" {
 				c.reg = p.superRegister(c)
 			}
@@ -861,7 +891,10 @@ func (p *Place) leavePath(c *Customer) []V {
 	if p.rng.Intn(2) == 0 {
 		end = p.SpawnR
 	}
-	return []V{c.Pos.Add(p.LeaveOff), p.Inside.Add(V{(p.rand() - 0.5) * 80, 60}), p.Gate, end}
+	if c.zone > 0 {
+		end = p.custEnd(c)
+	}
+	return []V{c.Pos.Add(p.LeaveOff), p.custInside(c).Add(V{(p.rand() - 0.5) * 80, 60}), p.custGate(c), end}
 }
 
 // gotAll : articles déjà dans son panier (ou son caddie).

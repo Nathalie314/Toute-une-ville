@@ -60,6 +60,7 @@ type Station struct {
 	Item2                        Item
 	Pile2                        int
 	OutZone2                     Rect
+	Both                         bool // (19/12, la Mode) les deux sorties à chaque fabrication (un abattoir : la carcasse, et la peau dès que la Mode est achetée)
 	flip                         bool
 	Column                       bool // colonne de la serre ou du verger : cases achetées vers le haut, plus chères
 	Replant                      bool // après la récolte, la case est vide : il faut replanter (graines : Seed) — plus utilisé
@@ -87,6 +88,7 @@ type Station struct {
 	Cashier   *Agent  // caisse : caissière embauchée
 	HireKey   string  // caisse : amélioration qui embauche sa caissière
 	To        string  // quai : lieu de destination du camion
+	North     bool    // quai de ma ferme sur la route du nord (19/12)
 	place     string  // lieu où se trouve la station
 	scale     float64 // coefficient des prix du lieu (pousses) ; 0 : 1
 	Pad       Rect    // (si W > 0) la base du drone, ailleurs que sous l'étal
@@ -260,6 +262,11 @@ type Customer struct {
 	route    []V
 	routeTo  V
 	routeT   float64
+	zone     int       // (la Mode) sa maison + 1 (0 : ailleurs)
+	tried    bool      // (la Mode) il a déjà décidé d'essayer ou non
+	pauses   []float64 // (la Mode) une pause à chaque point de son chemin (cabine, miroir)
+	pause    float64   // (la Mode) secondes d'arrêt qui restent
+	pauseK   int       // (la Mode) 0 : la cabine (le banc) ; 1 : le miroir
 }
 
 // ---------------------------------------------------------------- déblocages
@@ -351,21 +358,23 @@ type Place struct {
 	itemIdxN       int
 	salt           *Dredge // le râteau du marais salant (port)
 	boatsInit      bool
-	Vestiaire      Rect      // porte du vestiaire : on s'y arrête pour ouvrir la page « Personnage »
-	Kiosque        Rect      // devant le kiosque à journaux : on s'y arrête pour ouvrir l'historique
-	Parc           *Parc     // parc d'attractions : attractions, caisses, visiteurs
-	Crep           *Creperie // crêperie : tables, clients, serveurs
-	Pol            *Police   // commissariat : commissaire, lieutenants
-	Pris           *Prison   // prison : détenus, fourgons
-	Cas            *Caserne  // caserne de pompiers : la prévention
-	Salon          *Salon    // salon de coiffure : zones, clients, coiffeurs
-	Zoo            *Zoo      // zoo : enclos, animaux, auges, soigneurs
-	Aq             *Aqua     // centre aquatique : zones, visiteurs, vestiaire
-	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
-	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
-	Jap            *Japon    // le restaurant japonais : chefs, tapis roulant, clients
-	Pha            *Pharma   // la pharmacie : patients, pharmaciens, explorateurs
-	Hop            *Hopital  // l'hôpital : patients, infirmiers, salles
+	Vestiaire      Rect       // porte du vestiaire : on s'y arrête pour ouvrir la page « Personnage »
+	Kiosque        Rect       // devant le kiosque à journaux : on s'y arrête pour ouvrir l'historique
+	Parc           *Parc      // parc d'attractions : attractions, caisses, visiteurs
+	Crep           *Creperie  // crêperie : tables, clients, serveurs
+	Pol            *Police    // commissariat : commissaire, lieutenants
+	Pris           *Prison    // prison : détenus, fourgons
+	Cas            *Caserne   // caserne de pompiers : la prévention
+	Salon          *Salon     // salon de coiffure : zones, clients, coiffeurs
+	Zoo            *Zoo       // zoo : enclos, animaux, auges, soigneurs
+	Aq             *Aqua      // centre aquatique : zones, visiteurs, vestiaire
+	Mine           *Mine      // la mine : wagonnets, tapis, train de la ville
+	Bij            *Bijou     // la bijouterie : zones, bijoutiers, vendeurs, clients
+	Jap            *Japon     // le restaurant japonais : chefs, tapis roulant, clients
+	Tap            *Tapis     // (19/12) la teinturerie, la parfumerie : le tapis roulant de l'atelier
+	Pha            *Pharma    // la pharmacie : patients, pharmaciens, explorateurs
+	Hop            *Hopital   // l'hôpital : patients, infirmiers, salles
+	Mode           *ModeState // (19/12) la Maison de la Mode : les défilés
 
 	spawnT   float64
 	queueSeq int
@@ -563,6 +572,12 @@ func (p *Place) step(dt float64, active bool) {
 			if s.Item == SeveSapo {
 				s.Time = p.seveTime() // (17/12 : selon les sapotilliers adultes)
 			}
+			if s.Item == BrouNoix {
+				s.Time = p.brouTime() // (19/12 : selon les noyers adultes)
+			}
+			if s.Item == FeuilleMurier {
+				s.Time = p.feuilleTime() // (19/12 : selon les mûriers adultes)
+			}
 			s.Working = s.Pile < s.PileMax
 			if s.Working {
 				s.Timer += dt * f
@@ -579,7 +594,7 @@ func (p *Place) step(dt float64, active bool) {
 			if ok && p.Crep != nil && s.Item != p.Crep.cfg.base && p.crepDemand(s.Item) <= 0 {
 				ok = false // (crêperie : les crêpes garnies seulement sur commande)
 			}
-			if s.Two {
+			if s.Two && !s.Both {
 				ok = s.Pile < s.PileMax || s.Pile2 < s.PileMax
 			}
 			for _, in := range s.Inputs {
@@ -601,7 +616,13 @@ func (p *Place) step(dt float64, active bool) {
 					n := max(1, s.Yield)
 					out, oz := s.Item, s.OutZone
 					// deux sorties : chacune son tour (sauf si l'une est pleine)
-					if s.Two && ((s.flip && s.Pile2 < s.PileMax) || s.Pile >= s.PileMax) {
+					if s.Both { // (la carcasse ; la peau en plus, si elle a la place : sinon elle part au compost)
+						if s.Pile2 < s.PileMax && g.Owns("mode") {
+							s.Pile2++
+							g.made(s.Item2)
+						}
+						s.Pile = min(s.PileMax, s.Pile+n)
+					} else if s.Two && ((s.flip && s.Pile2 < s.PileMax) || s.Pile >= s.PileMax) {
 						s.Pile2 = min(s.PileMax, s.Pile2+n)
 						out, oz = s.Item2, s.OutZone2
 					} else {
@@ -624,6 +645,12 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.ID == "port" {
 		p.stepPort(dt)
+	}
+	if p.Tap != nil {
+		p.stepTapis(dt)
+	}
+	if p.Mode != nil {
+		p.stepMode(dt)
 	}
 	// joueur
 	if active && g.Player != nil {
@@ -711,6 +738,15 @@ func (p *Place) ShopMaxCust() int {
 		}
 		return max(10, min(palaisParkMax, int(float64(PalaisCustPerShelf*n)*(1+p.ptsF("pts_marketing")))))
 	}
+	if p.Mode != nil { // (19/12 : la Maison de la Mode, quatre boutiques : 10 clients par maison ouverte)
+		n := 0
+		for m := range ModeMaisons {
+			if p.ModeMaisonOpen(m) {
+				n++
+			}
+		}
+		return max(1, n) * (10 + p.g.Levels[p.key("pts_marketing")]/10)
+	}
 	return 10 + p.g.Levels[p.key("pts_marketing")]/10
 }
 
@@ -726,6 +762,9 @@ func (p *Place) spawnInterval() float64 {
 	// la réputation joue aussi (3 étoiles : normal)
 	base := p.SpawnBase / (1 + 0.1*float64(n-1)) / p.RepFactor()
 	f := (1 + p.ptsF("pts_marketing")) * p.megaBoost()
+	if p.Mode != nil && p.Mode.DefileT > 0 {
+		f *= modeDefFx // (un défilé : trois fois plus de monde)
+	}
 	return base / f
 }
 
@@ -1615,7 +1654,13 @@ func (s *Station) Stockable() bool {
 	if s.place == "elevage" {
 		return elevageAnimals[s.ID] || strings.HasPrefix(s.ID, "abattoir_") // (bâtiments d'animaux et abattoirs)
 	}
-	if s.ID == "seve" {
+	if s.IsCasier() {
+		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
+	}
+	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature" || s.place == "mode") && s.Body.Y < 400 {
+		return false // (la teinturerie : les cuves et la réserve de gomme, sans case « Stock + » : la rangée reste aérée)
+	}
+	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" || s.ID == "feuilles" {
 		return false // (le tonneau de sève du sapotillier : pas de place pour la case, il se vide vite)
 	}
 	return (s.Kind == Machine || s.Kind == Animal) && s.place != "ecole"
@@ -1802,7 +1847,11 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "port" && s.Kind == Machine: // (le séchoir à algues : vitesse seulement)
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma") && s.Kind == Machine:
+	case p.ID == "filature" && filAnimals[s.ID]: // (19/12 : les moutons, les chèvres, les lapins, les vers à soie)
+		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")])
+	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
+		return 1, 0
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "mode") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

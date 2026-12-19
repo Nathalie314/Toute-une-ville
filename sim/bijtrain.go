@@ -34,7 +34,9 @@ const (
 // BijTrain : le train des bijoux.
 type BijTrain struct {
 	State int // 0 vers la mine ; 1 arrive à la mine ; 2 charge ; 3 repart ; 4 vers la bijouterie ;
-	// 5 roule derrière la bijouterie ; 6 décharge ; 7 repart
+	// 5 roule derrière la bijouterie ; 6 décharge ; 7 repart ; (19/12) puis, si la Maison de la Mode attend du
+	// cuivre ou de l'argent : 8 vers la Mode ; 9 roule derrière elle ; 10 décharge ; 11 repart (Zone : 0 la
+	// palette de cuivre, 1 celle d'argent)
 	X     float64 // l'avant de la locomotive (elle roule vers la droite)
 	T     float64
 	Zone  int
@@ -51,6 +53,7 @@ type MineDrone struct {
 	Pos   V
 	Phase int // 0 posé ; 1 vers l'entrepôt ; 2 vers le train (chargé) ; 3 retour
 	N     int
+	ToBij bool // (19/12) son voyage va au train des bijoux (le cuivre : vers la Maison de la Mode, quand elle en veut)
 }
 
 // ---------------------------------------------------------------- géométrie
@@ -162,6 +165,7 @@ func (p *Place) bijNeed(it Item) int {
 			n += max(0, st.PileMax-st.Pile)
 		}
 	}
+	n += modeTrainNeed(p.g, it) // (19/12 : la Maison de la Mode, au bout de la ligne)
 	return n - p.Bij.Train.Cargo[it]
 }
 
@@ -244,8 +248,101 @@ func (p *Place) stepBijTrain(dt float64) {
 		t.X += t.speed * dt
 		if t.X > p.MaxX()+400+BijTrainLen(cars) {
 			t.State, t.T = 0, bijTrainTravel
+			if p.modeTrainNext(-1) >= 0 {
+				t.State, t.T = 8, bijTrainTravel/2 // (la Mode est juste après)
+			}
+		}
+	case 8: // vers la Maison de la Mode
+		t.T -= dt * f
+		if t.T <= 0 {
+			md := p.g.Place("mode")
+			t.Zone = p.modeTrainNext(-1)
+			t.State, t.speed = 9, vmax
+			if md != nil {
+				t.X = md.MinX() - 400
+			}
+			if t.Zone < 0 || md == nil {
+				t.State, t.T = 0, bijTrainTravel
+			}
+		}
+	case 9:
+		if trainRun(&t.X, &t.speed, ModeTrainStop(t.Zone), vmax, dt) {
+			t.State, t.speed, t.moveT = 10, 0, 0
+		}
+	case 10: // il décharge le cuivre (ou l'argent) sur la palette de la Mode
+		md := p.g.Place("mode")
+		if md.robbed() {
+			return
+		}
+		t.moveT += dt
+		for t.moveT >= bijTrainUnload {
+			it := ModeTrainItems[t.Zone]
+			st := md.pallet(it)
+			if st == nil || !st.Built || st.Pile >= st.PileMax || t.Cargo[it] <= 0 {
+				t.Zone = p.modeTrainNext(t.Zone)
+				t.State = 9
+				if t.Zone < 0 {
+					t.State = 11
+				}
+				break
+			}
+			t.Cargo[it]--
+			st.Pile++
+			p.g.Stats.Delivered++
+			t.moveT -= bijTrainUnload
+		}
+	case 11:
+		md := p.g.Place("mode")
+		t.speed = math.Min(vmax, t.speed+300*dt)
+		t.X += t.speed * dt
+		if md == nil || t.X > md.MaxX()+400+BijTrainLen(cars) {
+			t.State, t.T = 0, bijTrainTravel/2
 		}
 	}
+}
+
+// ModeTrainItems : (19/12) ce que le train des bijoux apporte à la Maison de la Mode : le cuivre, l'argent.
+var ModeTrainItems = []Item{LingotCuivre, LingotArgent}
+
+// modeTrainNeed : ce qui manque sur la palette de la Mode pour ce lingot (0 : pas de Mode, pas de palette).
+func modeTrainNeed(g *Game, it Item) int {
+	md := g.Place("mode")
+	if md == nil || !md.Owned {
+		return 0
+	}
+	if st := md.pallet(it); st != nil && st.Built {
+		return max(0, st.PileMax-st.Pile)
+	}
+	return 0
+}
+
+// modeTrainNext : la prochaine palette de la Mode (après after) à qui le train porte quelque chose (-1 : aucune).
+func (p *Place) modeTrainNext(after int) int {
+	for k := after + 1; k < len(ModeTrainItems); k++ {
+		it := ModeTrainItems[k]
+		if p.Bij.Train.Cargo[it] > 0 && modeTrainNeed(p.g, it) > 0 {
+			return k
+		}
+	}
+	return -1
+}
+
+// ModeTrainAt : (dessin) le train des bijoux, s'il roule derrière la Maison de la Mode (nil sinon).
+func (g *Game) ModeTrainAt() (*BijTrain, *Place) {
+	b := g.Place("bijouterie")
+	if b == nil || b.Bij == nil {
+		return nil, nil
+	}
+	if t := &b.Bij.Train; t.State >= 9 && t.State <= 11 {
+		return t, b
+	}
+	return nil, nil
+}
+
+// ModeTrainUnloading : (dessin) le train décharge à cette palette de la Mode.
+func (g *Game) ModeTrainUnloading(it Item) bool {
+	t, _ := g.ModeTrainAt()
+	return t != nil && t.State == 10 && ModeTrainItems[t.Zone] == it
 }
 
 // BijTrainUnloading : (dessin) le train décharge à la trappe de cette zone.
@@ -280,6 +377,7 @@ func (p *Place) bijQuota(z int) map[Item]int {
 				k++
 			}
 		}
+		n = max(0, n-modeTrainNeed(p.g, it)) // (19/12 : la part de la Maison de la Mode reste dans le train)
 		if k > 0 {
 			q[it] = (n + k - 1) / k
 		}
@@ -340,7 +438,7 @@ func (p *Place) stepMineDrones(dt float64) {
 	}
 	for i := range MineOres {
 		if !have[i] && MineHasDrone(i) && p.MineDroneOn(i) && p.stationBuilt(MineOres[i].Mach) {
-			m.Drones = append(m.Drones, &MineDrone{Ore: i, Pos: MineDronePad(i).C()})
+			m.Drones = append(m.Drones, &MineDrone{Ore: i, Pos: MineDronePad(i).C(), ToBij: MineToBij(i)})
 		}
 	}
 	// les deux trains : à quai ? combien de place ? (ce que les drones portent déjà est réservé)
@@ -356,7 +454,7 @@ func (p *Place) stepMineDrones(dt float64) {
 		bt = &b.Bij.Train
 		bijRoom = b.BijTrainCap() - b.BijTrainLoad()
 		for _, d := range m.Drones {
-			if it := MineOres[d.Ore].Out; MineToBij(d.Ore) {
+			if it := MineOres[d.Ore].Out; MineToBij(d.Ore) || it == LingotCuivre {
 				if _, ok := need[it]; !ok {
 					need[it] = b.bijNeed(it)
 				}
@@ -369,7 +467,7 @@ func (p *Place) stepMineDrones(dt float64) {
 		if d.Phase == 1 {
 			c = carry
 		}
-		if MineToBij(d.Ore) {
+		if d.ToBij {
 			bijRoom -= c
 			need[MineOres[d.Ore].Out] -= c
 		} else {
@@ -392,7 +490,11 @@ func (p *Place) stepMineDrones(dt float64) {
 		it := MineOres[i].Out
 		sto := p.Station(MineStoreID(i))
 		pad := MineDronePad(i).C()
-		bij := MineToBij(i)
+		bij := d.ToBij
+		if d.Phase == 0 && d.N == 0 { // (le cuivre : vers le train des bijoux si la Mode en veut et que celui de la ville n'en prend pas)
+			bij = MineToBij(i) || (it == LingotCuivre && bijLoading && need[it] > 0 && !(cityLoading && cityRoom > 0))
+			d.ToBij = bij
+		}
 		loading, room, want := cityLoading, &cityRoom, carry
 		if bij {
 			loading, room, want = bijLoading, &bijRoom, need[it]

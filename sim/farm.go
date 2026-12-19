@@ -26,13 +26,20 @@ const (
 	SerreX    = 2980.0
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
-	FleursX   = VergerX + 6*ColumnW + 100
-	FarmW     = FleursX + 910 // (champ de fleurs doublé : 6 colonnes)
-	FarmTop   = -420.0
+	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
+	FarmW     = FleursX + 910             // (champ de fleurs doublé : 6 colonnes ; 19/12, demande : la ferme s'arrête après les ruches, les quais de trop passent au nord)
+	FarmTop   = -540.0                    // (19/12 : on monte jusqu'aux quais du nord ; avant -420)
+	// la route du nord (19/12, demande) : seulement pour les camions de livraison qui ne tiennent plus en bas
+	FarmNRoadY   = -770.0                  // haut de la route
+	FarmNRoadH   = 130.0                   // (deux voies)
+	FarmNLayBy   = FarmNRoadY + FarmNRoadH // haut de la voie de livraison (100 de haut), sous la route
+	FarmNDockY   = FarmNLayBy + 110        // haut des quais du nord
+	FarmDecoTop  = FarmNRoadY - 160
+	FarmNDocksX0 = 4900.0 // le premier quai du nord (x définitif, comme tous les quais)
 )
 
 // ColumnIDs : les colonnes de la serre puis du verger (= ID du champ et de son équipe).
-var ColumnIDs = []string{"carotte", "tomate", "courgette", "poireau", "chou", "pdt", "concombre", "fraisier", "pommier", "poirier", "cerisier", "abricotier", "figuier"}
+var ColumnIDs = []string{"carotte", "tomate", "courgette", "poireau", "chou", "pdt", "concombre", "fraisier", "pommier", "poirier", "cerisier", "abricotier", "figuier", "murier"}
 
 // SerreIDs, VergerIDs : les colonnes de la serre, puis celles du verger.
 var SerreIDs, VergerIDs = ColumnIDs[:NSerre], ColumnIDs[NSerre:]
@@ -57,11 +64,12 @@ var ColumnOrder = []columnBuy{
 	{"pdt", "Pommes de terre", 30000, false},
 	{"abricotier", "Abricotier", 35000, true},
 	{"figuier", "Figuier", 42000, true},
+	{"murier", "Mûrier", 45000, true}, // (18/12, demande : juste après le figuier)
 	{"concombre", "Concombres", 48000, false},
 }
 
 func newFarm(g *Game) *Place {
-	p := &Place{ID: "ferme", Name: "Ma ferme", Rep: 3, Owned: true, SellMult: 1, SpawnBase: 4.5, WantMax: 3, MaxCust: 16, LeaveOff: V{170, 60}, RepGain: 0.012, W: FarmW, H: 1800, Top: FarmTop, g: g, rng: rand.New(rand.NewSource(11))}
+	p := &Place{ID: "ferme", Name: "Ma ferme", Rep: 3, Owned: true, SellMult: 1, SpawnBase: 4.5, WantMax: 3, MaxCust: 16, LeaveOff: V{170, 60}, RepGain: 0.012, W: FarmW, H: 1800, Top: FarmTop, DecoTop: FarmDecoTop, g: g, rng: rand.New(rand.NewSource(11))}
 	p.SpawnL = V{350, roadY + 40}
 	p.SpawnR = V{2150, roadY + 40}
 	p.Gate = V{FarmGateX, roadY + 40}
@@ -134,7 +142,7 @@ func newFarm(g *Game) *Place {
 		p.Stations = append(p.Stations, m)
 	}
 	vegNames := []string{"Carottes", "Tomates", "Courgettes", "Poireaux", "Salades", "Pommes de terre", "Concombres"}
-	fruitNames := []string{"Fraisiers", "Pommier", "Poirier", "Cerisier", "Abricotier", "Figuier"}
+	fruitNames := []string{"Fraisiers", "Pommier", "Poirier", "Cerisier", "Abricotier", "Figuier", "Mûrier"}
 	for i, it := range Legumes {
 		column(ColumnIDs[i], vegNames[i], it, SerreX+float64(i)*ColumnW, 9+float64(i), true)
 	}
@@ -142,15 +150,8 @@ func newFarm(g *Game) *Place {
 		column(VergerIDs[i], fruitNames[i], it, VergerX+float64(i)*ColumnW, 8+float64(i), false)
 	}
 	field("fleurs", "Champ de fleurs", Fleur, FleursX, 14, "fleurs", 16000, 6) // (doublé : 6 colonnes)
-	// réserve de fleurs, à droite du champ : elle garde le surplus pour le
-	// futur fleuriste (un drone viendra s'y servir : sa base est prévue dessous)
-	{
-		f := p.Station("fleurs").Body
-		st := &Station{ID: "reserve_fleurs", Name: "Réserve de fleurs", Kind: Store, Item: Fleur, StockMax: 40, Unlock: "fleuriste"} // invisible tant que le fleuriste n'existe pas
-		st.Body = Rect{f.X + f.W + 15, fieldY + 10, 160, 132}
-		st.Zone = Rect{st.Body.X - 5, st.Body.Y + st.Body.H + 10, 170, 80}
-		p.Stations = append(p.Stations, st)
-	}
+	// (18/12, demande : plus de réserve de fleurs pour le fleuriste ; il fait pousser les siennes, et les
+	// fleurs de ma ferme ne servent qu'aux ruches)
 	// l'étang (décor) au-dessus du maïs et du blé, là où la serre et le verger montent
 	etang := &Station{ID: "etang", Name: "Étang", Kind: Trash, Built: true}
 	etang.Body = Rect{330, -330, 860, 330} // (étape 6 : plus petit, le grenier à foin est à côté)
@@ -193,6 +194,35 @@ func newFarm(g *Game) *Place {
 		s.OutZone = Rect{FleursX + 140, bldY + bldH + 18, 130, 90}
 		p.Stations = append(p.Stations, s)
 	}
+	// la cire d'abeille (19/12, la teinturerie : la base des pastels) : dès que la teinturerie est achetée, les
+	// ruches donnent aussi de la cire ; le cirier la fond en pains, les ouvriers des fleurs la rangent dans la
+	// réserve de cire, un drone la porte au camion de la teinturerie
+	{
+		s := &Station{ID: "cire", Name: "Cirier", Kind: Animal, Item: CireAbeille, Time: 6, PileMax: 12, Unlock: "stock_cire"}
+		s.Body = Rect{FleursX + 660, bldY + 10, 170, 150} // (à droite de la case « Stock + » des ruches)
+		s.Zone = Rect{FleursX + 650, bldY + bldH + 18, 190, 90}
+		p.Stations = append(p.Stations, s)
+		r := &Station{ID: "stock_cire", Name: "Réserve de cire", Kind: Shelf, Item: CireAbeille, StockMax: 30, Unlock: "stock_cire", NoSale: true}
+		r.Body = Rect{FleursX + 450, shelfY, 190, shelfH}
+		r.Zone = Rect{FleursX + 440, shelfY - 95, 210, 92}
+		r.Spot = V{FleursX + 545, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, r)
+	}
+	// les feuilles du mûrier (19/12, la filature : les vers à soie) : dès que la filature est achetée, le mûrier
+	// donne aussi des feuilles ; elles tombent dans un panier à son pied, les ouvriers du verger les rangent dans
+	// la réserve de feuilles (à gauche), un drone les porte au camion de la filature
+	{
+		x := VergerX + 6*ColumnW // (la colonne du mûrier)
+		s := &Station{ID: "feuilles", Name: "Panier de feuilles", Kind: Animal, Item: FeuilleMurier, Time: 16, PileMax: 12, Unlock: "stock_feuilles"}
+		s.Body = Rect{x + 25, bldY, 100, 90}
+		s.Zone = Rect{x + 10, bldY + 108, 130, 90}
+		p.Stations = append(p.Stations, s)
+		r := &Station{ID: "stock_feuilles", Name: "Réserve de feuilles", Kind: Shelf, Item: FeuilleMurier, StockMax: 30, Unlock: "stock_feuilles", NoSale: true}
+		r.Body = Rect{x - 185, bldY + 10, 170, shelfH}
+		r.Zone = Rect{x - 195, bldY + 94, 190, 92}
+		r.Spot = V{x - 100, bldY + 220}
+		p.Stations = append(p.Stations, r)
+	}
 	// l'étable s'améliore à petit prix, pour suivre la demande en lait
 	p.Station("etable").UpMult = 0.3
 	// une ration de blé donne 2 bidons de lait (il en faut pour l'étal et pour
@@ -230,8 +260,8 @@ func newFarm(g *Game) *Place {
 	reg.QueueHead = V{285, shelfY + shelfH + 40}
 	trash := &Station{ID: "poubelle", Name: "Compost", Kind: Trash}
 	// à côté de l'étal du miel (un peu à droite, pas collé)
-	trash.Body = Rect{5440, shelfY - 10, 84, 76} // (avant le décalage de la ferme ; +150 : le concombre)
-	trash.Zone = Rect{5420, shelfY - 100, 124, 180}
+	trash.Body = Rect{5590, shelfY - 10, 84, 76} // (avant le décalage de la ferme ; +150 : le concombre ; +150 : le mûrier)
+	trash.Zone = Rect{5570, shelfY - 100, 124, 180}
 	// quais d'expédition : un par destination (servent une fois le lieu acheté)
 	// (les quais ne sont pas décalés avec la ferme : x définitifs ; chacun près de ce qu'il emporte)
 	p.dock("quai", "super", 1700)
@@ -244,9 +274,13 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_creperie", "creperie", 5250)     // sous les fleurs (lait, œufs, pommes, poires, salade, poireaux)
 	p.dock("quai_pizzeria", "pizzeria", 5600)     // (farine, œufs, tomates, figues)
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
-	p.dock("quai_palais", "palais", 6300)         // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
-	p.dock("quai_herbo", "herbo", 2470)           // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
-	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
+	// (19/12, demande : la ferme s'arrête après les ruches ; les quais qui dépassaient passent sur la route du nord)
+	p.northDock("quai_palais", "palais", FarmNDocksX0) // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
+	p.dock("quai_herbo", "herbo", 2470)                // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
+	p.northDock("quai_teinture", "teinturerie", 5250)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
+	p.northDock("quai_parfum", "parfumerie", 5600)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
+	p.northDock("quai_filature", "filature", 5950)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
+	p.dock("quai_japon", "japon", 4065)                // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}
@@ -278,7 +312,7 @@ func newFarm(g *Game) *Place {
 			// toute la serre, tout le verger
 			cx := SerreX + NSerre*ColumnW/2
 			if t.ID == "verger" {
-				cx = VergerX + 3*ColumnW
+				cx = VergerX + float64(len(VergerIDs))*ColumnW/2
 			}
 			z = Rect{cx - 150, 684, 300, 92}
 		}
@@ -314,6 +348,9 @@ func newFarm(g *Game) *Place {
 		if c.fruit {
 			hint = "Un arbre : on récolte sans replanter. Achète des cases au-dessus pour en avoir plus."
 		}
+		if c.id == "murier" {
+			hint = "Un arbre : on récolte sans replanter. Ses mûres se vendent ici et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs."
+		}
 		if c.id == "carotte" {
 			hint = "La serre ! " + hint
 		}
@@ -337,6 +374,34 @@ func newFarm(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
+		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
+	}
+
+	unlock("stock_cire", "Réserve de cire", 90000, "Les ruches donnent aussi de la cire : le cirier la fond, les ouvriers des fleurs la rangent ici, un drone la porte à la teinturerie (les pastels) et à la parfumerie (les bougies).")
+	{
+		// (19/12) comme le silo : dès que la teinturerie est achetée (et les ruches), sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := p.Station("cire").Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool {
+			q, r := g.Place("teinturerie"), g.Place("parfumerie") // (19/12 : ou la parfumerie, ses bougies)
+			return (q != nil && q.Owned || r != nil && r.Owned) && p.builtOrUnlocked("ruche")
+		}
+		u.Locked, u.Secret = "Il faut la teinturerie ou la parfumerie", true
+		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
+	}
+
+	unlock("stock_feuilles", "Réserve de feuilles", 95000, "Le mûrier donne aussi des feuilles : les ouvriers du verger les rangent ici, un drone les porte à la filature (les vers à soie).")
+	{
+		// (19/12) comme la réserve de cire : dès que la filature est achetée (et le mûrier), sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := p.Station("feuilles").Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool {
+			q := g.Place("filature")
+			return q != nil && q.Owned && p.builtOrUnlocked("murier")
+		}
+		u.Locked, u.Secret = "Il faut la filature", true
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
@@ -414,6 +479,15 @@ func (p *Place) riverDock(id, to string, x float64) {
 	p.Stations = append(p.Stations, q)
 }
 
+// northDock : un quai de ma ferme sur la route du nord (19/12) : le camion attend dans la voie de livraison,
+// au-dessus du quai ; on dépose (et les drones aussi) juste dessous.
+func (p *Place) northDock(id, to string, x float64) {
+	q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to, North: true}
+	q.Body = Rect{x, FarmNDockY, 230, 50}
+	q.Zone = Rect{x - 10, FarmNDockY + 60, 250, 110}
+	p.Stations = append(p.Stations, q)
+}
+
 func (p *Place) dock(id, to string, x float64) {
 	q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to}
 	q.Body = Rect{x, 1585, 230, 50}
@@ -442,13 +516,13 @@ var FarmTeams = func() []*Team {
 	// la serre et le verger : une équipe chacun (un ouvrier n'est pas attaché à un
 	// légume ou à un fruit : il va où il y a du travail), autant d'ouvriers que de colonnes
 	ts = append(ts, &Team{ID: "serre", Name: "de la serre", Max: NSerre + 1, Items: append([]Item{}, Legumes...), Field: "la serre"},
-		&Team{ID: "verger", Name: "du verger", Max: 6, Items: append([]Item{}, Fruits...), Field: "le verger"})
-	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel}, Field: "le champ de fleurs"})
+		&Team{ID: "verger", Name: "du verger", Max: 7, Items: append(append([]Item{}, Fruits...), FeuilleMurier), Field: "le verger"})
+	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel, CireAbeille}, Field: "le champ de fleurs"})
 }()
 
 // HireOrder : ordre conseillé des embauches ; il fixe les prix (le 1er le moins cher).
 var HireOrder = []string{"mais", "ble", "mais", "ble", "serre", "ble", "serre", "verger", "ble", "serre", "verger", "ble",
-	"serre", "verger", "serre", "verger", "mais", "serre", "verger", "verger", "fleurs", "fleurs", "mais", "serre", "serre"}
+	"serre", "verger", "serre", "verger", "mais", "serre", "verger", "verger", "fleurs", "fleurs", "mais", "serre", "serre", "verger"}
 
 // teamAnchor : le champ d'une équipe (serre : la colonne des carottes ; verger : les fraisiers).
 func teamAnchor(id string) string {
@@ -496,7 +570,7 @@ func (p *Place) columnsBuiltOf(team string) int {
 }
 
 var HireCosts = []float64{250, 1000, 3500, 6000, 7000, 8000, 9000, 10000, 12000, 13000, 14000, 16000,
-	18000, 20000, 23000, 26000, 30000, 34000, 40000, 48000, 60000, 75000, 95000, 120000, 150000}
+	18000, 20000, 23000, 26000, 30000, 34000, 40000, 48000, 60000, 75000, 95000, 120000, 150000, 190000} // (18/12 : un 7e ouvrier du verger, le mûrier)
 
 func teamOf(it Item) string {
 	for _, t := range FarmTeams {
