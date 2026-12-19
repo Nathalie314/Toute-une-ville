@@ -414,6 +414,7 @@ func newParfum(g *Game) *Place {
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: label, Team: z.ID, Zone: Rect{ParfX0 - 280, y, 220, 110},
 			Done: func(l int) string { return done }})
 	}
+	p.setupTapis(ParfX0-60, ParfX0+parfSpan+60, func(s *Station) bool { return s.Kind == Machine && s.Body.Y > 400 })
 	p.setupYard(-620)
 	p.setupParking()
 	p.spawnT = 0.5
@@ -436,6 +437,9 @@ func (g *Game) ParfShowcase(n int) {
 	}
 	g.Levels[p.key("caissiere")] = 1
 	for _, s := range p.Stations {
+		if p.Tap != nil && s.Kind == Machine && s.Body.Y > 400 {
+			g.Levels[p.key(tapisKey(s.ID))] = 1
+		}
 		if s.Kind == Field {
 			s.Plants = nil
 			for k, sl := range s.Slots {

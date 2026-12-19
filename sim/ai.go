@@ -22,6 +22,9 @@ func (p *Place) need(s *Station, it Item) int {
 			return n - s.claim[it]
 		}
 	case Machine:
+		if p.HasTapis(s) {
+			return 0 // (19/12 : branchée sur le tapis roulant, elle se sert toute seule)
+		}
 		for _, in := range s.Inputs {
 			if in == it {
 				return s.BufMax - s.Buf[it] - s.claim[it]

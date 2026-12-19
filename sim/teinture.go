@@ -83,18 +83,18 @@ type teintSlot struct {
 	out      Item
 	in       []Item
 	t        float64
-	unlock   string // le déblocage qui la construit (vide : offerte)
+	unlock   string // le déblocage qui la construit
 	team     string
 }
 
 // teintMid : la rangée du milieu, de gauche à droite : les bases de l'atelier près de ses premières machines,
 // puis les cuves dans l'ordre où elles s'achètent (une palette juste avant la cuve qu'elle nourrit).
 var teintMid = []teintSlot{
-	{"pal_huile", "Palette : huile de lin", Pallet, HuileLin, nil, 0, "", "atelier"},
+	{"pal_huile", "Palette : huile de lin", Pallet, HuileLin, nil, 0, "peint_rouge", "atelier"},
 	{"pal_miel", "Palette : miel", Pallet, Miel, nil, 0, "aqua_petite", "atelier"},
 	{"pal_cire", "Palette : cire d'abeille", Pallet, CireAbeille, nil, 0, "pastel_rose", "atelier"},
 	{"res_gomme", "Réserve de gomme", Machine, Gomme, []Item{Gomme}, 0.3, "acacias", "jardin"},
-	{"cuve_garance", "Cuve de garance", Machine, PigRouge, []Item{Garance}, 3, "", "jardin"},
+	{"cuve_garance", "Cuve de garance", Machine, PigRouge, []Item{Garance}, 3, "cuve_garance", "jardin"},
 	{"cuve_pastel", "Cuve de pastel", Machine, PigBleu, []Item{PastelPl}, 3.2, "cuve_pastel", "jardin"},
 	{"cuve_gaude", "Cuve de gaude", Machine, PigJaune, []Item{Gaude}, 3.4, "cuve_gaude", "jardin"},
 	{"cuve_coquelicot", "Cuve de coquelicots", Machine, PigRose, []Item{Coquelicot}, 3.6, "cuve_coquelicot", "jardin"},
@@ -236,9 +236,9 @@ var teintZones = func() []*ShopZone {
 	}
 }()
 
-// teintUnlocks : les déblocages, dans l'ordre (la garance, sa cuve, la palette d'huile de lin et la peinture rouge
-// sont offertes avec la boutique) ; à côté, ce qu'il faut ailleurs.
+// teintUnlocks : les déblocages, dans l'ordre (rien n'est offert, 19/12) ; à côté, ce qu'il faut ailleurs.
 var teintUnlocks = []struct{ id, needs string }{
+	{"garance", ""}, {"cuve_garance", ""}, {"peint_rouge", "huilerie:presse_lin"},
 	{"pastel", ""}, {"cuve_pastel", ""}, {"peint_bleue", "huilerie:presse_lin"},
 	{"gaude", ""}, {"cuve_gaude", ""}, {"peint_jaune", "huilerie:presse_lin"},
 	{"acacias", ""}, {"aqua_petite", "ferme:ruche"},
@@ -391,13 +391,6 @@ func newTeinture(g *Game) *Place {
 			s.Built = true
 		}
 	}
-	for _, id := range []string{"garance", "peint_rouge"} {
-		for _, s := range p.Stations {
-			if s.Unlock == id {
-				s.Unlock, s.Built = "", true
-			}
-		}
-	}
 
 	// --- améliorations
 	k := p.key
@@ -421,6 +414,7 @@ func newTeinture(g *Game) *Place {
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: label, Team: z.ID, Zone: Rect{TeintX0 - 280, y, 220, 110},
 			Done: func(l int) string { return done }})
 	}
+	p.setupTapis(TeintX0-60, TeintX0+teintSpan+60, func(s *Station) bool { return s.Kind == Machine && s.Body.Y > 400 })
 	p.setupYard(-620)
 	p.setupParking()
 	p.spawnT = 0.5
@@ -461,6 +455,9 @@ func (g *Game) TeintShowcase(n int) {
 	}
 	g.Levels[p.key("caissiere")] = 1
 	for _, s := range p.Stations {
+		if p.Tap != nil && s.Kind == Machine && s.Body.Y > 400 {
+			g.Levels[p.key(tapisKey(s.ID))] = 1
+		}
 		if s.Kind == Field {
 			s.Plants = nil
 			for k, sl := range s.Slots {

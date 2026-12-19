@@ -504,6 +504,9 @@ func (g *Game) burn(p *Place) {
 	if p.Jap != nil {
 		p.japBurn()
 	}
+	if p.Tap != nil { // (le tapis de l'atelier se vide)
+		p.Tap.Items = nil
+	}
 	if m := p.Mine; m != nil { // (les wagonnets brûlés disparaissent ; les tapis se vident)
 		m.Wagons = nil
 		m.Belts = map[string][]float64{}

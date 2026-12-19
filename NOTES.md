@@ -3526,7 +3526,7 @@ Proposition acceptée telle quelle (« 1. oui 2. oui 3. vodka parfait 4. je n'ai
 fournis de manière magique 5. oui 6. c'est parfait 7. super 8. oui »). sim/parfum.go, parfum_draw.go, comme la
 teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
 
-- **Jardin** : violettes (offertes), mimosas, orangers (fleur d'oranger), tubéreuses, ylang-ylang, patchouli, vétiver.
+- **Jardin** : violettes, mimosas, orangers (fleur d'oranger), tubéreuses, ylang-ylang, patchouli, vétiver.
 - **Alambics** : une essence par fleur (la fleur d'oranger : le néroli) ; roses, jasmin, lys et iris du fleuriste ;
   cuve d'infusion pour la vanille de la ferme exotique. L'alambic des roses et celui de la fleur d'oranger ont deux
   sorties (Two, comme le pré de l'élevage) : l'essence et l'eau florale, vendue telle quelle.
@@ -3540,8 +3540,9 @@ teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
   rose + bougie à la vanille). Testeurs dessinés sur les vitrines ; un client arrêté devant sent le parfum (un nuage
   rose), sans effet sur ses achats.
 - **Employés** : distillateurs (jardin et alambics), parfumeurs (atelier). Mesuré : les parfumeurs étaient débordés
-  (98 % du temps occupés, l'eau de toilette à la violette ne se faisait jamais) ; les distillateurs portent donc eux-mêmes
-  les essences aux machines de l'atelier (teamAllows). La palette de vodka est au milieu de la rangée.
+  (98 % du temps occupés, l'eau de toilette à la violette ne se faisait jamais). J'avais d'abord fait porter les
+  essences par les distillateurs (teamAllows) ; remplacé par le tapis roulant (ci-dessous). La palette de vodka est au
+  milieu de la rangée.
 - **Rien n'est offert** (demande : « Le joueur n'est plus un débutant ») : les violettes, leur alambic et l'eau de
   toilette à la violette (avec la palette de vodka) sont les trois premiers achats.
 - **Prix** : 1,7e8 × 1,12^k (rapporte ~1,8 fois la teinturerie tout équipée) ; coefficient 2,572e6 (prices_test).
@@ -3555,3 +3556,24 @@ teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
   huilerie, ferme exotique (bateau) : un quai de plus ; leurs étals ont déjà leurs drones.
 - Badges : placeBadges + « Cadeau parfait » (50 coffrets), « L'esprit de Clairbourg » (500 parfums), « Nez d'or »
   (les 12 essences). TestCommissariat : 27 lieux en haut.
+
+## 19/12 — Le tapis roulant des ateliers, et rien n'est offert
+
+Demande : « un système de tapis roulant, comme à la mine, est-il envisageable ? avec des points primaire pour
+accélérer leur vitesse ». Ses réponses : les machines se servent toutes seules ; un tapis s'achète par machine ; les
+bases (vodka, huile, cire…) y vont aussi ; la teinturerie pareil ; et tout s'achète.
+- **sim/tapis.go** : à la teinturerie et à la parfumerie, une boucle dans l'allée entre la rangée du milieu et
+  l'atelier (TapisY 385 vers la droite, TapisY2 435 au retour, demi-tours aux bouts). Chaque machine de l'atelier a
+  sa case « Tapis » (au-dessus d'elle, moitié du prix de la machine, 2 500 au moins). Une machine branchée prend au
+  passage ce qui lui manque, sur l'un ou l'autre brin ; plus aucun employé ne lui apporte ses ingrédients (need = 0).
+  Les cuves, les alambics, les palettes et les machines de l'atelier (boîtes, coffrets) posent sur le brin du haut ce
+  qu'attendent les machines branchées, moins ce qui roule déjà, un objet tous les 40 au moins.
+- Points du primaire « Tapis : vitesse » (+3 % par point, pts_tapis_vit, les deux lieux).
+- Sauvegarde : ce qui roule va dans la machine qui l'attend (sinon sur le tas de qui le fabrique) ; l'incendie vide
+  le tapis. Le hack des distillateurs qui portaient les essences est retiré.
+- Mesuré (15 min, tout équipé) : parfumerie 610 → 779 produits à l'atelier ; teinturerie 482 → 1 093.
+- Dessin (tapis_draw.go) : bâti à la couleur du lieu, bande grise à rayures qui défilent ; le parquet de l'atelier
+  commence plus bas (462).
+- **Rien n'est offert** non plus à la teinturerie (garance, sa cuve, la peinture rouge avec la palette d'huile de lin
+  sont les trois premiers achats) ni au fleuriste (tulipes, bouquet de tulipes). Coefficients recalculés : fleuriste
+  9,32e5 (extension 5190130/2700130), teinturerie 1,323e6.

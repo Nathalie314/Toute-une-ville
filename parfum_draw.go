@@ -63,13 +63,14 @@ func (g *game) parfGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, x0-150, cy-30, 300, 34, 10, rgb(0xa8642a))
 	say(dst, "LES ALAMBICS", x0, cy-13, 18, true, 0, rgb(0xffffff))
 	// l'atelier : un parquet blond
-	roundRect(dst, x0-40, 420, x1-x0+80, 500, 30, rgb(0xb89068))
-	roundRect(dst, x0-30, 430, x1-x0+60, 480, 26, rgb(0xf6ead6))
+	roundRect(dst, x0-40, 462, x1-x0+80, 458, 30, rgb(0xb89068))
+	roundRect(dst, x0-30, 472, x1-x0+60, 438, 26, rgb(0xf6ead6))
 	for x := x0 - 20.0; x < x1+20; x += 120 {
-		line(dst, x, 432, x, 908, 2, rgba(0xb89068, 0.35))
+		line(dst, x, 474, x, 908, 2, rgba(0xb89068, 0.35))
 	}
-	roundRect(dst, x0-130, 440, 270, 34, 10, rgb(0x7a4a8a))
-	say(dst, "L'ATELIER", x0+5, 457, 18, true, 0, rgb(0xfffbe6))
+	roundRect(dst, x0-130, 480, 270, 34, 10, rgb(0x7a4a8a))
+	say(dst, "L'ATELIER", x0+5, 497, 18, true, 0, rgb(0xfffbe6))
+	g.drawTapis(dst, p, 0x7a4a8a)
 	// la boutique : un marbre clair, une frise rose et dorée
 	roundRect(dst, 110, 1030, p.W-230, 430, 30, rgb(0xa88aa0))
 	roundRect(dst, 120, 1040, p.W-250, 410, 26, rgb(0xfaf4f4))

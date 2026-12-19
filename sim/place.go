@@ -364,6 +364,7 @@ type Place struct {
 	Mine           *Mine     // la mine : wagonnets, tapis, train de la ville
 	Bij            *Bijou    // la bijouterie : zones, bijoutiers, vendeurs, clients
 	Jap            *Japon    // le restaurant japonais : chefs, tapis roulant, clients
+	Tap            *Tapis    // (19/12) la teinturerie, la parfumerie : le tapis roulant de l'atelier
 	Pha            *Pharma   // la pharmacie : patients, pharmaciens, explorateurs
 	Hop            *Hopital  // l'hôpital : patients, infirmiers, salles
 
@@ -627,6 +628,9 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.ID == "port" {
 		p.stepPort(dt)
+	}
+	if p.Tap != nil {
+		p.stepTapis(dt)
 	}
 	// joueur
 	if active && g.Player != nil {

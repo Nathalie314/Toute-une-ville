@@ -12,8 +12,15 @@ func TestTeinturerie(t *testing.T) {
 	}
 	g.TeintShowcase(1)
 	g.Cur = p
+	roule := 0
 	for i := 0; i < 30*600; i++ {
 		g.Step(1.0 / 30)
+		if len(p.Tap.Items) > 0 {
+			roule++
+		}
+	}
+	if roule == 0 {
+		t.Error("rien n'a roulé sur le tapis")
 	}
 	made := 0
 	for _, it := range TeintSold {

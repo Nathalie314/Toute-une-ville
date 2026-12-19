@@ -166,6 +166,7 @@ var fleurZones = func() []*ShopZone {
 // fleurUnlocks : les déblocages, dans l'ordre (prix de base, avant le coefficient du lieu). Les tulipes et
 // leur table sont offertes avec la boutique.
 var fleurUnlocks = []string{
+	"tulipes", "bq_tulipes",
 	"jonquilles", "bq_jonquilles", "marguerites", "bq_marguerites", "jacinthes", "bq_jacinthes", "bq_printanier",
 	"oeillets", "bq_oeillets", "iris", "bq_iris", "dahlias", "bq_dahlias", "bq_ete", "pivoines", "bq_pivoines",
 	"lys", "bq_lys", "roses", "bq_roses", "bq_romantique", "centre_table", "jasmin", "bq_jasmin", "couronne",
@@ -347,9 +348,6 @@ func newFleuriste(g *Game) *Place {
 			Locked: locked, Secret: true})
 	}
 	for _, s := range p.Stations {
-		if s.Unlock == "tulipes" || s.Unlock == "bq_tulipes" {
-			s.Unlock = ""
-		}
 		if s.Unlock == "" {
 			s.Built = true
 		}

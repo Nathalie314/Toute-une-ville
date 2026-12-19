@@ -586,9 +586,6 @@ func teamAllows(w *Agent, dst *Station, it Item) bool {
 	if dst.place == "super" {
 		return SuperZoneOf(dst.Item) == w.Team // un magasinier ne remplit que son espace
 	}
-	if dst.place == "parfumerie" && w.Team == "jardin" && dst.Kind == Machine && it >= EssViolette && it <= ExtVanille {
-		return true // (19/12, la parfumerie : les distillateurs portent eux-mêmes les essences à l'atelier)
-	}
 	if dst.Team != "" || len(teamZonesOf(dst.place)) > 0 {
 		return dst.Team == w.Team || dst.Kind == Trash // boucherie, ferme d'élevage : chaque espace a ses employés
 	}

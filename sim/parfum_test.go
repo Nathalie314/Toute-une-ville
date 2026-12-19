@@ -12,6 +12,7 @@ func TestParfumerie(t *testing.T) {
 	}
 	g.ParfShowcase(1)
 	g.Cur = p
+	roule := 0
 	for i := 0; i < 30*600; i++ {
 		if i%300 == 0 { // (les palettes venues d'ailleurs restent pleines : les camions, c'est TestParfumCamions)
 			for _, s := range p.Stations {
@@ -21,6 +22,12 @@ func TestParfumerie(t *testing.T) {
 			}
 		}
 		g.Step(1.0 / 30)
+		if len(p.Tap.Items) > 0 {
+			roule++
+		}
+	}
+	if roule == 0 {
+		t.Error("rien n'a roulé sur le tapis")
 	}
 	made := 0
 	for _, it := range ParfSold {

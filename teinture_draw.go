@@ -69,13 +69,14 @@ func (g *game) teintGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, x0-150, cy-30, 290, 34, 10, rgb(0x8a4a2a))
 	say(dst, "LES CUVES", x0-5, cy-13, 18, true, 0, rgb(0xffffff))
 	// l'atelier : un parquet clair
-	roundRect(dst, x0-40, 420, x1-x0+80, 500, 30, rgb(0xb89060))
-	roundRect(dst, x0-30, 430, x1-x0+60, 480, 26, rgb(0xf2e4c8))
+	roundRect(dst, x0-40, 462, x1-x0+80, 458, 30, rgb(0xb89060))
+	roundRect(dst, x0-30, 472, x1-x0+60, 438, 26, rgb(0xf2e4c8))
 	for x := x0 - 20.0; x < x1+20; x += 120 {
-		line(dst, x, 432, x, 908, 2, rgba(0xb89060, 0.4))
+		line(dst, x, 474, x, 908, 2, rgba(0xb89060, 0.4))
 	}
-	roundRect(dst, x0-130, 440, 270, 34, 10, rgb(0x2a5a8a))
-	say(dst, "L'ATELIER", x0+5, 457, 18, true, 0, rgb(0xfffbe6))
+	roundRect(dst, x0-130, 480, 270, 34, 10, rgb(0x2a5a8a))
+	say(dst, "L'ATELIER", x0+5, 497, 18, true, 0, rgb(0xfffbe6))
+	g.drawTapis(dst, p, 0x2a5a8a)
 	// la boutique : un plancher clair, des bandes de couleur comme un nuancier
 	roundRect(dst, 110, 1030, p.W-230, 430, 30, rgb(0x8a8a9a))
 	roundRect(dst, 120, 1040, p.W-250, 410, 26, rgb(0xf4f0e8))

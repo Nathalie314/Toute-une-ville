@@ -82,7 +82,7 @@ var extension = map[string]float64{
 	// d'iris (450 000 et 480 000) ; les autres prix ne bougent pas
 	"huilerie": 1506000.0 / 1316000,
 	// (19/12, la parfumerie) le fleuriste : les réserves de lys, de roses et de jasmin (500 000, 520 000, 540 000)
-	"fleuriste": 5018230.0 / 2528230,
+	"fleuriste": 5190130.0 / 2700130,
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas
