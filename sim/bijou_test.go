@@ -42,3 +42,35 @@ func TestBijouterieVol(t *testing.T) {
 	}
 	t.Logf("%d cibles (caisses et vitrines), %.3g volés", n, th.Stolen)
 }
+
+// TestPerles (19/12) : le parc à huîtres perlières du port donne des perles, rangées dans la réserve de la criée ;
+// un drone les porte au camion de la bijouterie, elles arrivent dans la réserve de la zone des perles.
+func TestPerles(t *testing.T) {
+	g := NewGame()
+	g.BijShowcase(1)
+	g.Showcase("port")
+	port, b := g.Place("port"), g.Place("bijouterie")
+	if !port.Station("parc_perles").Built || !port.Station("stock_perles").Built {
+		t.Fatal("le parc à huîtres perlières n'est pas acheté")
+	}
+	z := BijZoneOf("perle")
+	if !b.BijZoneOpen(z) || !b.BijHas(z, 9) {
+		t.Fatal("la zone des perles n'est pas équipée")
+	}
+	g.Levels[port.key(droneKey(Perle))] = 1
+	made := g.Stats.Made[Items[Perle].Name]
+	got := 0
+	g.Cur = b
+	for i := 0; i < 30*900; i++ {
+		g.Step(1.0 / 30)
+		if pal := b.Bij.Zones[z].Gem; pal.Pile > got {
+			got = pal.Pile
+		}
+	}
+	if g.Stats.Made[Items[Perle].Name] == made {
+		t.Error("le parc ne donne pas de perles")
+	}
+	if got == 0 && g.Stats.Made[Items[BijItem(z, 0)].Name] == 0 {
+		t.Error("aucune perle n'arrive à la bijouterie")
+	}
+}

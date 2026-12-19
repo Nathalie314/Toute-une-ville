@@ -357,7 +357,10 @@ const (
 	ParfFirst  = BijFirst + 256
 	FilFirst   = BijFirst + 293 // (19/12, filature.go)
 	ModeFirst  = BijFirst + 324 // (19/12, mode.go)
-	NItems     = BijFirst + 403
+	// les perles (19/12) : la perle des huîtres perlières du port, puis les 10 bijoux de la zone des perles
+	Perle         = BijFirst + 403
+	BijPerleFirst = BijFirst + 404
+	NItems        = BijFirst + 414
 )
 
 type ItemInfo struct {

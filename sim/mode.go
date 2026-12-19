@@ -106,8 +106,8 @@ var ModeMaisons = []ModeMaison{
 	{ID: "couture", Name: "La haute couture", Short: "Haute couture", Worker: "Modéliste", Try: 1, Prods: []ModeProd{
 		{"foulard", "Foulard de soie", []Item{SoieTeinte}, 5, 1}, {"cravate", "Cravate de soie", []Item{Soie, FilSoie}, 5, 1},
 		{"manteau_h", "Manteau homme", []Item{DrapLaine, FilSoie, LingotCuivre}, 7, 1}, {"manteau_f", "Manteau femme", []Item{DrapLaine, FilSoie, LingotArgent}, 7, 1},
-		{"costume", "Costume trois-pièces", []Item{DrapLaine, Soie, LingotArgent}, 8, 1}, {"robe_soiree", "Robe de soirée", []Item{SoieTeinte, FilSoie, LingotArgent}, 9, 1},
-		{"robe_mariee", "Robe de mariée", []Item{Soie, FilSoie, LingotArgent}, 10, 1},
+		{"costume", "Costume trois-pièces", []Item{DrapLaine, Soie, LingotArgent}, 8, 1}, {"robe_soiree", "Robe de soirée", []Item{SoieTeinte, FilSoie, Perle}, 9, 1},
+		{"robe_mariee", "Robe de mariée", []Item{Soie, FilSoie, Perle}, 10, 1},
 	}},
 }
 
@@ -124,7 +124,7 @@ var modeCuirYield = map[string]int{"tannerie": 6, "tannerie_veau": 4, "megisseri
 
 // ModeSupplies : ce qui arrive d'ailleurs (une palette chacun), et d'où.
 var ModeSupplies = []Item{ToileCoton, ToileLin, ToileChanvre, LingotCuivre, FilSoie, PeloteLaine, PeloteRouge, PeloteBleue, PeloteJaune,
-	PeloteAngora, PeloteCachemire, PeauVache, Sel, PeauMouton, PeauVeau, Latex, Corde, LingotArgent, Soie, SoieTeinte, DrapLaine}
+	PeloteAngora, PeloteCachemire, PeauVache, Sel, PeauMouton, PeauVeau, Latex, Corde, LingotArgent, Soie, SoieTeinte, DrapLaine, Perle} // (19/12 : les perles du port, robes de soirée et de mariée)
 
 // ModeFromFil : ce que la filature envoie (ses réserves pour la Mode).
 var ModeFromFil = []Item{ToileCoton, ToileLin, ToileChanvre, DrapLaine, Soie, SoieTeinte, PeloteLaine, PeloteRouge, PeloteBleue,
@@ -240,7 +240,7 @@ func init() {
 	for _, md := range ModeMaisons {
 		n += len(md.Prods)
 	}
-	if n != modeNProds || ModeProdFirst+modeNProds != NItems {
+	if n != modeNProds || ModeProdFirst+modeNProds != Perle {
 		panic("mode.go : modeNProds ou NItems à mettre à jour (items.go)")
 	}
 	for i, nm := range []string{"Peau de vache", "Peau de veau", "Peau de mouton", "Latex", "Cuir", "Cuir de veau", "Peau lainée", "Semelles en caoutchouc"} {
@@ -282,7 +282,7 @@ func modeUnlocks() []string {
 
 // modeNeeds : ce qu'il faut ailleurs pour un achat (la réserve qui envoie ce qu'il utilise).
 var modeSource = map[Item]string{PeauVache: "elevage:peau_vache", PeauVeau: "elevage:peau_veau", PeauMouton: "elevage:peau_mouton",
-	Sel: "port:marais", Latex: "exotique:hevea", LingotCuivre: "mine:fonderie_cuivre,bijouterie", LingotArgent: "mine:fonderie_argent,bijouterie"}
+	Sel: "port:marais", Latex: "exotique:hevea", LingotCuivre: "mine:fonderie_cuivre,bijouterie", LingotArgent: "mine:fonderie_argent,bijouterie", Perle: "port:perles"}
 
 func modeNeeds(in []Item) string {
 	s := ""

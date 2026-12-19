@@ -105,6 +105,10 @@ func newSaveShots(dir, file string) *saveShots {
 				}
 			}
 		}
+		if os.Getenv("CAPPERLES") != "" { // CAPPERLES=1 : le port tout équipé, avec le parc à huîtres perlières (19/12)
+			g.sim.Place("bijouterie").Owned = true
+			g.sim.Showcase("port")
+		}
 		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
 			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")
 		}

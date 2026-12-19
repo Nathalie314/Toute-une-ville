@@ -2171,7 +2171,7 @@ func placeDesc(id string) string {
 	case "mine":
 		txt = "La mine n'a personne : tout y est automatique. Ses foreuses creusent le charbon, le fer, le cuivre, l'argent, l'or et quatre pierres précieuses ; ses wagonnets les descendent aux fonderies (il leur faut du charbon) et à la laverie. Le train de la ville achète les lingots de fer et de cuivre ; l'argent, l'or et les pierres partent à la bijouterie par le train des bijoux."
 	case "bijouterie":
-		txt = "La bijouterie a huit zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne et le diamant. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine, et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
+		txt = "La bijouterie a neuf zones : l'argent, l'or, le topaze, le saphir, l'émeraude, le rubis, l'obsidienne, le diamant et la perle. Dans l'arrière-boutique, chaque bijoutier fabrique son bijou avec l'argent, l'or et les pierres que le train des bijoux apporte de la mine (les perles viennent du port, en camion), et le pose dans sa vitrine. Les vendeurs montrent les bijoux aux clients et les encaissent ; une zone bien notée reçoit plus de clients."
 	case "pharma":
 		txt = "La pharmacie fabrique ses remèdes dans ses laboratoires, en arrière-boutique : le Sérénix avec la passiflore et la verveine de l'herboristerie, neuf autres avec des plantes rares que rapportent ses explorateurs (formés avec des points du collège). Les patients demandent 1 à 5 remèdes ; les pharmaciens (points d'université) les cherchent dans les armoires."
 	case "parfumerie":

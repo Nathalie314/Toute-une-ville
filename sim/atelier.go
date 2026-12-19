@@ -405,7 +405,7 @@ func needsText(needs string) string {
 		"cremerie:fromage_brebis": "le fromage de brebis (crèmerie)", "glacier:glace_vanille": "la glace à la vanille (glacier)", "domaine:whisky": "le whisky (domaine)", "domaine:rhum": "le rhum (domaine)",
 		"exotique:citronnier": "les citrons (ferme exotique)", "exotique:oranger": "les oranges (ferme exotique)",
 		"ferme:abricotier": "l'abricotier (ma ferme)", "ferme:figuier": "le figuier (ma ferme)", "ferme:ruche": "les ruches (ma ferme)",
-		"ferme:etable": "l'étable (ma ferme)", "ferme:poulailler": "le poulailler (ma ferme)", "port:marais": "le marais salant (port)",
+		"ferme:etable": "l'étable (ma ferme)", "ferme:poulailler": "le poulailler (ma ferme)", "port:marais": "le marais salant (port)", "port:perles": "le parc à huîtres perlières (port)",
 		"huilerie:noisetier": "les noisetiers (huilerie)", "huilerie:noyer": "les noyers (huilerie)", "huilerie:presse_tournesol": "la presse à tournesol (huilerie)",
 		"domaine:alcool_poire": "l'alcool de poire (domaine)", "domaine:vodka": "la vodka (domaine)", "palais:pectine": "le chaudron à pectine",
 		"palais:four_chicle": "le four à chiclé", "exotique:stock_seve": "la réserve de sève (ferme exotique)", "exotique:sapotillier": "le sapotillier (ferme exotique)",

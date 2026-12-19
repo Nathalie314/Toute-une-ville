@@ -89,7 +89,7 @@ func TestModeCamions(t *testing.T) {
 	for _, it := range []Item{PeauVache, PeauVeau, PeauMouton} {
 		srcs = append(srcs, src{"elevage", it})
 	}
-	srcs = append(srcs, src{"exotique", Latex}, src{"port", Sel})
+	srcs = append(srcs, src{"exotique", Latex}, src{"port", Sel}, src{"port", Perle})
 	for _, it := range ModeFromFil {
 		srcs = append(srcs, src{"filature", it})
 	}

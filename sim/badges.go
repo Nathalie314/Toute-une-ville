@@ -623,6 +623,7 @@ func init() {
 	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
 	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(BijZoneOf("or"), 0), 500, IconHeart),
 		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(BijZoneOf("diamant"), 9), 1, IconStar),
+		madeBadge("bijouterie_perles", "bijouterie", "Rang de perles", "Fabriquer 100 colliers de perles.", BijItem(BijZoneOf("perle"), 6), 100, IconStar), // (19/12)
 		madeBadge("bijouterie_argenterie", "bijouterie", "Argenterie", "Fabriquer 200 bagues en argent.", BijItem(BijZoneOf("argent"), 0), 200, IconHeart),
 		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Six écrins", Desc: "Avoir les six zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
 			Check: func(g *Game) bool {

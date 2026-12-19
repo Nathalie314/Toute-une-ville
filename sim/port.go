@@ -23,7 +23,7 @@ const (
 	PortCrieeX1 = 4150.0
 	PortCrieeY0 = 150.0
 	PortCrieeY1 = 3350.0 // (la criée longe toute la mer, jusqu'au second ponton)
-	PortJettyX0 = 380.0  // bout de la jetée
+	PortJettyX0 = -170.0 // bout de la jetée (19/12 : 380 → -170, une 5e section pour le parc à huîtres perlières)
 	PortJettyY0 = 520.0  // (520 de large : on circule au milieu sans passer sur les paniers)
 	PortJettyY1 = 1040.0
 	PortSecW    = 520.0             // largeur d'une section (un poisson au nord, un parc au sud)
@@ -59,7 +59,7 @@ const (
 	PortBridgeH  = 100.0                                               // largeur de la passerelle (du nord au sud)
 	PortBayX     = PortCrieeX1 + 85                                    // le milieu de la voie de livraison (les camions s'y garent)
 	PortBayY0    = PortGateY - 130 - (PortDocksUp-1)*PortDockStep - 80 // (au-dessus du premier camion)
-	PortBayY1    = PortGateY + 130 + 4*PortDockStep + 210              // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
+	PortBayY1    = PortGateY + 130 + 5*PortDockStep + 210              // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
 	PortParkX0   = PortRoadX + PortRoadW + 110                         // le parking, sous la zone du joueur
 	PortParkX1   = PortParkX0 + 830
 )
@@ -127,6 +127,9 @@ var PortParcs = []*PortParc{
 	{ID: "langoustines", Name: "Bassin à langoustines", It: Langoustine, Time: 20, Case: 11500, Cost: 960000, Sec: 2, Side: 2, Net: true},
 	{ID: "homards", Name: "Bassin à homards", It: Homard, Time: 22, Case: 13000, Cost: 1140000, Sec: 3, Side: 1, Net: true},
 	{ID: "langoustes", Name: "Bassin à langoustes", It: Langouste, Time: 24, Case: 15000, Cost: 1350000, Sec: 3, Side: 2, Net: true},
+	// (19/12, demande) au bout de la jetée allongée : les perles, pour la bijouterie et la Maison de la Mode (secret
+	// tant que ni l'une ni l'autre n'est achetée) ; elles vont dans la réserve de perles de la criée, jamais à l'étal
+	{ID: "perles", Name: "Parc à huîtres perlières", It: Perle, Time: 30, Case: 17000, Cost: 1600000, Sec: 4},
 }
 
 // Sold : ce que vend l'étal de ce parc (les algues : séchées, en nori).
@@ -336,6 +339,15 @@ func newPort(g *Game) *Place {
 	// les étals des parcs : les coquillages sous les poissons ; ceux du second ponton plus bas,
 	// sous la caisse (nord du ponton 2, puis sud), chacun dans la colonne de sa section
 	for _, c := range PortParcs {
+		if c.It == Perle {
+			// la réserve de perles : en haut de la criée, à gauche du sel (un drone la porte aux camions)
+			r := &Station{ID: "stock_perles", Name: "Réserve de perles", Kind: Shelf, Item: Perle, StockMax: 30, Unlock: c.ID, NoSale: true}
+			r.Body = Rect{2790, 330, 170, 66}
+			r.Zone = Rect{2782, 235, 186, 92}
+			r.Spot = V{2875, 330 + 66 + 38}
+			p.Stations = append(p.Stations, r)
+			continue
+		}
 		y := []float64{1200, 2150, 2700}[c.Side]
 		unl := c.ID
 		if c.It == AlgueFraiche {
@@ -364,7 +376,7 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, de part et d'autre de la passerelle ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode"} { // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode", "bijouterie"} { // (19/12 : les perles de la bijouterie) // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to
@@ -406,7 +418,13 @@ func newPort(g *Game) *Place {
 		if c.It == AlgueFraiche {
 			hint = "Des algues sous l'eau : une drague les ramasse. Il faudra les sécher au séchoir (dans la criée) pour vendre de la nori."
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: c.ID, Name: c.Name, Cost: c.Cost, Zone: Rect{sx + 170, y, 200, 130}, Hint: hint})
+		u := &Unlock{ID: c.ID, Name: c.Name, Cost: c.Cost, Zone: Rect{sx + 170, y, 200, 130}, Hint: hint}
+		if c.It == Perle {
+			u.Hint = "Des huîtres perlières : la drague les remonte, les ouvriers rangent leurs perles dans la réserve de la criée ; un drone les porte aux camions de la bijouterie et de la Maison de la Mode."
+			u.Secret, u.Locked = true, "Il faut la bijouterie ou la Maison de la Mode"
+			u.Requires = func() bool { return g.Owns("bijouterie") || g.Owns("mode") }
+		}
+		p.Unlocks = append(p.Unlocks, u)
 		if c.It == AlgueFraiche { // le séchoir, juste après le bassin à algues (il s'achète à part)
 			p.Unlocks = append(p.Unlocks, &Unlock{ID: "sechoir_nori", Name: "Séchoir à algues", Cost: 620000,
 				Zone:     Rect{PortDryer.C().X - 100, PortDryer.C().Y - 65, 200, 130},

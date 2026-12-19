@@ -261,6 +261,13 @@ func modeKindCol(id string) uint32 {
 // drawItemMode : les icônes de la Mode.
 func drawItemMode(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 	switch it {
+	case sim.Perle: // (19/12) trois perles nacrées sur une coquille
+		ellipse(dst, x, y+r*0.25, r*0.85, r*0.5, rgb(0x9aa3ad))
+		ellipse(dst, x, y+r*0.2, r*0.72, r*0.38, rgb(0xe9e3ea))
+		drawPearl(dst, x-r*0.32, y+r*0.05, r*0.26)
+		drawPearl(dst, x+r*0.32, y+r*0.05, r*0.26)
+		drawPearl(dst, x, y-r*0.25, r*0.3)
+		return true
 	case sim.PeauVache, sim.PeauVeau, sim.PeauMouton: // une peau étalée
 		c := map[sim.Item]uint32{sim.PeauVache: 0xf2ece0, sim.PeauVeau: 0xc89a6a, sim.PeauMouton: 0xf6f0e0}[it]
 		polygon(dst, []V{{X: x - r*0.8, Y: y - r*0.5}, {X: x - r*0.3, Y: y - r*0.75}, {X: x + r*0.3, Y: y - r*0.75}, {X: x + r*0.8, Y: y - r*0.5}, {X: x + r*0.6, Y: y + r*0.6}, {X: x + r*0.2, Y: y + r*0.8}, {X: x - r*0.2, Y: y + r*0.8}, {X: x - r*0.6, Y: y + r*0.6}}, rgb(c))

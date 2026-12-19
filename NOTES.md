@@ -3661,3 +3661,21 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - reached(id) : ce lieu ou n'importe quel lieu qui vient après lui dans la rangée du haut de la carte est acheté.
   Incendies et caserne : reached("boulangerie") ; voleurs et commissariat : reached("super") ; épidémies et
   hôpital : reached("parc").
+
+## 19/12 (suite) — Les perles : le port, la bijouterie (9e zone) et la Maison de la Mode
+
+- Demande : des perles pour la Mode et la bijouterie ; « La bijouterie gagne une nouvelle zone, après les diamants. »
+- Port : la jetée s'allonge vers l'ouest (PortJettyX0 380 → -170 ; MinX du port suit) pour une 5e section : le
+  **parc à huîtres perlières** (1,6 M, secret tant que ni la bijouterie ni la Mode ne sont achetées), sa drague, son
+  panier ; les ouvriers rangent les perles dans la **réserve de perles** (en haut de la criée, à gauche du sel ;
+  jamais à l'étal), un drone les porte aux camions. Un quai de plus (→ bijouterie) ; la Mode avait déjà le sien.
+  extension["port"] remontée (les anciens prix ne bougent pas).
+- Nouveaux objets en fin de liste : Perle (36 M, plus qu'un diamant), puis les 10 bijoux de perles (BijPerleFirst).
+- Bijouterie : 9e zone « Perle » après le diamant (coefficient 60), or + perles, et l'argent pour les beaux bijoux ;
+  sa palette de perles arrive par camion du port (dockAccepts : la bijouterie prend tout ce qui a une palette chez
+  elle). Couleurs mauve et nacre ; dessin d'une perle (drawPearl). extension["bijouterie"] remontée.
+  Badge « Rang de perles » (100 colliers de perles).
+- Mode : la robe de soirée et la robe de mariée prennent des perles à la place de l'argent (palette de perles,
+  besoin « le parc à huîtres perlières (port) »).
+- Tests : TestPerles (du parc à la réserve de la zone des perles), TestModeCamions (les perles arrivent à la Mode).
+  Capture : CAPPERLES=1 (le port avec son parc à huîtres perlières).

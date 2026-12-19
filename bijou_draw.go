@@ -28,6 +28,7 @@ var bijThemes = []bijTheme{
 	{accent: 0xa3182b, gem: 0xe0344a, floor: 0xf7e4e6}, // rubis
 	{accent: 0x1c1a22, gem: 0x3a3442, floor: 0xe4e2e8}, // obsidienne (13/12)
 	{accent: 0x2f6c9e, gem: 0xbfe8ff, floor: 0xe8f1f8}, // diamant
+	{accent: 0x8a6a86, gem: 0xf7f1e8, floor: 0xf6eff3}, // perle (19/12)
 }
 
 const bijGold = 0xf1c40f
@@ -618,6 +619,10 @@ func drawItemBijou(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 			circle(dst, gx-gr*0.3, gy-gr*0.3, gr*0.35, rgba(0xffffff, 0.7))
 			return
 		}
+		if sim.BijZones[z].Gem == sim.Perle { // (19/12) une vraie perle, nacrée
+			drawPearl(dst, gx, gy, gr)
+			return
+		}
 		polygon(dst, []V{{X: gx, Y: gy - gr}, {X: gx + gr, Y: gy}, {X: gx, Y: gy + gr}, {X: gx - gr, Y: gy}}, rgb(gc))
 		polygon(dst, []V{{X: gx, Y: gy - gr}, {X: gx + gr*0.5, Y: gy - gr*0.2}, {X: gx - gr*0.5, Y: gy - gr*0.2}}, rgba(0xffffff, 0.6))
 	}
@@ -731,4 +736,12 @@ func drawBijCentrepiece(dst *ebiten.Image, at V, z int, th bijTheme, t float64) 
 	circle(dst, x, y-142, 5, rgb(0xd4af37))
 	tw := 0.5 + 0.5*math.Sin(t*2.5+float64(z))
 	star(dst, x+12, y-112, 3+5*tw, rgba(0xffffff, 0.4+0.5*tw))
+}
+
+// drawPearl : une perle nacrée (19/12).
+func drawPearl(dst *ebiten.Image, x, y, r float64) {
+	circle(dst, x, y, r, rgb(0xd9cfd6))
+	circle(dst, x-r*0.08, y-r*0.08, r*0.85, rgb(0xf7f1e8))
+	circle(dst, x+r*0.25, y+r*0.25, r*0.35, rgba(0xe6d3e6, 0.7))
+	circle(dst, x-r*0.35, y-r*0.35, r*0.25, rgba(0xffffff, 0.9))
 }

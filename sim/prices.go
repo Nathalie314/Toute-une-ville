@@ -75,7 +75,7 @@ var extension = map[string]float64{
 	// la glace à la menthe (14/12, la menthe de l'herboristerie) : 120 000 de plus ; les autres prix ne bougent pas
 	"glacier": 742000.0 / 322000, // (17/12 : + la glace à la sapotille, 140 000 ; 18/12 : + la glace à la mûre, 160 000)
 	// le séchoir à algues (4/12, la nori à la place des crabes) : 620 000 de plus au port
-	"port": 8097000.0 / 7477000,
+	"port": 8097000.0 / 7477000 * 1.284 / 1.072, // (19/12 : le parc à huîtres perlières)
 	// les huit scooters (5/12, étape 3 de la pizzeria) : 569 000 de plus, les autres prix ne bougent pas
 	"pizzeria": 2200000.0 / 1631000,
 	// (19/12, la teinturerie) l'huilerie : la réserve de brou (190 000) ; le fleuriste : les réserves de dahlias et
@@ -117,7 +117,7 @@ var extension = map[string]float64{
 	// les zones du topaze et de l'obsidienne (13/12, leurs bijoutiers) : les autres prix ne bougent pas
 	// la théière du restaurant japonais (14/12, le thé de la ferme exotique) : 1 600 000 de plus ; les autres prix ne bougent pas
 	"japon":      7244769.647305448 / 5644769.647305448,
-	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938,
+	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
 }
 
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).
