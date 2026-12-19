@@ -3679,3 +3679,6 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   besoin « le parc à huîtres perlières (port) »).
 - Tests : TestPerles (du parc à la réserve de la zone des perles), TestModeCamions (les perles arrivent à la Mode).
   Capture : CAPPERLES=1 (le port avec son parc à huîtres perlières).
+- Port (19/12) : « les gens passent sous la passerelle et pas dessus. C'est moche. » Les piétons (clients,
+  employés, joueur) qui sont sur la passerelle se dessinent après elle (onBridge, port_draw.go) ; elle reste
+  au-dessus des camions et des voitures. Plus de toit vitré : un tablier ouvert en planches, avec garde-corps.

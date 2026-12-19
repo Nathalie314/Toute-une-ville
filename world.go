@@ -222,7 +222,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 		if c.Pos.X < tl.X-150 || c.Pos.X > br.X+150 || c.Pos.Y < tl.Y-150 || c.Pos.Y > br.Y+200 {
 			continue // hors de l'écran (il peut y en avoir des centaines)
 		}
-		ds = append(ds, drawable{x: c.Pos.X, y: c.Pos.Y, fn: func() { drawCustomer(dst, p, c, t) }})
+		ds = append(ds, drawable{x: c.Pos.X, y: onBridge(p, c.Pos), fn: func() { drawCustomer(dst, p, c, t) }})
 	}
 	for _, v := range p.Vehicles {
 		v := v
@@ -239,7 +239,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	}
 	if g.sim.Cur == p {
 		pl := g.sim.Player
-		ds = append(ds, drawable{x: pl.Pos.X, y: pl.Pos.Y, fn: func() { g.drawPlayer(dst, pl) }})
+		ds = append(ds, drawable{x: pl.Pos.X, y: onBridge(p, pl.Pos), fn: func() { g.drawPlayer(dst, pl) }})
 	}
 	if p.Yard.W > 0 {
 		ds = append(ds, drawable{x: p.YardPad().X, y: p.YardPad().Y + 50, fn: func() { g.drawHelicopter(dst, p) }})
@@ -295,7 +295,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Mode != nil {
 		ds = g.modeDrawables(dst, p, ds)
 	}
-	if p.ID == "port" { // la passerelle des piétons, au-dessus de tout (17/12)
+	if p.ID == "port" { // la passerelle des piétons, au-dessus des véhicules ; les piétons marchent dessus (17/12, 19/12)
 		ds = append(ds, drawable{y: 1e9, fn: func() { drawPortBridge(dst) }})
 	}
 	ds = g.fireDrawables(dst, p, ds)   // (un lieu qui brûle)

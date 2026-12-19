@@ -622,10 +622,24 @@ func (g *game) drawPortTruck(dst *ebiten.Image, s *sim.Station, left, every floa
 	}
 }
 
-// drawPortBridge : la passerelle couverte des piétons (17/12, demande), de l'entrée de la criée au
-// trottoir d'en face, au-dessus de la voie de livraison et de la route ; un escalier à chaque bout.
-// Elle passe au-dessus de tout : les camions et les voitures roulent dessous, les piétons y
-// disparaissent un instant sous son toit vitré.
+// onBridge : la profondeur de dessin d'un piéton. Sur la passerelle du port, il passe au-dessus d'elle
+// (19/12 : « les gens passent sous la passerelle et pas dessus. C'est moche. ») ; ailleurs, son y.
+func onBridge(p *sim.Place, pos sim.V) float64 {
+	if p.ID != "port" {
+		return pos.Y
+	}
+	y0, h := sim.PortGateY-sim.PortBridgeH/2, sim.PortBridgeH
+	x0, x1 := sim.PortCrieeX1-30-70, sim.PortRoadX+sim.PortRoadW+70+70
+	if pos.X >= x0 && pos.X <= x1 && pos.Y >= y0-10 && pos.Y <= y0+h+10 {
+		return 1e9 + 1 + pos.Y/1e4 // (après la passerelle, toujours triés entre eux)
+	}
+	return pos.Y
+}
+
+// drawPortBridge : la passerelle des piétons (17/12, demande), de l'entrée de la criée au trottoir
+// d'en face, au-dessus de la voie de livraison et de la route ; un escalier à chaque bout.
+// Elle passe au-dessus des camions et des voitures ; les piétons marchent dessus (onBridge) :
+// un tablier ouvert, en planches, avec ses garde-corps (19/12 : plus de toit vitré).
 func drawPortBridge(dst *ebiten.Image) {
 	y0, h := sim.PortGateY-sim.PortBridgeH/2, sim.PortBridgeH
 	x0, x1 := sim.PortCrieeX1-30, sim.PortRoadX+sim.PortRoadW+70
@@ -643,13 +657,17 @@ func drawPortBridge(dst *ebiten.Image) {
 			line(dst, x, y0, x, y0+h, 2, rgba(0x6f6c64, 0.6))
 		}
 	}
-	// le tablier, ses garde-corps et son toit vitré
-	roundRect(dst, x0, y0-8, x1-x0, h+16, 8, rgb(0x7c8a96))
-	rect(dst, x0+6, y0, x1-x0-12, h, rgb(0xd8e6ee))
-	for x := x0 + 30; x < x1-10; x += 60 {
-		line(dst, x, y0, x, y0+h, 3, rgba(0x7c8a96, 0.8)) // (les arceaux)
+	// le tablier en planches et ses garde-corps
+	roundRect(dst, x0, y0-8, x1-x0, h+16, 8, rgb(0x6d5a48))
+	rect(dst, x0+4, y0, x1-x0-8, h, rgb(0xb89a74))
+	for x := x0 + 4; x < x1-8; x += 16 {
+		line(dst, x, y0, x, y0+h, 1.5, rgba(0x7a6248, 0.55)) // (les planches)
 	}
-	rect(dst, x0+6, y0+6, x1-x0-12, 10, rgba(0xffffff, 0.55)) // (un reflet sur la vitre)
-	line(dst, x0+6, y0+h/2, x1-6, y0+h/2, 2, rgba(0x7c8a96, 0.5))
-	say(dst, "PASSERELLE", (x0+x1)/2, y0+h/2+2, 15, true, 0, rgba(0x3a4a58, 0.8))
+	for _, gy := range []float64{y0 - 4, y0 + h + 2} { // (les garde-corps, en haut et en bas)
+		rect(dst, x0+2, gy-3, x1-x0-4, 5, rgb(0x5d6b76))
+		for x := x0 + 10; x < x1-6; x += 40 {
+			rect(dst, x-2, gy-6, 4, 10, rgb(0x4a5862))
+		}
+	}
+	say(dst, "PASSERELLE", (x0+x1)/2, y0+h-12, 13, true, 0, rgba(0x4a3828, 0.55))
 }
