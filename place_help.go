@@ -193,6 +193,17 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "parfumerie":
+		return []string{
+			"La parfumerie fait des parfums avec des fleurs, en trois étages : en haut le jardin des parfums, au milieu les alambics, en bas l'atelier, puis la boutique (ses vitrines, leurs testeurs, sa caisse et sa caissière).",
+			"Le jardin : violettes (offertes avec la boutique), mimosas, orangers (la fleur d'oranger), tubéreuses, ylang-ylang, patchouli et vétiver. Les fleurs ne se vendent pas : elles partent à leur alambic.",
+			"Les alambics : chaque fleur y devient une essence (la fleur d'oranger : le néroli). Les roses, le jasmin, les lys et les iris arrivent du fleuriste, en camion ; les gousses de vanille de la ferme exotique infusent dans leur cuve. L'alambic des roses et celui de la fleur d'oranger donnent aussi de l'eau de rose et de l'eau de fleur d'oranger, qui se vendent telles quelles. Les distillateurs portent eux-mêmes les essences à l'atelier.",
+			"Les bases : l'eau de toilette et le parfum à la vodka (du domaine : une bouteille remplit 5 flacons), le savon à l'huile d'olive (de l'huilerie), la bougie à la cire d'abeille (de ma ferme) ; l'eau de toilette à la lavande, à l'huile essentielle de l'herboristerie. Les flacons arrivent tout seuls.",
+			"L'atelier : six eaux de toilette, quatre parfums (« Clairbourg », « Soir d'été », « Oriental », « Boisé », chacun de trois essences), trois savons, deux bougies, et le coffret parfumé (un parfum « Clairbourg », un savon à la rose, une bougie à la vanille).",
+			"Deux espaces, chacun avec ses employés : les distillateurs (un par champ et par alambic) au jardin et aux alambics, les parfumeurs (un par machine) à l'atelier.",
+			"Ce qu'il faut ailleurs : au fleuriste, ses réserves de roses, de jasmin, de lys et d'iris (et leurs drones) ; au domaine, la vodka ; à l'herboristerie, l'alambic à lavande ; à l'huilerie, le moulin à huile d'olive ; à la ferme exotique, la vanille ; à ma ferme, la réserve de cire (et leurs drones).",
+			"Commandes des particuliers (parfois un cadeau de mariage), de l'hôpital (des savons, de l'eau de rose pour les patients) et de l'école (la fête des mères : un cadeau par élève). Les voleurs vident sa caisse ; les alambics chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
+		}
 	case "teinturerie":
 		return []string{
 			"La teinturerie fait des couleurs avec des plantes, comme autrefois, en trois étages : en haut le jardin des teintures, au milieu les cuves, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",

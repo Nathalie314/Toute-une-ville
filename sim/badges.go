@@ -655,6 +655,12 @@ func init() {
 		madeBadge("teinture_encre", "teinturerie", "Plume d'or", "Fabriquer 500 encres noires.", EncreNoire, 500, IconHeart),
 		Badge{ID: "teinture_toutes", Place: "teinturerie", Name: "Arc-en-ciel", Desc: "Obtenir au moins une fois chacun des 11 pigments.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, TeintPigments) }})
+	// la parfumerie (19/12)
+	B(placeBadges("parfumerie", "parfumerie", "Premier flacon", "Tous les alambics", "Parfumeurs au complet", "Parfumerie réputée", 1000, IconFlower)...)
+	B(madeBadge("parfum_coffret", "parfumerie", "Cadeau parfait", "Assembler 50 coffrets parfumés.", CoffretParfum, 50, IconHeart),
+		madeBadge("parfum_clairbourg", "parfumerie", "L'esprit de Clairbourg", "Fabriquer 500 flacons de parfum « Clairbourg ».", ParfClairbourg, 500, IconStar),
+		Badge{ID: "parfum_essences", Place: "parfumerie", Name: "Nez d'or", Desc: "Obtenir au moins une fois chacune des 12 essences.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, ParfEssences) }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

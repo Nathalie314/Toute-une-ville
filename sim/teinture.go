@@ -150,7 +150,7 @@ var TeintSold = func() []Item {
 var TeintPigments = []Item{PigRouge, PigBleu, PigJaune, PigRose, PigOrange, PigVert, PigIndigo, PigViolet, PigBrun, PigNoir, PigOr}
 
 func init() {
-	if teintEnd != NItems {
+	if teintEnd != ParfFirst {
 		panic("teinture.go : NItems à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Garance", "Feuilles de pastel", "Gaude", "Coquelicots", "Safran", "Feuilles d'indigo", "Baies de sureau", "Gomme arabique"} {

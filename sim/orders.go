@@ -210,6 +210,28 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		}
 		return gs
 	}
+	if id == "parfumerie" { // (19/12) la parfumerie : les particuliers, l'hôpital, la fête des mères de l'école, les voleurs, l'incendie
+		q := g.Place(id)
+		if q == nil || !q.Owned {
+			return nil
+		}
+		if g.parfOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.parfOrder})
+		}
+		if g.hopitalOrder(id) != nil { // (des savons pour le personnel, de l'eau de rose pour les patients)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
+		}
+		if sc := g.Place("ecole"); sc != nil && sc.Owned {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
+		}
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
+			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
+		}
+		if n := g.HotZones(id); n > 0 && g.firesActive() {
+			gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
+		}
+		return gs
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -452,6 +474,8 @@ func placeTo(id string) string {
 		return "chez le fleuriste"
 	case "teinturerie":
 		return "à la teinturerie"
+	case "parfumerie":
+		return "à la parfumerie"
 	case "parc":
 		return "au parc d'attractions"
 	case "salon":
@@ -560,6 +584,9 @@ const schoolTime = 600.0
 // par personne, selon sa classe ; même cadeau que la cantine).
 const WhoFete = "la fête de l'école"
 
+// WhoMeres : la fête des mères de l'école (19/12 : ses commandes à la parfumerie, un cadeau par élève selon sa classe).
+const WhoMeres = "la fête des mères (école)"
+
 // schoolOrder : la cantine de l'école commande, dans cet atelier (boulangerie,
 // crèmerie ou glacier), un produit pour chaque personne présente à l'école.
 func (g *Game) schoolOrder(at string) *Order {
@@ -572,8 +599,9 @@ func (g *Game) schoolOrder(at string) *Order {
 		"boulangerie": {Pain, Brioche, Croissant, PainChoco, PainMele},
 		"cremerie":    {Lait, FromageBlanc, Yaourt, Fromage, Beurre},
 		"glacier":     {SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe},
-		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},     // (la fête de l'école : des douceurs)
-		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)}, // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
+		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},      // (la fête de l'école : des douceurs)
+		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)},  // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
+		"parfumerie":  {BougieMimosa, EdtViolette, EdtMimosa, EdtRose, BougieVanille}, // (la fête des mères : chaque élève offre un cadeau à sa maman)
 	}[at]
 	if at == "palais" && g.rng.Intn(3) == 0 { // (17/12 : une fois sur trois, des chewing-gums)
 		menu = []Item{CGFraise, CGTutti, CGPomme, CGMenthe, CGCafe}
@@ -599,6 +627,9 @@ func (g *Game) schoolOrder(at string) *Order {
 	o := &Order{Who: "la cantine de l'école", At: at, Left: schoolTime, Total: schoolTime, Fast: 120}
 	if at == "palais" {
 		o.Who = WhoFete
+	}
+	if at == "parfumerie" {
+		o.Who = WhoMeres
 	}
 	value := 0.0
 	for _, it := range menu {

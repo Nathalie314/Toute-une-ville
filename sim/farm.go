@@ -27,7 +27,7 @@ const (
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
 	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
-	FarmW     = FleursX + 910             // (champ de fleurs doublé : 6 colonnes)
+	FarmW     = FleursX + 1260            // (champ de fleurs doublé : 6 colonnes ; 19/12 : +350 pour le quai de la parfumerie)
 	FarmTop   = -420.0
 )
 
@@ -255,6 +255,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_palais", "palais", 6300)         // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
 	p.dock("quai_herbo", "herbo", 2470)           // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
 	p.dock("quai_teinture", "teinturerie", 6600)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
+	p.dock("quai_parfum", "parfumerie", 6950)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
 	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -352,14 +353,17 @@ func newFarm(g *Game) *Place {
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
-	unlock("stock_cire", "Réserve de cire", 90000, "Les ruches donnent aussi de la cire : le cirier la fond, les ouvriers des fleurs la rangent ici, un drone la porte à la teinturerie (les pastels).")
+	unlock("stock_cire", "Réserve de cire", 90000, "Les ruches donnent aussi de la cire : le cirier la fond, les ouvriers des fleurs la rangent ici, un drone la porte à la teinturerie (les pastels) et à la parfumerie (les bougies).")
 	{
 		// (19/12) comme le silo : dès que la teinturerie est achetée (et les ruches), sans se montrer avant
 		u := p.Unlocks[len(p.Unlocks)-1]
 		c := p.Station("cire").Body.C()
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
-		u.Requires = func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked("ruche") }
-		u.Locked, u.Secret = "Il faut la teinturerie", true
+		u.Requires = func() bool {
+			q, r := g.Place("teinturerie"), g.Place("parfumerie") // (19/12 : ou la parfumerie, ses bougies)
+			return (q != nil && q.Owned || r != nil && r.Owned) && p.builtOrUnlocked("ruche")
+		}
+		u.Locked, u.Secret = "Il faut la teinturerie ou la parfumerie", true
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
@@ -581,6 +585,9 @@ func teamAllows(w *Agent, dst *Station, it Item) bool {
 	}
 	if dst.place == "super" {
 		return SuperZoneOf(dst.Item) == w.Team // un magasinier ne remplit que son espace
+	}
+	if dst.place == "parfumerie" && w.Team == "jardin" && dst.Kind == Machine && it >= EssViolette && it <= ExtVanille {
+		return true // (19/12, la parfumerie : les distillateurs portent eux-mêmes les essences à l'atelier)
 	}
 	if dst.Team != "" || len(teamZonesOf(dst.place)) > 0 {
 		return dst.Team == w.Team || dst.Kind == Trash // boucherie, ferme d'élevage : chaque espace a ses employés

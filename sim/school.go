@@ -996,7 +996,7 @@ func (p *Place) pointKinds() []PointKind {
 		return ks
 	}
 	// primaire
-	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" {
+	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
@@ -1082,6 +1082,10 @@ func (p *Place) pointKinds() []PointKind {
 	}
 	if p.ID == "teinturerie" { // (19/12 : les cuves et les machines de l'atelier)
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les cuves et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "parfumerie" { // (19/12 : les alambics et les machines de l'atelier)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les alambics et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
 	if p.ID == "domaine" {

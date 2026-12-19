@@ -133,6 +133,18 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.TeintShowcase(n)
 		}
+		if v := os.Getenv("CAPPARF"); v != "" { // CAPPARF=1 : une parfumerie toute équipée (3 : avec ses fournisseurs)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.Place("parfumerie").Owned = true
+				for _, id := range []string{"ferme", "ferme", "huilerie", "huilerie", "exotique", "domaine", "herbo"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.FleurShowcase(1)
+				n = 1
+			}
+			g.sim.ParfShowcase(n)
+		}
 		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
 			n, _ := strconv.Atoi(v)
 			g.sim.FleurShowcase(n)

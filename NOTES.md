@@ -3519,3 +3519,36 @@ huile de lin (huilerie), gomme arabique (ses acacias), miel et cire d'abeille (m
 - Dessin (teinture_draw.go) : plantes, cuves de cuivre (feu, vapeur, couleur), réserve de gomme (bocaux), établis,
   icônes ; le cirier de ma ferme, le bac à brou. Captures : CAPTEINT=1 (3 : avec ma ferme, l'huilerie, le fleuriste).
 - Tests : TestTeinturerie, TestTeintureCamions (la cire, le miel, l'huile, le brou, les dahlias, les iris arrivent).
+
+## 19/12 — La parfumerie
+
+Proposition acceptée telle quelle (« 1. oui 2. oui 3. vodka parfait 4. je n'ai pas prévu de faire de verre. Ils sont
+fournis de manière magique 5. oui 6. c'est parfait 7. super 8. oui »). sim/parfum.go, parfum_draw.go, comme la
+teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
+
+- **Jardin** : violettes (offertes), mimosas, orangers (fleur d'oranger), tubéreuses, ylang-ylang, patchouli, vétiver.
+- **Alambics** : une essence par fleur (la fleur d'oranger : le néroli) ; roses, jasmin, lys et iris du fleuriste ;
+  cuve d'infusion pour la vanille de la ferme exotique. L'alambic des roses et celui de la fleur d'oranger ont deux
+  sorties (Two, comme le pré de l'élevage) : l'essence et l'eau florale, vendue telle quelle.
+- **Bases** : vodka du domaine (eaux de toilette, parfums), huile d'olive de l'huilerie (savons), cire d'abeille de
+  ma ferme (bougies), huile essentielle de lavande de l'herboristerie (eau de toilette et savon à la lavande).
+  Les flacons arrivent tout seuls. Onze machines prennent de la vodka : une bouteille livrée compte pour 5 sur la
+  palette (ParfVodkaN, DockMultFor), sinon le domaine ne suivait pas.
+- **Atelier** (16 machines, 18 vitrines avec les eaux florales) : 6 eaux de toilette, 4 parfums de trois essences
+  (« Clairbourg », « Soir d'été », « Oriental », « Boisé »), 3 savons, 2 bougies, le coffret (Clairbourg + savon à la
+  rose + bougie à la vanille). Testeurs dessinés sur les vitrines ; un client arrêté devant sent le parfum (un nuage
+  rose), sans effet sur ses achats.
+- **Employés** : distillateurs (jardin et alambics), parfumeurs (atelier). Mesuré : les parfumeurs étaient débordés
+  (98 % du temps occupés, l'eau de toilette à la violette ne se faisait jamais) ; les distillateurs portent donc eux-mêmes
+  les essences aux machines de l'atelier (teamAllows). La palette de vodka est au milieu de la rangée.
+- **Prix** : 1,7e8 × 1,12^k (rapporte ~1,8 fois la teinturerie tout équipée) ; coefficient 2,804e6 (prices_test).
+- **Commandes** : particuliers (parfois un cadeau de mariage), hôpital (savons à la rose et à la lavande, eau de rose
+  pour les patients), école : la fête des mères (WhoMeres, un cadeau par élève selon sa classe, cadeau d'école).
+  Voleurs, incendie (les alambics). Rien au supermarché.
+- **Fournisseurs** : fleuriste — réserves de lys, roses, jasmin (500 000, 520 000, 540 000 ; secrètes jusqu'à la
+  parfumerie), celle d'iris sert la teinturerie OU la parfumerie (« Réserve : Iris »), quai → parfumerie ;
+  extension du fleuriste relevée. Ferme — la réserve de cire s'ouvre avec la teinturerie ou la parfumerie ; quai →
+  parfumerie à 6950 : la ferme s'élargit de 350 (FarmW). Domaine — quai tout en haut (DomTop −170). Herboristerie,
+  huilerie, ferme exotique (bateau) : un quai de plus ; leurs étals ont déjà leurs drones.
+- Badges : placeBadges + « Cadeau parfait » (50 coffrets), « L'esprit de Clairbourg » (500 parfums), « Nez d'or »
+  (les 12 essences). TestCommissariat : 27 lieux en haut.

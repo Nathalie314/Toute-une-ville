@@ -182,13 +182,25 @@ func fleurHint(id string) string {
 	return "Une table de composition : un fleuriste y fait des bouquets avec les fleurs de la chambre froide."
 }
 
-// FleurTeint : les fleurs qui partent aussi à la teinturerie (19/12).
-var FleurTeint = []Item{Dahlia, Iris}
+// FleurTeint : les fleurs qui partent aussi ailleurs (19/12) : les dahlias à la teinturerie, les iris à la
+// teinturerie et à la parfumerie, les lys, les roses et le jasmin à la parfumerie.
+var FleurTeint = []Item{Dahlia, Iris, Lys, Rose, Jasmin}
 
-// fleurReserve : l'identifiant de la réserve d'une fleur pour la teinturerie.
-func fleurReserve(it Item) string {
-	return map[Item]string{Dahlia: "res_dahlias", Iris: "res_iris"}[it]
+// fleurRes : la réserve d'une fleur : son identifiant, son champ, son prix, les lieux qui la reçoivent.
+var fleurRes = map[Item]struct {
+	id, field string
+	cost      float64
+	to        []string
+}{
+	Dahlia: {"res_dahlias", "dahlias", 450000, []string{"teinturerie"}},
+	Iris:   {"res_iris", "iris", 480000, []string{"teinturerie", "parfumerie"}},
+	Lys:    {"res_lys", "lys", 500000, []string{"parfumerie"}},
+	Rose:   {"res_roses", "roses", 520000, []string{"parfumerie"}},
+	Jasmin: {"res_jasmin", "jasmin", 540000, []string{"parfumerie"}},
 }
+
+// fleurReserve : l'identifiant de la réserve d'une fleur.
+func fleurReserve(it Item) string { return fleurRes[it].id }
 
 // IsCasier : un casier de la chambre froide (les jardiniers y rangent les fleurs, les fleuristes s'y servent).
 func (s *Station) IsCasier() bool {
@@ -248,8 +260,8 @@ func newFleuriste(g *Game) *Place {
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
-	// (19/12) les réserves pour la teinturerie, à droite du casier des dahlias et de celui des iris : les jardiniers
-	// y rangent le surplus (les bouquets d'abord), un drone les porte au camion de la teinturerie
+	// (19/12) les réserves pour la teinturerie et la parfumerie, à droite du casier de leur fleur : les jardiniers
+	// y rangent le surplus (les bouquets d'abord), un drone les porte au camion
 	for _, it := range FleurTeint {
 		k := 0
 		for i, c := range fleurCols {
@@ -258,7 +270,16 @@ func newFleuriste(g *Game) *Place {
 			}
 		}
 		cx := FleurColX(k)
-		s := &Station{ID: fleurReserve(it), Name: tr.F("Réserve : {fleur} (teinturerie)", "fleur", Items[it].Name), Kind: Shelf, Item: it,
+		name := tr.F("Réserve : {fleur} (teinturerie)", "fleur", Items[it].Name)
+		switch len(fleurRes[it].to) {
+		case 2:
+			name = tr.F("Réserve : {fleur}", "fleur", Items[it].Name)
+		case 1:
+			if fleurRes[it].to[0] == "parfumerie" {
+				name = tr.F("Réserve : {fleur} (parfumerie)", "fleur", Items[it].Name)
+			}
+		}
+		s := &Station{ID: fleurReserve(it), Name: name, Kind: Shelf, Item: it,
 			StockMax: 30, NoSale: true, Team: "jardin", Unlock: fleurReserve(it)}
 		s.Body = Rect{cx + 150, FleurFroidY + 30, 180, shelfH}
 		s.Zone = Rect{cx + 140, FleurFroidY + 102, 200, 92}
@@ -267,6 +288,7 @@ func newFleuriste(g *Game) *Place {
 		p.Stations = append(p.Stations, s)
 	}
 	p.dock("quai_teinture", "teinturerie", FleurX0+float64(len(fleurTables))*FleurTableW-400)
+	p.dock("quai_parfum", "parfumerie", FleurX0+float64(len(fleurTables))*FleurTableW-50)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -298,14 +320,31 @@ func newFleuriste(g *Game) *Place {
 		cost := niceRound(4000 * math.Pow(400000.0/4000, float64(i)/float64(len(fleurUnlocks)-1)))
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: fleurHint(id)})
 	}
-	for i, it := range FleurTeint { // (19/12) dès que la teinturerie est achetée, sans se montrer avant
-		id := fleurReserve(it)
-		need := []string{"dahlias", "iris"}[i]
+	for _, it := range FleurTeint { // (19/12) dès que le lieu qui la reçoit est acheté, sans se montrer avant
+		r := fleurRes[it]
+		id := r.id
 		c := p.Station(id).Body.C()
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{450000, 480000}[i], Zone: Rect{c.X - 90, c.Y - 40, 180, 130},
-			Hint:     "Le surplus de fleurs part en camion à la teinturerie (les bouquets d'abord).",
-			Requires: func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked(need) },
-			Locked:   "Il faut la teinturerie", Secret: true})
+		hint, locked := "Le surplus de fleurs part en camion à la teinturerie (les bouquets d'abord).", "Il faut la teinturerie"
+		switch {
+		case len(r.to) == 2:
+			hint, locked = "Le surplus de fleurs part en camion à la teinturerie et à la parfumerie (les bouquets d'abord).", "Il faut la teinturerie ou la parfumerie"
+		case r.to[0] == "parfumerie":
+			hint, locked = "Le surplus de fleurs part en camion à la parfumerie (les bouquets d'abord).", "Il faut la parfumerie"
+		}
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: r.cost, Zone: Rect{c.X - 90, c.Y - 40, 180, 130},
+			Hint: hint,
+			Requires: func() bool {
+				if !p.builtOrUnlocked(r.field) {
+					return false
+				}
+				for _, to := range r.to {
+					if q := g.Place(to); q != nil && q.Owned {
+						return true
+					}
+				}
+				return false
+			},
+			Locked: locked, Secret: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "tulipes" || s.Unlock == "bq_tulipes" {
