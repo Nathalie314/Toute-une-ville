@@ -78,6 +78,10 @@ var extension = map[string]float64{
 	"port": 8097000.0 / 7477000,
 	// les huit scooters (5/12, étape 3 de la pizzeria) : 569 000 de plus, les autres prix ne bougent pas
 	"pizzeria": 2200000.0 / 1631000,
+	// (19/12, la teinturerie) l'huilerie : la réserve de brou (190 000) ; le fleuriste : les réserves de dahlias et
+	// d'iris (450 000 et 480 000) ; les autres prix ne bougent pas
+	"huilerie":  1506000.0 / 1316000,
+	"fleuriste": 3458230.0 / 2528230,
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas

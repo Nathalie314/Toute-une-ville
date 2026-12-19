@@ -649,6 +649,12 @@ func init() {
 		madeBadge("fleuriste_mariee", "fleuriste", "Vive les mariés !", "Composer 50 bouquets de mariée.", BqMariee, 50, IconHeart),
 		Badge{ID: "fleuriste_tous", Place: "fleuriste", Name: "Langage des fleurs", Desc: "Composer au moins une fois chacun des 18 bouquets et compositions.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, FleurSold) }})
+	// la teinturerie (19/12)
+	B(placeBadges("teinturerie", "teinturerie", "Première couleur", "Toute la palette", "Teinturiers au complet", "Teinturerie réputée", 1000, IconFlower)...)
+	B(madeBadge("teinture_coffret", "teinturerie", "L'artiste est servi", "Assembler 50 coffrets de l'artiste.", CoffretArtiste, 50, IconStar),
+		madeBadge("teinture_encre", "teinturerie", "Plume d'or", "Fabriquer 500 encres noires.", EncreNoire, 500, IconHeart),
+		Badge{ID: "teinture_toutes", Place: "teinturerie", Name: "Arc-en-ciel", Desc: "Obtenir au moins une fois chacun des 11 pigments.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, TeintPigments) }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

@@ -168,8 +168,8 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Dock {
 					score *= 0.6 // la boutique de la ferme d'abord
 				}
-				if dst.Kind == Store {
-					score *= 0.12 // la réserve : seulement le surplus
+				if dst.Kind == Store || (dst.Kind == Shelf && dst.NoSale && p.ID == "fleuriste") {
+					score *= 0.12 // la réserve : seulement le surplus (le fleuriste : les bouquets d'abord)
 				}
 				if dst.Kind == Field {
 					score = 2.2 * float64(n) / float64(p.needMax(dst)) // replanter passe avant presque tout

@@ -563,6 +563,9 @@ func (p *Place) step(dt float64, active bool) {
 			if s.Item == SeveSapo {
 				s.Time = p.seveTime() // (17/12 : selon les sapotilliers adultes)
 			}
+			if s.Item == BrouNoix {
+				s.Time = p.brouTime() // (19/12 : selon les noyers adultes)
+			}
 			s.Working = s.Pile < s.PileMax
 			if s.Working {
 				s.Timer += dt * f
@@ -1618,7 +1621,10 @@ func (s *Station) Stockable() bool {
 	if s.IsCasier() {
 		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
 	}
-	if s.ID == "seve" {
+	if s.place == "teinturerie" && s.Body.Y < 400 {
+		return false // (la teinturerie : les cuves et la réserve de gomme, sans case « Stock + » : la rangée reste aérée)
+	}
+	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" {
 		return false // (le tonneau de sève du sapotillier : pas de place pour la case, il se vide vite)
 	}
 	return (s.Kind == Machine || s.Kind == Animal) && s.place != "ecole"
@@ -1807,7 +1813,7 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
 	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
 		return 1, 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste") && s.Kind == Machine:
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

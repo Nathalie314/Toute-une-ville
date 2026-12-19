@@ -141,7 +141,17 @@ func newHuilerie(g *Game) *Place {
 		m.OutZone = Rect{mx + 140, bldY + bldH + 18, 130, 90}
 		p.Stations = append(p.Stations, m)
 		// les réserves : l'huile ; pour les arbres, aussi le fruit tel quel (supermarché)
-		if c.Tree { // deux réserves, de part et d'autre de l'axe : le fruit, l'huile
+		if c.ID == "noyer" { // (19/12) trois réserves : les noix, l'huile, le brou de noix (la teinturerie)
+			rack("stock_"+itoa(int(c.Raw)), "Réserve : "+Items[c.Raw].Name, c.ID, c.Raw, cx-360, c.ID)
+			rack("stock_"+itoa(int(c.Oil)), "Réserve : "+Items[c.Oil].Name, c.ID, c.Oil, cx-110, c.Press)
+			rack("stock_brou", "Réserve de brou", c.ID, BrouNoix, cx+140, "stock_brou")
+			// le bac à brou, à droite de la presse : dès que la teinturerie est achetée, les noyers donnent aussi
+			// leur brou (l'écorce verte des noix), qui s'y entasse
+			b := &Station{ID: "brou", Name: "Bac à brou", Kind: Animal, Item: BrouNoix, Time: 30, PileMax: 12, Unlock: "stock_brou", Team: c.ID}
+			b.Body = Rect{cx + 300, bldY + 30, 110, 120}
+			b.Zone = Rect{cx + 295, bldY + bldH + 18, 120, 90}
+			p.Stations = append(p.Stations, b)
+		} else if c.Tree { // deux réserves, de part et d'autre de l'axe : le fruit, l'huile
 			rack("stock_"+itoa(int(c.Raw)), "Réserve : "+Items[c.Raw].Name, c.ID, c.Raw, cx-260, c.ID)
 			rack("stock_"+itoa(int(c.Oil)), "Réserve : "+Items[c.Oil].Name, c.ID, c.Oil, cx+40, c.Press)
 		} else {
@@ -157,8 +167,9 @@ func newHuilerie(g *Game) *Place {
 	mid := HuilZoneX0 + (float64(len(HuilCultures)-1)*HuilZoneDX+HuilZoneW)/2
 	p.dock("quai", "super", mid-265)
 	p.dock("quai_pizzeria", "pizzeria", mid+35)
-	p.dock("quai_palais", "palais", mid+335)     // (noisettes, noix, huile de tournesol du Palais des Douceurs)
-	p.dock("quai_cremerie", "cremerie", mid+635) // (17/12 : les noisettes du milk-shake)
+	p.dock("quai_palais", "palais", mid+335)        // (noisettes, noix, huile de tournesol du Palais des Douceurs)
+	p.dock("quai_cremerie", "cremerie", mid+635)    // (17/12 : les noisettes du milk-shake)
+	p.dock("quai_teinture", "teinturerie", mid+935) // (19/12 : l'huile de lin et le brou de noix de la teinturerie)
 
 	// --- déblocages, dans l'ordre (rien n'est offert)
 	unlock := func(id, name string, cost float64, hint string) {
@@ -191,6 +202,16 @@ func newHuilerie(g *Game) *Place {
 			unlock(c.ID+"_2", c.Name+" (2e colonne)", c.Col2, treeHint)
 			unlock(c.ID+"_3", c.Name+" (3e colonne)", c.Col3, treeHint)
 		}
+	}
+
+	// (19/12) le brou de noix, dès que la teinturerie est achetée
+	unlock("stock_brou", "Réserve de brou", 190000, "Les noyers donnent aussi leur brou : les ouvriers des noyers le rangent ici, un drone le porte à la teinturerie.")
+	{
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := p.Station("brou").Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked("noyer") }
+		u.Locked, u.Secret = "Il faut la teinturerie", true
 	}
 
 	// --- améliorations

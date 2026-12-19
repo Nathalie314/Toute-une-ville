@@ -194,6 +194,22 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		}
 		return gs
 	}
+	if id == "teinturerie" { // (19/12) la teinturerie : les commandes des particuliers, les voleurs, l'incendie (ni lieux spéciaux)
+		q := g.Place(id)
+		if q == nil || !q.Owned {
+			return nil
+		}
+		if g.teintOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.teintOrder})
+		}
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
+			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
+		}
+		if n := g.HotZones(id); n > 0 && g.firesActive() {
+			gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
+		}
+		return gs
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -434,6 +450,8 @@ func placeTo(id string) string {
 		return "la pharmacie"
 	case "fleuriste":
 		return "chez le fleuriste"
+	case "teinturerie":
+		return "à la teinturerie"
 	case "parc":
 		return "au parc d'attractions"
 	case "salon":

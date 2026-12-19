@@ -193,6 +193,17 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "teinturerie":
+		return []string{
+			"La teinturerie fait des couleurs avec des plantes, comme autrefois, en trois étages : en haut le jardin des teintures, au milieu les cuves, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
+			"Le jardin : garance (offerte avec la boutique), pastel, gaude, acacias, coquelicots, indigotiers, sureaux et safran. Les plantes ne se vendent pas : elles partent à leur cuve. Les acacias donnent la gomme arabique, rangée dans sa réserve.",
+			"Les cuves : chaque plante y bout et devient un pigment, une poudre de couleur (rouge, bleu, jaune, rose, orange, vert, indigo, violet, brun, or). Le mélangeur fait le noir avec l'indigo, la garance et le brun de noix. Les dahlias et les iris arrivent du fleuriste, le brou de noix de l'huilerie, en camion.",
+			"Les bases, comme les vrais peintres : la peinture à l'huile de lin (de l'huilerie), l'encre et l'aquarelle à la gomme arabique (l'aquarelle avec un peu de miel de ma ferme), le pastel à la cire d'abeille (de ma ferme : les ruches en donnent dès que la teinturerie est achetée). Leurs palettes sont à gauche des cuves.",
+			"L'atelier : une machine par produit (peintures, encres, aquarelles, pastels), puis les boîtes (de peinture, de pastels) et le coffret de l'artiste, qui réunissent d'autres produits de l'atelier.",
+			"Deux espaces, chacun avec ses employés : les teinturiers (un par champ et par cuve) au jardin et aux cuves, les artisans (un par machine) à l'atelier.",
+			"Ce qu'il faut ailleurs : au fleuriste, ses réserves de dahlias et d'iris (et leurs drones) ; à l'huilerie, la presse à lin et la réserve de brou ; à ma ferme, les ruches et la réserve de cire (et leurs drones).",
+			"Commandes des particuliers (parfois un élève des beaux-arts : un coffret, des encres, des pastels). Les voleurs vident sa caisse ; les cuves chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché ; plus tard, les pigments iront à La Filature.",
+		}
 	case "fleuriste":
 		return []string{
 			"Le fleuriste fait tout sur place, en trois étages : en haut le jardin, au milieu la chambre froide, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",

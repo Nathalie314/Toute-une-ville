@@ -3488,3 +3488,34 @@ fleurs ne servent plus qu'aux ruches), un lieu après le restaurant japonais.
 - Dessin (fleuriste_draw.go) : fleurs du jardin (douze formes), casiers vitrés avec leurs seaux, tables avec
   ruban et bouquet, icônes. Carte, bus, gains, aide, page des badges, README. Captures : CAPFLEUR=1.
 - Test : TestFleuriste.
+
+## 19/12 — La teinturerie
+
+Discussion : la teinturerie et la parfumerie deviennent deux lieux (« s'ils n'ont pas de fleurs en commun, à quoi
+bon les mettre au même endroit ? ») : le fleuriste, la teinturerie, la parfumerie, La Filature, la Maison de la Mode.
+Ses fleurs : les siennes, plus les dahlias et les iris du fleuriste. Bases (demande : « il faut une base ») :
+huile de lin (huilerie), gomme arabique (ses acacias), miel et cire d'abeille (ma ferme).
+- Objets (sim/teinture.go, TeintFirst = BijFirst+220, à la fin : sauvegardes) : 8 plantes (garance, pastel, gaude,
+  coquelicots, safran, indigo, sureau, gomme), cire d'abeille, brou de noix, 11 pigments (non vendus), 15 produits :
+  peintures (rouge, bleue, jaune, verte), petite et grande boîte d'aquarelles, pastels (rose, orange, violet),
+  encres (bleue, brune, noire), boîte de peinture, boîte de pastels, coffret de l'artiste (une boîte vaut 1,3 fois
+  ce qu'elle contient).
+- Trois rangées : le jardin (8 champs), les cuves (11 : une par pigment, le mélangeur du noir ; à gauche les
+  palettes d'huile de lin, de miel, de cire et la réserve de gomme, un « casier » comme au fleuriste ; les palettes
+  de dahlias, d'iris et de brou juste avant leur cuve), l'atelier (une machine par produit), la boutique. Deux
+  espaces : « Jardin et cuves » (19 teinturiers : un par champ et par cuve), « Atelier » (15 artisans). Les cuves
+  n'ont pas de case « Stock + » (rangée aérée).
+- Offerts : la garance, sa cuve, la palette d'huile de lin et la peinture rouge. Le reste : 5 000 → 500 000 avant
+  le coefficient (TestPaliers : 1,445e6). Produits : 1,25e8 × 1,12^k ; tout équipée, elle rapporte 4,6e7/s
+  (le fleuriste : 2,4e7/s).
+- Ailleurs : ma ferme — le cirier (la cire, dès que la teinturerie est achetée et les ruches là), la réserve de cire,
+  son drone, le quai « → teinturerie » (le miel y part aussi) ; l'huilerie — le bac à brou (selon les noyers
+  adultes, comme la sève), la réserve de brou (190 000), le quai ; le fleuriste — les réserves de dahlias et d'iris
+  (450 000, 480 000 ; les jardiniers n'y mettent que le surplus : score × 0,12), leurs drones, le quai.
+  Extensions : huilerie 1 506 000 / 1 316 000, fleuriste 3 458 230 / 2 528 230.
+- Commandes des particuliers (1 sur 5 : un élève des beaux-arts) ; voleurs ; incendie (les cuves) ; rien au
+  supermarché ; plus tard, les pigments iront à La Filature.
+- Badges : les 4 du lieu, « L'artiste est servi », « Plume d'or », « Arc-en-ciel » (les 11 pigments).
+- Dessin (teinture_draw.go) : plantes, cuves de cuivre (feu, vapeur, couleur), réserve de gomme (bocaux), établis,
+  icônes ; le cirier de ma ferme, le bac à brou. Captures : CAPTEINT=1 (3 : avec ma ferme, l'huilerie, le fleuriste).
+- Tests : TestTeinturerie, TestTeintureCamions (la cire, le miel, l'huile, le brou, les dahlias, les iris arrivent).

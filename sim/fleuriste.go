@@ -3,6 +3,8 @@ package sim
 import (
 	"math"
 	"math/rand"
+
+	"ville/tr"
 )
 
 // LE FLEURISTE (18/12, après le restaurant japonais). Toutes ses fleurs poussent sur place (la réserve de
@@ -108,8 +110,8 @@ var FleurSold = func() []Item {
 }()
 
 func init() {
-	if fleurEnd != NItems {
-		panic("fleuriste.go : NItems à mettre à jour (items.go)")
+	if fleurEnd != TeintFirst {
+		panic("fleuriste.go : TeintFirst à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Tulipes", "Jonquilles", "Marguerites", "Jacinthes", "Œillets", "Iris", "Pivoines", "Dahlias", "Lys", "Roses", "Jasmin", "Orchidées"} {
 		Items[Fleurs[i]] = ItemInfo{n, 100 + 10*float64(i)}
@@ -180,9 +182,17 @@ func fleurHint(id string) string {
 	return "Une table de composition : un fleuriste y fait des bouquets avec les fleurs de la chambre froide."
 }
 
+// FleurTeint : les fleurs qui partent aussi à la teinturerie (19/12).
+var FleurTeint = []Item{Dahlia, Iris}
+
+// fleurReserve : l'identifiant de la réserve d'une fleur pour la teinturerie.
+func fleurReserve(it Item) string {
+	return map[Item]string{Dahlia: "res_dahlias", Iris: "res_iris"}[it]
+}
+
 // IsCasier : un casier de la chambre froide (les jardiniers y rangent les fleurs, les fleuristes s'y servent).
 func (s *Station) IsCasier() bool {
-	return s.place == "fleuriste" && s.Kind == Machine && len(s.Inputs) == 1 && s.Inputs[0] == s.Item
+	return (s.place == "fleuriste" || s.place == "teinturerie") && s.Kind == Machine && len(s.Inputs) == 1 && s.Inputs[0] == s.Item
 }
 
 func newFleuriste(g *Game) *Place {
@@ -238,6 +248,25 @@ func newFleuriste(g *Game) *Place {
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
+	// (19/12) les réserves pour la teinturerie, à droite du casier des dahlias et de celui des iris : les jardiniers
+	// y rangent le surplus (les bouquets d'abord), un drone les porte au camion de la teinturerie
+	for _, it := range FleurTeint {
+		k := 0
+		for i, c := range fleurCols {
+			if c.it == it {
+				k = i
+			}
+		}
+		cx := FleurColX(k)
+		s := &Station{ID: fleurReserve(it), Name: tr.F("Réserve : {fleur} (teinturerie)", "fleur", Items[it].Name), Kind: Shelf, Item: it,
+			StockMax: 30, NoSale: true, Team: "jardin", Unlock: fleurReserve(it)}
+		s.Body = Rect{cx + 150, FleurFroidY + 30, 180, shelfH}
+		s.Zone = Rect{cx + 140, FleurFroidY + 102, 200, 92}
+		s.Spot = V{cx + 240, FleurFroidY + 200}
+		s.Pad = Rect{cx + 180, FleurFroidY + 205, 120, 104}
+		p.Stations = append(p.Stations, s)
+	}
+	p.dock("quai_teinture", "teinturerie", FleurX0+float64(len(fleurTables))*FleurTableW-400)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -269,6 +298,15 @@ func newFleuriste(g *Game) *Place {
 		cost := niceRound(4000 * math.Pow(400000.0/4000, float64(i)/float64(len(fleurUnlocks)-1)))
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: fleurHint(id)})
 	}
+	for i, it := range FleurTeint { // (19/12) dès que la teinturerie est achetée, sans se montrer avant
+		id := fleurReserve(it)
+		need := []string{"dahlias", "iris"}[i]
+		c := p.Station(id).Body.C()
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{450000, 480000}[i], Zone: Rect{c.X - 90, c.Y - 40, 180, 130},
+			Hint:     "Le surplus de fleurs part en camion à la teinturerie (les bouquets d'abord).",
+			Requires: func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked(need) },
+			Locked:   "Il faut la teinturerie", Secret: true})
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "tulipes" || s.Unlock == "bq_tulipes" {
 			s.Unlock = ""
@@ -286,9 +324,23 @@ func newFleuriste(g *Game) *Place {
 	}
 	shelvesTo100(p.ups[1])
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
+	for _, u := range p.droneUpgrades(2) { // (19/12) les drones des réserves de la teinturerie (pas des vitrines)
+		for _, it := range FleurTeint {
+			if u.Key == k(droneKey(it)) {
+				p.ups = append(p.ups, u)
+			}
+		}
+	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{40, 960, 145, 130}, Done: func(int) string { return "Caissière embauchée !" }},
 		&Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{40, 1105, 130, 120}, Done: func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" }})
+	for _, st := range p.Stations {
+		if st.Kind == Shelf && st.NoSale {
+			it := st.Item
+			p.Spots = append(p.Spots, &Spot{ID: droneKey(it), Label: "Drone", Shelf: st, Zone: st.DronePad(),
+				Done: func(int) string { return tr.F("Drone acheté pour « {p} » !", "p", Items[it].Name) }})
+		}
+	}
 	// les embauches : à gauche du jardin (jardiniers) et de l'atelier (fleuristes), hors des chemins
 	for _, z := range fleurZones {
 		z := z

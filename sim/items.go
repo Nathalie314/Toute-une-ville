@@ -353,7 +353,8 @@ const (
 	MureFirst = BijFirst + 185
 	// le fleuriste (18/12, fleuriste.go) : ses douze fleurs, ses bouquets et ses compositions
 	FleurFirst = BijFirst + 190
-	NItems     = BijFirst + 220
+	TeintFirst = BijFirst + 220
+	NItems     = BijFirst + 256
 )
 
 type ItemInfo struct {

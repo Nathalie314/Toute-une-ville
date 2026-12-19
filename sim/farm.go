@@ -187,6 +187,20 @@ func newFarm(g *Game) *Place {
 		s.OutZone = Rect{FleursX + 140, bldY + bldH + 18, 130, 90}
 		p.Stations = append(p.Stations, s)
 	}
+	// la cire d'abeille (19/12, la teinturerie : la base des pastels) : dès que la teinturerie est achetée, les
+	// ruches donnent aussi de la cire ; le cirier la fond en pains, les ouvriers des fleurs la rangent dans la
+	// réserve de cire, un drone la porte au camion de la teinturerie
+	{
+		s := &Station{ID: "cire", Name: "Cirier", Kind: Animal, Item: CireAbeille, Time: 6, PileMax: 12, Unlock: "stock_cire"}
+		s.Body = Rect{FleursX + 660, bldY + 10, 170, 150} // (à droite de la case « Stock + » des ruches)
+		s.Zone = Rect{FleursX + 650, bldY + bldH + 18, 190, 90}
+		p.Stations = append(p.Stations, s)
+		r := &Station{ID: "stock_cire", Name: "Réserve de cire", Kind: Shelf, Item: CireAbeille, StockMax: 30, Unlock: "stock_cire", NoSale: true}
+		r.Body = Rect{FleursX + 450, shelfY, 190, shelfH}
+		r.Zone = Rect{FleursX + 440, shelfY - 95, 210, 92}
+		r.Spot = V{FleursX + 545, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, r)
+	}
 	// l'étable s'améliore à petit prix, pour suivre la demande en lait
 	p.Station("etable").UpMult = 0.3
 	// une ration de blé donne 2 bidons de lait (il en faut pour l'étal et pour
@@ -240,6 +254,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
 	p.dock("quai_palais", "palais", 6300)         // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
 	p.dock("quai_herbo", "herbo", 2470)           // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
+	p.dock("quai_teinture", "teinturerie", 6600)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
 	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -334,6 +349,17 @@ func newFarm(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
+		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
+	}
+
+	unlock("stock_cire", "Réserve de cire", 90000, "Les ruches donnent aussi de la cire : le cirier la fond, les ouvriers des fleurs la rangent ici, un drone la porte à la teinturerie (les pastels).")
+	{
+		// (19/12) comme le silo : dès que la teinturerie est achetée (et les ruches), sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := p.Station("cire").Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked("ruche") }
+		u.Locked, u.Secret = "Il faut la teinturerie", true
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
@@ -440,7 +466,7 @@ var FarmTeams = func() []*Team {
 	// légume ou à un fruit : il va où il y a du travail), autant d'ouvriers que de colonnes
 	ts = append(ts, &Team{ID: "serre", Name: "de la serre", Max: NSerre + 1, Items: append([]Item{}, Legumes...), Field: "la serre"},
 		&Team{ID: "verger", Name: "du verger", Max: 7, Items: append([]Item{}, Fruits...), Field: "le verger"})
-	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel}, Field: "le champ de fleurs"})
+	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel, CireAbeille}, Field: "le champ de fleurs"})
 }()
 
 // HireOrder : ordre conseillé des embauches ; il fixe les prix (le 1er le moins cher).

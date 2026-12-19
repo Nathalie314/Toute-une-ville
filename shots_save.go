@@ -121,6 +121,18 @@ func newSaveShots(dir, file string) *saveShots {
 			n, _ := strconv.Atoi(v)
 			g.sim.JapShowcase(n)
 		}
+		if v := os.Getenv("CAPTEINT"); v != "" { // CAPTEINT=1 : une teinturerie toute équipée
+			n, _ := strconv.Atoi(v)
+			if n == 3 { // (3 : avec ma ferme, l'huilerie et le fleuriste, pour la cire, le brou et les réserves de fleurs)
+				g.sim.Place("teinturerie").Owned = true
+				for _, id := range []string{"ferme", "ferme", "huilerie", "huilerie"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.FleurShowcase(1)
+				n = 1
+			}
+			g.sim.TeintShowcase(n)
+		}
 		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
 			n, _ := strconv.Atoi(v)
 			g.sim.FleurShowcase(n)
