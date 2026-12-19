@@ -3611,3 +3611,26 @@ l'école). Rangée après la parfumerie ; en anglais The Spinning Mill.
   à soie, l'égreneuse, les teilleuses à roue, les rouets, le dévidoir et sa bassine, les métiers à tisser (bandes de
   couleur pour les tapis), la corderie, les bacs de teinture ; la mercerie et sa frise rouge-bleu-jaune, des bobines
   géantes en devanture. CAPFIL=1 (3 : avec ma ferme et la teinturerie) pour les captures.
+
+## 19/12 — La Maison de la Mode
+
+Demandée juste après la filature, « immense, quitte à la séparer en plusieurs zones » ; en anglais The Fashion House.
+- **sim/mode.go** : quatre maisons côte à côte (vêtements 33 produits, chaussures 12, maroquinerie 19, haute couture 7 :
+  71 en tout, du t-shirt à la robe de mariée), chacune avec son atelier, ses vitrines, ses caisses, ses cabines
+  d'essayage et ses miroirs. Un très long tapis roulant traverse les ateliers. Un atelier du cuir (tannerie, tannerie
+  du veau, mégisserie, semellerie) à gauche ; rendements (6, 4, 3, 4) sinon le cuir affamait la maroquinerie.
+  Clients : ils choisissent, essaient en cabine, se regardent au miroir, puis passent en caisse. Défilés (commande de
+  l'école « spectacle ») : trois fois plus de clients pendant le défilé. Rien n'est offert.
+- Fournisseurs (tout est secret jusqu'à l'achat de la Mode) : peaux de vache, veau et mouton à la ferme d'élevage (les
+  abattoirs ont une **double sortie** : carcasse et peau, Station.Both ; trois réserves, 90 000 à 110 000) ; latex
+  d'un **hévéa** à la ferme exotique (400 000, la ferme s'élargit) ; sel du port (nouveau quai) ; tissus, pelotes et
+  fils de la filature (14 réserves regroupées en **3 achats**, 620 000 à 660 000 : séparées, elles coûtaient près de
+  4 fois le prix du lieu suivant, la règle des paliers l'interdit) ; cuivre (premiers articles) et argent (les plus
+  fins) de la mine, par le **train de la bijouterie** qui pousse jusqu'à la Mode (états 8 à 11).
+- Commandes : particuliers (une fois sur huit, un mariage), l'hôpital (pyjamas), le commissariat, la prison et la
+  caserne (uniformes, bottes, gants), l'école (défilé). Voleurs ; incendie.
+- Corrigé au passage : placeTo donnait « à à la teinturerie/parfumerie/filature » dans les commandes.
+- Prix : ModeBase 9e7, coefficient 1,035e6 ; mesuré tout équipé 1,22e9/s (filature 5,4e8). Extensions de l'élevage,
+  de la filature et de la ferme exotique montées pour leurs nouveaux achats.
+- École : vitesse des machines, du tapis, rendement. Badges : les quatre habituels + « La mariée », « Sellier »,
+  « Défilés ». Commissariat : 29 lieux, 13 bureaux. CAPMODE=1 (2 : juste achetée ; 3 : avec la mine et la bijouterie).

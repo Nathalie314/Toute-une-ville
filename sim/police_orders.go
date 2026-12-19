@@ -106,6 +106,8 @@ func (g *Game) policeOrder(at string) *Order {
 		return g.crewOrder(whoPolice, at, [][2]int{{int(Truffes), c}, {int(Pralines), k}, {int(CaramelMou), l}, {int(SucreOrge), g.InCustody()}})
 	case "pizzeria": // une pizza par personne, selon son rang (les voleurs en garde à vue aussi)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), k}, {int(Pizza3Fromages), l}, {int(PizzaCremeSaumon), g.InCustody()}})
+	case "mode": // (19/12) les uniformes : costume (commissaire), chemise (capitaines), pantalon (lieutenants), pyjama (garde à vue)
+		return g.crewOrder(whoPolice, at, [][2]int{{int(modeIt("costume")), c}, {int(modeIt("chemise_h")), k}, {int(modeIt("pantalon_h")), l}, {int(modeIt("pyjama_h")), g.InCustody()}})
 	case "japon": // canard laqué (commissaire), brochette de bœuf (capitaines), sushi de thon (lieutenants), nems au porc (garde à vue)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(JapDish(7)), c}, {int(JapDish(6)), k}, {int(JapDish(4)), l}, {int(JapDish(12)), g.InCustody()}})
 	}
@@ -130,6 +132,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(SucreOrge), in}, {int(Nougat), st}, {int(Truffes), w}})
 	case "pizzeria": // une pizza par personne : détenus, personnel, directeur
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
+	case "mode": // (19/12) pyjama (détenus), chemise (personnel), costume (directeur)
+		return g.crewOrder(whoPrison, at, [][2]int{{int(modeIt("pyjama_h")), in}, {int(modeIt("chemise_h")), st}, {int(modeIt("costume")), w}})
 	case "japon": // brochette de poulet (détenus), sushi de saumon (personnel), sashimi de thon (directeur)
 		return g.crewOrder(whoPrison, at, [][2]int{{int(JapDish(2)), in}, {int(JapDish(3)), st}, {int(JapDish(1)), w}})
 	case "boucherie":
@@ -210,6 +214,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Mendiants), c}, {int(Orangettes), pv}, {int(RocherCoco), d}})
 	case "pizzeria": // une pizza par pompier, selon son rang
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
+	case "mode": // (19/12) des bottes pour chaque pompier ; des gants de forgeron (ils résistent à la chaleur) pour ceux des camions
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(modeIt("bottes_h")), c + pv + d}, {int(modeIt("gants_forgeron")), d}})
 	case "filature": // (19/12) des cordes : deux par pompier
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Corde), 2 * (c + pv + d)}})
 	case "japon": // canard laqué (commandant), maki thon-avocat (prévention), brochette de bœuf (pompiers)

@@ -667,6 +667,12 @@ func init() {
 		madeBadge("filature_tricot", "filature", "Mamie tricote", "Assembler 100 kits de tricot.", KitTricot, 100, IconHeart),
 		Badge{ID: "filature_fibres", Place: "filature", Name: "Toutes les fibres", Desc: "Obtenir au moins une fois chacune des 7 fibres.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, FilFibres) }})
+	// la Maison de la Mode (19/12)
+	B(placeBadges("mode", "Maison de la Mode", "Premier tee-shirt", "Toutes les collections", "Ateliers au complet", "Maison de renom", 1000, IconStar)...)
+	B(madeBadge("mode_mariee", "mode", "Oui, je le veux", "Coudre 20 robes de mariée.", modeIt("robe_mariee"), 20, IconHeart),
+		madeBadge("mode_selle", "mode", "En selle !", "Faire 50 selles de cheval.", modeIt("selle"), 50, IconStar),
+		Badge{ID: "mode_defiles", Place: "mode", Name: "Sous les projecteurs", Desc: "Voir 10 défilés de mode.", Icon: IconFlower,
+			Check: func(g *Game) bool { return g.Levels["mode.defiles"] >= 10 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

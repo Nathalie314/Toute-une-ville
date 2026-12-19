@@ -68,6 +68,14 @@ func (g *game) filGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, x0-130, 480, 270, 34, 10, rgb(filColor))
 	say(dst, "L'ATELIER", x0+5, 497, 18, true, 0, rgb(0xfffbe6))
 	g.drawTapis(dst, p, filColor)
+	// (19/12) les réserves pour la Maison de la Mode, à droite du filage
+	if st := p.Station(sim.FilResGroupFirst()); st != nil && st.Built {
+		rx0, rx1 := sim.FilResX(0)-40, sim.FilResX(len(sim.ModeFromFil)-1)+210
+		roundRect(dst, rx0, cy-40, rx1-rx0, 340, 24, rgb(0x8a6a4a))
+		roundRect(dst, rx0+10, cy-30, rx1-rx0-20, 320, 20, rgb(0xe8dcc8))
+		roundRect(dst, rx0+20, cy-30, 380, 34, 10, rgb(0x2a2a3a))
+		say(dst, "RÉSERVES POUR LA MODE", rx0+210, cy-13, 16, true, 0, rgb(0xf0d890))
+	}
 	// la mercerie : un plancher clair, une frise de galon (rouge, bleu, jaune)
 	roundRect(dst, 110, 1030, p.W-230, 430, 30, rgb(0xa88a6a))
 	roundRect(dst, 120, 1040, p.W-250, 410, 26, rgb(0xfaf4ea))

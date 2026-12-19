@@ -85,8 +85,11 @@ func (p *Place) setupTapis(x0, x1 float64, atelier func(*Station) bool) {
 			Desc: func(int) string {
 				return "La machine se sert toute seule sur le tapis roulant : plus personne n'a à lui apporter ses ingrédients."
 			}})
-		cx := s.Body.C().X
-		p.Spots = append(p.Spots, &Spot{ID: tapisKey(s.ID), Label: "Tapis roulant", Zone: Rect{cx - 65, 468, 130, 100}, NeedsBuilt: s.ID,
+		cx, zy := s.Body.C().X, 468.0
+		if s.Body.Y+s.Body.H < TapisY { // (la Mode : une machine au-dessus du tapis, sa case au-dessus d'elle)
+			zy = s.Body.Y - 115
+		}
+		p.Spots = append(p.Spots, &Spot{ID: tapisKey(s.ID), Label: "Tapis roulant", Zone: Rect{cx - 65, zy, 130, 100}, NeedsBuilt: s.ID,
 			Done: func(int) string { return "Machine branchée sur le tapis !" }})
 	}
 }

@@ -356,7 +356,8 @@ const (
 	TeintFirst = BijFirst + 220
 	ParfFirst  = BijFirst + 256
 	FilFirst   = BijFirst + 293 // (19/12, filature.go)
-	NItems     = BijFirst + 324
+	ModeFirst  = BijFirst + 324 // (19/12, mode.go)
+	NItems     = BijFirst + 403
 )
 
 type ItemInfo struct {

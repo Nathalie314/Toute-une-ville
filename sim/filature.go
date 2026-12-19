@@ -3,6 +3,8 @@ package sim
 import (
 	"math"
 	"math/rand"
+
+	"ville/tr"
 )
 
 // LA FILATURE (19/12, après la parfumerie). Un élevage pour le tissu, et sa mercerie. Trois rangées, comme la
@@ -132,8 +134,8 @@ var FilSold = func() []Item {
 var FilFibres = []Item{Coton, LinTextile, Laine, Angora, Chanvre, Cachemire, Cocon}
 
 func init() {
-	if filEnd != NItems {
-		panic("filature.go : NItems à mettre à jour (items.go)")
+	if filEnd != ModeFirst {
+		panic("filature.go : ModeFirst à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Coton", "Lin textile", "Chanvre", "Laine", "Cachemire", "Angora", "Cocons de soie", "Feuilles de mûrier", "Fil de chanvre"} {
 		Items[Coton+Item(i)] = ItemInfo{n, 150 + 10*float64(i)}
@@ -174,7 +176,18 @@ const (
 )
 
 // FilW : la largeur du lieu.
-var FilW = FilX0 + float64(len(filTables))*FilTableW + 900
+var FilW = FilX0 + float64(len(filTables))*FilTableW + 900 + FilResW
+
+// (19/12, la Maison de la Mode) les réserves pour la Mode, à droite du tapis, au niveau du filage : les tissus,
+// les pelotes, le fil de soie, la corde ; les ouvriers y rangent le surplus (les vitrines d'abord), un drone les
+// porte au camion de la Mode.
+const (
+	FilResDX = 195.0 // d'une réserve à la suivante
+	FilResW  = 14*FilResDX + 250
+)
+
+// FilResX : le bord gauche de la k-ième réserve pour la Mode.
+func FilResX(k int) float64 { return FilX0 + filSpan + 400 + float64(k)*FilResDX }
 
 var filSpan = float64(len(filTables)) * FilTableW
 
@@ -335,6 +348,24 @@ func newFilature(g *Game) *Place {
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
+	// (19/12) les réserves pour la Mode : chacune rangée par l'espace qui fabrique ce qu'elle garde
+	for k, it := range ModeFromFil {
+		x := FilResX(k)
+		team := "atelier"
+		for _, c := range filMid {
+			if c.kind == Machine && c.out == it {
+				team = c.team
+			}
+		}
+		s := &Station{ID: filResID(it), Name: tr.F("Réserve : {p}", "p", lowerFirst(Items[it].Name)), Kind: Shelf, Item: it,
+			StockMax: 30, NoSale: true, Team: team, Unlock: filResGroup(it)}
+		s.Body = Rect{x, FilMidY + 30, 170, shelfH}
+		s.Zone = Rect{x - 10, FilMidY + 102, 190, 92}
+		s.Spot = V{x + 85, FilMidY + 200}
+		s.Pad = Rect{x + 25, FilMidY + 205, 120, 104}
+		p.Stations = append(p.Stations, s)
+	}
+	p.dock("quai_mode", "mode", FilResX(len(ModeFromFil)/2)-115)
 	// la laine sert à six machines de l'atelier (et se vend en pelotes) : une tonte en donne beaucoup, le rouet
 	// en fait plusieurs pelotes
 	p.Station("bergerie").Yield = 4
@@ -376,6 +407,24 @@ func newFilature(g *Game) *Place {
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}
+	// (19/12) les réserves pour la Mode : dès que la Mode est achetée (et la machine qui fait ce qu'elle garde),
+	// sans se montrer avant ; plus chères que tout le reste de la filature
+	// (trois achats : les tissus, les pelotes, les fils ; chacun ouvre plusieurs réserves)
+	for k, gr := range filResGroups {
+		var r Rect
+		for _, it := range ModeFromFil {
+			if filResGroup(it) == gr.id && r.W == 0 {
+				r = p.Station(filResID(it)).Body
+			}
+		}
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: gr.id, Name: gr.name, Cost: 620000 + 20000*float64(k),
+			Zone: Rect{r.X, r.Y - 40, 170, 130}, Hint: "Le surplus part en camion à la Maison de la Mode (les vitrines d'abord).",
+			Requires: func() bool {
+				q := g.Place("mode")
+				return q != nil && q.Owned
+			},
+			Locked: "Il faut la Maison de la Mode", Secret: true})
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true
@@ -390,6 +439,13 @@ func newFilature(g *Game) *Place {
 	}
 	shelvesTo100(p.ups[1])
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
+	for _, u := range p.droneUpgrades(2) { // (19/12) les drones des réserves de la Mode (pas des vitrines)
+		for _, it := range ModeFromFil {
+			if u.Key == k(droneKey(it)) {
+				p.ups = append(p.ups, u)
+			}
+		}
+	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{40, 960, 145, 130}, Done: func(int) string { return "Caissière embauchée !" }},
 		&Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{40, 1105, 130, 120}, Done: func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" }})
@@ -518,3 +574,39 @@ func (p *Place) feuilleTime() float64 {
 	}
 	return 16 / float64(n)
 }
+
+// filMaker : la machine de la filature qui fait ce produit.
+func filMaker(it Item) string {
+	for _, c := range filMid {
+		if c.kind == Machine && c.out == it {
+			return c.id
+		}
+	}
+	for _, t := range filTables {
+		if t.out == it {
+			return t.id
+		}
+	}
+	return ""
+}
+
+// filResGroups : les trois achats des réserves pour la Mode.
+var filResGroups = []struct{ id, name string }{
+	{"res_mode_tissus", "Réserves de tissus pour la Mode"},
+	{"res_mode_pelotes", "Réserves de pelotes pour la Mode"},
+	{"res_mode_fils", "Réserves de fils pour la Mode"},
+}
+
+// filResGroup : l'achat qui ouvre la réserve de ce produit.
+func filResGroup(it Item) string {
+	switch it {
+	case ToileCoton, ToileLin, ToileChanvre, DrapLaine, Soie, SoieTeinte:
+		return "res_mode_tissus"
+	case FilSoie, Corde:
+		return "res_mode_fils"
+	}
+	return "res_mode_pelotes"
+}
+
+// FilResGroupFirst : (dessin) la première réserve pour la Mode (construite : le coin des réserves s'affiche).
+func FilResGroupFirst() string { return filResID(ModeFromFil[0]) }

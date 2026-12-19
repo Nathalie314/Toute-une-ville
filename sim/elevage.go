@@ -4,6 +4,8 @@ import (
 	"math"
 	"math/rand"
 	"strings"
+
+	"ville/tr"
 )
 
 // Étape 6 : la ferme d'élevage et la boucherie-charcuterie.
@@ -71,6 +73,8 @@ func teamZonesOf(place string) []*ShopZone {
 		return parfZones
 	case "filature":
 		return filZones
+	case "mode":
+		return modeZones
 	}
 	return nil
 }
@@ -99,6 +103,12 @@ const (
 	elevagePrice   = 90000
 	boucheriePrice = 140000
 )
+
+// ElevPeaux : (19/12, la Maison de la Mode) les peaux, la deuxième sortie de trois abattoirs, et leurs réserves.
+var ElevPeaux = []struct {
+	id, abattoir string
+	it           Item
+}{{"peau_vache", "abattoir_boeuf", PeauVache}, {"peau_veau", "abattoir_veau", PeauVeau}, {"peau_mouton", "abattoir_mouton", PeauMouton}}
 
 // animaux : les bâtiments d'élevage (points « soigneurs ») ; les abattoirs sont des machines.
 var elevageAnimals = map[string]bool{"poulailler": true, "mare": true, "pre_bovin": true, "pre_ovin": true, "porcherie": true}
@@ -175,6 +185,21 @@ func newElevage(g *Game) *Place {
 	pc.Zone.X, pc.OutZone.X = 3955-10, 3955+140                                                               // (ses cases au milieu, au-dessus de l'abattoir : symétrique)
 	mach("abattoir_porc", "Abattoir : porcs", "porc", Cochon, Porc, 3955, rowB, 260, 140, 4, "abattoir_porc") // (au milieu de la porcherie)
 	frigo("porc", Porc, 3955, "abattoir_porc")
+	// (19/12, la Maison de la Mode) les peaux : dès que la Mode est achetée, l'abattoir des bœufs, des veaux, des
+	// moutons donne aussi une peau (sa deuxième sortie, à droite) ; les éleveurs la rangent dans sa réserve, à côté
+	// du frigo, un drone la porte au camion de la Mode
+	for _, pk := range ElevPeaux {
+		a := p.Station(pk.abattoir)
+		a.Two, a.Both, a.Item2 = true, true, pk.it
+		a.OutZone2 = Rect{a.Body.X + 280, a.Body.Y + a.Body.H + 18, 130, 90}
+		x := a.Body.X + 260
+		s := &Station{ID: pk.id, Name: tr.F("Réserve : {p}", "p", lowerFirst(Items[pk.it].Name)), Kind: Shelf, Item: pk.it, StockMax: 30, Unlock: pk.id, NoSale: true, Team: a.Team}
+		s.Body = Rect{x, frigoY, 160, shelfH}
+		s.Zone = Rect{x - 10, frigoY - 95, 180, 92}
+		s.Spot = V{x + 80, frigoY + shelfH + 38}
+		s.PadOff = 94
+		p.Stations = append(p.Stations, s)
+	}
 
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
 	trash.Body = Rect{4760, rowA + 50, 70, 70} // (le compost, à droite de l'espace des porcs)
@@ -182,6 +207,7 @@ func newElevage(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	p.dock("quai", "boucherie", 2305) // le camion frigorifique (entre les frigos des bovins et ceux des ovins)
 	p.dock("quai_zoo", "zoo", 2565)   // les carcasses de bœuf pour les carnivores du zoo
+	p.dock("quai_mode", "mode", 2825) // (19/12 : les peaux de la Maison de la Mode)
 
 	// déblocages, espace par espace
 	unlock := func(id, name string, cost float64, hint, needs, locked string) {
@@ -211,6 +237,14 @@ func newElevage(g *Game) *Place {
 	unlock("abattoir_agneau", "Abattoir : agneaux", 40000, "Les agneaux y deviennent des carcasses d'agneau.", "elevage:ovin", "Il faut d'abord le pré des ovins")
 	unlock("porc", "Porcherie", 80000, "Les cochons mangent des pommes de terre.", "ferme:pdt", "Il faut les pommes de terre (serre)")
 	unlock("abattoir_porc", "Abattoir : porcs", 50000, "Les cochons y deviennent du porc.", "elevage:porc", "Il faut d'abord la porcherie")
+	for i, pk := range ElevPeaux { // (19/12) dès que la Mode est achetée (et l'abattoir), sans se montrer avant
+		pk := pk
+		r := p.Station(pk.id).Body
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: pk.id, Name: p.Station(pk.id).Name, Cost: 90000 + 10000*float64(i),
+			Zone: Rect{r.X - 5, r.Y - 120, 170, 110}, Hint: "L'abattoir donne aussi la peau : elle part en camion à la Maison de la Mode (la tannerie).",
+			Requires: func() bool { return g.Owns("mode") && p.builtOrUnlocked(pk.abattoir) },
+			Locked:   "Il faut la Maison de la Mode", Secret: true})
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true

@@ -44,6 +44,7 @@ func placeHelp(id string) []string {
 			"Ses mangues, ses ananas, ses noix de coco, sa vanille, son café moulu et son chocolat partent chez le glacier.",
 			"Son riz, sa vanille, son chocolat et son café moulu partent à la pâtisserie.",
 			"Le sapotillier (après l'oranger) donne des sapotilles ; dès le Palais des Douceurs, il donne aussi de la sève : les ouvriers des fruits la rangent dans la réserve de sève, un drone la porte au bateau du palais (les chewing-gums). Les sapotilles partent aussi à la crèmerie, à la pâtisserie et chez le glacier.",
+			"Les hévéas (au bout des épices) : dès que tu as la Maison de la Mode, ils s'achètent ; on les saigne, leur latex est rangé dans sa réserve, et un drone le porte au bateau de la Mode (les semelles en caoutchouc).",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : augmenter à la fois les champs et la vitesse des machines, car le sucre sera très demandé. Augmenter le temps pour réaliser les commandes, car les commandes du parc d'attractions sont énormes.",
 		}
@@ -70,6 +71,7 @@ func placeHelp(id string) []string {
 			"Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse des coquillages et des crustacés (huîtres, moules, saint-jacques, gambas) avec ses dragues.",
 			"Le second ponton, plus au sud, a huit bassins : bigorneaux, palourdes, algues, tourteaux, araignées de mer, langoustines, homards et langoustes, chacun avec sa drague. Les algues fraîches ne se vendent pas : le séchoir à algues (dans la criée, à acheter à part) en fait de la nori.",
 			"Au nord de la criée, le marais salant : dans ses bassins, l'eau de mer s'évapore jusqu'à ce qu'ils soient tout blancs ; le râteau mécanique ramasse le sel. On achète les bassins depuis le bord.",
+			"Le sel part aussi, en camion, à la crèmerie (le milk-shake caramel) et à la Maison de la Mode (la tannerie).",
 			"Tous ses produits partent au supermarché.",
 			cmd,
 			"Conseil : impossible d'aller pêcher soi-même, alors mieux vaut augmenter la capacité de pêche des bateaux et des dragues !",
@@ -79,6 +81,7 @@ func placeHelp(id string) []string {
 			"La ferme d'élevage élève volailles, bovins, ovins et porcs, puis les abat. Elle ne reçoit pas de clients.",
 			"Elle reçoit le maïs, le foin et les pommes de terre de la ferme.",
 			"Toute sa viande part en camion frigorifique à la boucherie.",
+			"La Maison de la Mode : quand tu l'as achetée, les abattoirs des bœufs, des veaux et des moutons donnent aussi une peau (leur deuxième sortie, à droite). Achète la réserve de chaque peau (à côté de son frigo) : les éleveurs l'y rangent, et un drone la porte au camion de la Mode (la tannerie).",
 			"Conseil : améliorer les drones et les camions pour que les livraisons à la boucherie soient régulières.",
 		}
 	case "boucherie":
@@ -167,6 +170,7 @@ func placeHelp(id string) []string {
 			"Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de topaze, 3 de saphir, 4 d'émeraude, 6 de rubis, 8 d'obsidienne et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine : 0,1 de moins tous les 10 points, jusqu'à 1 pour 1).",
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre, que les drones de leurs cases de l'entrepôt chargent dans ses wagons tant qu'il est à quai (achète-les, sous les cases ; il attend au moins 20 secondes) : d'abord un wagon, cinq au plus (case « Train de la ville : wagon +1 » ; juste en dessous, celle du train des bijoux).",
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
+			"La Maison de la Mode : le train des bijoux pousse jusqu'à elle (après la bijouterie) et décharge du cuivre et de l'argent sur ses palettes. Quand la Mode attend du cuivre et que le train de la ville n'en prend pas, le drone du cuivre en charge aussi dans le train des bijoux.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
 			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
 			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des deux trains (celui de la ville et celui des bijoux) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
@@ -206,6 +210,18 @@ func placeHelp(id string) []string {
 			"Onze machines de l'atelier boivent de la vodka : pense à tes points d'école au domaine (la vitesse de ses machines) et aux drones de son étal de vodka, sinon la palette se vide.",
 			"Commandes des particuliers (parfois un cadeau de mariage), de l'hôpital (des savons, de l'eau de rose pour les patients) et de l'école (la fête des mères : un cadeau par élève). Les voleurs vident sa caisse ; les alambics chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
 		}
+	case "mode":
+		return []string{
+			"La Maison de la Mode est immense : quatre maisons côte à côte (les vêtements, les chaussures, la maroquinerie, la haute couture), chacune avec sa porte, sa caisse et sa caissière, ses vitrines, et ses employés : couturières, cordonniers, maroquiniers, modélistes. Rien n'est offert : la première maison s'achète produit par produit, puis les suivantes.",
+			"En haut, les arrivages : une palette par marchandise qui vient d'ailleurs. De la filature, les tissus, les pelotes, le fil de soie et la corde ; de la ferme d'élevage, les peaux de vache, de veau et de mouton ; du port, le sel ; de la ferme exotique, le latex des hévéas ; de la mine, le cuivre et l'argent, que le train des bijoux apporte par la voie de derrière (le cuivre pour les premiers articles, l'argent pour les plus beaux).",
+			"L'atelier du cuir, entre les palettes : la tannerie (peau de vache et sel : du cuir), celle du veau (un cuir fin), la mégisserie (peau de mouton : la peau lainée qui fourre les bottes et les vestes) et la semellerie (latex : des semelles). Une peau donne plusieurs pièces. Les tanneurs ont leur embauche à gauche.",
+			"Au milieu, les ateliers des quatre maisons : une machine par article, en deux rangées, au-dessus et au-dessous d'un très long tapis roulant. Le tapis de chaque machine s'achète à part (la case au-dessus de la machine du haut, au-dessous de celle du bas) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
+			"71 articles : tee-shirts, shorts, pyjamas, pantalons, chemises, robes, pulls, bonnet, écharpe, gants, pantalons et vestes en cuir (homme, femme, garçon, fille) ; sandalettes, bottes, bottines, chaussures de ville, mocassins ; porte-clés, porte-monnaie, ceinture, laisse, collier et muselière de chien, trousses, gants de jardinage, de forgeron, de soirée, tablier de forgeron, cravache, bracelet, harnais, sac à main, selle ; foulard, cravate, manteaux, costume, robe de soirée, robe de mariée.",
+			"En bas, les boutiques : un client sur deux essaie avant de payer : la cabine puis le miroir aux vêtements et à la haute couture, le banc aux chaussures, le miroir à la maroquinerie.",
+			"Les défilés : de temps en temps, un défilé a lieu sur le podium de la haute couture ; pendant une minute et demie, trois fois plus de monde vient, surtout pour la haute couture.",
+			"Commandes des particuliers (parfois un mariage : la robe de mariée, le costume, des cravates, des robes de soirée), de l'hôpital (des pyjamas pour les patients), du commissariat, de la prison et de la caserne (leurs uniformes) et de l'école (le spectacle de fin d'année). Les voleurs vident ses caisses ; la tannerie chauffe et le tissu brûle vite : elle peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
+		}
 	case "filature":
 		return []string{
 			"La filature fait du tissu, en trois étages : en haut l'élevage et les champs, au milieu le filage, en bas l'atelier, puis la mercerie (ses vitrines, sa caisse et sa caissière).",
@@ -216,6 +232,7 @@ func placeHelp(id string) []string {
 			"Deux espaces, chacun avec ses employés : les éleveurs (un par champ, par bâtiment d'animaux et par machine du filage), les tisserands (un par machine) à l'atelier.",
 			"Le tapis roulant : il court entre le filage et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
 			"Ce qu'il faut ailleurs : à ma ferme, le grenier (le foin), les carottes et le panier de feuilles de mûrier ; à la teinturerie, les réserves de rouge, de bleu et de jaune (et leurs drones). Rien n'est offert avec la boutique.",
+			"La Maison de la Mode : quand tu l'as achetée, trois achats s'ouvrent à droite du filage : les réserves de tissus, de pelotes et de fils. Le surplus y est rangé (les vitrines d'abord), et un quai l'envoie en camion à la Mode ; un drone par réserve aide à la remplir.",
 			"Commandes des particuliers (l'hiver : des pelotes et des kits de tricot), de l'hôpital (des draps), du marin du port (des cordes) et de la caserne (des cordes). Les voleurs vident sa caisse ; la poussière de fibre des machines du filage peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des animaux (soins, « Sélection génétique »), des champs et des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
 		}

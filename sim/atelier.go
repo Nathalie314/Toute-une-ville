@@ -365,7 +365,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.
@@ -416,7 +416,12 @@ func needsText(needs string) string {
 		"herbo:alambic_lavande": "l'alambic à lavande (herboristerie)", "huilerie:moulin_olive": "le moulin à huile d'olive (huilerie)",
 		"ferme:grenier": "le grenier à foin (ma ferme)", "ferme:carotte": "les carottes (ma ferme)", "ferme:stock_feuilles": "la réserve de feuilles (ma ferme)",
 		"teinturerie:res_rouge": "la réserve de rouge (teinturerie)", "teinturerie:res_bleu": "la réserve de bleu (teinturerie)",
-		"teinturerie:res_jaune": "la réserve de jaune (teinturerie)"}
+		"teinturerie:res_jaune":    "la réserve de jaune (teinturerie)",
+		"filature:res_mode_tissus": "les réserves de tissus (filature)", "filature:res_mode_pelotes": "les réserves de pelotes (filature)",
+		"filature:res_mode_fils": "les réserves de fils (filature)", "elevage:peau_vache": "la réserve de peaux de vache (ferme d'élevage)",
+		"elevage:peau_veau": "la réserve de peaux de veau (ferme d'élevage)", "elevage:peau_mouton": "la réserve de peaux de mouton (ferme d'élevage)",
+		"exotique:hevea": "les hévéas (ferme exotique)", "mine:fonderie_cuivre": "la fonderie de cuivre (mine)",
+		"mine:fonderie_argent": "la fonderie d'argent (mine)"}
 	var parts []string
 	for _, n := range strings.Split(needs, ",") {
 		t := txt[n]

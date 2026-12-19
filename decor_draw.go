@@ -322,6 +322,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.parfGround(dst, p, tl, br)
 	case "filature":
 		g.filGround(dst, p, tl, br)
+	case "mode":
+		g.modeGround(dst, p, tl, br)
 	case "pharma":
 		g.pharmaGround(dst, p, tl, br)
 	case "commissariat":

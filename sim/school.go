@@ -1092,6 +1092,11 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
+	if p.ID == "mode" { // (19/12 : l'atelier du cuir et les machines des quatre maisons)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les tanneries et les machines des maisons vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant des ateliers va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
 	if p.ID == "parfumerie" { // (19/12 : les alambics et les machines de l'atelier)
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les alambics et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })

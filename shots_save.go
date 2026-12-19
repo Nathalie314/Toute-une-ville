@@ -157,6 +157,14 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.FilShowcase(n)
 		}
+		if v := os.Getenv("CAPMODE"); v != "" { // CAPMODE=1 : une Maison de la Mode toute équipée (2 : tout juste achetée ; 3 : avec la mine et la bijouterie, le train)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.BijShowcase(1)
+				n = 1
+			}
+			g.sim.ModeShowcase(n)
+		}
 		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
 			n, _ := strconv.Atoi(v)
 			g.sim.FleurShowcase(n)

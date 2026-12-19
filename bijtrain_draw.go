@@ -172,7 +172,7 @@ func (g *game) bijTrainGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 // bijTrainDrawables : le train des bijoux, derrière la bijouterie.
 func (g *game) bijTrainDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []drawable {
 	tr := &p.Bij.Train
-	if tr.State < 5 {
+	if tr.State < 5 || tr.State > 7 { // (19/12 : 8 à 11, vers la Maison de la Mode)
 		return ds
 	}
 	x := tr.X

@@ -1,6 +1,9 @@
 package sim
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestFilature (19/12) : une filature toute équipée élève ses animaux, file ses fibres, tisse, et des clients
 // achètent à la mercerie ; chaque machine (et chaque bâtiment d'animaux) a fait quelque chose ; le tapis roule.
@@ -86,7 +89,7 @@ func TestFilatureCamions(t *testing.T) {
 		}
 	}
 	for _, u := range p.Unlocks {
-		if !u.Done {
+		if !u.Done && !strings.HasPrefix(u.ID, "res_mode_") { // (les réserves de la Mode : TestModeCamions)
 			t.Errorf("la filature : « %s » reste bloqué (%s)", u.Name, u.Locked)
 		}
 	}

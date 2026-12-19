@@ -59,7 +59,7 @@ const (
 	PortBridgeH  = 100.0                                               // largeur de la passerelle (du nord au sud)
 	PortBayX     = PortCrieeX1 + 85                                    // le milieu de la voie de livraison (les camions s'y garent)
 	PortBayY0    = PortGateY - 130 - (PortDocksUp-1)*PortDockStep - 80 // (au-dessus du premier camion)
-	PortBayY1    = PortGateY + 130 + 3*PortDockStep + 210              // (jusque sous le dernier camion et son « Départ dans… »)
+	PortBayY1    = PortGateY + 130 + 4*PortDockStep + 210              // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
 	PortParkX0   = PortRoadX + PortRoadW + 110                         // le parking, sous la zone du joueur
 	PortParkX1   = PortParkX0 + 830
 )
@@ -364,7 +364,7 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, de part et d'autre de la passerelle ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie"} { // (17/12 : le sel du milk-shake caramel) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode"} { // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

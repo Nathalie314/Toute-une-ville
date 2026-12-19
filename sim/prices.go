@@ -85,6 +85,11 @@ var extension = map[string]float64{
 	"fleuriste": 5190130.0 / 2700130,
 	// (19/12, la filature) la teinturerie : les réserves de rouge, de bleu et de jaune (520 000, 540 000, 560 000)
 	"teinturerie": 5425100.0 / 3805100,
+	// (19/12, la Maison de la Mode) la ferme d'élevage : les réserves de peaux (90 000, 100 000, 110 000) et leurs
+	// drones (un quai de plus : un drone de plus possible par frigo)
+	"elevage": 49.36 / 27.87,
+	// (19/12, la Maison de la Mode) la filature : les réserves pour la Mode (tissus, pelotes, fils : 620 000, 640 000, 660 000)
+	"filature": 5971471.7 / 4051216.9,
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas
@@ -95,8 +100,8 @@ var extension = map[string]float64{
 	// autres sans la dépasser, les milk-shakes montent de 1 400 en 1 400 (25 000 à 41 800) au lieu de 2 000
 	"cremerie": 518200.0 / 209800,
 	// les chewing-gums du palais (12/2026) : le four à chiclé et 14 machines, 5 960 000 de plus
-	"palais":   11932000.0 / 5834000, // (18/12 : + la confiture de mûres, 140 000)
-	"exotique": 1790000.0 / 1215000,
+	"palais":   11932000.0 / 5834000,                  // (18/12 : + la confiture de mûres, 140 000)
+	"exotique": 1790000.0 / 1215000 * 0.9877 / 0.8073, // (19/12 : les hévéas de la Maison de la Mode, 400 000, et leur ouvrier)
 	"domaine":  1311000.0 / 851000,
 	// le donut et le cannelé (7/12) : 145 000 de plus, et l'éclair (40 000 → 62 000) et le fraisier
 	// (60 000 → 70 000) montent en passant après le donut ; les autres prix ne bougent pas
