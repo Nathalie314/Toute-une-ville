@@ -3532,8 +3532,9 @@ teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
   sorties (Two, comme le pré de l'élevage) : l'essence et l'eau florale, vendue telle quelle.
 - **Bases** : vodka du domaine (eaux de toilette, parfums), huile d'olive de l'huilerie (savons), cire d'abeille de
   ma ferme (bougies), huile essentielle de lavande de l'herboristerie (eau de toilette et savon à la lavande).
-  Les flacons arrivent tout seuls. Onze machines prennent de la vodka : une bouteille livrée compte pour 5 sur la
-  palette (ParfVodkaN, DockMultFor), sinon le domaine ne suivait pas.
+  Les flacons arrivent tout seuls. Onze machines prennent de la vodka ; j'avais fait compter une bouteille pour 5,
+  refusé (« Inutile de booster la vodka. Le joueur n'est pas un débutant. Il utilisera ses points école pour
+  accélérer sa production au domaine ») : l'aide le lui conseille.
 - **Atelier** (16 machines, 18 vitrines avec les eaux florales) : 6 eaux de toilette, 4 parfums de trois essences
   (« Clairbourg », « Soir d'été », « Oriental », « Boisé »), 3 savons, 2 bougies, le coffret (Clairbourg + savon à la
   rose + bougie à la vanille). Testeurs dessinés sur les vitrines ; un client arrêté devant sent le parfum (un nuage
@@ -3541,7 +3542,9 @@ teinturerie : trois étages (jardin, alambics, atelier) et la boutique.
 - **Employés** : distillateurs (jardin et alambics), parfumeurs (atelier). Mesuré : les parfumeurs étaient débordés
   (98 % du temps occupés, l'eau de toilette à la violette ne se faisait jamais) ; les distillateurs portent donc eux-mêmes
   les essences aux machines de l'atelier (teamAllows). La palette de vodka est au milieu de la rangée.
-- **Prix** : 1,7e8 × 1,12^k (rapporte ~1,8 fois la teinturerie tout équipée) ; coefficient 2,804e6 (prices_test).
+- **Rien n'est offert** (demande : « Le joueur n'est plus un débutant ») : les violettes, leur alambic et l'eau de
+  toilette à la violette (avec la palette de vodka) sont les trois premiers achats.
+- **Prix** : 1,7e8 × 1,12^k (rapporte ~1,8 fois la teinturerie tout équipée) ; coefficient 2,572e6 (prices_test).
 - **Commandes** : particuliers (parfois un cadeau de mariage), hôpital (savons à la rose et à la lavande, eau de rose
   pour les patients), école : la fête des mères (WhoMeres, un cadeau par élève selon sa classe, cadeau d'école).
   Voleurs, incendie (les alambics). Rien au supermarché.

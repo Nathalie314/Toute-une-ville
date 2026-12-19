@@ -177,9 +177,6 @@ func DockMultFor(to *Place, it Item) int {
 	if to != nil && to.ID == "pizzeria" && isPizzaDessert(it) {
 		return PizzaParts
 	}
-	if to != nil && to.ID == "parfumerie" && it == Vodka {
-		return ParfVodkaN // (19/12 : une bouteille de vodka remplit plusieurs flacons)
-	}
 	if to != nil && to.Zoo != nil && it == Boeuf {
 		return ZooMeatPerC
 	}

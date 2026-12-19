@@ -77,7 +77,7 @@ var parfFields = []teintField{
 // avant l'alambic qu'elle nourrit), les palettes de l'atelier près de leurs premières machines (la vodka au milieu :
 // onze machines s'en servent).
 var parfMid = []teintSlot{
-	{"alambic_violette", "Alambic des violettes", Machine, EssViolette, []Item{Violette}, 3, "", "jardin"},
+	{"alambic_violette", "Alambic des violettes", Machine, EssViolette, []Item{Violette}, 3, "alambic_violette", "jardin"},
 	{"alambic_mimosa", "Alambic du mimosa", Machine, EssMimosa, []Item{Mimosa}, 3.2, "alambic_mimosa", "jardin"},
 	{"pal_cire", "Palette : cire d'abeille", Pallet, CireAbeille, nil, 0, "bougie_mimosa", "atelier"},
 	{"pal_lavande", "Palette : huile essentielle de lavande", Pallet, HELavande, nil, 0, "edt_lavande", "atelier"},
@@ -87,7 +87,7 @@ var parfMid = []teintSlot{
 	{"alambic_oranger", "Alambic de la fleur d'oranger", Machine, Neroli, []Item{FleurOranger}, 3.6, "alambic_oranger", "jardin"},
 	{"pal_jasmin", "Palette : jasmin", Pallet, Jasmin, nil, 0, "alambic_jasmin", "jardin"},
 	{"alambic_jasmin", "Alambic du jasmin", Machine, EssJasmin, []Item{Jasmin}, 3.8, "alambic_jasmin", "jardin"},
-	{"pal_vodka", "Palette : vodka", Pallet, Vodka, nil, 0, "", "atelier"},
+	{"pal_vodka", "Palette : vodka", Pallet, Vodka, nil, 0, "edt_violette", "atelier"},
 	{"pal_vanille", "Palette : vanille", Pallet, Vanille, nil, 0, "cuve_vanille", "jardin"},
 	{"cuve_vanille", "Cuve d'infusion de vanille", Machine, ExtVanille, []Item{Vanille}, 4, "cuve_vanille", "jardin"},
 	{"alambic_tubereuse", "Alambic des tubéreuses", Machine, EssTubereuse, []Item{Tubereuse}, 4.2, "alambic_tubereuse", "jardin"},
@@ -173,10 +173,6 @@ func init() {
 	}
 }
 
-// ParfVodkaN : une bouteille de vodka livrée compte pour autant sur la palette (onze machines de l'atelier s'en
-// servent ; il en faut un peu dans chaque flacon).
-const ParfVodkaN = 5
-
 // Géométrie : comme la teinturerie.
 const (
 	ParfX0     = 700.0
@@ -220,9 +216,10 @@ var parfZones = func() []*ShopZone {
 	}
 }()
 
-// parfUnlocks : les déblocages, dans l'ordre (les violettes, leur alambic, la palette de vodka et l'eau de
-// toilette à la violette sont offerts avec la boutique) ; à côté, ce qu'il faut ailleurs.
+// parfUnlocks : les déblocages, dans l'ordre (rien n'est offert : « le joueur n'est plus un débutant ») ; à côté,
+// ce qu'il faut ailleurs.
 var parfUnlocks = []struct{ id, needs string }{
+	{"violettes", ""}, {"alambic_violette", ""}, {"edt_violette", "domaine:vodka"},
 	{"mimosa", ""}, {"alambic_mimosa", ""}, {"edt_mimosa", ""},
 	{"bougie_mimosa", "ferme:stock_cire"},
 	{"edt_lavande", "herbo:alambic_lavande"}, {"savon_lavande", "huilerie:moulin_olive"},
@@ -390,9 +387,6 @@ func newParfum(g *Game) *Place {
 		p.Unlocks = append(p.Unlocks, un)
 	}
 	for _, s := range p.Stations {
-		if s.Unlock == "violettes" || s.Unlock == "edt_violette" {
-			s.Unlock = ""
-		}
 		if s.Unlock == "" {
 			s.Built = true
 		}
