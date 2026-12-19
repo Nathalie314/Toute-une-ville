@@ -3652,3 +3652,12 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - Port : le compost (en bas de la criée) avait sa zone dans l'eau, où le joueur ne va pas : remonté à droite du
   séchoir à algues.
 - CAPFERME=2 : ma ferme avec tous les lieux achetés (tous les quais).
+
+## 19/12 (suite) — Les événements arrivent même si on saute un lieu
+
+- Question : « Que se passe-t-il si un joueur n'ouvre jamais la boulangerie mais ouvre les lieux suivants ? » Rien
+  n'oblige à acheter dans l'ordre : sans boulangerie, jamais d'incendie (ni de caserne) ; sans supermarché, jamais de
+  voleur ; sans parc d'attractions, jamais d'épidémie (ni d'hôpital). Sa réponse : corriger.
+- reached(id) : ce lieu ou n'importe quel lieu qui vient après lui dans la rangée du haut de la carte est acheté.
+  Incendies et caserne : reached("boulangerie") ; voleurs et commissariat : reached("super") ; épidémies et
+  hôpital : reached("parc").
