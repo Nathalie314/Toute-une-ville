@@ -359,8 +359,8 @@ func newPort(g *Game) *Place {
 	reg.QueueHead = V{PortMidX, 1756}
 	p.Stations = append(p.Stations, reg)
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
-	trash.Body = Rect{3800, 3290, 70, 70} // (13/12 : en bas de la criée)
-	trash.Zone = Rect{3780, 3250, 110, 150}
+	trash.Body = Rect{3500, 3060, 70, 70} // (13/12 : en bas de la criée ; 19/12, demande : remonté à droite du séchoir, sa zone débordait sur l'eau)
+	trash.Zone = Rect{3480, 3020, 110, 150}
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, de part et d'autre de la passerelle ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)

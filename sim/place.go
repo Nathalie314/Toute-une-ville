@@ -88,6 +88,7 @@ type Station struct {
 	Cashier   *Agent  // caisse : caissière embauchée
 	HireKey   string  // caisse : amélioration qui embauche sa caissière
 	To        string  // quai : lieu de destination du camion
+	North     bool    // quai de ma ferme sur la route du nord (19/12)
 	place     string  // lieu où se trouve la station
 	scale     float64 // coefficient des prix du lieu (pousses) ; 0 : 1
 	Pad       Rect    // (si W > 0) la base du drone, ailleurs que sous l'étal

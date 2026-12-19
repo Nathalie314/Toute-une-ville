@@ -630,7 +630,7 @@ var PatisserieSold = []Item{TartePommes, RizLait, Clafoutis, Gateau, TarteCitron
 
 var BakerySold = []Item{Pain, PainMie, BaguetteMais, PainMele, Brioche, Croissant, PainChoco}
 var CremerieSold = []Item{Creme, Beurre, FromageBlanc, Yaourt, Fromage, YaourtChevre, FromageChevre, YaourtBrebis, FromageBrebis}
-var IceSold = []Item{SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceMenthe, GlaceSapotille, GlaceMure}
+var IceSold = []Item{SorbetFraise, GlaceMure, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe, GlaceCoco, GlaceChoco, GlacePoireChoco, GlaceSapotille, GlaceMenthe} // (19/12 : l'ordre des fabriques du glacier)
 
 // ExoFruits : les arbres de la ferme exotique (une colonne chacun, comme le verger).
 var ExoFruits = []Item{Ananas, Banane, NoixCoco, Mangue, Avocat, Citron, Orange, Sapotille} // (17/12 : le sapotillier)

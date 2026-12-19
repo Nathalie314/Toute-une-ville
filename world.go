@@ -369,7 +369,11 @@ var trees = func() []tree {
 	}
 	// en haut, au-dessus de la serre, du verger et de l'étang
 	for i := 0; i < 40; i++ {
-		ts = append(ts, tree{80 + float64(i)*170, sim.FarmTop + 70 - float64(i%2)*40, 0.9 + 0.3*math.Mod(float64(i)*0.53, 1)})
+		x, y := 80+float64(i)*170, -350-float64(i%2)*40
+		if x > sim.FarmNDocksX0-300 { // (19/12 : au-dessus des quais du nord, les arbres passent de l'autre côté de la route)
+			y = sim.FarmNRoadY - 70 - float64(i%2)*40
+		}
+		ts = append(ts, tree{x, y, 0.9 + 0.3*math.Mod(float64(i)*0.53, 1)})
 	}
 	return ts
 }()
@@ -2153,6 +2157,7 @@ func (g *game) farmGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	fence(60, gx-80)
 	fence(gx+80, p.W-60)
+	g.farmNorthRoad(dst, p, tl, br)
 	// panneau d'entrée
 	roundRect(dst, gx-100, 1475, 200, 46, 8, rgb(0x7a4a26))
 	say(dst, "MA FERME", gx, 1498, 26, true, 0, rgb(0xffe7a8))
@@ -2519,12 +2524,18 @@ func (g *game) drawDock(dst *ebiten.Image, s *sim.Station) {
 	}
 	b := s.Body
 	roundRect(dst, b.X, b.Y, b.W, b.H, 6, rgb(0x9a6b3e))
+	if s.North {
+		defer g.drawNorthTruck(dst, s)
+	}
 	k := 0
 	for it := sim.Item(0); it < sim.NItems; it++ {
 		for n := 0; n < s.Buf[it] && k < 24; n++ {
 			drawItem(dst, it, b.X+16+float64(k%12)*17, b.Y+14-float64(k/12)*12, 11)
 			k++
 		}
+	}
+	if s.North {
+		return
 	}
 	left := g.sim.TruckLeft(s)
 	every := g.sim.DockEvery(s)
@@ -2565,7 +2576,7 @@ func drawLayBy(dst *ebiten.Image, p *sim.Place) {
 	}
 	x0, x1 := math.Inf(1), math.Inf(-1)
 	for _, s := range p.Stations {
-		if s.Kind == sim.Dock {
+		if s.Kind == sim.Dock && !s.North {
 			x0, x1 = math.Min(x0, s.Body.X), math.Max(x1, s.Body.X+s.Body.W)
 		}
 	}
@@ -2838,5 +2849,68 @@ func drawTopFigure(dst *ebiten.Image, s, d V, lk look, hs [2]V, feet []V) {
 		circle(dst, hc.X, hc.Y, 13, rgb(lk.hatC))
 		v := hd.Add(d.Mul(12))
 		circle(dst, v.X, v.Y, 8, shade(lk.hatC, 0.8))
+	}
+}
+
+// farmNorthRoad : la route du nord de ma ferme (19/12, demande) : seulement pour les camions de livraison qui ne
+// tiennent plus en bas ; une voie de livraison sous la route, devant les quais du nord.
+func (g *game) farmNorthRoad(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	x0, x1 := math.Inf(1), math.Inf(-1)
+	for _, s := range p.Stations {
+		if s.Kind == sim.Dock && s.North && g.sim.DockActive(s) {
+			x0, x1 = math.Min(x0, s.Body.X), math.Max(x1, s.Body.X+s.Body.W)
+		}
+	}
+	if x1 < x0 {
+		return // (aucun camion au nord : pas de route)
+	}
+	ry := sim.FarmNRoadY
+	rect(dst, tl.X-10, ry-8, br.X-tl.X+20, sim.FarmNRoadH+16, rgb(0xb9b3a6)) // (les bas-côtés)
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, sim.FarmNRoadH, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+sim.FarmNRoadH/2-3, 60, 6, rgb(0xf2f2f2))
+	}
+	// la voie de livraison
+	x0, x1 = x0-220, x1+220
+	y0, y1 := sim.FarmNLayBy, sim.FarmNLayBy+100
+	asphalt := rgb(0x62666b)
+	rect(dst, x0, y0-2, x1-x0, y1-y0+2, asphalt)
+	polygon(dst, []V{{X: x0, Y: y0}, {X: x0, Y: y1}, {X: x0 - 160, Y: y0}}, asphalt)
+	polygon(dst, []V{{X: x1, Y: y0}, {X: x1 + 160, Y: y0}, {X: x1, Y: y1}}, asphalt)
+	rect(dst, x0, y1, x1-x0, 6, rgb(0x93928a)) // (la bordure, côté quais)
+	for x := x0 + 20; x < x1-20; x += 60 {
+		rect(dst, x, y0-2, 30, 5, rgba(0xffffff, 0.8))
+	}
+	say(dst, "LIVRAISONS", (x0+x1)/2, y0+50, 22, true, 0, rgba(0xffffff, 0.35))
+}
+
+// drawNorthTruck : le camion d'un quai du nord de ma ferme : il attend dans la voie de livraison, au-dessus du
+// quai ; il arrive par la droite sur la route du nord et repart vers la gauche.
+func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
+	b := s.Body
+	left := g.sim.TruckLeft(s)
+	every := g.sim.DockEvery(s)
+	truckFrom, truckTo = s.PlaceID(), s.To
+	defer func() { truckFrom, truckTo = "ferme", "" }()
+	e := every - left
+	truckLeft = true
+	defer func() { truckLeft = false }()
+	x0, park, lane := b.C().X, sim.FarmNLayBy+50, sim.FarmNRoadY+sim.FarmNRoadH*0.72
+	truck := func(x, y float64) {
+		scaled(x, y, 0.75, func() { drawTruck(dst, x, y, true) })
+	}
+	go1 := math.Min(2.5, every*0.15)
+	at0, at1 := go1*0.6, go1*0.6+math.Min(3, every*0.2)
+	if e < go1 {
+		f := e / go1
+		truck(x0-2200*f*f, park+(lane-park)*math.Min(1, f*3))
+	}
+	switch {
+	case e >= at1:
+		scaled(x0, park, 0.75, func() { drawTruck(dst, x0, park, left < 2) })
+		sayOutlined(dst, "Départ dans "+itoa(int(left))+" s", x0, park-48, 16, 0, rgb(0xffffff), rgb(0x2b2b2b))
+	case e >= at0:
+		f := (e - at0) / (at1 - at0)
+		truck(x0+2200*(1-f)*(1-f), lane+(park-lane)*math.Max(0, (f-0.66)*3))
 	}
 }

@@ -99,6 +99,11 @@ func newSaveShots(dir, file string) *saveShots {
 		}
 		if os.Getenv("CAPFERME") != "" { // CAPFERME=1 : ma ferme toute équipée (le verger et son mûrier)
 			g.sim.Showcase("ferme")
+			if os.Getenv("CAPFERME") == "2" { // (2 : tous les lieux achetés, pour voir tous les quais)
+				for _, q := range g.sim.Places {
+					q.Owned = true
+				}
+			}
 		}
 		if v := os.Getenv("CAPWORK"); v != "" { // CAPWORK=cremerie : un atelier tout débloqué (et les lieux de ses parfums)
 			g.sim.WorkshopShowcase(v, "port", "huilerie", "palais")

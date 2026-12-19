@@ -27,8 +27,15 @@ const (
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
 	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
-	FarmW     = FleursX + 1610            // (champ de fleurs doublé : 6 colonnes ; 19/12 : +350 pour le quai de la parfumerie, +350 pour celui de la filature)
-	FarmTop   = -420.0
+	FarmW     = FleursX + 910             // (champ de fleurs doublé : 6 colonnes ; 19/12, demande : la ferme s'arrête après les ruches, les quais de trop passent au nord)
+	FarmTop   = -540.0                    // (19/12 : on monte jusqu'aux quais du nord ; avant -420)
+	// la route du nord (19/12, demande) : seulement pour les camions de livraison qui ne tiennent plus en bas
+	FarmNRoadY   = -770.0                  // haut de la route
+	FarmNRoadH   = 130.0                   // (deux voies)
+	FarmNLayBy   = FarmNRoadY + FarmNRoadH // haut de la voie de livraison (100 de haut), sous la route
+	FarmNDockY   = FarmNLayBy + 110        // haut des quais du nord
+	FarmDecoTop  = FarmNRoadY - 160
+	FarmNDocksX0 = 4900.0 // le premier quai du nord (x définitif, comme tous les quais)
 )
 
 // ColumnIDs : les colonnes de la serre puis du verger (= ID du champ et de son équipe).
@@ -62,7 +69,7 @@ var ColumnOrder = []columnBuy{
 }
 
 func newFarm(g *Game) *Place {
-	p := &Place{ID: "ferme", Name: "Ma ferme", Rep: 3, Owned: true, SellMult: 1, SpawnBase: 4.5, WantMax: 3, MaxCust: 16, LeaveOff: V{170, 60}, RepGain: 0.012, W: FarmW, H: 1800, Top: FarmTop, g: g, rng: rand.New(rand.NewSource(11))}
+	p := &Place{ID: "ferme", Name: "Ma ferme", Rep: 3, Owned: true, SellMult: 1, SpawnBase: 4.5, WantMax: 3, MaxCust: 16, LeaveOff: V{170, 60}, RepGain: 0.012, W: FarmW, H: 1800, Top: FarmTop, DecoTop: FarmDecoTop, g: g, rng: rand.New(rand.NewSource(11))}
 	p.SpawnL = V{350, roadY + 40}
 	p.SpawnR = V{2150, roadY + 40}
 	p.Gate = V{FarmGateX, roadY + 40}
@@ -267,12 +274,13 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_creperie", "creperie", 5250)     // sous les fleurs (lait, œufs, pommes, poires, salade, poireaux)
 	p.dock("quai_pizzeria", "pizzeria", 5600)     // (farine, œufs, tomates, figues)
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
-	p.dock("quai_palais", "palais", 6300)         // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
-	p.dock("quai_herbo", "herbo", 2470)           // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
-	p.dock("quai_teinture", "teinturerie", 6600)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
-	p.dock("quai_parfum", "parfumerie", 6950)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
-	p.dock("quai_filature", "filature", 7300)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
-	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
+	// (19/12, demande : la ferme s'arrête après les ruches ; les quais qui dépassaient passent sur la route du nord)
+	p.northDock("quai_palais", "palais", FarmNDocksX0) // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
+	p.dock("quai_herbo", "herbo", 2470)                // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
+	p.northDock("quai_teinture", "teinturerie", 5250)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
+	p.northDock("quai_parfum", "parfumerie", 5600)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
+	p.northDock("quai_filature", "filature", 5950)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
+	p.dock("quai_japon", "japon", 4065)                // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}
@@ -468,6 +476,15 @@ func (p *Place) riverDock(id, to string, x float64) {
 	q := &Station{ID: id, Name: "Quai du bateau", Kind: Dock, BufMax: 20, Built: true, To: to}
 	q.Body = Rect{x, ExoDockY, 230, 50}
 	q.Zone = Rect{x - 10, ExoDockY + 60, 250, 110}
+	p.Stations = append(p.Stations, q)
+}
+
+// northDock : un quai de ma ferme sur la route du nord (19/12) : le camion attend dans la voie de livraison,
+// au-dessus du quai ; on dépose (et les drones aussi) juste dessous.
+func (p *Place) northDock(id, to string, x float64) {
+	q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to, North: true}
+	q.Body = Rect{x, FarmNDockY, 230, 50}
+	q.Zone = Rect{x - 10, FarmNDockY + 60, 250, 110}
 	p.Stations = append(p.Stations, q)
 }
 

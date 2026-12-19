@@ -84,17 +84,17 @@ var cremerieSpec = workshopSpec{
 		// (17/12, demande : 0,4 fois leur prix d'avant)
 		{"ms_fraise", "Milk-shakes à la fraise", MSFraise, []Item{Lait, Fraise}, 4, 25000, "Lait et fraises.", "ferme:fraisier"},
 		{"ms_cerise", "Milk-shakes à la cerise", MSCerise, []Item{Lait, Cerise}, 4, 26400, "Lait et cerises.", "ferme:cerisier"},
-		{"ms_miel", "Milk-shakes au miel", MSMiel, []Item{Lait, Miel}, 4, 27800, "Lait et miel.", "ferme:ruche"},
-		{"ms_vanille", "Milk-shakes à la vanille", MSVanille, []Item{Lait, Vanille, SucrePoudre}, 4, 29200, "Lait, vanille et sucre.", "exotique"},
-		{"ms_chocolat", "Milk-shakes au chocolat", MSChocolat, []Item{Lait, Chocolat}, 4, 30600, "Lait et chocolat.", "exotique"},
-		{"ms_banane", "Milk-shakes à la banane", MSBanane, []Item{Lait, Banane}, 4, 32000, "Lait et bananes.", "exotique"},
-		{"ms_cafe", "Milk-shakes au café", MSCafe, []Item{Lait, CafeMoulu, SucrePoudre}, 4, 33400, "Lait, café moulu et sucre.", "exotique"},
-		{"ms_mangue", "Milk-shakes à la mangue", MSMangue, []Item{Lait, Mangue}, 4, 34800, "Lait et mangues.", "exotique"},
-		{"ms_coco", "Milk-shakes à la noix de coco", MSCoco, []Item{Lait, NoixCoco}, 4, 36200, "Lait et noix de coco.", "exotique"},
-		{"ms_sapotille", "Milk-shakes à la sapotille", MSSapotille, []Item{Lait, Sapotille}, 4, 37600, "Lait et sapotilles.", "exotique:sapotillier"},
-		{"ms_caramel", "Milk-shakes caramel au beurre salé", MSCaramel, []Item{Lait, SucrePoudre, Beurre, Sel}, 5, 39000, "Lait, sucre, beurre et sel.", "port"},
-		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 40400, "Lait et noisettes.", "huilerie"},
-		{"ms_mure", "Milk-shakes à la mûre", MSMure, []Item{Lait, Mure}, 4, 41800, "Lait et mûres.", "ferme:murier"}, // (18/12)
+		{"ms_mure", "Milk-shakes à la mûre", MSMure, []Item{Lait, Mure}, 4, 27800, "Lait et mûres.", "ferme:murier"}, // (18/12)
+		{"ms_miel", "Milk-shakes au miel", MSMiel, []Item{Lait, Miel}, 4, 29200, "Lait et miel.", "ferme:ruche"},
+		{"ms_vanille", "Milk-shakes à la vanille", MSVanille, []Item{Lait, Vanille, SucrePoudre}, 4, 30600, "Lait, vanille et sucre.", "exotique"},
+		{"ms_chocolat", "Milk-shakes au chocolat", MSChocolat, []Item{Lait, Chocolat}, 4, 32000, "Lait et chocolat.", "exotique"},
+		{"ms_banane", "Milk-shakes à la banane", MSBanane, []Item{Lait, Banane}, 4, 33400, "Lait et bananes.", "exotique"},
+		{"ms_cafe", "Milk-shakes au café", MSCafe, []Item{Lait, CafeMoulu, SucrePoudre}, 4, 34800, "Lait, café moulu et sucre.", "exotique"},
+		{"ms_mangue", "Milk-shakes à la mangue", MSMangue, []Item{Lait, Mangue}, 4, 36200, "Lait et mangues.", "exotique"},
+		{"ms_coco", "Milk-shakes à la noix de coco", MSCoco, []Item{Lait, NoixCoco}, 4, 37600, "Lait et noix de coco.", "exotique"},
+		{"ms_sapotille", "Milk-shakes à la sapotille", MSSapotille, []Item{Lait, Sapotille}, 4, 39000, "Lait et sapotilles.", "exotique:sapotillier"},
+		{"ms_caramel", "Milk-shakes caramel au beurre salé", MSCaramel, []Item{Lait, SucrePoudre, Beurre, Sel}, 5, 40400, "Lait, sucre, beurre et sel.", "port"},
+		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 41800, "Lait et noisettes.", "huilerie"},
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000, 40960000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
 	sign: "Vitrine", bio: "Fermier",
@@ -147,16 +147,16 @@ var iceSpec = workshopSpec{
 	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille, Mure},
 	recipes: []recipe{
 		{"sorbet_fraise", "Sorbet à la fraise", SorbetFraise, []Item{Fraise}, 3, 0, "", ""},
-		{"sorbet_mangue", "Sorbet à la mangue", SorbetMangue, []Item{Mangue}, 4, 15000, "Des mangues (ferme exotique).", "exotique:manguier"},
-		{"sorbet_ananas", "Sorbet à l'ananas", SorbetAnanas, []Item{Ananas}, 4, 25000, "Des ananas (ferme exotique).", "exotique:ananas"},
-		{"glace_vanille", "Glace à la vanille", GlaceVanille, []Item{Creme, Oeuf, Vanille}, 5, 35000, "Crème, œufs et vanille.", "cremerie:creme,exotique:vanille"},
-		{"glace_cafe", "Glace au café", GlaceCafe, []Item{Creme, Oeuf, CafeMoulu}, 5, 42000, "Crème, œufs et café moulu.", "cremerie:creme,exotique:moulin_cafe"},
-		{"glace_coco", "Glace à la noix de coco", GlaceCoco, []Item{Creme, Oeuf, NoixCoco}, 5, 50000, "Crème, œufs et noix de coco.", "cremerie:creme,exotique:cocotier"},
-		{"glace_choco", "Glace au chocolat", GlaceChoco, []Item{Creme, Oeuf, Chocolat}, 6, 65000, "Crème, œufs et chocolat.", "cremerie:creme,exotique:chocolaterie"},
-		{"glace_poire", "Glace poire-chocolat", GlacePoireChoco, []Item{Creme, Oeuf, Poire, Chocolat}, 7, 90000, "Crème, œufs, poires et chocolat.", "cremerie:creme,exotique:chocolaterie"},
-		{"glace_menthe", "Glace à la menthe", GlaceMenthe, []Item{Creme, Oeuf, Menthe}, 6, 120000, "Crème, œufs et menthe fraîche (herboristerie).", "cremerie:creme,herbo:menthe"}, // (14/12)
+		{"glace_mure", "Glace à la mûre", GlaceMure, []Item{Creme, Oeuf, Mure}, 6, 15000, "Crème, œufs et mûres.", "cremerie:creme,ferme:murier"}, // (18/12)
+		{"sorbet_mangue", "Sorbet à la mangue", SorbetMangue, []Item{Mangue}, 4, 25000, "Des mangues (ferme exotique).", "exotique:manguier"},
+		{"sorbet_ananas", "Sorbet à l'ananas", SorbetAnanas, []Item{Ananas}, 4, 35000, "Des ananas (ferme exotique).", "exotique:ananas"},
+		{"glace_vanille", "Glace à la vanille", GlaceVanille, []Item{Creme, Oeuf, Vanille}, 5, 42000, "Crème, œufs et vanille.", "cremerie:creme,exotique:vanille"},
+		{"glace_cafe", "Glace au café", GlaceCafe, []Item{Creme, Oeuf, CafeMoulu}, 5, 50000, "Crème, œufs et café moulu.", "cremerie:creme,exotique:moulin_cafe"},
+		{"glace_coco", "Glace à la noix de coco", GlaceCoco, []Item{Creme, Oeuf, NoixCoco}, 5, 65000, "Crème, œufs et noix de coco.", "cremerie:creme,exotique:cocotier"},
+		{"glace_choco", "Glace au chocolat", GlaceChoco, []Item{Creme, Oeuf, Chocolat}, 6, 90000, "Crème, œufs et chocolat.", "cremerie:creme,exotique:chocolaterie"},
+		{"glace_poire", "Glace poire-chocolat", GlacePoireChoco, []Item{Creme, Oeuf, Poire, Chocolat}, 7, 120000, "Crème, œufs, poires et chocolat.", "cremerie:creme,exotique:chocolaterie"},
 		{"glace_sapotille", "Glace à la sapotille", GlaceSapotille, []Item{Creme, Oeuf, Sapotille}, 6, 140000, "Crème, œufs et sapotilles.", "cremerie:creme,exotique:sapotillier"}, // (17/12)
-		{"glace_mure", "Glace à la mûre", GlaceMure, []Item{Creme, Oeuf, Mure}, 6, 160000, "Crème, œufs et mûres.", "cremerie:creme,ferme:murier"},                                  // (18/12)
+		{"glace_menthe", "Glace à la menthe", GlaceMenthe, []Item{Creme, Oeuf, Menthe}, 6, 160000, "Crème, œufs et menthe fraîche (herboristerie).", "cremerie:creme,herbo:menthe"}, // (14/12)
 	},
 	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000, 6800000, 14000000, 29000000}, upBase: 9000, // (un par fabrique)
 	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true, perRow: 6, // (14/12 : cinq fabriques par rangée avec la glace à la menthe ; six avec la glace à la mûre, 18/12)

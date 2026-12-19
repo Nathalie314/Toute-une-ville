@@ -67,7 +67,7 @@ func (p *Place) seveTime() float64 {
 // ChewingGums, MilkShakes : dans l'ordre des déblocages.
 var (
 	ChewingGums = []Item{CGNature, CGMenthe, CGFraise, CGCitron, CGCerise, CGPomme, CGEucalyptus, CGCannelle, CGOrange, CGMielCitron, CGMangue, CGAnanas, CGCafe, CGTutti}
-	MilkShakes  = []Item{MSFraise, MSCerise, MSMiel, MSVanille, MSChocolat, MSBanane, MSCafe, MSMangue, MSCoco, MSSapotille, MSCaramel, MSNoisette, MSMure}
+	MilkShakes  = []Item{MSFraise, MSCerise, MSMure, MSMiel, MSVanille, MSChocolat, MSBanane, MSCafe, MSMangue, MSCoco, MSSapotille, MSCaramel, MSNoisette} // (19/12, demande : la mûre avant le miel, comme à ma ferme)
 )
 
 func init() {
@@ -87,9 +87,9 @@ func init() {
 		}
 		Items[ChewingGums[i]] = ItemInfo{n, pr}
 	}
-	for i, n := range []string{"Milk-shake à la fraise", "Milk-shake à la cerise", "Milk-shake au miel", "Milk-shake à la vanille",
+	for i, n := range []string{"Milk-shake à la fraise", "Milk-shake à la cerise", "Milk-shake à la mûre", "Milk-shake au miel", "Milk-shake à la vanille",
 		"Milk-shake au chocolat", "Milk-shake à la banane", "Milk-shake au café", "Milk-shake à la mangue",
-		"Milk-shake à la noix de coco", "Milk-shake à la sapotille", "Milk-shake caramel au beurre salé", "Milk-shake à la noisette", "Milk-shake à la mûre"} {
+		"Milk-shake à la noix de coco", "Milk-shake à la sapotille", "Milk-shake caramel au beurre salé", "Milk-shake à la noisette"} {
 		Items[MilkShakes[i]] = ItemInfo{n, 95 + 5*float64(i)}
 	}
 	Items[TarteSapotille] = ItemInfo{"Tarte à la sapotille", 2800}

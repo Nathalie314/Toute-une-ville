@@ -3634,3 +3634,21 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   de la filature et de la ferme exotique montées pour leurs nouveaux achats.
 - École : vitesse des machines, du tapis, rendement. Badges : les quatre habituels + « La mariée », « Sellier »,
   « Défilés ». Commissariat : 29 lieux, 13 bureaux. CAPMODE=1 (2 : juste achetée ; 3 : avec la mine et la bijouterie).
+
+## 19/12 (suite) — Ma ferme raccourcie, route du nord ; ordre des milk-shakes et des glaces ; compost du port
+
+- Ma ferme s'arrête après les ruches (FarmW = FleursX + 910 ; avant + 1 610, rallongée pour les quais). Les quais qui
+  dépassaient (Palais des Douceurs, teinturerie, parfumerie, filature) passent sur une **route du nord**, faite
+  seulement pour les camions de livraison : la route au-dessus du verger, une voie de livraison dessous, les quais
+  (Station.North, northDock) ; on dépose juste dessous, les drones aussi. FarmTop -420 → -540 (on monte jusqu'aux
+  quais), DecoTop pour voir la route. Les arbres du haut passent au-dessus de la route là où sont les quais.
+  À l'avenir : un nouveau quai de ma ferme qui ne tient plus en bas va au nord.
+- Crèmerie : le milk-shake à la mûre passe juste avant celui au miel (l'ordre de ma ferme), les prix des machines
+  suivent leur place (25 000 → 41 800, de 1 400 en 1 400) ; au supermarché, son rayon aussi (MilkShakes, rayon
+  Boissons) ; le prix de vente des milk-shakes suit leur rang (95 + 5 × rang).
+- Glacier : sorbet à la fraise, glace à la mûre (ma ferme), sorbets mangue et ananas, glaces vanille, café, coco,
+  chocolat, poire-chocolat, sapotille, et la menthe (herboristerie, bien plus tard) en dernier : on peut les acheter
+  dans l'ordre. Les prix des fabriques suivent leur place ; au supermarché, IceSold dans le même ordre.
+- Port : le compost (en bas de la criée) avait sa zone dans l'eau, où le joueur ne va pas : remonté à droite du
+  séchoir à algues.
+- CAPFERME=2 : ma ferme avec tous les lieux achetés (tous les quais).
