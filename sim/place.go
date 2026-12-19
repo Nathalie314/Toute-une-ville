@@ -567,6 +567,9 @@ func (p *Place) step(dt float64, active bool) {
 			if s.Item == BrouNoix {
 				s.Time = p.brouTime() // (19/12 : selon les noyers adultes)
 			}
+			if s.Item == FeuilleMurier {
+				s.Time = p.feuilleTime() // (19/12 : selon les mûriers adultes)
+			}
 			s.Working = s.Pile < s.PileMax
 			if s.Working {
 				s.Timer += dt * f
@@ -1625,10 +1628,10 @@ func (s *Station) Stockable() bool {
 	if s.IsCasier() {
 		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
 	}
-	if (s.place == "teinturerie" || s.place == "parfumerie") && s.Body.Y < 400 {
+	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature") && s.Body.Y < 400 {
 		return false // (la teinturerie : les cuves et la réserve de gomme, sans case « Stock + » : la rangée reste aérée)
 	}
-	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" {
+	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" || s.ID == "feuilles" {
 		return false // (le tonneau de sève du sapotillier : pas de place pour la case, il se vide vite)
 	}
 	return (s.Kind == Machine || s.Kind == Animal) && s.place != "ecole"
@@ -1815,9 +1818,11 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "port" && s.Kind == Machine: // (le séchoir à algues : vitesse seulement)
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
+	case p.ID == "filature" && filAnimals[s.ID]: // (19/12 : les moutons, les chèvres, les lapins, les vers à soie)
+		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")])
 	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
 		return 1, 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie") && s.Kind == Machine:
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

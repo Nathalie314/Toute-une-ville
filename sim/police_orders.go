@@ -210,6 +210,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Mendiants), c}, {int(Orangettes), pv}, {int(RocherCoco), d}})
 	case "pizzeria": // une pizza par pompier, selon son rang
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
+	case "filature": // (19/12) des cordes : deux par pompier
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(Corde), 2 * (c + pv + d)}})
 	case "japon": // canard laqué (commandant), maki thon-avocat (prévention), brochette de bœuf (pompiers)
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(JapDish(7)), c}, {int(JapDish(10)), pv}, {int(JapDish(6)), d}})
 	}

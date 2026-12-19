@@ -171,7 +171,7 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Dock {
 					score *= 0.6 // la boutique de la ferme d'abord
 				}
-				if dst.Kind == Store || (dst.Kind == Shelf && dst.NoSale && p.ID == "fleuriste") {
+				if dst.Kind == Store || (dst.Kind == Shelf && dst.NoSale && (p.ID == "fleuriste" || p.ID == "teinturerie")) {
 					score *= 0.12 // la réserve : seulement le surplus (le fleuriste : les bouquets d'abord)
 				}
 				if dst.Kind == Field {

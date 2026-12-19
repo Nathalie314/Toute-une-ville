@@ -68,7 +68,7 @@ func TestTeintureCamions(t *testing.T) {
 		}
 	}
 	for _, u := range p.Unlocks {
-		if !u.Done {
+		if !u.Done && u.Locked != "Il faut la filature" { // (les réserves de la filature : TestFilatureCamions)
 			t.Errorf("la teinturerie : « %s » reste bloqué (%s)", u.Name, u.Locked)
 		}
 	}

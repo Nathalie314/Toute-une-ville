@@ -16,7 +16,7 @@ func placeHelp(id string) []string {
 			"Son foin, son maïs et ses pommes de terre partent à la ferme d'élevage.",
 			"Son blé, ses pommes, ses poires et ses pommes de terre partent au domaine.",
 			"Ses pommes, ses cerises, ses fraises, sa farine de blé, son lait et ses œufs partent à la pâtisserie.",
-			"Le mûrier (le 7e arbre du verger, acheté juste après le figuier) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs.",
+			"Le mûrier (le 7e arbre du verger, acheté juste après le figuier) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs. Quand tu as la filature, le panier de feuilles (à côté) recueille ses feuilles pour les vers à soie : il s'achète avec sa réserve, et un quai les envoie en camion.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : maximiser la production. Commencer par la vitesse des champs, puis la vitesse des animaux (pour les machines, attendre d'avoir débloqué la boulangerie). Augmenter ce que portent les ouvriers et leur vitesse. Dès le supermarché débloqué, améliorer les drones et les camions. Ne pas améliorer les gains liés à la ferme : cela ne sert à rien, ils sont minimes de toute façon.",
 		}
@@ -206,6 +206,19 @@ func placeHelp(id string) []string {
 			"Onze machines de l'atelier boivent de la vodka : pense à tes points d'école au domaine (la vitesse de ses machines) et aux drones de son étal de vodka, sinon la palette se vide.",
 			"Commandes des particuliers (parfois un cadeau de mariage), de l'hôpital (des savons, de l'eau de rose pour les patients) et de l'école (la fête des mères : un cadeau par élève). Les voleurs vident sa caisse ; les alambics chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
 		}
+	case "filature":
+		return []string{
+			"La filature fait du tissu, en trois étages : en haut l'élevage et les champs, au milieu le filage, en bas l'atelier, puis la mercerie (ses vitrines, sa caisse et sa caissière).",
+			"Les champs : le coton, le lin textile (une autre variété que celui de l'huilerie) et le chanvre. Les plantes ne se vendent pas : elles partent au filage.",
+			"Les animaux, élevés pour leur fibre (jamais pour leur viande) : les moutons mérinos de la bergerie (la laine) et les chèvres cachemire de la chèvrerie mangent le foin de ma ferme, les lapins angora du clapier ses carottes ; les vers à soie de la magnanerie, les feuilles de son mûrier (achète le panier de feuilles et sa réserve, près du mûrier).",
+			"Le filage : l'égreneuse, les teilleuses (lin, chanvre), les rouets (laine, angora, cachemire) et le dévidoir à cocons. Les bobines et les pelotes se vendent telles quelles, et servent à l'atelier ; le fil de chanvre, lui, ne sert qu'à la corde, à la toile et au tapis de chanvre.",
+			"L'atelier : seize machines (toiles, drap de laine, corde, pelotes teintes, rideaux, tapis, soie, kit de tricot, et le tapis d'Orient). Les pigments rouge, bleu et jaune arrivent de la teinturerie, en camion.",
+			"Deux espaces, chacun avec ses employés : les éleveurs (un par champ, par bâtiment d'animaux et par machine du filage), les tisserands (un par machine) à l'atelier.",
+			"Le tapis roulant : il court entre le filage et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
+			"Ce qu'il faut ailleurs : à ma ferme, le grenier (le foin), les carottes et le panier de feuilles de mûrier ; à la teinturerie, les réserves de rouge, de bleu et de jaune (et leurs drones). Rien n'est offert avec la boutique.",
+			"Commandes des particuliers (l'hiver : des pelotes et des kits de tricot), de l'hôpital (des draps), du marin du port (des cordes) et de la caserne (des cordes). Les voleurs vident sa caisse ; la poussière de fibre des machines du filage peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"Points d'école : au primaire, la vitesse et la rentabilité des animaux (soins, « Sélection génétique »), des champs et des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
+		}
 	case "teinturerie":
 		return []string{
 			"La teinturerie fait des couleurs avec des plantes, comme autrefois, en trois étages : en haut le jardin des teintures, au milieu les cuves, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
@@ -216,7 +229,8 @@ func placeHelp(id string) []string {
 			"Deux espaces, chacun avec ses employés : les teinturiers (un par champ et par cuve) au jardin et aux cuves, les artisans (un par machine) à l'atelier.",
 			"Le tapis roulant : il court entre les cuves et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage : les cuves, les palettes et l'atelier y posent ce qu'elle attend, et plus personne n'a à lui apporter ses ingrédients. Les artisans n'ont plus qu'à remplir les vitrines. Points du primaire : la vitesse du tapis.",
 			"Ce qu'il faut ailleurs : au fleuriste, ses réserves de dahlias et d'iris (et leurs drones) ; à l'huilerie, la presse à lin et la réserve de brou ; à ma ferme, les ruches et la réserve de cire (et leurs drones).",
-			"Commandes des particuliers (parfois un élève des beaux-arts : un coffret, des encres, des pastels). Les voleurs vident sa caisse ; les cuves chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché ; plus tard, les pigments iront à La Filature.",
+			"Commandes des particuliers (parfois un élève des beaux-arts : un coffret, des encres, des pastels). Les voleurs vident sa caisse ; les cuves chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
+			"La filature : quand tu l'as achetée et que la cuve de garance, d'indigo ou de gaude est construite, une réserve de ce pigment s'achète (à gauche, sous les cuves) : le surplus y est rangé, et un quai l'envoie en camion à la filature (l'atelier se sert d'abord). Un drone par réserve aide à la remplir.",
 		}
 	case "fleuriste":
 		return []string{

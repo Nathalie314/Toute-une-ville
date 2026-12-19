@@ -996,7 +996,7 @@ func (p *Place) pointKinds() []PointKind {
 		return ks
 	}
 	// primaire
-	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" {
+	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
@@ -1082,6 +1082,13 @@ func (p *Place) pointKinds() []PointKind {
 	}
 	if p.ID == "teinturerie" { // (19/12 : les cuves et les machines de l'atelier)
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les cuves et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "filature" { // (19/12 : les animaux, le filage, l'atelier)
+		add("pts_soin", "ouvrier", "Soigneurs", "Animaux", "Bergerie, chèvrerie, clapier, magnanerie vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_soin_rent", "ouvrier", "Soigneurs", "Sélection génétique", "Chaque production peut être gratuite : les animaux ne mangent alors rien.", rentVal)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les machines du filage et de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}

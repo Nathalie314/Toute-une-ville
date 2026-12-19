@@ -3,6 +3,8 @@ package sim
 import (
 	"math"
 	"math/rand"
+
+	"ville/tr"
 )
 
 // LA TEINTURERIE (19/12, après le fleuriste). Des couleurs faites avec des plantes, comme autrefois. Trois rangées :
@@ -145,6 +147,11 @@ var TeintSold = func() []Item {
 	}
 	return out
 }()
+
+// TeintPourFil : les pigments qui partent aussi à la filature (19/12), et leurs réserves.
+var TeintPourFil = []Item{PigRouge, PigIndigo, PigJaune}
+
+var teintRes = map[Item]string{PigRouge: "res_rouge", PigIndigo: "res_bleu", PigJaune: "res_jaune"}
 
 // TeintPigments : les pigments, dans l'ordre des cuves.
 var TeintPigments = []Item{PigRouge, PigBleu, PigJaune, PigRose, PigOrange, PigVert, PigIndigo, PigViolet, PigBrun, PigNoir, PigOr}
@@ -350,6 +357,19 @@ func newTeinture(g *Game) *Place {
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
+	// (19/12, la filature) les réserves de rouge, de bleu et de jaune, à gauche de la rangée des cuves : les
+	// teinturiers y rangent le surplus (l'atelier d'abord), un drone les porte au camion de la filature
+	for i, it := range TeintPourFil {
+		x := 40 + float64(i)*195
+		s := &Station{ID: teintRes[it], Name: tr.F("Réserve : {p}", "p", Items[it].Name), Kind: Shelf, Item: it,
+			StockMax: 30, NoSale: true, Team: "jardin", Unlock: teintRes[it]}
+		s.Body = Rect{x, TeintCuveY + 30, 170, shelfH}
+		s.Zone = Rect{x - 10, TeintCuveY + 102, 190, 92}
+		s.Spot = V{x + 85, TeintCuveY + 200}
+		s.Pad = Rect{x + 25, TeintCuveY + 205, 120, 104}
+		p.Stations = append(p.Stations, s)
+	}
+	p.dock("quai_filature", "filature", 1450) // (près des réserves, à droite du portail)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -386,6 +406,17 @@ func newTeinture(g *Game) *Place {
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}
+	for i, it := range TeintPourFil { // (19/12) dès que la filature est achetée (et la cuve), sans se montrer avant
+		id, cuve := teintRes[it], []string{"cuve_garance", "cuve_indigo", "cuve_gaude"}[i]
+		c := p.Station(id).Body.C()
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{520000, 540000, 560000}[i],
+			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: "Le surplus de ce pigment part en camion à la filature (l'atelier d'abord).",
+			Requires: func() bool {
+				q := g.Place("filature")
+				return q != nil && q.Owned && p.builtOrUnlocked(cuve)
+			},
+			Locked: "Il faut la filature", Secret: true})
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true
@@ -400,9 +431,23 @@ func newTeinture(g *Game) *Place {
 	}
 	shelvesTo100(p.ups[1])
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
+	for _, u := range p.droneUpgrades(2) { // (19/12) les drones des réserves de la filature (pas des vitrines)
+		for _, it := range TeintPourFil {
+			if u.Key == k(droneKey(it)) {
+				p.ups = append(p.ups, u)
+			}
+		}
+	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{40, 960, 145, 130}, Done: func(int) string { return "Caissière embauchée !" }},
 		&Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{40, 1105, 130, 120}, Done: func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" }})
+	for _, st := range p.Stations {
+		if st.Kind == Shelf && st.NoSale {
+			it := st.Item
+			p.Spots = append(p.Spots, &Spot{ID: droneKey(it), Label: "Drone", Shelf: st, Zone: st.DronePad(),
+				Done: func(int) string { return tr.F("Drone acheté pour « {p} » !", "p", Items[it].Name) }})
+		}
+	}
 	// les embauches : à gauche du jardin (teinturiers) et de l'atelier (artisans), hors des chemins
 	for _, z := range teintZones {
 		z := z

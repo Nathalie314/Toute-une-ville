@@ -27,7 +27,7 @@ const (
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
 	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
-	FarmW     = FleursX + 1260            // (champ de fleurs doublé : 6 colonnes ; 19/12 : +350 pour le quai de la parfumerie)
+	FarmW     = FleursX + 1610            // (champ de fleurs doublé : 6 colonnes ; 19/12 : +350 pour le quai de la parfumerie, +350 pour celui de la filature)
 	FarmTop   = -420.0
 )
 
@@ -201,6 +201,21 @@ func newFarm(g *Game) *Place {
 		r.Spot = V{FleursX + 545, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, r)
 	}
+	// les feuilles du mûrier (19/12, la filature : les vers à soie) : dès que la filature est achetée, le mûrier
+	// donne aussi des feuilles ; elles tombent dans un panier à son pied, les ouvriers du verger les rangent dans
+	// la réserve de feuilles (à gauche), un drone les porte au camion de la filature
+	{
+		x := VergerX + 6*ColumnW // (la colonne du mûrier)
+		s := &Station{ID: "feuilles", Name: "Panier de feuilles", Kind: Animal, Item: FeuilleMurier, Time: 16, PileMax: 12, Unlock: "stock_feuilles"}
+		s.Body = Rect{x + 25, bldY, 100, 90}
+		s.Zone = Rect{x + 10, bldY + 108, 130, 90}
+		p.Stations = append(p.Stations, s)
+		r := &Station{ID: "stock_feuilles", Name: "Réserve de feuilles", Kind: Shelf, Item: FeuilleMurier, StockMax: 30, Unlock: "stock_feuilles", NoSale: true}
+		r.Body = Rect{x - 185, bldY + 10, 170, shelfH}
+		r.Zone = Rect{x - 195, bldY + 94, 190, 92}
+		r.Spot = V{x - 100, bldY + 220}
+		p.Stations = append(p.Stations, r)
+	}
 	// l'étable s'améliore à petit prix, pour suivre la demande en lait
 	p.Station("etable").UpMult = 0.3
 	// une ration de blé donne 2 bidons de lait (il en faut pour l'étal et pour
@@ -256,6 +271,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_herbo", "herbo", 2470)           // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
 	p.dock("quai_teinture", "teinturerie", 6600)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
 	p.dock("quai_parfum", "parfumerie", 6950)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
+	p.dock("quai_filature", "filature", 7300)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
 	p.dock("quai_japon", "japon", 4065)           // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -367,6 +383,20 @@ func newFarm(g *Game) *Place {
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
+	unlock("stock_feuilles", "Réserve de feuilles", 95000, "Le mûrier donne aussi des feuilles : les ouvriers du verger les rangent ici, un drone les porte à la filature (les vers à soie).")
+	{
+		// (19/12) comme la réserve de cire : dès que la filature est achetée (et le mûrier), sans se montrer avant
+		u := p.Unlocks[len(p.Unlocks)-1]
+		c := p.Station("feuilles").Body.C()
+		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
+		u.Requires = func() bool {
+			q := g.Place("filature")
+			return q != nil && q.Owned && p.builtOrUnlocked("murier")
+		}
+		u.Locked, u.Secret = "Il faut la filature", true
+		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
+	}
+
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true
@@ -469,7 +499,7 @@ var FarmTeams = func() []*Team {
 	// la serre et le verger : une équipe chacun (un ouvrier n'est pas attaché à un
 	// légume ou à un fruit : il va où il y a du travail), autant d'ouvriers que de colonnes
 	ts = append(ts, &Team{ID: "serre", Name: "de la serre", Max: NSerre + 1, Items: append([]Item{}, Legumes...), Field: "la serre"},
-		&Team{ID: "verger", Name: "du verger", Max: 7, Items: append([]Item{}, Fruits...), Field: "le verger"})
+		&Team{ID: "verger", Name: "du verger", Max: 7, Items: append(append([]Item{}, Fruits...), FeuilleMurier), Field: "le verger"})
 	return append(ts, &Team{ID: "fleurs", Name: "des fleurs", Max: 2, Items: []Item{Fleur, Miel, CireAbeille}, Field: "le champ de fleurs"})
 }()
 

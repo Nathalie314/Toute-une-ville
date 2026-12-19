@@ -232,6 +232,31 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		}
 		return gs
 	}
+	if id == "filature" { // (19/12) la filature : les particuliers, l'hôpital, le marin, la caserne, les voleurs, l'incendie
+		q := g.Place(id)
+		if q == nil || !q.Owned {
+			return nil
+		}
+		if g.filOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.filOrder})
+		}
+		if g.marinOrder() != nil { // (des cordes pour les bateaux du port)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.marinOrder})
+		}
+		if g.hopitalOrder(id) != nil { // (des draps)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.hopitalOrder(id) }})
+		}
+		if g.caserneOrder(id) != nil { // (des cordes)
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.caserneOrder(id) }})
+		}
+		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 {
+			gs = append(gs, eventGroup{poids: float64(g.Thieves()), vol: true})
+		}
+		if n := g.HotZones(id); n > 0 && g.firesActive() {
+			gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
+		}
+		return gs
+	}
 	if id == "zoo" { // le zoo ne reçoit pas de commandes (il en passe ailleurs) ; mais les voleurs visent ses caisses (pas d'incendie : un zoo, ça ne brûle pas)
 		if g.thievesActive() && !g.Patrolled(id) && g.Thieves() > 0 && len(g.Place(id).Zoo.Visitors) > 0 {
 			return []eventGroup{{poids: float64(g.Thieves()), vol: true}}
@@ -476,6 +501,8 @@ func placeTo(id string) string {
 		return "à la teinturerie"
 	case "parfumerie":
 		return "à la parfumerie"
+	case "filature":
+		return "à la filature"
 	case "parc":
 		return "au parc d'attractions"
 	case "salon":

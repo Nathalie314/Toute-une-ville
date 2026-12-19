@@ -3577,3 +3577,37 @@ bases (vodka, huile, cire…) y vont aussi ; la teinturerie pareil ; et tout s'a
 - **Rien n'est offert** non plus à la teinturerie (garance, sa cuve, la peinture rouge avec la palette d'huile de lin
   sont les trois premiers achats) ni au fleuriste (tulipes, bouquet de tulipes). Coefficients recalculés : fleuriste
   9,32e5 (extension 5190130/2700130), teinturerie 1,323e6.
+
+## 19/12 — La filature
+
+Demande : « On passe à la Filature » ; liste validée (la mercerie ici plutôt qu'à la Maison de la Mode ; deux
+variétés de lin ; des tapis de plusieurs couleurs, des rideaux, des bobines ; le tapis roulant ; commandes : pas
+l'école). Rangée après la parfumerie ; en anglais The Spinning Mill.
+- **sim/filature.go** : trois rangées comme la parfumerie. En haut, les champs (coton, lin textile, chanvre) et
+  quatre bâtiments d'animaux élevés pour leur fibre (bergerie : foin → laine ; clapier : carottes → angora ;
+  chèvrerie : foin → cachemire ; magnanerie : feuilles de mûrier → cocons), des machines de l'espace « Élevage et
+  champs » (éleveurs). Au milieu, le filage (égreneuse, teilleuses lin et chanvre, rouets laine/angora/cachemire,
+  dévidoir) et six palettes (foin, carottes, feuilles ; rouge, bleu, jaune). En bas, l'atelier (16 machines, espace
+  « Atelier », tisserands) sur le tapis roulant (un tapis par machine). 22 produits à la mercerie (je lui avais dit
+  21) : bobines, pelotes (nature, rouge, bleue, jaune, angora, cachemire), toiles, drap, corde, rideaux, tapis de
+  chanvre, de laine et d'Orient, soie, soie teinte, kit de tricot. Rien n'est offert (30 achats, 6 000 → 600 000).
+- Rendements : une tonte donne 4 laines, le rouet 3 pelotes, la teilleuse 2 fils de chanvre (sinon six machines se
+  disputaient la laine et la corde ne sortait jamais).
+- Tapis roulant : chaque objet posé est désormais **adressé** à la machine qui en manque le plus ; une machine ne
+  prend que ce qui lui est adressé (ou ce dont la destinataire n'a plus besoin). Les machines à gauche de la source
+  ne restaient plus sans rien (vaut aussi pour la teinturerie et la parfumerie).
+- Fournisseurs : à ma ferme, le panier de feuilles du mûrier et sa réserve (95 000, secret jusqu'à la filature et le
+  mûrier ; l'équipe du verger s'en occupe), un quai « → filature » (FarmW +350 pour lui faire de la place). À la
+  teinturerie, trois réserves (rouge, bleu, jaune : 520 000 à 560 000, secrètes jusqu'à la filature et leur cuve),
+  avec drones (10 000), et un quai « → filature » près d'elles (x 1450 : tout au bout, les drones n'arrivaient pas).
+- Commandes : particuliers (l'hiver, une fois sur cinq : de quoi tricoter), l'hôpital (draps de lin et de coton), le
+  marin du port (cordes, si le port est acheté), la caserne (cordes). Voleurs ; incendie (les machines du filage).
+- École : « Sélection génétique » (pts_soin_rent) pour les animaux, vitesse des soigneurs, des machines, du tapis.
+- Badges : les quatre habituels + « Tapis volant » (50 tapis d'Orient), « Mamie tricote » (100 kits), « Toutes les
+  fibres ». Commissariat : 28 lieux en haut, un 12e bureau de capitaine (tests mis à jour).
+- Prix : FilBase 2,4e8 (+12 % par produit), coefficient 4,969e6 ; mesuré tout équipé : 5,4e8/s contre 3,0e8/s à la
+  parfumerie.
+- Dessin (filature_draw.go) : le pré et sa clôture, les abris et enclos (moutons, chèvres, lapins), la serre des vers
+  à soie, l'égreneuse, les teilleuses à roue, les rouets, le dévidoir et sa bassine, les métiers à tisser (bandes de
+  couleur pour les tapis), la corderie, les bacs de teinture ; la mercerie et sa frise rouge-bleu-jaune, des bobines
+  géantes en devanture. CAPFIL=1 (3 : avec ma ferme et la teinturerie) pour les captures.

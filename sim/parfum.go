@@ -136,7 +136,7 @@ var ParfSold = func() []Item {
 var ParfEssences = []Item{EssViolette, EssMimosa, EssRose, Neroli, EssJasmin, ExtVanille, EssTubereuse, EssLys, EssYlang, EssPatchouli, EssVetiver, EssIris}
 
 func init() {
-	if parfEnd != NItems {
+	if parfEnd != FilFirst {
 		panic("parfum.go : NItems à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Violettes", "Mimosa", "Fleurs d'oranger", "Tubéreuses", "Fleurs d'ylang-ylang", "Feuilles de patchouli", "Racines de vétiver"} {

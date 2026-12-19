@@ -145,6 +145,18 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.ParfShowcase(n)
 		}
+		if v := os.Getenv("CAPFIL"); v != "" { // CAPFIL=1 : une filature toute équipée (3 : avec ses fournisseurs)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.Place("filature").Owned = true
+				for _, id := range []string{"ferme", "ferme"} {
+					g.sim.Showcase(id)
+				}
+				g.sim.TeintShowcase(1)
+				n = 1
+			}
+			g.sim.FilShowcase(n)
+		}
 		if v := os.Getenv("CAPFLEUR"); v != "" { // CAPFLEUR=1 : un fleuriste tout équipé
 			n, _ := strconv.Atoi(v)
 			g.sim.FleurShowcase(n)

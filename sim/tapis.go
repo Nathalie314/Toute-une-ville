@@ -24,6 +24,7 @@ type Tapis struct {
 type TapItem struct {
 	It Item
 	S  float64
+	To string // la machine pour qui il a été posé
 }
 
 const (
@@ -105,7 +106,13 @@ func (p *Place) stepTapis(dt float64) {
 	}
 	L, ds := t.Len(), p.TapisSpeed()*dt
 	top, back := t.X1-t.X0, 2*(t.X1-t.X0)+math.Pi*tapisR
-	// avancer, et servir les machines au passage (au-dessus d'elles, sur l'un ou l'autre brin)
+	byID := map[string]*Station{}
+	for _, m := range mach {
+		byID[m.ID] = m
+	}
+	// avancer, et servir les machines au passage (au-dessus d'elles, sur l'un ou l'autre brin) : chaque objet va à
+	// la machine pour laquelle il a été posé (sinon, les premières machines après la source prendraient tout) ;
+	// si elle n'en veut plus, à la première qui en veut
 	kept := t.Items[:0]
 	for _, o := range t.Items {
 		s0 := o.S
@@ -113,7 +120,10 @@ func (p *Place) stepTapis(dt float64) {
 		taken := false
 		for _, m := range mach {
 			x := m.Body.C().X - t.X0
-			if (crossed(s0, o.S, x, L) || crossed(s0, o.S, back-x, L)) && m.Buf[o.It] < m.BufMax && usesIn(m, o.It) {
+			if !(crossed(s0, o.S, x, L) || crossed(s0, o.S, back-x, L)) || m.Buf[o.It] >= m.BufMax || !usesIn(m, o.It) {
+				continue
+			}
+			if to := byID[o.To]; o.To == m.ID || to == nil || to.Buf[o.It] >= to.BufMax {
 				m.Buf[o.It]++
 				taken = true
 				break
@@ -125,18 +135,33 @@ func (p *Place) stepTapis(dt float64) {
 		}
 	}
 	t.Items = kept
-	// poser : ce qu'attendent les machines branchées, moins ce qui roule déjà
-	want := map[Item]int{}
+	// poser : ce qu'attend chaque machine branchée, moins ce qui roule déjà vers elle
+	type key struct {
+		m  *Station
+		it Item
+	}
+	need := map[key]int{}
 	for _, m := range mach {
 		for _, in := range m.Inputs {
-			want[in] += m.BufMax - m.Buf[in]
+			need[key{m, in}] = m.BufMax - m.Buf[in]
 		}
 	}
 	for _, o := range t.Items {
-		want[o.It]--
+		if m := byID[o.To]; m != nil {
+			need[key{m, o.It}]--
+		}
 	}
 	for _, src := range p.Stations {
-		if !src.Built || (src.Kind != Machine && src.Kind != Pallet) || want[src.Item] <= 0 || p.available(src) <= 0 {
+		if !src.Built || (src.Kind != Machine && src.Kind != Pallet) || p.available(src) <= 0 {
+			continue
+		}
+		var to *Station
+		for _, m := range mach { // (celle à qui il en manque le plus)
+			if n := need[key{m, src.Item}]; n > 0 && (to == nil || n > need[key{to, src.Item}]) {
+				to = m
+			}
+		}
+		if to == nil {
 			continue
 		}
 		s := src.Body.C().X - t.X0
@@ -144,8 +169,8 @@ func (p *Place) stepTapis(dt float64) {
 			continue
 		}
 		src.Pile--
-		want[src.Item]--
-		t.Items = append(t.Items, TapItem{It: src.Item, S: s})
+		need[key{to, src.Item}]--
+		t.Items = append(t.Items, TapItem{It: src.Item, S: s, To: to.ID})
 	}
 }
 

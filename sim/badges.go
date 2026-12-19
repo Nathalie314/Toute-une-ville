@@ -661,6 +661,12 @@ func init() {
 		madeBadge("parfum_clairbourg", "parfumerie", "L'esprit de Clairbourg", "Fabriquer 500 flacons de parfum « Clairbourg ».", ParfClairbourg, 500, IconStar),
 		Badge{ID: "parfum_essences", Place: "parfumerie", Name: "Nez d'or", Desc: "Obtenir au moins une fois chacune des 12 essences.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, ParfEssences) }})
+	// la filature (19/12)
+	B(placeBadges("filature", "filature", "Première bobine", "Tout le filage", "Tisserands au complet", "Mercerie réputée", 1000, IconHeart)...)
+	B(madeBadge("filature_orient", "filature", "Tapis volant", "Tisser 50 tapis d'Orient.", TapisOrient, 50, IconStar),
+		madeBadge("filature_tricot", "filature", "Mamie tricote", "Assembler 100 kits de tricot.", KitTricot, 100, IconHeart),
+		Badge{ID: "filature_fibres", Place: "filature", Name: "Toutes les fibres", Desc: "Obtenir au moins une fois chacune des 7 fibres.", Icon: IconFlower,
+			Check: func(g *Game) bool { return allMade(g, FilFibres) }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),
