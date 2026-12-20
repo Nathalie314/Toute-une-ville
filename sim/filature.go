@@ -446,6 +446,15 @@ func newFilature(g *Game) *Place {
 			}
 		}
 	}
+	// (20/12 : son testeur ne trouvait pas le drone de la réserve de fil : les drones des réserves de la Mode avaient
+	// leur prix, mais pas de tuile pour les acheter)
+	for _, st := range p.Stations {
+		if st.Kind == Shelf && st.NoSale {
+			it := st.Item
+			p.Spots = append(p.Spots, &Spot{ID: droneKey(it), Label: "Drone", Shelf: st, Zone: st.DronePad(),
+				Done: func(int) string { return "Drone acheté pour l'étal « " + Items[it].Name + " » !" }})
+		}
+	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{40, 960, 145, 130}, Done: func(int) string { return "Caissière embauchée !" }},
 		&Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{40, 1105, 130, 120}, Done: func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" }})

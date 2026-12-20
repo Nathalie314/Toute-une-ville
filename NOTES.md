@@ -3700,3 +3700,7 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   « Hévéas plus tard » : ils ne sont proposés que lorsque la semellerie est l'un des deux prochains achats montrés à
   la Mode (Game.modeSoon, qui compte comme Visible) ; un hévéa déjà acheté reste acheté. Rappel de sa règle : les
   drones s'achètent dès que leur réserve existe, même si la marchandise ne sert pas encore (inchangé). TestHeveaPlusTard.
+- Filature (20/12) : « la réserve de fil ne dispose pas de drone pour approvisionner les camions ». Vrai, et pour les
+  14 réserves de la Mode : les drones avaient leur prix (droneUpgrades) et leur place (Pad), mais pas de tuile pour les
+  acheter (les tests les achetaient directement). Une tuile « Drone » sous chaque réserve (12 000 € avant le
+  coefficient, comme prévu).
