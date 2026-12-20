@@ -177,3 +177,37 @@ func TestModeTrain(t *testing.T) {
 		t.Error("le train est perdu")
 	}
 }
+
+// TestHeveaPlusTard (20/12) : les hévéas de la ferme exotique ne sont proposés que lorsque la semellerie de la Mode
+// approche (avant, le latex restait dans sa réserve : la Mode ne s'en sert pas).
+func TestHeveaPlusTard(t *testing.T) {
+	g := NewGame()
+	for _, id := range []string{"ferme", "elevage", "exotique", "port"} {
+		g.Showcase(id)
+	}
+	g.FilShowcase(1)
+	g.ModeShowcase(2)
+	e, p := g.Place("exotique"), g.Place("mode")
+	var hev *Unlock
+	for _, u := range e.Unlocks {
+		if u.ID == "hevea" {
+			hev = u
+		}
+	}
+	if hev == nil || hev.Done {
+		t.Fatal("pas d'hévéas à acheter")
+	}
+	p.complete(p.Unlocks[0])
+	if hev.Requires() {
+		t.Error("les hévéas sont proposés alors que la Mode ne fait que des tee-shirts")
+	}
+	for _, u := range p.Unlocks {
+		if u.ID == "semellerie" {
+			break
+		}
+		p.complete(u)
+	}
+	if !hev.Requires() {
+		t.Error("la semellerie est le prochain achat de la Mode, et pas d'hévéas")
+	}
+}
