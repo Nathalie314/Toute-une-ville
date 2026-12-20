@@ -404,6 +404,9 @@ func newMode(g *Game) *Place {
 		reg.Spot = V{h + 255, shelfY - 40}
 		reg.Zone = Rect{h + 170, shelfY - 100, 170, 96}
 		reg.QueueHead = V{h + 255, shelfY + shelfH + 40}
+		if m == 0 { // (20/12 : la caisse des vêtements est là dès l'achat du lieu ; on peut déjà embaucher sa caissière)
+			reg.Unlock = ""
+		}
 		p.Stations = append(p.Stations, reg)
 	}
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
@@ -459,7 +462,7 @@ func newMode(g *Game) *Place {
 			Done: func(int) string { return "Caissière embauchée !" }})
 	}
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
-	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{ModeHallX(0) + 35, 1215, 105, 115},
+	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{ModeHallX(0) + 35, 1215, 105, 115}, NeedsBuilt: "etal_" + itoa(int(ModeProdItem(0, 0))), // (20/12 : au début, seule la caissière)
 		Done: func(l int) string { return tr.F("Vitrines agrandies : niveau {n} !", "n", itoa(l)) }})
 	// les embauches : les tanneurs en haut à gauche, les autres à gauche de leur maison (au niveau de l'atelier)
 	for _, z := range modeZones {

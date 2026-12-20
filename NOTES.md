@@ -3685,3 +3685,7 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - Mode (20/12) : son testeur ne trouvait pas la caissière. Sa tuile chevauchait le mur de la boutique, à moitié
   cachée par « Vitrines + ». Les deux tuiles sont maintenant dans la boutique, à gauche de la caisse, l'une sous
   l'autre (Caissière en haut). Capture : CAPMODE=4 (premier vêtement débloqué, personne d'embauché).
+- Mode (20/12, suite) : la photo de son testeur montrait une boutique vide (le tee-shirt homme pas encore acheté,
+  hors de l'écran). « Caisse dès le début » : la caisse des vêtements est là dès l'achat du lieu (son Unlock vide),
+  et « seule la caissière est à acheter » : la tuile « Vitrines + » attend la vitrine du premier vêtement
+  (NeedsBuilt). Les caisses des trois autres maisons viennent toujours avec leur premier produit.
