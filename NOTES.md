@@ -3695,3 +3695,8 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   comme partout. Mais l'aide du bas disait « Les ingrédients arrivent de la ferme » : faux pour la Mode. Elle dit
   maintenant ce qui manque et quoi faire (Game.ModeMissing : la première palette vide d'une machine construite,
   son lieu d'origine, le drone de sa réserve à acheter ; cuivre et argent : le train de la bijouterie).
+- Ferme exotique (20/12) : « l'hévéa a son drone mais il ne ravitaille pas le quai du bateau ». Le latex ne part que si
+  la Mode s'en sert (la semellerie, comme partout : dockAccepts/usesInput) ; son testeur n'avait que les tee-shirts.
+  « Hévéas plus tard » : ils ne sont proposés que lorsque la semellerie est l'un des deux prochains achats montrés à
+  la Mode (Game.modeSoon, qui compte comme Visible) ; un hévéa déjà acheté reste acheté. Rappel de sa règle : les
+  drones s'achètent dès que leur réserve existe, même si la marchandise ne sert pas encore (inchangé). TestHeveaPlusTard.

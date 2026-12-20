@@ -884,3 +884,22 @@ func (g *Game) ModeMissing() (it Item, from string, drone, ok bool) {
 	}
 	return
 }
+
+// modeSoon (20/12) : cet achat de la Mode est fait, ou ce serait l'un des deux prochains montrés s'il n'attendait
+// pas son fournisseur : un fournisseur ne propose son produit qu'au moment où la Mode va s'en servir.
+func (g *Game) modeSoon(id string) bool {
+	p := g.Place("mode")
+	if p == nil {
+		return false
+	}
+	n := 0
+	for _, u := range p.Unlocks {
+		if u.ID == id {
+			return u.Done || n < 2
+		}
+		if !u.Done && (u.Requires == nil || u.Requires()) { // (comme Visible : ce qui attend un autre lieu ne compte pas)
+			n++
+		}
+	}
+	return false
+}

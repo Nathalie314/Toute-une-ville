@@ -268,9 +268,11 @@ func newExotic(g *Game) *Place {
 	}
 	unlock("hevea", "Hévéas", 400000, "On saigne les hévéas : leur latex part au bateau de la Maison de la Mode (les semelles en caoutchouc).")
 	{
-		// (19/12) dès que la Maison de la Mode est achetée, sans se montrer avant
+		// (19/12) dès que la Maison de la Mode est achetée, sans se montrer avant ; (20/12, « Hévéas plus tard » :
+		// son testeur les avait achetés tout de suite, et le latex restait dans la réserve, la Mode ne s'en servant
+		// pas encore) seulement quand la semellerie de la Mode est l'un de ses deux prochains achats.
 		u := p.Unlocks[len(p.Unlocks)-1]
-		u.Requires = func() bool { return g.Owns("mode") }
+		u.Requires = func() bool { return g.Owns("mode") && g.modeSoon("semellerie") }
 		u.Locked, u.Secret = "Il faut la Maison de la Mode", true
 	}
 	for _, s := range p.Stations {
