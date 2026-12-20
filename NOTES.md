@@ -3690,3 +3690,8 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   et « seule la caissière est à acheter » : la tuile « Vitrines + » attend la vitrine du premier vêtement
   (NeedsBuilt). Puis « Laisse les caisses visibles dès le début » : les caisses des quatre maisons sont là dès
   l'achat (comme la première caisse des autres lieux) ; seules les caissières restent à embaucher.
+- Mode (20/12) : « la maison de la mode n'est pas approvisionnée ». La chaîne marche (vérifié : réserve de toile
+  de coton à la filature + son drone → camion → palette de la Mode en quelques minutes) ; sans drone, rien ne part,
+  comme partout. Mais l'aide du bas disait « Les ingrédients arrivent de la ferme » : faux pour la Mode. Elle dit
+  maintenant ce qui manque et quoi faire (Game.ModeMissing : la première palette vide d'une machine construite,
+  son lieu d'origine, le drone de sa réserve à acheter ; cuivre et argent : le train de la bijouterie).
