@@ -440,6 +440,8 @@ func newMode(g *Game) *Place {
 	}
 
 	// --- améliorations : une caissière par maison, les vitrines, les employés
+	// (20/12 : son testeur ne trouvait pas la caissière ; sa tuile chevauchait le mur, sous « Vitrines + ».
+	// Les deux tuiles sont maintenant dans la boutique, l'une sous l'autre, à gauche de la caisse.)
 	k := p.key
 	p.ups = []*Upgrade{
 		{Key: k("etals"), Name: "Vitrines plus grandes", Max: 6, Base: 3000, Mult: 2.3, Desc: func(l int) string { return tr.F("Chaque vitrine contient {n} produits.", "n", itoa(shelfN(12, l))) }},
@@ -453,11 +455,11 @@ func newMode(g *Game) *Place {
 		p.ups = append(p.ups, &Upgrade{Key: k(key), Name: tr.F("Caissière ({p})", "p", lowerFirst(md.Short)), Max: 1, Costs: []float64{2500 * math.Pow(4, float64(m))},
 			Desc: func(int) string { return "Elle encaisse les clients à ta place." }})
 		h := ModeHallX(m)
-		p.Spots = append(p.Spots, &Spot{ID: key, Label: "Caissière", Zone: Rect{h + 10, 960, 135, 130}, NeedsBuilt: modeRegID(m),
+		p.Spots = append(p.Spots, &Spot{ID: key, Label: "Caissière", Zone: Rect{h + 35, 1045, 105, 115}, NeedsBuilt: modeRegID(m),
 			Done: func(int) string { return "Caissière embauchée !" }})
 	}
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
-	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{ModeHallX(0) + 10, 1105, 130, 120},
+	p.Spots = append(p.Spots, &Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{ModeHallX(0) + 35, 1215, 105, 115},
 		Done: func(l int) string { return tr.F("Vitrines agrandies : niveau {n} !", "n", itoa(l)) }})
 	// les embauches : les tanneurs en haut à gauche, les autres à gauche de leur maison (au niveau de l'atelier)
 	for _, z := range modeZones {
@@ -710,6 +712,10 @@ func (g *Game) ModeShowcase(n int) {
 	p := g.Place("mode")
 	p.Owned = true
 	if n == 2 {
+		return
+	}
+	if n == 4 { // (4 : le premier vêtement débloqué, rien d'embauché)
+		p.complete(p.Unlocks[0])
 		return
 	}
 	for _, u := range p.Unlocks {
