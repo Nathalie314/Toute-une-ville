@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"strings"
 
 	"ville/tr"
 )
@@ -854,3 +855,32 @@ func (p *Place) ModeDefileOn() bool { return p.Mode != nil && p.Mode.DefileT > 0
 
 // Pallet : (dessin) la palette de ce produit (nil : il n'y en a pas).
 func (p *Place) Pallet(it Item) *Station { return p.pallet(it) }
+
+// ModeMissing (20/12) : ce qui manque à une machine construite de la Mode (sa palette vide), d'où il vient
+// (filature, elevage, exotique, port, mine) et si le drone de sa réserve là-bas reste à acheter.
+func (g *Game) ModeMissing() (it Item, from string, drone, ok bool) {
+	p := g.Place("mode")
+	if p == nil {
+		return
+	}
+	for _, s := range p.Stations {
+		if s.Kind != Machine || !s.Built {
+			continue
+		}
+		for _, in := range s.Inputs {
+			pal := p.pallet(in)
+			if pal == nil || pal.Pile > 0 || s.Buf[in] > 0 {
+				continue
+			}
+			from = "filature"
+			if src, okS := modeSource[in]; okS {
+				from = strings.SplitN(src, ":", 2)[0]
+			}
+			if from == "mine" { // (le cuivre et l'argent : le train de la bijouterie)
+				return in, from, false, true
+			}
+			return in, from, g.Levels[from+"."+droneKey(in)] == 0, true
+		}
+	}
+	return
+}

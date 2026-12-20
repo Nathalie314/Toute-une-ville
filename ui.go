@@ -2520,6 +2520,25 @@ func (g *game) workshopHint(p *sim.Place) (string, V, bool) {
 			return "Marche dans un champ mûr pour récolter, puis remplis son étal.", s.Body.C(), true
 		}
 	}
+	if p.ID == "mode" { // (20/12 : « la maison de la mode n'est pas approvisionnée » : dire d'où vient ce qui manque)
+		if it, from, drone, ok := g.sim.ModeMissing(); ok {
+			name := tr.T(sim.Items[it].Name)
+			switch {
+			case from == "mine":
+				return tr.F("Il manque « {produit} » : il arrive de la mine par le train de la bijouterie.", "produit", name), V{}, false
+			case drone && from == "filature":
+				return tr.F("Il manque « {produit} » : à la filature, achète le drone de sa réserve ; il l'apportera au camion de la Mode.", "produit", name), V{}, false
+			case drone && from == "elevage":
+				return tr.F("Il manque « {produit} » : à la ferme d'élevage, achète le drone de sa réserve ; il l'apportera au camion de la Mode.", "produit", name), V{}, false
+			case drone && from == "exotique":
+				return tr.F("Il manque « {produit} » : à la ferme exotique, achète le drone de sa réserve ; il l'apportera au camion de la Mode.", "produit", name), V{}, false
+			case drone && from == "port":
+				return tr.F("Il manque « {produit} » : au port, achète le drone de sa réserve ; il l'apportera au camion de la Mode.", "produit", name), V{}, false
+			default:
+				return tr.F("« {produit} » est en route : le camion l'apporte dès que la réserve, là-bas, en a.", "produit", name), V{}, false
+			}
+		}
+	}
 	return tr.F("Les ingrédients arrivent de la ferme : remplis son quai « → {lieu} ».", "lieu", tr.T(strings.ToLower(p.Name[3:]))), V{}, false
 }
 

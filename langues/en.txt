@@ -4699,3 +4699,11 @@ Des huîtres perlières : la drague les remonte, les ouvriers rangent leurs perl
 le parc à huîtres perlières (port) = the pearl oyster bed (harbor)
 Rang de perles = String of pearls
 Fabriquer 100 colliers de perles. = Make 100 pearl necklaces.
+
+# La Mode : d'où vient ce qui manque (20/12)
+Il manque « {produit} » : il arrive de la mine par le train de la bijouterie. = “{produit}” is missing: it comes from the mine on the jewelry store's train.
+Il manque « {produit} » : à la filature, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the Spinning Mill, buy the drone for its reserve; it will bring it to the Fashion House truck.
+Il manque « {produit} » : à la ferme d'élevage, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the livestock farm, buy the drone for its reserve; it will bring it to the Fashion House truck.
+Il manque « {produit} » : à la ferme exotique, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the exotic farm, buy the drone for its reserve; it will bring it to the Fashion House truck.
+Il manque « {produit} » : au port, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the harbor, buy the drone for its reserve; it will bring it to the Fashion House truck.
+« {produit} » est en route : le camion l'apporte dès que la réserve, là-bas, en a. = “{produit}” is on its way: the truck brings it as soon as the reserve over there has some.
