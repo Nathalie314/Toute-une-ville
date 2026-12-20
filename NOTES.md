@@ -3688,4 +3688,5 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - Mode (20/12, suite) : la photo de son testeur montrait une boutique vide (le tee-shirt homme pas encore acheté,
   hors de l'écran). « Caisse dès le début » : la caisse des vêtements est là dès l'achat du lieu (son Unlock vide),
   et « seule la caissière est à acheter » : la tuile « Vitrines + » attend la vitrine du premier vêtement
-  (NeedsBuilt). Les caisses des trois autres maisons viennent toujours avec leur premier produit.
+  (NeedsBuilt). Puis « Laisse les caisses visibles dès le début » : les caisses des quatre maisons sont là dès
+  l'achat (comme la première caisse des autres lieux) ; seules les caissières restent à embaucher.

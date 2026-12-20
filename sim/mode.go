@@ -399,14 +399,12 @@ func newMode(g *Game) *Place {
 		if m > 0 {
 			key = "caissiere_" + md.ID
 		}
-		reg := &Station{ID: modeRegID(m), Name: tr.F("Caisse : {p}", "p", lowerFirst(md.Short)), Kind: Register, HireKey: key, QueueDown: 5, Unlock: md.Prods[0].ID}
+		// (20/12 : les caisses des quatre maisons sont là dès l'achat du lieu ; seules les caissières sont à embaucher)
+		reg := &Station{ID: modeRegID(m), Name: tr.F("Caisse : {p}", "p", lowerFirst(md.Short)), Kind: Register, HireKey: key, QueueDown: 5}
 		reg.Body = Rect{h + 150, shelfY, 210, shelfH}
 		reg.Spot = V{h + 255, shelfY - 40}
 		reg.Zone = Rect{h + 170, shelfY - 100, 170, 96}
 		reg.QueueHead = V{h + 255, shelfY + shelfH + 40}
-		if m == 0 { // (20/12 : la caisse des vêtements est là dès l'achat du lieu ; on peut déjà embaucher sa caissière)
-			reg.Unlock = ""
-		}
 		p.Stations = append(p.Stations, reg)
 	}
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
