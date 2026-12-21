@@ -19,7 +19,7 @@ func (g *game) merHall(dst *ebiten.Image, p *sim.Place, kx, sy, kw float64) {
 	k := 0
 	for y := sy; y < sim.CrepBotY; y += 60 {
 		if k%2 == 1 {
-			rect(dst, kx, y, kw, math.Min(60, sim.CrepBotY-y), rgb(0x3d6aa6))
+			rect(dst, kx, y, kw, math.Min(60, sim.CrepBotY-y), rgb(0xdbe8f5)) // (un bleu très doux : rappeler la marinière sans gêner la lecture)
 		}
 		k++
 	}
@@ -63,7 +63,7 @@ func merWalls(dst *ebiten.Image, s *sim.Station) {
 		n := 0
 		for y := b.Y; y < b.Y+b.H; y += 12 {
 			if n%2 == 0 {
-				rect(dst, b.X, y, b.W, math.Min(6, b.Y+b.H-y), rgb(0x24467a))
+				rect(dst, b.X, y, b.W, math.Min(6, b.Y+b.H-y), rgb(0x9dbbdc))
 			}
 			n++
 		}
@@ -71,7 +71,7 @@ func merWalls(dst *ebiten.Image, s *sim.Station) {
 		n := 0
 		for x := b.X; x < b.X+b.W; x += 12 {
 			if n%2 == 0 {
-				rect(dst, x, b.Y, math.Min(6, b.X+b.W-x), b.H, rgb(0x24467a))
+				rect(dst, x, b.Y, math.Min(6, b.X+b.W-x), b.H, rgb(0x9dbbdc))
 			}
 			n++
 		}

@@ -531,12 +531,12 @@ func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, style string) {
 		roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(dark))
 		roundRect(dst, x, y, w, h, 6, rgb(0xfdf8f0))
 		if style == "mer" { // (une nappe à rayures bretonnes, bordée de rouge : elle ressort sur le sol rayé)
-			roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(0xc0392b))
+			roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(0x7a9cc4))
 			roundRect(dst, x, y, w, h, 6, rgb(0xfdf8f0))
 			n := 0
 			for yy := y + 5; yy < y+h-5; yy += 20 {
 				if n%2 == 0 {
-					rect(dst, x+3, yy, w-6, math.Min(10, y+h-5-yy), rgb(0x1f3f6a))
+					rect(dst, x+3, yy, w-6, math.Min(10, y+h-5-yy), rgb(0xa9c6e6))
 				}
 				n++
 			}

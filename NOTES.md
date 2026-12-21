@@ -3783,3 +3783,6 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   marinière (larges bandes blanches et bleues), les murs rayés bleu marine et blanc, les nappes rayées bordées de rouge
   (pour ressortir sur le sol), un auvent rayé au-dessus de l'enseigne, le carrelage bleu et blanc en cuisine, les
   serveurs en marinière. Dessin seulement (mer_draw.go, creperie_draw.go).
+- Design (21/12, « illisible, adoucir le bleu, rappeler la marinière ») : rayures du sol en bleu très pâle (#dbe8f5),
+  murs bleu ciel (#9dbbdc), nappes rayées bleu clair bordées de bleu doux (le bord rouge est retiré). Seuls
+  l'enseigne et son auvent gardent le bleu marine.
