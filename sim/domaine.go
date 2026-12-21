@@ -183,7 +183,7 @@ func newDomaine(g *Game) *Place {
 	// --- les quais, au nord de la réserve, contre la route verticale (la crêperie
 	// et le zoo n'existent pas encore : leurs quais restent invisibles)
 	// (7/12 : le quai de la pâtisserie, pour le rhum des cannelés, au-dessus des autres)
-	for i, to := range []string{"super", "creperie", "zoo", "patisserie", "palais", "parfumerie"} {
+	for i, to := range []string{"super", "creperie", "zoo", "patisserie", "palais", "parfumerie", "mer"} {
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to
@@ -194,6 +194,9 @@ func newDomaine(g *Game) *Place {
 		}
 		if to == "parfumerie" { // (19/12 : la vodka de la parfumerie ; tout en haut, au-dessus de celui du Palais)
 			y = DomDockY0 - 3*DomDockStep
+		}
+		if to == "mer" { // (21/12 : le vin blanc du restaurant de la mer ; encore au-dessus)
+			y = DomDockY0 - 4*DomDockStep
 		}
 		if to == "palais" { // (10/12, signalé : 5e de la liste, il tombait dans les palettes de la réserve : tout en haut)
 			y = DomDockY0 - 2*DomDockStep

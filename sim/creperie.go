@@ -129,6 +129,8 @@ type CrepGroup struct {
 	Happy   float64 // jauge de bonheur (0 à 1)
 	Angry   bool
 	orderT  float64 // avancement de la prise de commande
+	Later   []Item  // la mer : les plats, servis une fois les entrées mangées
+	laterT  float64 // depuis quand les entrées sont mangées
 	veh     *Vehicle
 	slot    int
 }
@@ -277,11 +279,15 @@ func newCreperie(g *Game) *Place {
 // la salle en bas, la terrasse à droite.
 func setupResto(g *Game, p *Place, cfg *restoCfg) {
 	pizza := p.ID == "pizzeria"
+	mer := p.ID == "mer" // (le restaurant de la mer, 21/12 : pas de terrasse)
 	p.Top = CrepTop
 	p.Rep = 0
 	p.Crep = &Creperie{claims: map[Item]int{}, cfg: cfg}
 	if pizza {
 		p.Crep.DX = PizzaDX
+	}
+	if mer {
+		p.Crep.DX = MerDX
 	}
 	bx1 := p.RestoBX1()
 	// pas de caisse, pas de vitrine pour le plat de base, pas de drones, pas de quai
@@ -325,7 +331,7 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		s := p.Station(r.id)
 		mw := machineW(r)
 		y, x := CrepRowA, xa
-		if (!pizza && isSalee(r.out)) || (pizza && ri >= 4) { // (la pizzeria : la pâte et trois pizzas en haut, trois en dessous)
+		if (!pizza && !mer && isSalee(r.out)) || (pizza && ri >= 4) || (mer && ri%2 == 1) { // (la mer : les entrées en haut, les plats en dessous) // (la pizzeria : la pâte et trois pizzas en haut, trois en dessous)
 			y, x = CrepRowB, xb
 			xb += mw + stockBoxW + 260
 		} else {
@@ -384,8 +390,12 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 	wall("milieu_fin", Rect{x, CrepWallY, bx1 - x, CrepWallH})
 	wall("milieu_debut", Rect{CrepBX0, CrepWallY, 430 - CrepBX0, CrepWallH})
 	wall("gauche", Rect{CrepBX0 - 30, CrepKY0, 30, CrepBotY - CrepKY0})
-	wall("droite_haut", Rect{bx1, CrepKY0, 30, CrepTerDY - 90 - CrepKY0})
-	wall("droite_bas", Rect{bx1, CrepTerDY + 90, 30, CrepBotY - CrepTerDY - 90})
+	if mer { // (pas de terrasse : pas de porte à droite)
+		wall("droite", Rect{bx1, CrepKY0, 30, CrepBotY - CrepKY0})
+	} else {
+		wall("droite_haut", Rect{bx1, CrepKY0, 30, CrepTerDY - 90 - CrepKY0})
+		wall("droite_bas", Rect{bx1, CrepTerDY + 90, 30, CrepBotY - CrepTerDY - 90})
+	}
 	wall("haut", Rect{CrepBX0 - 30, CrepKY0 - 30, bx1 - CrepBX0 + 60, 30})
 	wall("bas_g", Rect{CrepBX0 - 30, CrepBotY, CrepDoorX - 90 - CrepBX0 + 30, 26})
 	wall("bas_d", Rect{CrepDoorX + 90, CrepBotY, bx1 + 30 - CrepDoorX - 90, 26})
@@ -397,7 +407,18 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		tr.Body = Rect{3360, -230, 70, 70}
 		tr.Zone = Rect{3340, -270, 110, 150}
 	}
-	if pizza {
+	if mer {
+		// la desserte des serveurs : le vin blanc, les baguettes, le beurre (en salle, à droite du comptoir)
+		names := map[Item]string{VinBlanc: "Frigo : vin blanc", Pain: "Desserte : baguettes", Beurre: "Frigo : beurre"}
+		for i, it := range MerTable {
+			if fr := p.pallet(it); fr != nil {
+				x := 2700 + float64(i)*290
+				fr.Name = names[it]
+				fr.Body = Rect{x, CrepWallY + CrepWallH, 200, 80}
+				fr.Zone = Rect{x - 10, CrepWallY + CrepWallH + 90, 220, 90}
+			}
+		}
+	} else if pizza {
 		// les frigos des desserts (de la pâtisserie), en salle contre le mur, à droite du comptoir
 		// (7/12 : neuf desserts avec le donut et le cannelé : la salle s'élargit de PizzaDX pour
 		// qu'ils gardent leur taille, un lieu aéré)
@@ -468,11 +489,12 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 		}
 		_ = r
 	}
-	// la terrasse (dehors, plus loin : les serveurs passent par la porte de droite)
-	terU := &Unlock{ID: "terrasse", Name: "Terrasse", Cost: crepTerraceCost, Zone: Rect{(p.RestoTerX0()+p.RestoTerX1())/2 - 90, 820, 180, 130},
-		Hint: "Une terrasse, dehors : des tables de 2 et de 4 à acheter (aucune n'est offerte).", Requires: done("table_12"), Secret: true}
-	p.Unlocks = append(p.Unlocks, terU)
-	for k := 0; k < 8; k++ {
+	// la terrasse (dehors, plus loin : les serveurs passent par la porte de droite ; pas à la mer)
+	for k := 0; k < 8 && !mer; k++ {
+		if k == 0 {
+			p.Unlocks = append(p.Unlocks, &Unlock{ID: "terrasse", Name: "Terrasse", Cost: crepTerraceCost, Zone: Rect{(p.RestoTerX0()+p.RestoTerX1())/2 - 90, 820, 180, 130},
+				Hint: "Une terrasse, dehors : des tables de 2 et de 4 à acheter (aucune n'est offerte).", Requires: done("table_12"), Secret: true})
+		}
 		seats := 2
 		if k >= 4 {
 			seats = 4
@@ -523,6 +545,9 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 			Desc: func(l int) string {
 				if pizza {
 					return "Ils prennent les commandes, apportent pizzas et desserts, et nettoient les tables. Embauchés : " + itoa(l) + "."
+				}
+				if mer {
+					return "Ils prennent les commandes, apportent le vin, le pain, les entrées puis les plats, et nettoient les tables. Embauchés : " + itoa(l) + "."
 				}
 				return "Ils prennent les commandes, apportent crêpes et cidre, et nettoient les tables. Embauchés : " + itoa(l) + "."
 			}},
@@ -633,6 +658,11 @@ func (p *Place) crepDemand(it Item) int {
 	for _, cg := range p.Crep.Groups {
 		if cg.State == cgWaitFood {
 			n += cg.Remaining(it)
+			for _, l := range cg.Later {
+				if l == it {
+					n++ // (la mer : le chef prépare le plat pendant l'entrée)
+				}
+			}
 		}
 	}
 	for _, sc := range p.Crep.Scooters {
@@ -838,6 +868,31 @@ func (p *Place) crepSpawn() {
 		cp.Groups = append(cp.Groups, cg)
 		return
 	}
+	if p.ID == "mer" { // une entrée et un plat chacun ; vin blanc, pain et beurre pour deux
+		for i := 0; i < n; i++ {
+			if it, ok := pick(MerStarters); ok {
+				cg.Order = append(cg.Order, it)
+			}
+			if it, ok := pick(MerMains); ok {
+				cg.Order = append(cg.Order, it)
+			}
+		}
+		for _, x := range []struct {
+			it   Item
+			need string
+		}{{VinBlanc, "domaine:vin_blanc"}, {Pain, "boulangerie:four_baguette"}, {Beurre, "cremerie:beurre"}} {
+			if g.needsMet(x.need) {
+				for i := 0; i < n/2; i++ {
+					cg.Order = append(cg.Order, x.it)
+				}
+			} else {
+				cg.Happy -= 0.15 // (pas encore à la carte)
+			}
+		}
+		cg.Happy = math.Max(0, cg.Happy)
+		cp.Groups = append(cp.Groups, cg)
+		return
+	}
 	for i := 0; i < n; i++ {
 		if it, ok := pick(CrepesSalees); ok {
 			cg.Order = append(cg.Order, it)
@@ -1018,7 +1073,23 @@ func (p *Place) stepCrepGroup(cg *CrepGroup, dt float64) {
 		if cg.T > calm {
 			cg.Happy = math.Max(0, cg.Happy-dt*0.004*math.Max(0, 1-p.ptsF("pts_bonheur")/2))
 		}
-		if cg.State == cgWaitFood && len(cg.Wants) == 0 {
+		if cg.State == cgWaitFood && len(cg.Later) > 0 {
+			// la mer : les plats arrivent une fois les entrées mangées (un petit moment après)
+			starters := false
+			for _, it := range cg.Wants {
+				if IsMerStarter(it) {
+					starters = true
+				}
+			}
+			if !starters {
+				cg.laterT += dt
+				if cg.laterT >= MerMainDelay {
+					cg.Wants = append(cg.Wants, cg.Later...)
+					cg.Later, cg.laterT = nil, 0
+				}
+			}
+		}
+		if cg.State == cgWaitFood && len(cg.Wants) == 0 && len(cg.Later) == 0 {
 			cg.State, cg.T = cgEat, 0
 			return
 		}
@@ -1091,6 +1162,16 @@ func (p *Place) crepPay(cg *CrepGroup) {
 		if it == Chou {
 			pr *= CrepSaladMult // (la salade, assaisonnée, au restaurant)
 		}
+		if p.ID == "mer" {
+			switch it {
+			case VinBlanc:
+				pr *= MerWineMult
+			case Pain:
+				pr *= MerBreadMult
+			case Beurre:
+				pr *= MerButterMult
+			}
+		}
 		if p.ID == "pizzeria" && p.Crep.isFridge(it) {
 			pr = pr / PizzaParts * PizzaDessertMult // (une part de gâteau de la pâtisserie)
 		}
@@ -1100,7 +1181,7 @@ func (p *Place) crepPay(cg *CrepGroup) {
 	at := cg.Center()
 	g.earn(total, at, p.ID)
 	cg.Got = nil
-	if len(cg.Wants) > 0 || cg.Angry {
+	if len(cg.Wants) > 0 || len(cg.Later) > 0 || cg.Angry {
 		g.emit(Event{Kind: EvAngry, Pos: at, Place: p.ID})
 		g.Stats.Angry++
 	} else {
@@ -1163,7 +1244,7 @@ func (p *Place) crepWaiters() {
 }
 
 func (p *Place) crepWaiterRest(i int) V {
-	if p.ID == "pizzeria" { // (devant le comptoir, ce sont les frigos des desserts : les serveurs attendent à gauche)
+	if p.ID == "pizzeria" || p.ID == "mer" { // (devant le comptoir, ce sont les frigos des desserts : les serveurs attendent à gauche)
 		return V{200 + float64(i%3)*70, CrepWallY + 200 + float64(i/3)*60}
 	}
 	return V{2400 + float64(i%6)*90, CrepWallY + 200 + float64(i/6)*60}
@@ -1481,7 +1562,14 @@ func (p *Place) waiterPick(w *waiter) {
 // crepOrdered : la commande est prise : elle part en cuisine (la tablette).
 func (p *Place) crepOrdered(cg *CrepGroup) {
 	cg.State, cg.T = cgWaitFood, 0
-	cg.Wants = append([]Item{}, cg.Order...)
+	cg.Wants, cg.Later = nil, nil
+	for _, it := range cg.Order {
+		if IsMerMain(it) { // (la mer : les plats après les entrées)
+			cg.Later = append(cg.Later, it)
+		} else {
+			cg.Wants = append(cg.Wants, it)
+		}
+	}
 	p.g.emit(Event{Kind: EvLevel, Pos: cg.Center(), Place: p.ID})
 }
 
@@ -1624,6 +1712,12 @@ func (p *Place) crepPrevDone(u *Unlock) bool {
 			if i == 0 {
 				return true
 			}
+			if p.ID == "mer" { // (par paires : la paire d'avant)
+				if i < 2 {
+					return true
+				}
+				i--
+			}
 			v := p.unlock(p.Crep.cfg.recipes[i-1].id)
 			return v != nil && v.Done
 		}
@@ -1658,15 +1752,26 @@ func (p *Place) crepPointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_serv_vit", "ouvrier", "Serveurs", "Vitesse", "Les serveurs marchent plus vite (+1 % par point).", pctVal)
 	add("pts_tablette", "ouvrier", "Serveurs", "Tablette", "Les commandes se prennent plus vite (+1 % par point).", pctVal)
 	add("pts_nettoyage", "ouvrier", "Serveurs", "Nettoyage", "Les tables se nettoient plus vite (+1 % par point).", pctVal)
-	add("pts_chef_nat_vit", "ouvrier", "Chef des crêpes nature", "Vitesse", "Les crêpes nature cuisent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
-	add("pts_chef_nat_rent", "ouvrier", "Chef des crêpes nature", "Rentabilité", "Chaque crêpe nature peut être gratuite : elle ne consomme alors ni lait, ni œufs, ni beurre.", rentVal)
-	add("pts_chef_sal_vit", "ouvrier", "Chefs des crêpes salées", "Vitesse", "Les crêpes salées se préparent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
-	add("pts_chef_sal_rent", "ouvrier", "Chefs des crêpes salées", "Rentabilité", "Chaque crêpe salée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
-	add("pts_chef_suc_vit", "ouvrier", "Chefs des crêpes sucrées", "Vitesse", "Les crêpes sucrées se préparent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
-	add("pts_chef_suc_rent", "ouvrier", "Chefs des crêpes sucrées", "Rentabilité", "Chaque crêpe sucrée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	if p.ID == "mer" { // (21/12 : les chefs des entrées et ceux des plats)
+		add("pts_chef_suc_vit", "ouvrier", "Chefs des entrées", "Vitesse", "Les entrées se préparent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chef_suc_rent", "ouvrier", "Chefs des entrées", "Rentabilité", "Chaque entrée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+		add("pts_chef_sal_vit", "ouvrier", "Chefs des plats", "Vitesse", "Les plats se préparent plus vite (+3 % par point ; ils consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chef_sal_rent", "ouvrier", "Chefs des plats", "Rentabilité", "Chaque plat peut être gratuit : il ne consomme alors aucun ingrédient.", rentVal)
+	} else {
+		add("pts_chef_nat_vit", "ouvrier", "Chef des crêpes nature", "Vitesse", "Les crêpes nature cuisent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chef_nat_rent", "ouvrier", "Chef des crêpes nature", "Rentabilité", "Chaque crêpe nature peut être gratuite : elle ne consomme alors ni lait, ni œufs, ni beurre.", rentVal)
+		add("pts_chef_sal_vit", "ouvrier", "Chefs des crêpes salées", "Vitesse", "Les crêpes salées se préparent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chef_sal_rent", "ouvrier", "Chefs des crêpes salées", "Rentabilité", "Chaque crêpe salée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+		add("pts_chef_suc_vit", "ouvrier", "Chefs des crêpes sucrées", "Vitesse", "Les crêpes sucrées se préparent plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_chef_suc_rent", "ouvrier", "Chefs des crêpes sucrées", "Rentabilité", "Chaque crêpe sucrée peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
 	// collège : plus de clients à la fois ; les absences (comme partout)
 	add("pts_reclame", "marketing", "Réclame", "Clients", "Plus de tables de clients à la fois (+1 % par point) : attention à ne pas les faire trop attendre.", pctVal)
-	add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes de la crêperie durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
+	if p.ID == "mer" {
+		add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du restaurant de la mer durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
+	} else {
+		add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes de la crêperie durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
+	}
 	// (la crêperie n'est ouverte que quand on joue : pas de « Clients fidèles », mais des clients plus patients)
 	add("pts_bonheur", "marketing", "Clients heureux", "Bonheur", "La jauge de bonheur des clients baisse moins vite (-0,5 % par point).",
 		func(n int) string { return "-" + itoa(n/2) + " %" })
@@ -1686,6 +1791,8 @@ type CrepGroupSave struct {
 	T, Wait, Happy, OT float64
 	Angry              bool
 	Order, Wants, Got  []Item
+	Later              []Item  `json:",omitempty"` // (la mer : les plats après les entrées)
+	LT                 float64 `json:",omitempty"`
 }
 
 // saveSeated : les clients attablés (ceux qui ne sont pas encore assis repartent).
@@ -1700,7 +1807,7 @@ func (p *Place) saveSeated() []CrepGroupSave {
 			look = cg.Members[0].Look
 		}
 		out = append(out, CrepGroupSave{Table: cg.Table.ID, N: cg.N, State: cg.State, Look: look, T: cg.T, Wait: cg.wait,
-			Happy: cg.Happy, OT: cg.orderT, Angry: cg.Angry, Order: cg.Order, Wants: cg.Wants, Got: cg.Got})
+			Happy: cg.Happy, OT: cg.orderT, Angry: cg.Angry, Order: cg.Order, Wants: cg.Wants, Got: cg.Got, Later: cg.Later, LT: cg.laterT})
 	}
 	return out
 }
@@ -1719,7 +1826,7 @@ func (p *Place) restoreSeated(gs []CrepGroupSave) {
 			continue
 		}
 		cg := &CrepGroup{N: s.N, State: s.State, T: s.T, wait: s.Wait, Happy: s.Happy, orderT: s.OT, Angry: s.Angry,
-			Order: s.Order, Wants: s.Wants, Got: s.Got, Table: t}
+			Order: s.Order, Wants: s.Wants, Got: s.Got, Later: s.Later, laterT: s.LT, Table: t}
 		for i := 0; i < s.N; i++ {
 			face := V{1, 0}
 			if i%2 == 1 {

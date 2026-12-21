@@ -112,6 +112,18 @@ func placeHelp(id string) []string {
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du glacier, du port, de la boucherie et du domaine.",
 			"Commandes : seulement des crêpes nature, pour la cantine de l'école (une par élève du primaire, deux pour les autres) et pour le stand de crêpes du parc d'attractions.",
 		}
+	case "mer":
+		return []string{
+			"Le restaurant de la mer est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (sans terrasse : la plage est de l'autre côté du mur). Toi seul passes de l'une à l'autre.",
+			"Chaque client commande une entrée et un plat, sans dessert. Chaque table reçoit une bouteille de vin blanc, une baguette et du beurre pour deux (deux de chaque pour une table de 4) : les serveurs les prennent à la desserte, à droite du comptoir.",
+			"L'entrée d'abord : le plat n'arrive qu'une fois toutes les entrées de la table servies (et mangées). Le chef le prépare pendant ce temps, il attend au comptoir.",
+			"Les entrées : plateau d'huîtres (et citron), Saint-Jacques sur un lit de mangue, salade de gambas (tomate, orange), rillettes de sardines (fromage blanc). Les plats : brandade de morue (cabillaud, pommes de terre, huile d'olive), moules frites (huile de tournesol), tartare saumon-thon (citron), pavé de saumon rôti au miel (riz, salade).",
+			"Les postes s'achètent par deux : une entrée et un plat ensemble (deux fois plus cher). Rien n'est offert.",
+			"En cuisine, un chef par poste : les entrées sur la glace pilée (en haut), les plats sur le feu (en dessous). Les commis leur portent les ingrédients de la réserve, puis les plats finis au comptoir.",
+			"Les ingrédients arrivent en camion : poissons et coquillages du port, citrons, mangues, oranges et riz de la ferme exotique, pommes de terre, tomates, salade et miel de ma ferme, les huiles de l'huilerie, le fromage blanc et le beurre de la crèmerie, les baguettes de la boulangerie, le vin blanc du domaine.",
+			"Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser. Il n'est ouvert que quand tu joues.",
+			"Commandes des particuliers, du commissariat, de la prison, de la caserne et de l'hôpital. Les voleurs le visent ; les plats chauds (brandade, Saint-Jacques, moules, pavé) peuvent prendre feu (voir la caserne de pompiers).",
+		}
 	case "pizzeria":
 		return []string{
 			"La pizzeria est un restaurant, comme la crêperie : en haut la cuisine, en bas la salle (puis la terrasse, dehors). Toi seul passes de l'une à l'autre.",
@@ -400,6 +412,7 @@ func schoolPointUses(level int) []string {
 			"• Fermes : champs, serre, vergers et arbres poussent plus vite ; soigneurs plus rapides, sélection génétique.",
 			"• Supermarché : caddies, tapis roulants.",
 			"• Crêperie, pizzeria, restaurant japonais : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
+			"• Restaurant de la mer : commis, serveurs, chefs des entrées, chefs des plats.",
 			"• Port : bateaux, dragues, râteau à sel.",
 			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
 			"• Pharmacie : laborantins.",
@@ -416,7 +429,7 @@ func schoolPointUses(level int) []string {
 		return []string{
 			"Les points Marketing (collège) font venir les clients et les rendent heureux :",
 			"• Partout : clients fidèles (ils reviennent plus vite), panier moyen (ils achètent davantage), réclame (plus de cadeaux, plus de clients).",
-			"• Crêperie, pizzeria, parc d'attractions : bonheur des clients.",
+			"• Crêperie, pizzeria, restaurant de la mer, parc d'attractions : bonheur des clients.",
 			"• Restaurant japonais : patience des clients, rentabilité des chefs.",
 			"• Pharmacie : patience des patients, explorateurs (embauche et vitesse).",
 			"• Bijouterie : bijoutiers plus rapides.",
@@ -429,7 +442,7 @@ func schoolPointUses(level int) []string {
 		return []string{
 			"Les points Comptable (lycée) font gagner plus d'argent :",
 			"• Partout : comptables (chaque vente rapporte davantage), logistique (plus de temps pour les commandes), assurance incendie.",
-			"• Crêperie, pizzeria : pourboires.",
+			"• Crêperie, pizzeria, restaurant de la mer : pourboires.",
 			"• Salon de coiffure : pourboires, meilleurs fournisseurs, formations de coupes.",
 			"• Bijouterie : vendeurs.",
 			"• Mine : vente à la ville.",

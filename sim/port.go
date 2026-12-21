@@ -376,7 +376,7 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, de part et d'autre de la passerelle ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode", "bijouterie"} { // (19/12 : les perles de la bijouterie) // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode", "bijouterie", "mer"} { // (21/12 : les poissons et coquillages du restaurant de la mer) // (19/12 : les perles de la bijouterie) // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to

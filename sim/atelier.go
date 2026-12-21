@@ -58,8 +58,8 @@ var bakerySpec = workshopSpec{
 	},
 	staff: "Boulangers", cashCost: 3000, staffCosts: []float64{4000, 10000, 25000, 60000, 150000, 350000, 800000}, upBase: 5000, // (un boulanger par machine)
 	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, // (quai juste à droite des pains au chocolat)
-	docks:     []string{"super", "zoo"}, // (les pains et viennoiseries des stands du zoo)
-	shelfStep: 280,                      // (vitrines écartées : un lieu aéré)
+	docks:     []string{"super", "zoo", "mer"}, // (les pains et viennoiseries des stands du zoo ; 21/12 : les baguettes du restaurant de la mer)
+	shelfStep: 280,                             // (vitrines écartées : un lieu aéré)
 }
 
 // cremerieSpec : la crèmerie, avec les trois laits de la ferme. Le beurre se
@@ -100,7 +100,7 @@ var cremerieSpec = workshopSpec{
 	sign: "Vitrine", bio: "Fermier",
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
-	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon"}, shift2: true, tall: true, dockNear: true,
+	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer"}, shift2: true, tall: true, dockNear: true,
 	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses quais : 4150 de large pour le 8e, 13/12)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }
@@ -290,7 +290,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 		}
 		p.dock(id, to, dockX(i))
 	}
-	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" {
+	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" || sp.id == "mer" {
 		// caisse des commandes (boulangerie, crèmerie, glacier : la cantine de l'école ; crèmerie, pâtisserie : des particuliers)
 		cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 		cmd.Body = Rect{W - 280, 1300, 180, 60}
@@ -365,7 +365,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.
@@ -414,6 +414,9 @@ func needsText(needs string) string {
 		"fleuriste:res_dahlias": "la réserve de dahlias (fleuriste)", "fleuriste:res_iris": "la réserve d'iris (fleuriste)",
 		"fleuriste:res_roses": "la réserve de roses (fleuriste)", "fleuriste:res_jasmin": "la réserve de jasmin (fleuriste)", "fleuriste:res_lys": "la réserve de lys (fleuriste)",
 		"herbo:alambic_lavande": "l'alambic à lavande (herboristerie)", "huilerie:moulin_olive": "le moulin à huile d'olive (huilerie)",
+		"port:huitres": "les huîtres (port)", "port:cabillaud": "le cabillaud (port)", "port:stjacques": "les coquilles Saint-Jacques (port)",
+		"port:moules": "les moules (port)", "port:gambas": "les gambas (port)", "port:saumon": "le saumon (port)", "port:sardine": "les sardines (port)",
+		"cremerie:fromage_blanc": "le fromage blanc (crèmerie)", "ferme:tomate": "les tomates (ma ferme)", // (21/12 : le restaurant de la mer)
 		"ferme:grenier": "le grenier à foin (ma ferme)", "ferme:carotte": "les carottes (ma ferme)", "ferme:stock_feuilles": "la réserve de feuilles (ma ferme)",
 		"teinturerie:res_rouge": "la réserve de rouge (teinturerie)", "teinturerie:res_bleu": "la réserve de bleu (teinturerie)",
 		"teinturerie:res_jaune":    "la réserve de jaune (teinturerie)",

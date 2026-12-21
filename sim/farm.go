@@ -282,6 +282,7 @@ func newFarm(g *Game) *Place {
 	p.northDock("quai_teinture", "teinturerie", 5250)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
 	p.northDock("quai_parfum", "parfumerie", 5600)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
 	p.northDock("quai_filature", "filature", 5950)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
+	p.northDock("quai_mer", "mer", 6300)               // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
 	p.dock("quai_japon", "japon", 4065)                // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}

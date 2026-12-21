@@ -3749,3 +3749,40 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - Étals, vitrines, frigos, réserves et entrepôts (21/12) : « enlève aussi le dessin pour grossir », comme les « Stock + » :
   la case montre son nom (22) et le niveau actuel (« niv. 0/22 », 25, en jaune), puis le prix.
 - Hélico (21/12) : « touche R·G » n'est plus écrit sous la case de la prison (R·G ouvre son menu sans y aller).
+
+## 21/12 (suite) — Le restaurant de la mer
+
+- Demande : « un petit lieu facile et classique ». Chaque client prend une entrée et un plat (pas de dessert) ; chaque
+  table reçoit une bouteille de vin blanc, une baguette et du beurre **pour deux** (deux de chaque pour une table de 4),
+  pris par les serveurs à la desserte (côté salle, à droite du comptoir). Les commis portent les ingrédients aux chefs
+  puis les plats finis au comptoir. Ses réponses : le pavé de saumon a du riz ; le look « vue sur la mer » (hublots,
+  filet de pêche, bouée, ancre, bleu et blanc, la plage derrière le mur de droite) ; **rien n'est offert** ; la case
+  « Restaurant — Bientôt » de la carte devient « Restaurant de la mer » (après la Mode) ; **pas de terrasse** ;
+  **les postes s'achètent par deux** (« une entrée avec un plat, du coup deux fois plus cher »).
+- Moteur : celui de la crêperie (setupResto, `mer := p.ID == "mer"`), salle plus large (MerDX 400), 12 tables, 12
+  serveurs au plus, pas de terrasse (mur de droite plein). Les entrées en haut (glace pilée), les plats en dessous (feu).
+- **L'entrée d'abord** : à la prise de commande, les plats partent dans CrepGroup.Later ; ils ne passent dans Wants
+  (servables) que MerMainDelay (6 s) après la dernière entrée servie. Le chef les prépare pendant ce temps
+  (crepDemand compte Later). Sauvegarde : CrepGroupSave.Later/LT (vides pour les anciennes parties).
+- Les paires (mon choix, dans l'ordre de sa liste) : huîtres + brandade, Saint-Jacques + moules frites, gambas +
+  tartare, rillettes + pavé de saumon. Un seul achat par paire (merPairCost 120 000 à 500 000 avant coefficient) ;
+  le poste du plat et son comptoir se construisent avec l'entrée. La bulle « Il faut… » ne dit que ce qui manque encore.
+- Prix des plats : MerBase 4,3e9 (+12 % d'un plat au suivant) ; vin ×6, pain et beurre ×3. Mesuré tout équipé, sans
+  points : ≈ 2,4e9/s (la Mode : 1,22e9/s). Coefficient TestPaliers : 5,288e7.
+- Fournisseurs (quais « → mer ») : ma ferme (route du nord, pommes de terre, tomates, salade, miel), ferme exotique
+  (citrons, mangues, oranges, riz), huilerie (olive, tournesol), port (10e quai : huîtres, cabillaud, Saint-Jacques,
+  moules, gambas, saumon, thon, sardines), crèmerie (fromage blanc, beurre), boulangerie (baguettes), domaine (vin
+  blanc, quai tout en haut). Ajouter un quai ne change aucun prix.
+- Commandes : particuliers (merOrder), commissariat, prison, caserne, hôpital (des plats selon les rangs). Voleurs ;
+  incendie : les plats chauds (brandade, Saint-Jacques, moules, pavé). Ouvert seulement quand on joue (RateOffline).
+- École : comme la crêperie, « Chefs des entrées » (clés pts_chef_suc_*) et « Chefs des plats » (pts_chef_sal_*).
+  Badges : les quatre habituels (« Bienvenue à bord », « Toute la marée », « Brigade marine », premier couvert « Vue
+  sur la mer », 1 000 clients « Pêche miraculeuse ») + « Écailler », « Moules-frites ! », « Douceur marine ».
+- Commissariat : 30 lieux, 8 voitures (TestCommissariat). Capture : CAPMER=1 (2 : tout juste acheté). Test TestMer.
+- Design (21/12, demande : « plus motif marin, les bandes bleu et blanc, genre breton ») : le sol de la salle est une
+  marinière (larges bandes blanches et bleues), les murs rayés bleu marine et blanc, les nappes rayées bordées de rouge
+  (pour ressortir sur le sol), un auvent rayé au-dessus de l'enseigne, le carrelage bleu et blanc en cuisine, les
+  serveurs en marinière. Dessin seulement (mer_draw.go, creperie_draw.go).
+- Design (21/12, « illisible, adoucir le bleu, rappeler la marinière ») : rayures du sol en bleu très pâle (#dbe8f5),
+  murs bleu ciel (#9dbbdc), nappes rayées bleu clair bordées de bleu doux (le bord rouge est retiré). Seuls
+  l'enseigne et son auvent gardent le bleu marine.

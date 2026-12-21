@@ -1886,6 +1886,8 @@ func (g *Game) hopitalOrder(at string) *Order {
 		return g.crewOrder(whoHopital, at, [][2]int{{int(ToileLin), d + m}, {int(ToileCoton), s + pt}})
 	case "mode": // (19/12) des pyjamas pour les patients ; une chemise pour le personnel, un costume pour le directeur
 		return g.crewOrder(whoHopital, at, [][2]int{{int(modeIt("costume")), d}, {int(modeIt("chemise_h")), m}, {int(modeIt("chemise_f")), s}, {int(modeIt("pyjama_h")), (pt + 1) / 2}, {int(modeIt("pyjama_f")), pt / 2}})
+	case "mer": // (21/12) pavé de saumon (directeur), tartare (médecins), brandade (personnel)
+		return g.crewOrder(whoHopital, at, [][2]int{{int(MerDish(7)), d}, {int(MerDish(5)), m}, {int(MerDish(1)), s}})
 	case "japon": // canard laqué (directeur), sushi de saumon (médecins), maki thon-avocat (personnel)
 		return g.crewOrder(whoHopital, at, [][2]int{{int(JapDish(7)), d}, {int(JapDish(3)), m}, {int(JapDish(10)), s}})
 	}
