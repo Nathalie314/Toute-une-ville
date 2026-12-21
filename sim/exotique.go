@@ -202,6 +202,7 @@ func newExotic(g *Game) *Place {
 	p.riverDock("quai_cremerie", "cremerie", 5510) // (17/12 : les parfums des milk-shakes)
 	p.riverDock("quai_parfum", "parfumerie", 5860) // (19/12 : la vanille de la parfumerie)
 	p.riverDock("quai_mode", "mode", 6210)         // (19/12 : le latex de la Maison de la Mode)
+	p.riverDock("quai_mer", "mer", 6560)           // (21/12 : citrons, mangues, oranges et riz du restaurant de la mer)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 

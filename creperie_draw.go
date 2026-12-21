@@ -36,21 +36,29 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	say(dst, "CUISINE", kx+kw-160, sim.CrepWallY-40, 22, true, 0, rgba(0x4a4a4a, 0.45))
 	// la salle : parquet
 	sy := sim.CrepWallY + sim.CrepWallH
-	rect(dst, kx, sy, kw, sim.CrepBotY-sy, rgb(0xc99a62))
-	for y := sy; y < sim.CrepBotY; y += 46 {
-		line(dst, kx, y, kx+kw, y, 1.5, rgba(0x8a5a33, 0.35))
-		off := 0.0
-		if int((y-sy)/46)%2 == 1 {
-			off = 120
+	if p.ID == "mer" {
+		g.merHall(dst, p, kx, sy, kw)
+	} else {
+		rect(dst, kx, sy, kw, sim.CrepBotY-sy, rgb(0xc99a62))
+		for y := sy; y < sim.CrepBotY; y += 46 {
+			line(dst, kx, y, kx+kw, y, 1.5, rgba(0x8a5a33, 0.35))
+			off := 0.0
+			if int((y-sy)/46)%2 == 1 {
+				off = 120
+			}
+			for x := kx + off; x < kx+kw; x += 240 {
+				line(dst, x, y, x, math.Min(y+46, sim.CrepBotY), 1.2, rgba(0x8a5a33, 0.3))
+			}
 		}
-		for x := kx + off; x < kx+kw; x += 240 {
-			line(dst, x, y, x, math.Min(y+46, sim.CrepBotY), 1.2, rgba(0x8a5a33, 0.3))
-		}
+		// un grand tapis breton sous les tables du milieu (pour faire joli)
+		roundRect(dst, 900, 600, 1700, 420, 30, rgba(0x2b5fa8, 0.12))
 	}
-	// un grand tapis breton sous les tables du milieu (pour faire joli)
-	roundRect(dst, 900, 600, 1700, 420, 30, rgba(0x2b5fa8, 0.12))
 	// les murs (les stations « mur_ ») : de la pierre grise, comme en Bretagne
 	for _, s := range p.Stations {
+		if strings.HasPrefix(s.ID, "mur_") && p.ID == "mer" {
+			merWalls(dst, s)
+			continue
+		}
 		if strings.HasPrefix(s.ID, "mur_") {
 			b := s.Body
 			rect(dst, b.X, b.Y, b.W, b.H, rgb(0x8d8f93))
@@ -64,22 +72,30 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	// portes : paillassons
 	roundRect(dst, sim.CrepDoorX-80, sim.CrepBotY-6, 160, 40, 10, rgb(0x6e4322)) // entrée
-	roundRect(dst, p.RestoBX1()-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322)) // terrasse
+	if p.ID != "mer" {
+		roundRect(dst, p.RestoBX1()-6, sim.CrepTerDY-80, 40, 160, 10, rgb(0x6e4322)) // terrasse
+	}
 	// devant : le trottoir (on y attend une table) et l'allée jusqu'au passage piéton
 	rect(dst, sim.CrepBX0-30, sim.CrepBotY+26, p.RestoTerX1()-sim.CrepBX0+60, sim.RoadY-sim.CrepBotY-26, rgb(0xd5cfc4))
 	for x := sim.CrepBX0 - 30.0; x < p.RestoTerX1()+30; x += 90 {
 		line(dst, x, sim.CrepBotY+26, x, sim.RoadY, 1.2, rgba(0x9a948a, 0.5))
 	}
 	// l'enseigne au-dessus de la porte
-	roundRect(dst, sim.CrepDoorX-150, sim.CrepBotY-70, 300, 48, 10, rgb(0x1f4f8a))
-	enseigne := "CRÊPERIE"
+	enseigne, ew := "CRÊPERIE", 300.0
 	if p.ID == "pizzeria" {
 		enseigne = "PIZZERIA"
 	}
-	say(dst, enseigne, sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, rgb(0xffffff))
+	if p.ID == "mer" {
+		enseigne, ew = "RESTAURANT DE LA MER", 460
+	}
+	roundRect(dst, sim.CrepDoorX-ew/2, sim.CrepBotY-70, ew, 48, 10, rgb(0x1f4f8a))
+	sayFit(dst, enseigne, sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, ew-20, rgb(0xffffff))
 	// la terrasse : un plancher de bois, une barrière basse (ouverte en bas à gauche)
 	tx0, tx1 := p.RestoTerX0()-120, p.RestoTerX1()
-	if p.TerraceOpen() {
+	if p.ID == "mer" {
+		// pas de terrasse : la plage, de l'autre côté du mur (le sable, l'écume, la mer)
+		g.merBeach(dst, p.RestoBX1()+30, tx1)
+	} else if p.TerraceOpen() {
 		rect(dst, tx0, 300, tx1-tx0, sim.CrepBotY-280, rgb(0xb7895a))
 		for y := 300.0; y < sim.CrepBotY+20; y += 40 {
 			line(dst, tx0, y, tx1, y, 1.5, rgba(0x6e4322, 0.35))
@@ -149,6 +165,10 @@ func (g *game) drawCrepStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 			sign(dst, b.C().X, b.Y+b.H-4, s.Name)
 			return true
 		}
+		if p.ID == "mer" {
+			g.merStation(dst, s)
+			return true
+		}
 		// la (ou les) crêpière(s) : un disque noir, une crêpe dorée si ça cuit
 		n := 1
 		if s.Item == sim.CrepeNature {
@@ -181,7 +201,7 @@ func (g *game) drawCrepStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) 
 			drawItem(dst, s.Item, x, y-4, 11)
 		}
 		return true
-	case s.Kind == sim.Pallet && (s.Item == sim.Cidre || s.Item == sim.Chou):
+	case s.Kind == sim.Pallet && (s.Item == sim.Cidre || (s.Item == sim.Chou && p.ID != "mer") || (p.ID == "mer" && (s.Item == sim.VinBlanc || s.Item == sim.Pain || s.Item == sim.Beurre))):
 		// le frigo du cidre (ou des salades) : vitré, des bouteilles (des salades) dedans
 		roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0xeef3f7))
 		roundRect(dst, b.X+10, b.Y+10, b.W-20, b.H-20, 6, rgb(0xbfe3f2))
@@ -206,7 +226,7 @@ func (g *game) crepDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 			continue
 		}
 		b := tb.Body()
-		ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H/2, fn: func() { drawCrepTable(dst, tb, t, p.ID == "pizzeria") }})
+		ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H/2, fn: func() { drawCrepTable(dst, tb, t, p.ID) }})
 		if tb.Terrace && tb.Seats == 4 {
 			ds = append(ds, drawable{x: tb.Pos.X, y: b.Y + b.H + 1, fn: func() { drawParasol(dst, tb.Pos, t) }})
 		}
@@ -249,9 +269,9 @@ func (g *game) crepDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []d
 }
 
 // drawCrepTable : la table, ses chaises, ce qui est servi, la vaisselle sale, les pourboires.
-func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64, pizza bool) {
+func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64, style string) {
 	b := tb.Body()
-	drawDiningSet(dst, tb, pizza)
+	drawDiningSet(dst, tb, style)
 	if cg := tb.Group; cg != nil {
 		// ce qui est déjà servi (les assiettes devant chacun, le cidre au milieu)
 		k := 0
@@ -262,7 +282,7 @@ func drawCrepTable(dst *ebiten.Image, tb *sim.CrepTable, t float64, pizza bool) 
 			}
 			x := b.X + 30 + float64(k%per)*((b.W-60)/float64(per-1))
 			y := b.Y + 26 + float64(k/per)*30
-			if it != sim.Cidre {
+			if it != sim.Cidre && it != sim.VinBlanc {
 				ellipse(dst, x, y, 18, 9, rgb(0xffffff))
 			}
 			drawItem(dst, it, x, y-3, 10)
@@ -457,12 +477,16 @@ func drawTipCoins(dst *ebiten.Image, cx, cy, tips, t float64) {
 // cerclées de sombre, des chaises au dossier arrondi). À la crêperie, des tables rondes (2) et
 // ovales (4) en bois clair, chaises crème ; à la pizzeria, des tables carrées (2) et
 // rectangulaires (4) à nappe à carreaux rouges, chaises bleu ardoise.
-func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, pizza bool) {
+func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, style string) {
 	b := tb.Body()
 	c := b.C()
+	pizza := style == "pizzeria" || style == "mer" // (des tables carrées, une nappe)
 	seat, edge := uint32(0xead8b0), uint32(0x8a6a3a)
-	if pizza {
+	if style == "pizzeria" {
 		seat, edge = 0x7484a3, 0x3f4a63
+	}
+	if style == "mer" { // (des chaises blanches, le bord bleu marine)
+		seat, edge = 0xf4f6f8, 0x1f3f6a
 	}
 	for i := 0; i < tb.Seats; i++ {
 		s := tb.Seat(i)
@@ -497,7 +521,11 @@ func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, pizza bool) {
 		for yy := y + 3; yy < y+h-3; yy += sq {
 			for xx := x + 3; xx < x+w-3; xx += sq {
 				if (int((xx-x)/sq)+int((yy-y)/sq))%2 == 0 {
-					rect(dst, xx, yy, math.Min(sq, x+w-3-xx), math.Min(sq, y+h-3-yy), rgba(0xd23a2e, 0.85))
+					col := rgba(0xd23a2e, 0.85)
+					if style == "mer" { // (une nappe à carreaux bleus)
+						col = rgba(0x2b6cb0, 0.8)
+					}
+					rect(dst, xx, yy, math.Min(sq, x+w-3-xx), math.Min(sq, y+h-3-yy), col)
 				}
 			}
 		}

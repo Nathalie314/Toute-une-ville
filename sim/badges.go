@@ -674,6 +674,16 @@ func init() {
 		madeBadge("mode_selle", "mode", "En selle !", "Faire 50 selles de cheval.", modeIt("selle"), 50, IconStar),
 		Badge{ID: "mode_defiles", Place: "mode", Name: "Sous les projecteurs", Desc: "Voir 10 défilés de mode.", Icon: IconFlower,
 			Check: func(g *Game) bool { return g.Levels["mode.defiles"] >= 10 }})
+	// le restaurant de la mer (21/12 ; comme la crêperie : pas d'étoiles)
+	mer := func(g *Game) *Place { return g.Place("mer") }
+	B(placeBadges("mer", "restaurant de la mer", "Bienvenue à bord", "Toute la marée", "Brigade marine", "", 0, IconStar)...)
+	B(Badge{ID: "mer_client", Place: "mer", Name: "Vue sur la mer", Desc: "Servir une première table : restaurant de la mer.", Icon: IconCoin,
+		Check: func(g *Game) bool { return mer(g).Served >= 1 }},
+		Badge{ID: "mer_clients", Place: "mer", Name: "Pêche miraculeuse", Desc: "Servir 1 000 clients : restaurant de la mer.", Icon: IconHeart,
+			Check: func(g *Game) bool { return mer(g).Served >= 1000 }},
+		madeBadge("mer_huitres", "mer", "Écailler", "Préparer 200 plateaux d'huîtres.", MerDish(0), 200, IconHeart),
+		madeBadge("mer_moules", "mer", "Moules-frites !", "Servir 300 moules frites.", MerDish(3), 300, IconStar),
+		madeBadge("mer_pave", "mer", "Douceur marine", "Préparer un pavé de saumon rôti au miel.", MerDish(7), 1, IconStar))
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

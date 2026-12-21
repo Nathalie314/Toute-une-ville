@@ -12,7 +12,7 @@ import (
 // Le menu des patrouilles (le parking du commissariat) et le petit tutoriel du commissariat.
 
 // mapNames : le nom des lieux comme sur la carte.
-var mapNames = map[string]string{"ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var mapNames = map[string]string{"mer": "Restaurant de la mer", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "herbo": "L'herboristerie", "parc": "Parc d'attractions", "pharma": "La pharmacie", "huilerie": "L'huilerie", "pizzeria": "La pizzeria", "salon": "Le salon de coiffure", "zoo": "Le zoo", "aqua": "Le centre aquatique", "palais": "Le Palais des Douceurs", "mine": "La mine", "bijouterie": "La bijouterie", "japon": "Le restaurant japonais", "fleuriste": "Le fleuriste", "teinturerie": "La teinturerie", "parfumerie": "La parfumerie", "filature": "La filature", "mode": "La Maison de la Mode"}
 

@@ -1865,6 +1865,12 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		case isSalee(s.Item) || p.ID == "pizzeria": // (à la pizzeria : tous les chefs des pizzas)
 			k = "sal"
 		}
+		if p.ID == "mer" { // (la mer : « sal » pour les plats, « suc » pour les entrées)
+			k = "suc"
+			if IsMerMain(s.Item) {
+				k = "sal"
+			}
+		}
 		return 1 + 3*p.ptsF("pts_chef_"+k+"_vit"), RentSave(g.Levels[p.key("pts_chef_"+k+"_rent")])
 	case p.ID == "palais" && s.Kind == Machine && s.Item == Pectine: // (le chaudron à pectine : ses propres points)
 		return 1 + 3*p.ptsF("pts_pectine_vit"), RentSave(g.Levels[p.key("pts_pectine_rent")])

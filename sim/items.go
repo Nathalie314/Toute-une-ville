@@ -360,7 +360,9 @@ const (
 	// les perles (19/12) : la perle des huîtres perlières du port, puis les 10 bijoux de la zone des perles
 	Perle         = BijFirst + 403
 	BijPerleFirst = BijFirst + 404
-	NItems        = BijFirst + 414
+	// le restaurant de la mer (21/12, mer.go) : ses quatre entrées et ses quatre plats (par paires)
+	MerFirst = BijFirst + 414
+	NItems   = BijFirst + 422
 )
 
 type ItemInfo struct {
