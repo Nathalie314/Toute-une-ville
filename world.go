@@ -2003,6 +2003,13 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		roundRect(dst, r.X, r.Y+r.H*(1-f), r.W, r.H*f, 14, rgba(0x6fe36f, 0.5))
 	}
 	dashedRect(dst, r.X+3, r.Y+3, r.W-6, r.H-6, 4, 10, g.t*25, rgb(c))
+	if (sp.ID == "etals" || sp.ID == "entrepot") && u.Max > 1 {
+		// (21/12, demande : sans dessin, comme « Stock + » ; le nom et le niveau actuel, en gros)
+		sayFit(dst, sp.Label, r.C().X, r.Y+r.H/2-24, 22, true, 0, r.W-10, rgb(0xffffff))
+		sayOutlined(dst, tr.F("niv. {n}/{m}", "n", itoa(l), "m", itoa(u.Max)), r.C().X, r.Y+r.H/2+10, 25, 0, rgb(0xffe066), rgb(0x1e2a12))
+		pricePill(dst, money(cost-sp.Paid), r.C().X, r.Y+r.H-4, r.W+20)
+		return
+	}
 	icon := sp.ID
 	if sp.Team != "" {
 		icon = "ouvriers"

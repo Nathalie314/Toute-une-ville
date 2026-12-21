@@ -3746,3 +3746,6 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   niveau qu'on allait acheter). Tuiles, « Stock + » et bulle du macaron : le niveau actuel (« niv. 0/5 » avant le
   premier achat). « C'est vraiment écrit petit » : sur les « Stock + », plus de dessin (les trois cartons, « il ne sert
   à rien ») ; « Stock + » en 22 et le niveau en 25, en jaune.
+- Étals, vitrines, frigos, réserves et entrepôts (21/12) : « enlève aussi le dessin pour grossir », comme les « Stock + » :
+  la case montre son nom (22) et le niveau actuel (« niv. 0/22 », 25, en jaune), puis le prix.
+- Hélico (21/12) : « touche R·G » n'est plus écrit sous la case de la prison (R·G ouvre son menu sans y aller).

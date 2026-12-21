@@ -230,8 +230,11 @@ func (g *game) drawBus(dst *ebiten.Image, p *sim.Place) {
 		if d.id != "" {
 			key = g.sim.FavKey(d.id)
 		}
-		if d.id == "ecole" || d.id == "prison" { // (leurs lettres)
+		if d.id == "ecole" { // (ses lettres)
 			key = FixedKeys[d.id]
+		}
+		if d.id == "prison" { // (21/12 : R·G ouvre le menu de la prison, sans y aller : pas de touche ici)
+			key = ""
 		}
 		if key != "" {
 			say(dst, "touche "+key, r.C().X, r.Y+r.H-26, 14, false, 0, rgb(0xffffff))
