@@ -1313,9 +1313,35 @@ func duration(sec float64) string {
 func (g *game) drawSchoolHelp(dst *ebiten.Image) {
 	w, h := math.Min(1300, scr.VW-80), math.Min(1060, scr.VH-16)
 	x, y := g.panelFrame(dst, "L'école", w, h)
-	roundRect(dst, x+40, y+20, w-80, 110, 18, rgb(0xd9534f))
-	say(dst, "L'école ne fonctionne que quand le jeu est ouvert.", x+w/2, y+58, 34, true, 0, rgb(0xffffff))
-	say(dst, "Hors ligne, tes lieux ne te rapportent que de l'argent : pas d'élèves, pas de points.", x+w/2, y+102, 22, false, 0, rgb(0xffffff))
+	// (21/12) un onglet pour l'école, puis un par niveau : à quoi servent ses points
+	for i, lbl := range []string{"L'école", "Primaire", "Collège", "Lycée", "Université"} {
+		i := i
+		col := uint32(0x8a9ab8)
+		if g.schoolTab == i {
+			col = 0x5b8bd9
+		}
+		bw := (w - 120) / 5
+		g.btn(dst, lbl, x+60+float64(i)*bw, y+10, bw-16, 56, col, true, func() { g.schoolTab = i })
+	}
+	y += 70
+	h -= 70
+	if g.schoolTab > 0 {
+		size, lh := 23.0, 34.0
+		yy := y + 40
+		for k, t := range schoolPointUses(g.schoolTab - 1) {
+			for _, l := range wrap(t, size, w-140, k == 0) {
+				say(dst, l, x+70, yy, size, k == 0, -1, rgb(0x3b2a10))
+				yy += lh
+			}
+			yy += 14
+		}
+		sayFit(dst, "Certains de ces lieux ne sont peut-être pas encore à toi : leurs usages t'attendront.", x+w/2, yy+30, 21, false, 0, w-120, rgb(0x8a7a6a))
+		g.btn(dst, "Compris !", x+w/2-150, y+h-170, 300, 70, 0x2fa86b, true, func() { g.closePanel() })
+		return
+	}
+	roundRect(dst, x+40, y+10, w-80, 96, 18, rgb(0xd9534f))
+	say(dst, "L'école ne fonctionne que quand le jeu est ouvert.", x+w/2, y+44, 34, true, 0, rgb(0xffffff))
+	say(dst, "Hors ligne, tes lieux ne te rapportent que de l'argent : pas d'élèves, pas de points.", x+w/2, y+84, 22, false, 0, rgb(0xffffff))
 	lines := []string{
 		"• Les élèves arrivent à l'accueil : accompagne-les jusqu'à une table libre d'une classe qui a un prof.",
 		"• Chaque élève qui finit sa formation te donne un point du niveau de sa classe.",
@@ -1324,16 +1350,16 @@ func (g *game) drawSchoolHelp(dst *ebiten.Image) {
 		"• Les fournitures (étagères) font travailler les classes plus vite.",
 	}
 	for i, l := range lines {
-		say(dst, l, x+50, y+160+float64(i)*38, 22, false, -1, rgb(0x3b2a10))
+		say(dst, l, x+50, y+135+float64(i)*33, 22, false, -1, rgb(0x3b2a10))
 	}
-	g.formationTable(dst, x+40, y+350, w-80)
-	ty := y + 510
+	g.formationTable(dst, x+40, y+300, w-80)
+	ty := y + 460
 	f := g.sim.FailChance()
-	say(dst, tr.F("Échec : 1 élève sur {n} rate sa formation (il repart avec un point du niveau d'en dessous, rien au primaire).", "n", itoa(int(math.Round(1/f)))), x+w/2, ty+160, 21, false, 0, rgb(0x7a3a2a))
-	say(dst, "La Pédagogie (points Université) réduit les échecs ; la Formation accélère toutes les classes.", x+w/2, ty+200, 21, false, 0, rgb(0x5a4a3a))
+	say(dst, tr.F("Échec : 1 élève sur {n} rate sa formation (il repart avec un point du niveau d'en dessous, rien au primaire).", "n", itoa(int(math.Round(1/f)))), x+w/2, ty+150, 21, false, 0, rgb(0x7a3a2a))
+	say(dst, "La Pédagogie (points Université) réduit les échecs ; la Formation accélère toutes les classes.", x+w/2, ty+188, 21, false, 0, rgb(0x5a4a3a))
 	// le conseil (comme dans les pages « ? » des autres lieux)
 	tip := wrap("Conseil : acheter une ou deux tables au plus vite, puis économiser pour acheter la secrétaire, afin de ne plus avoir à faire des allers et retours constants et de pouvoir s'occuper de la ferme. Par la suite, acheter toutes les classes de primaire avant celles du collège. Penser à acheter au moins un surveillant.", 21, w-140, true)
-	tyy := ty + 245
+	tyy := ty + 232
 	roundRect(dst, x+50, tyy-20, w-100, float64(len(tip))*30+12, 12, rgb(0xfff0c2))
 	for i, l := range tip {
 		say(dst, l, x+70, tyy+float64(i)*30, 21, true, -1, rgb(0x6a4a10))
@@ -1472,6 +1498,27 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.drawTile(dst, tl, x, y, tw, th, farm)
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
+			// (21/12, demande d'une testeuse : « je ne vois pas quelle action ») un clic sur le
+			// macaron d'un lieu à soi : une bulle avec les achats possibles les moins chers
+			if pl := g.sim.Place(tl.place); pl != nil && pl.Owned && tl.place != "" {
+				bid, bx, by := tl.place, x+tw-8, y+8
+				g.addButton(bx-30, by-30, 60, 60, func() {
+					if g.bubble == bid {
+						g.bubble = ""
+					} else {
+						g.bubble, g.bubbleAt = bid, V{X: bx, Y: by}
+					}
+				})
+			} else if tl.id == "ferme" && farm != nil && farm.Owned {
+				bx, by := x+tw-8, y+8
+				g.addButton(bx-30, by-30, 60, 60, func() {
+					if g.bubble == "ferme" {
+						g.bubble = ""
+					} else {
+						g.bubble, g.bubbleAt = "ferme", V{X: bx, Y: by}
+					}
+				})
+			}
 		}
 		k := ""
 		if id != "" {
@@ -1522,6 +1569,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 	for i, tl := range services {
 		draw(tl, x0+tw+sep+float64(i)*(tw+gap), sy)
 	}
+	g.drawBuyBubble(dst)
 	if !isWeb { // (dans un navigateur, on ferme simplement l'onglet)
 		g.btn(dst, "Quitter", scr.VW-260, scr.VH-100, 210, 70, 0xd9534f, true, func() {
 			g.save()
@@ -1731,6 +1779,115 @@ func (g *game) canBuyPlace(p *sim.Place) bool {
 	return false
 }
 
+// buyOption : un achat possible dans un lieu (pour la bulle du macaron, sur la carte).
+type buyOption struct {
+	name, price string
+	cost        float64 // (en points : compté après l'argent)
+}
+
+// buyOptions : ce qu'on peut acheter tout de suite dans ce lieu, du moins cher au plus cher
+// (les achats en points de l'école à la fin). Les mêmes que canBuyPlace.
+func (g *game) buyOptions(p *sim.Place) []buyOption {
+	var out []buyOption
+	lvl := func(name string, u *sim.Upgrade) string {
+		if u.Max > 1 {
+			return tr.F("{x} niv. {n}/{m}", "x", tr.T(name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max))
+		}
+		return tr.T(name)
+	}
+	add := func(name string, u *sim.Upgrade) {
+		c := u.Cost(g.sim.Levels[u.Key])
+		if u.Pts != "" {
+			out = append(out, buyOption{name, ptsPrice(u.Pts, int(c)), 1e18 + c})
+			return
+		}
+		out = append(out, buyOption{name, money(c), c})
+	}
+	for _, sp := range p.Spots {
+		if p.SpotVisible(sp) {
+			if u := p.SpotUpgrade(sp); u != nil && g.affordable(u) {
+				n := sp.Label
+				if n == "" {
+					n = u.Name
+				}
+				add(lvl(n, u), u)
+			}
+		}
+	}
+	for _, u := range p.Unlocks {
+		if !u.Done && p.Visible(u) && u.Cost < 1e9 && g.sim.Money >= u.Cost-u.Paid {
+			out = append(out, buyOption{tr.T(u.Name), money(u.Cost - u.Paid), u.Cost - u.Paid})
+		}
+	}
+	for _, s := range p.Stations {
+		if !s.Built {
+			continue
+		}
+		if s.Upgradable() {
+			if u := p.StationUpgrade(s); g.affordable(u) {
+				add(lvl(s.Name, u), u)
+			}
+		}
+		if s.Stockable() {
+			if u := p.StockUpgrade(s); g.affordable(u) {
+				add(tr.F("Stock + : {x} niv. {n}/{m}", "x", tr.T(s.Name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max)), u)
+			}
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].cost < out[j].cost })
+	return out
+}
+
+// drawBuyBubble : la bulle ouverte d'un clic sur le macaron « ! » d'un lieu, sur la carte.
+func (g *game) drawBuyBubble(dst *ebiten.Image) {
+	if g.bubble == "" {
+		return
+	}
+	p := g.sim.Place(g.bubble)
+	if p == nil {
+		g.bubble = ""
+		return
+	}
+	opts := g.buyOptions(p)
+	if len(opts) == 0 {
+		g.bubble = ""
+		return
+	}
+	n := min(3, len(opts))
+	w, lh := 560.0, 46.0
+	h := 70 + float64(n)*lh + 20
+	if len(opts) > n {
+		h += 36
+	}
+	x := math.Max(20, math.Min(scr.VW-w-20, g.bubbleAt.X-w/2))
+	y := g.bubbleAt.Y + 34
+	if y+h > scr.VH-20 {
+		y = g.bubbleAt.Y - 34 - h
+	}
+	// la pointe vers le macaron
+	tipY := y
+	if y < g.bubbleAt.Y {
+		tipY = y + h
+	}
+	polygon(dst, []V{{X: g.bubbleAt.X - 16, Y: tipY}, {X: g.bubbleAt.X + 16, Y: tipY}, {X: g.bubbleAt.X, Y: g.bubbleAt.Y}}, rgb(0x5a4a3a))
+	roundRect(dst, x, y+5, w, h, 20, rgba(0x000000, 0.3))
+	roundRect(dst, x, y, w, h, 20, rgb(0x5a4a3a))
+	roundRect(dst, x+4, y+4, w-8, h-8, 17, rgb(0xfff8ea))
+	sayFit(dst, tr.F("{lieu} : tu peux acheter", "lieu", tr.T(busNames[p.ID])), x+24, y+36, 22, true, -1, w-48, rgb(0x8a5a33))
+	for i := 0; i < n; i++ {
+		o := opts[i]
+		yy := y + 76 + float64(i)*lh
+		pw := math.Max(110, textWidth(o.price, 20, true)+30)
+		sayFit(dst, "• "+o.name, x+24, yy, 20, false, -1, w-pw-60, rgb(0x3b2a10))
+		roundRect(dst, x+w-pw-20, yy-17, pw, 34, 12, rgb(0x2fa86b))
+		sayFit(dst, o.price, x+w-20-pw/2, yy, 20, true, 0, pw-12, rgb(0xffffff))
+	}
+	if len(opts) > n {
+		say(dst, tr.F("… et {n} autre(s)", "n", itoa(len(opts)-n)), x+24, y+76+float64(n)*lh, 18, false, -1, rgb(0x8a7d66))
+	}
+	g.addButton(x, y, w, h, func() { g.bubble = "" }) // (un clic sur la bulle la ferme)
+}
+
 func (g *game) canBuyMairie() bool {
 	for _, u := range sim.MairieUpgrades() {
 		if g.affordable(u) {
@@ -1818,7 +1975,8 @@ func (g *game) repBox(dst *ebiten.Image, p *sim.Place, x, y float64) {
 func (g *game) drawBadges(dst *ebiten.Image) {
 	w, h := math.Min(1500, scr.VW-80), 940.0
 	x, y := g.panelFrame(dst, "Badges", w, h)
-	sub := dst.SubImage(rectI(x, y, w, h-90)).(*ebiten.Image)
+	vh := h - 190 // (en bas : les boutons des pages)
+	sub := dst.SubImage(rectI(x, y, w, vh)).(*ebiten.Image)
 	cols := 4
 	cw := (w - 80) / float64(cols)
 	ch := 150.0
@@ -1834,7 +1992,18 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 		}
 		total += 70 + math.Ceil(float64(n)/float64(cols))*ch
 	}
-	maxS := math.Max(0, total-(h-110))
+	maxS := math.Max(0, total-(vh-20))
+	// (21/12, demande d'une testeuse : la molette va trop vite) un ascenseur à droite,
+	// qu'on attrape et fait glisser, et deux boutons pour tourner les pages
+	tx, ty, tw, th := x+w-40, y+14, 24.0, vh-28
+	if maxS > 0 {
+		if g.barDrag && pointerPressed() {
+			bh := math.Max(60, th*(vh-20)/total)
+			g.scroll = (g.mouse.Y - ty - bh/2) / (th - bh) * maxS
+		} else {
+			g.barDrag = false
+		}
+	}
 	g.scroll = math.Max(0, math.Min(maxS, g.scroll))
 	yy := y + 10 - g.scroll
 	for _, sc := range sects {
@@ -1853,7 +2022,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 		for i, b := range list {
 			cx := x + 40 + float64(i%cols)*cw
 			cy := yy + float64(i/cols)*ch
-			if cy > y+h || cy+ch < y {
+			if cy > y+vh || cy+ch < y {
 				continue
 			}
 			ok := g.sim.Badges[b.ID]
@@ -1877,6 +2046,17 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 		yy += math.Ceil(float64(len(list))/float64(cols)) * ch
 	}
 	flush()
+	if maxS > 0 {
+		bh := math.Max(60, th*(vh-20)/total)
+		by := ty + (th-bh)*g.scroll/maxS
+		roundRect(dst, tx, ty, tw, th, 12, rgb(0xeee4cf))
+		roundRect(dst, tx+2, by, tw-4, bh, 10, rgb(0xb07a48))
+		g.addButton(tx-16, ty, tw+32, th, func() { g.barDrag = true })
+		page := vh - 20 - 150
+		by2 := y + vh + 8
+		g.btn(dst, "Page précédente", x+w/2-420, by2, 400, 70, 0x8a5a33, g.scroll > 0, func() { g.scroll -= page })
+		g.btn(dst, "Page suivante", x+w/2+20, by2, 400, 70, 0x8a5a33, g.scroll < maxS, func() { g.scroll += page })
+	}
 }
 
 // medal dessine une médaille (dorée si gagnée, grise sinon).

@@ -962,6 +962,8 @@ GLACES = ICE CREAM
 PRODUITS DE LA FERME = FARM PRODUCTS
 touche {k} = key {k}
 {x} niv. {n} = {x} lvl {n}
+{x} niv. {n}/{m} = {x} lvl {n}/{m}
+niv. {n}/{m} = lvl {n}/{m}
 Acheter · {prix} = Buy · {prix}
 Caddies pris : {n} / {m} = Carts in use: {n} / {m}
 Prochaine livraison ({lieu}) : {n} s = Next delivery ({lieu}): {n} s
@@ -4707,3 +4709,40 @@ Il manque « {produit} » : à la ferme d'élevage, achète le drone de sa rése
 Il manque « {produit} » : à la ferme exotique, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the exotic farm, buy the drone for its reserve; it will bring it to the Fashion House truck.
 Il manque « {produit} » : au port, achète le drone de sa réserve ; il l'apportera au camion de la Mode. = “{produit}” is missing: at the harbor, buy the drone for its reserve; it will bring it to the Fashion House truck.
 « {produit} » est en route : le camion l'apporte dès que la réserve, là-bas, en a. = “{produit}” is on its way: the truck brings it as soon as the reserve over there has some.
+
+# Le « ? » de l'école : à quoi servent les points (21/12)
+Les points Ouvrier (primaire) améliorent le travail, dans presque tous les lieux : = Worker points (elementary school) improve the work, in almost every place:
+• Entraînement des employés : vitesse de marche, mains expertes, charge portée. = • Staff training: walking speed, expert hands, carrying capacity.
+• Machines, chefs, confiseurs, laborantins : vitesse, et rentabilité (des fabrications gratuites). = • Machines, chefs, confectioners, lab technicians: speed, and efficiency (free batches).
+• Champs, serre, vergers et arbres : ils poussent plus vite. Animaux (soigneurs) : vitesse et sélection génétique. = • Fields, greenhouse, orchards and trees: they grow faster. Animals (keepers): speed and selective breeding.
+• Drones, camions et bateaux de livraison : vitesse, charge, départs plus fréquents. Caisses, caddies, tapis roulants. = • Delivery drones, trucks and boats: speed, load, more frequent departures. Registers, shopping carts, conveyor belts.
+• Restaurants (crêperie, pizzeria, japonais) : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière. = • Restaurants (crêperie, pizzeria, Japanese): kitchen helpers, waiters, chefs, oven, scooters, rice cooker, teapot.
+• Port : bateaux, dragues, râteau à sel. Mine : foreuses, wagonnets, trains, fonderies, laverie. = • Harbor: boats, dredges, salt rake. Mine: drills, mine carts, trains, foundries, washing plant.
+• Zoo : soigneurs et faim apaisée. Salon de coiffure : gestes, robots, bacs, postes. Parc : embarquement, trottinettes. Centre aquatique : réparations, accueil. Hôpital : imagerie. = • Zoo: keepers and hunger relief. Hair salon: skills, robots, washbasins, stations. Amusement park: boarding, scooters. Aquatic center: repairs, front desk. Hospital: imaging.
+• Commissariat : voitures en double et vidéosurveillance. Caserne : camions de pompiers. Prison : cellules et cabines. = • Police station: doubled patrol cars and video surveillance. Fire station: fire trucks. Prison: cells and visiting booths.
+Les points Marketing (collège) font venir les clients et les rendent heureux : = Marketing points (middle school) bring in customers and keep them happy:
+• Clients fidèles : ils reviennent plus vite. Panier moyen : ils achètent davantage. = • Loyal customers: they come back sooner. Average basket: they buy more.
+• Réclame : plus de cadeaux des habitants, plus de clients ou de visiteurs. = • Advertising: more gifts from the townspeople, more customers or visitors.
+• Bonheur des clients (crêperie, pizzeria, parc d'attractions) ; patience (pharmacie, restaurant japonais). = • Customer happiness (crêperie, pizzeria, amusement park); patience (pharmacy, Japanese restaurant).
+• Bijouterie : bijoutiers plus rapides. Restaurant japonais : rentabilité des chefs. = • Jewelry store: faster jewelers. Japanese restaurant: chef efficiency.
+• Pharmacie : explorateurs (embauche et vitesse). Hôpital : ménage. Commissariat : lieutenants. Prison : cantine, salle de sport. = • Pharmacy: explorers (hiring and speed). Hospital: cleaning staff. Police station: lieutenants. Prison: cafeteria, gym.
+Les points Comptable (lycée) font gagner plus d'argent : = Accountant points (high school) make you more money:
+• Comptables : chaque vente rapporte davantage. = • Accountants: every sale brings in more.
+• Logistique : plus de temps pour livrer les commandes. = • Logistics: more time to deliver orders.
+• Assurance incendie : racheter ce qui a brûlé coûte moins cher. = • Fire insurance: rebuying what burned costs less.
+• Pourboires (crêperie, pizzeria, salon de coiffure). Salon : meilleurs fournisseurs. Bijouterie : vendeurs. Mine : vente à la ville. = • Tips (crêperie, pizzeria, hair salon). Salon: better suppliers. Jewelry store: salespeople. Mine: sales to the town.
+• Hôpital : infirmiers, laborantins, manipulateurs (radio, scanner, échographie, radiothérapie). Commissariat : capitaines. Prison : salles des familles, salle de travail. = • Hospital: nurses, lab technicians, technologists (X-ray, CT scan, ultrasound, radiotherapy). Police station: captains. Prison: family rooms, workshop.
+Les points Formation (université), les plus rares, servent aux métiers les plus qualifiés : = Training points (university), the rarest, go to the most skilled jobs:
+• École : formation plus rapide de toutes les classes, pédagogie (moins d'échecs). = • School: faster training in every class, teaching skills (fewer failures).
+• Zoo : vétérinaires, enclos par enclos. Caserne : chargés de prévention. = • Zoo: veterinarians, enclosure by enclosure. Fire station: prevention officers.
+• Pharmacie : pharmaciens. Hôpital : directeur, médecins spécialistes, anesthésistes. Commissariat : commissaire. = • Pharmacy: pharmacists. Hospital: director, specialist doctors, anesthesiologists. Police station: police chief.
+Certains de ces lieux ne sont peut-être pas encore à toi : leurs usages t'attendront. = Some of these places may not be yours yet: their uses will be waiting for you.
+
+# La page des badges : tourner les pages (21/12)
+Page précédente = Previous page
+Page suivante = Next page
+
+# La bulle du macaron « ! » sur la carte (21/12)
+{lieu} : tu peux acheter = {lieu}: you can buy
+… et {n} autre(s) = … and {n} more
+Stock + : {x} niv. {n}/{m} = Stock +: {x} lvl {n}/{m}

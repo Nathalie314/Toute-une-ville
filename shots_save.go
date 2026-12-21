@@ -271,6 +271,10 @@ func newSaveShots(dir, file string) *saveShots {
 			s.queue = append(s.queue, func(g *game) string { g.openGains(); return "gains" },
 				func(g *game) string { g.gainScroll = 99; return "gains_bas" }, func(g *game) string { g.closePanel(); return "" })
 		}
+		if os.Getenv("CAPBADGES") != "" { // CAPBADGES=1 : la page des badges, en haut puis plus bas (ascenseur, pages)
+			s.queue = append(s.queue, func(g *game) string { g.openPanel(panelBadges); return "badges" },
+				func(g *game) string { g.scroll = 2000; return "badges_bas" }, func(g *game) string { g.closePanel(); return "" })
+		}
 		if os.Getenv("CAPKEYS") != "" { // CAPKEYS=1 : la carte (lettres des lieux) et l'onglet « Touches » de l'aide
 			s.queue = append(s.queue, func(g *game) string { g.goMap(); return "carte" },
 				func(g *game) string { g.helpTab = 1; g.openPanel(panelHelp); return "touches" },
@@ -371,6 +375,13 @@ func newSaveShots(dir, file string) *saveShots {
 				g.goMap()
 				return "carte"
 			})
+			if v := os.Getenv("CAPMAP"); v != "1" { // CAPMAP=cremerie : et la bulle des achats de ce lieu (macaron « ! »)
+				s.queue = append(s.queue, func(g *game) string {
+					r := g.mapRects[v]
+					g.bubble, g.bubbleAt = v, V{X: r[0] + r[2] - 8, Y: r[1] + 8}
+					return "carte_bulle"
+				})
+			}
 		}
 		for _, p := range g.sim.Places {
 			p := p
@@ -399,6 +410,9 @@ func newSaveShots(dir, file string) *saveShots {
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(p)
 					g.openPanel(panelPlaceHelp)
+					if v, err := strconv.Atoi(os.Getenv("CAPHELP")); err == nil && v > 1 { // CAPHELP=2…5 : l'onglet d'un niveau (école)
+						g.schoolTab = v - 1
+					}
 					return p.ID + "_aide"
 				}, func(g *game) string { g.closePanel(); return "" })
 			}

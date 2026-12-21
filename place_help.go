@@ -385,3 +385,47 @@ func placeHelp(id string) []string {
 	}
 	return []string{placeDesc(id)}
 }
+
+// schoolPointUses (21/12, demande d'une nouvelle testeuse : « on ne sait pas à quoi vont servir les points ») :
+// l'onglet de chaque niveau dans le « ? » de l'école, avec les usages de ses points, même ceux des lieux pas encore
+// achetés. À COMPLÉTER à chaque nouveau lieu qui utilise des points (PointKinds, ou un achat payé en points).
+func schoolPointUses(level int) []string {
+	switch level {
+	case 0:
+		return []string{
+			"Les points Ouvrier (primaire) améliorent le travail, dans presque tous les lieux :",
+			"• Entraînement des employés : vitesse de marche, mains expertes, charge portée.",
+			"• Machines, chefs, confiseurs, laborantins : vitesse, et rentabilité (des fabrications gratuites).",
+			"• Champs, serre, vergers et arbres : ils poussent plus vite. Animaux (soigneurs) : vitesse et sélection génétique.",
+			"• Drones, camions et bateaux de livraison : vitesse, charge, départs plus fréquents. Caisses, caddies, tapis roulants.",
+			"• Restaurants (crêperie, pizzeria, japonais) : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
+			"• Port : bateaux, dragues, râteau à sel. Mine : foreuses, wagonnets, trains, fonderies, laverie.",
+			"• Zoo : soigneurs et faim apaisée. Salon de coiffure : gestes, robots, bacs, postes. Parc : embarquement, trottinettes. Centre aquatique : réparations, accueil. Hôpital : imagerie.",
+			"• Commissariat : voitures en double et vidéosurveillance. Caserne : camions de pompiers. Prison : cellules et cabines.",
+		}
+	case 1:
+		return []string{
+			"Les points Marketing (collège) font venir les clients et les rendent heureux :",
+			"• Clients fidèles : ils reviennent plus vite. Panier moyen : ils achètent davantage.",
+			"• Réclame : plus de cadeaux des habitants, plus de clients ou de visiteurs.",
+			"• Bonheur des clients (crêperie, pizzeria, parc d'attractions) ; patience (pharmacie, restaurant japonais).",
+			"• Bijouterie : bijoutiers plus rapides. Restaurant japonais : rentabilité des chefs.",
+			"• Pharmacie : explorateurs (embauche et vitesse). Hôpital : ménage. Commissariat : lieutenants. Prison : cantine, salle de sport.",
+		}
+	case 2:
+		return []string{
+			"Les points Comptable (lycée) font gagner plus d'argent :",
+			"• Comptables : chaque vente rapporte davantage.",
+			"• Logistique : plus de temps pour livrer les commandes.",
+			"• Assurance incendie : racheter ce qui a brûlé coûte moins cher.",
+			"• Pourboires (crêperie, pizzeria, salon de coiffure). Salon : meilleurs fournisseurs. Bijouterie : vendeurs. Mine : vente à la ville.",
+			"• Hôpital : infirmiers, laborantins, manipulateurs (radio, scanner, échographie, radiothérapie). Commissariat : capitaines. Prison : salles des familles, salle de travail.",
+		}
+	}
+	return []string{
+		"Les points Formation (université), les plus rares, servent aux métiers les plus qualifiés :",
+		"• École : formation plus rapide de toutes les classes, pédagogie (moins d'échecs).",
+		"• Zoo : vétérinaires, enclos par enclos. Caserne : chargés de prévention.",
+		"• Pharmacie : pharmaciens. Hôpital : directeur, médecins spécialistes, anesthésistes. Commissariat : commissaire.",
+	}
+}

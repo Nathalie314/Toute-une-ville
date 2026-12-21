@@ -3714,3 +3714,26 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   que le précédent (fraisiers 8 s … mûrier 14 s, ×2,75 pour une colonne pleine : 22 s contre 38,5 s) ; les mûres
   partent aussi à la crèmerie, au glacier, à la pâtisserie et au Palais. L'écart passe à 0,5 s (fraisiers 8 s …
   mûrier 11 s : 30 s la colonne pleine). Prix des fruits inchangés.
+
+## 21/12 — Les remarques d'une nouvelle testeuse
+
+- Étals et entrepôts (et toutes les tuiles à niveaux, « Stock + » des machines compris) : le niveau sur le total,
+  « niv. 4/12 », pour savoir où est le maximum.
+- Formation express (école) : son fond se remplit au fur et à mesure du paiement, comme tous les autres achats
+  (Room.ExpressPaid) ; le prix affiché est ce qui reste à payer.
+- Le « ? » de l'école : cinq onglets (L'école, Primaire, Collège, Lycée, Université). Chaque niveau dit à quoi servent
+  ses points dans tous les lieux, même ceux pas encore achetés (schoolPointUses, place_help.go : **à compléter à
+  chaque nouveau lieu qui demande des points**). Capture : CAPHELP=2…5.
+- Page des badges : « la molette fait défiler trop vite ». Un ascenseur à droite (on l'attrape et on le fait
+  glisser) et deux boutons « Page précédente » / « Page suivante » ; la molette ne compte plus qu'un cran par image
+  (certaines souris en envoient plusieurs d'un coup), dans toutes les fenêtres. Capture : CAPBADGES=1.
+- Téléporteurs de l'hélico : « quand on tient cliqué sur une étiquette, le plan se déplace pendant que le perso s'y
+  rend ». La caméra suit le personnage, donc le point sous la souris immobile glissait. Maintenant, le point visé au
+  moment du clic reste le même tant que la souris ne bouge pas (on peut toujours la déplacer pour changer de cap), et
+  un clic sur un téléporteur vise son centre : le personnage s'y arrête pile.
+- Macaron « ! » des lieux sur la carte : « il est toujours là, mais je ne vois pas quelle action ». Il s'allume dès
+  qu'un achat du lieu est à portée (tuiles, « Stock + » et améliorations des machines, achats en points). « La bulle
+  seulement » : un clic sur le macaron d'un lieu à soi ouvre une bulle avec les 3 achats possibles les moins chers
+  et leur prix (ceux en points de l'école à la fin), puis « … et N autres » (buyOptions, drawBuyBubble, ui.go). Un clic
+  sur la bulle ou à côté la ferme ; un clic sur le lieu y va, comme avant. Ses testeurs diront si une flèche dans le
+  lieu manque encore. Capture : CAPMAP=exotique.

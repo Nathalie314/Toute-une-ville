@@ -325,10 +325,15 @@ func (g *game) schoolDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			ds = append(ds, drawable{y: z.Y, fn: func() {
 				in := g.sim.Player != nil && z.Has(g.sim.Player.Pos)
 				zoneBox(dst, z, in, t, 0xb48cff)
+				cost, paid := p.ExpressCost(r), r.ExpressPaid()
+				if paid > 0 && cost > 0 { // (21/12 : le fond se remplit au fil du paiement, comme les autres achats)
+					f := math.Min(1, paid/cost)
+					roundRect(dst, z.X, z.Y+z.H*(1-f), z.W, z.H*f, 14, rgba(0x6fe36f, 0.5))
+				}
 				sayFit(dst, "Formation express", z.C().X, z.Y+18, 15, true, 0, z.W-8, rgb(0x5a3a9a))
 				roundRect(dst, z.C().X-58, z.Y+36, 116, 30, 9, rgba(0x2b2140, 0.85))
 				coin(dst, z.C().X-42, z.Y+51, 9)
-				sayFit(dst, money(p.ExpressCost(r)), z.C().X+8, z.Y+51, 17, true, 0, 84, rgb(0xffd23f))
+				sayFit(dst, money(cost-paid), z.C().X+8, z.Y+51, 17, true, 0, 84, rgb(0xffd23f))
 			}})
 		}
 		if ex := r.Expert; ex != nil {
