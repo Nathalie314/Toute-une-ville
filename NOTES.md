@@ -3737,3 +3737,8 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   et leur prix (ceux en points de l'école à la fin), puis « … et N autres » (buyOptions, drawBuyBubble, ui.go). Un clic
   sur la bulle ou à côté la ferme ; un clic sur le lieu y va, comme avant. Ses testeurs diront si une flèche dans le
   lieu manque encore. Capture : CAPMAP=exotique.
+- Le « ? » de l'école, suite (21/12) : « aller à la ligne à chaque lieu » (une ligne par lieu, « Partout : » en tête ;
+  le texte rapetisse s'il le faut pour tout tenir), et à l'université « il manque la caserne (le commandant) » et
+  « le prix en points, pour que les joueurs soient prévenus » : commissaire 10, commandant 50, directeurs de la prison et
+  de l'hôpital 100, médecins 100, psychologue et assistant social 200, pharmaciens 10 et 20, laborantins 10 à 90,
+  dernières coupes du salon 20 à 50. Si un de ces prix change, changer aussi schoolPointUses (place_help.go).

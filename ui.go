@@ -1326,14 +1326,27 @@ func (g *game) drawSchoolHelp(dst *ebiten.Image) {
 	y += 70
 	h -= 70
 	if g.schoolTab > 0 {
-		size, lh := 23.0, 34.0
+		// (21/12 : une ligne par lieu) la taille du texte s'adapte pour que tout tienne
+		uses := schoolPointUses(g.schoolTab - 1)
+		size, lh, gap := 23.0, 34.0, 14.0
+		for size > 15 {
+			n := 0.0
+			for k, t := range uses {
+				n += float64(len(wrap(t, size, w-140, k == 0)))
+			}
+			if 40+n*lh+float64(len(uses))*gap+60 <= h-180 {
+				break
+			}
+			size--
+			lh, gap = size*1.45, size*0.5
+		}
 		yy := y + 40
-		for k, t := range schoolPointUses(g.schoolTab - 1) {
+		for k, t := range uses {
 			for _, l := range wrap(t, size, w-140, k == 0) {
 				say(dst, l, x+70, yy, size, k == 0, -1, rgb(0x3b2a10))
 				yy += lh
 			}
-			yy += 14
+			yy += gap
 		}
 		sayFit(dst, "Certains de ces lieux ne sont peut-être pas encore à toi : leurs usages t'attendront.", x+w/2, yy+30, 21, false, 0, w-120, rgb(0x8a7a6a))
 		g.btn(dst, "Compris !", x+w/2-150, y+h-170, 300, 70, 0x2fa86b, true, func() { g.closePanel() })
