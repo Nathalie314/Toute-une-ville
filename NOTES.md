@@ -3742,3 +3742,7 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   « le prix en points, pour que les joueurs soient prévenus » : commissaire 10, commandant 50, directeurs de la prison et
   de l'hôpital 100, médecins 100, psychologue et assistant social 200, pharmaciens 10 et 20, laborantins 10 à 90,
   dernières coupes du salon 20 à 50. Si un de ces prix change, changer aussi schoolPointUses (place_help.go).
+- « niv. x/y » (21/12, suite) : « le x doit être le niveau actuel, sinon ce n'est pas clair du tout » (il montrait le
+  niveau qu'on allait acheter). Tuiles, « Stock + » et bulle du macaron : le niveau actuel (« niv. 0/5 » avant le
+  premier achat). « C'est vraiment écrit petit » : sur les « Stock + », plus de dessin (les trois cartons, « il ne sert
+  à rien ») ; « Stock + » en 22 et le niveau en 25, en jaune.
