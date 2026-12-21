@@ -63,6 +63,9 @@ type Room struct {
 // expressPrice : prix de la formation express, par élève (formation complète).
 var expressPrice = []float64{200, 800, 3000, 12000}
 
+// ExpressPaid : ce qui est déjà payé de la formation express (le fond de la case se remplit, comme les autres achats).
+func (r *Room) ExpressPaid() float64 { return r.expPaid }
+
 // ExpressTime : durée du cours de l'intervenant.
 const ExpressTime = 10.0
 

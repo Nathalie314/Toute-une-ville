@@ -83,6 +83,7 @@ type game struct {
 	panel      panel
 	helpPage   int       // page de l'aide (petits écrans : l'aide tient sur plusieurs pages)
 	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
+	schoolTab  int       // onglet du « ? » de l'école : 0 l'école, 1 à 4 les usages des points de chaque niveau (21/12)
 	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
 	polSlot    int       // … et sa case (0 ou 1)
 	polScroll  int       // … l'ascenseur des voitures
@@ -105,11 +106,15 @@ type game struct {
 	camPos     V
 	t          float64
 
-	parts  []particle
-	toasts []toastMsg
-	snd    *soundBank
-	saveT  float64
-	scroll float64
+	parts      []particle
+	toasts     []toastMsg
+	snd        *soundBank
+	saveT      float64
+	scroll     float64
+	barDrag    bool // on tient l'ascenseur d'une liste (page des badges)
+	walkHeld   bool // souris tenue : on marche vers walkTarget (fixé au clic, tant qu'elle ne bouge pas)
+	walkAnchor V    // où la souris a été enfoncée (pixels d'écran)
+	walkTarget V
 
 	btns    []button
 	mouse   V // position de la souris en unités d'interface
@@ -279,7 +284,8 @@ func (g *game) input(dt float64) {
 		g.openHelp()
 	}
 	if g.panel != panelNone {
-		g.scroll -= wy * 60
+		// (21/12 : un seul cran par image, certaines souris en envoient plusieurs d'un coup)
+		g.scroll -= math.Max(-1, math.Min(1, wy)) * 60
 		g.sim.MovePlayer(V{}, dt)
 		return
 	}
@@ -313,11 +319,28 @@ func (g *game) input(dt float64) {
 		if k(ebiten.KeyArrowRight) || k(ebiten.KeyD) {
 			dir.X++
 		}
+		if !pointerPressed() {
+			g.walkHeld = false
+		}
 		if dir.Len() == 0 && pointerPressed() && !g.pressUI {
 			// on va vers la souris (ou vers le doigt)
-			v := g.worldView(1)
+			// (21/12, demande d'un testeur : la caméra suit le personnage, donc le point visé
+			// glissait sous la souris immobile) on garde le point visé au moment du clic tant que
+			// la souris ne bouge pas ; sur un téléporteur, on vise son centre (on s'y arrête pile)
 			mx, my := pointerPos()
-			target := v.toLogical(float64(mx), float64(my))
+			if !g.walkHeld || math.Hypot(float64(mx)-g.walkAnchor.X, float64(my)-g.walkAnchor.Y) > 25*scr.S {
+				g.walkHeld = true
+				g.walkAnchor = V{X: float64(mx), Y: float64(my)}
+				g.walkTarget = g.worldView(1).toLogical(float64(mx), float64(my))
+				if p := g.sim.Cur; p != nil && g.scene == scenePlace {
+					for _, bd := range g.busDests(p) {
+						if bd.zone.Has(g.walkTarget) && !bd.here {
+							g.walkTarget = bd.zone.C()
+						}
+					}
+				}
+			}
+			target := g.walkTarget
 			d := target.Sub(g.sim.Player.Pos)
 			if d.Len() > 12 {
 				dir = d.Mul(1 / math.Max(d.Len(), 60))

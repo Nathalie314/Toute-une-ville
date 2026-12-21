@@ -2047,8 +2047,8 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 		title = "Drone +1" // (ferme : un 2e, un 3e drone pour l'étal)
 	case sp.Room != nil && strings.HasPrefix(sp.ID, "tables_"):
 		title = "Table +1"
-	case u.Max > 1:
-		title += " niv. " + itoa(l+1)
+	case u.Max > 1: // (21/12, demande d'une nouvelle testeuse : le niveau sur le total, « niv. 4/12 »)
+		title += " niv. " + itoa(l+1) + "/" + itoa(u.Max)
 	}
 	if textWidth(title, 19, true) > r.W-8 && strings.Contains(title, " : ") {
 		// trop long pour la case (« Train de la ville : wagon +1 niv. 2 ») : sur deux lignes
@@ -2433,7 +2433,9 @@ func (g *game) drawStockZone(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	dashedRect(dst, r.X+3, r.Y+3, r.W-6, r.H-6, 4, 10, g.t*25, rgb(c))
 	stockIcon(dst, r.C().X, r.Y+22)
-	sayOutlined(dst, "Stock +", r.C().X, r.Y+r.H/2+6, 19, 0, rgb(0xffffff), rgb(0x1e2a12))
+	sayOutlined(dst, "Stock +", r.C().X, r.Y+r.H/2+2, 19, 0, rgb(0xffffff), rgb(0x1e2a12))
+	// (21/12 : le niveau sur le total, comme les étals et les entrepôts)
+	sayOutlined(dst, tr.F("niv. {n}/{m}", "n", itoa(l+1), "m", itoa(u.Max)), r.C().X, r.Y+r.H/2+22, 14, 0, rgb(0xffffff), rgb(0x1e2a12))
 	pricePill(dst, money(cost-s.StkPaid), r.C().X, r.Y+r.H-4, r.W+20)
 }
 
