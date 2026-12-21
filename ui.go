@@ -1804,7 +1804,7 @@ func (g *game) buyOptions(p *sim.Place) []buyOption {
 	var out []buyOption
 	lvl := func(name string, u *sim.Upgrade) string {
 		if u.Max > 1 {
-			return tr.F("{x} niv. {n}/{m}", "x", tr.T(name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max))
+			return tr.F("{x} niv. {n}/{m}", "x", tr.T(name), "n", itoa(g.sim.Levels[u.Key]), "m", itoa(u.Max))
 		}
 		return tr.T(name)
 	}
@@ -1843,7 +1843,7 @@ func (g *game) buyOptions(p *sim.Place) []buyOption {
 		}
 		if s.Stockable() {
 			if u := p.StockUpgrade(s); g.affordable(u) {
-				add(tr.F("Stock + : {x} niv. {n}/{m}", "x", tr.T(s.Name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max)), u)
+				add(tr.F("Stock + : {x} niv. {n}/{m}", "x", tr.T(s.Name), "n", itoa(g.sim.Levels[u.Key]), "m", itoa(u.Max)), u)
 			}
 		}
 	}
