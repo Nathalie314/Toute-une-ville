@@ -2432,10 +2432,10 @@ func (g *game) drawStockZone(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		roundRect(dst, r.X, r.Y+r.H*(1-f), r.W, r.H*f, 14, rgba(0x6fe36f, 0.5))
 	}
 	dashedRect(dst, r.X+3, r.Y+3, r.W-6, r.H-6, 4, 10, g.t*25, rgb(c))
-	stockIcon(dst, r.C().X, r.Y+18)
-	sayOutlined(dst, "Stock +", r.C().X, r.Y+44, 19, 0, rgb(0xffffff), rgb(0x1e2a12))
+	// (21/12, demande : plus de dessin, la place va au texte)
+	sayOutlined(dst, "Stock +", r.C().X, r.Y+28, 22, 0, rgb(0xffffff), rgb(0x1e2a12))
 	// (21/12 : le niveau actuel sur le total, comme les étals et les entrepôts ; assez gros pour se lire)
-	sayOutlined(dst, tr.F("niv. {n}/{m}", "n", itoa(l), "m", itoa(u.Max)), r.C().X, r.Y+68, 21, 0, rgb(0xffe066), rgb(0x1e2a12))
+	sayOutlined(dst, tr.F("niv. {n}/{m}", "n", itoa(l), "m", itoa(u.Max)), r.C().X, r.Y+60, 25, 0, rgb(0xffe066), rgb(0x1e2a12))
 	pricePill(dst, money(cost-s.StkPaid), r.C().X, r.Y+r.H-4, r.W+20)
 }
 
