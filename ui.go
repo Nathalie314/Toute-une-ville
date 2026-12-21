@@ -1498,6 +1498,27 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.drawTile(dst, tl, x, y, tw, th, farm)
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
+			// (21/12, demande d'une testeuse : « je ne vois pas quelle action ») un clic sur le
+			// macaron d'un lieu à soi : une bulle avec les achats possibles les moins chers
+			if pl := g.sim.Place(tl.place); pl != nil && pl.Owned && tl.place != "" {
+				bid, bx, by := tl.place, x+tw-8, y+8
+				g.addButton(bx-30, by-30, 60, 60, func() {
+					if g.bubble == bid {
+						g.bubble = ""
+					} else {
+						g.bubble, g.bubbleAt = bid, V{X: bx, Y: by}
+					}
+				})
+			} else if tl.id == "ferme" && farm != nil && farm.Owned {
+				bx, by := x+tw-8, y+8
+				g.addButton(bx-30, by-30, 60, 60, func() {
+					if g.bubble == "ferme" {
+						g.bubble = ""
+					} else {
+						g.bubble, g.bubbleAt = "ferme", V{X: bx, Y: by}
+					}
+				})
+			}
 		}
 		k := ""
 		if id != "" {
@@ -1548,6 +1569,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 	for i, tl := range services {
 		draw(tl, x0+tw+sep+float64(i)*(tw+gap), sy)
 	}
+	g.drawBuyBubble(dst)
 	if !isWeb { // (dans un navigateur, on ferme simplement l'onglet)
 		g.btn(dst, "Quitter", scr.VW-260, scr.VH-100, 210, 70, 0xd9534f, true, func() {
 			g.save()
@@ -1755,6 +1777,115 @@ func (g *game) canBuyPlace(p *sim.Place) bool {
 		}
 	}
 	return false
+}
+
+// buyOption : un achat possible dans un lieu (pour la bulle du macaron, sur la carte).
+type buyOption struct {
+	name, price string
+	cost        float64 // (en points : compté après l'argent)
+}
+
+// buyOptions : ce qu'on peut acheter tout de suite dans ce lieu, du moins cher au plus cher
+// (les achats en points de l'école à la fin). Les mêmes que canBuyPlace.
+func (g *game) buyOptions(p *sim.Place) []buyOption {
+	var out []buyOption
+	lvl := func(name string, u *sim.Upgrade) string {
+		if u.Max > 1 {
+			return tr.F("{x} niv. {n}/{m}", "x", tr.T(name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max))
+		}
+		return tr.T(name)
+	}
+	add := func(name string, u *sim.Upgrade) {
+		c := u.Cost(g.sim.Levels[u.Key])
+		if u.Pts != "" {
+			out = append(out, buyOption{name, ptsPrice(u.Pts, int(c)), 1e18 + c})
+			return
+		}
+		out = append(out, buyOption{name, money(c), c})
+	}
+	for _, sp := range p.Spots {
+		if p.SpotVisible(sp) {
+			if u := p.SpotUpgrade(sp); u != nil && g.affordable(u) {
+				n := sp.Label
+				if n == "" {
+					n = u.Name
+				}
+				add(lvl(n, u), u)
+			}
+		}
+	}
+	for _, u := range p.Unlocks {
+		if !u.Done && p.Visible(u) && u.Cost < 1e9 && g.sim.Money >= u.Cost-u.Paid {
+			out = append(out, buyOption{tr.T(u.Name), money(u.Cost - u.Paid), u.Cost - u.Paid})
+		}
+	}
+	for _, s := range p.Stations {
+		if !s.Built {
+			continue
+		}
+		if s.Upgradable() {
+			if u := p.StationUpgrade(s); g.affordable(u) {
+				add(lvl(s.Name, u), u)
+			}
+		}
+		if s.Stockable() {
+			if u := p.StockUpgrade(s); g.affordable(u) {
+				add(tr.F("Stock + : {x} niv. {n}/{m}", "x", tr.T(s.Name), "n", itoa(g.sim.Levels[u.Key]+1), "m", itoa(u.Max)), u)
+			}
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].cost < out[j].cost })
+	return out
+}
+
+// drawBuyBubble : la bulle ouverte d'un clic sur le macaron « ! » d'un lieu, sur la carte.
+func (g *game) drawBuyBubble(dst *ebiten.Image) {
+	if g.bubble == "" {
+		return
+	}
+	p := g.sim.Place(g.bubble)
+	if p == nil {
+		g.bubble = ""
+		return
+	}
+	opts := g.buyOptions(p)
+	if len(opts) == 0 {
+		g.bubble = ""
+		return
+	}
+	n := min(3, len(opts))
+	w, lh := 560.0, 46.0
+	h := 70 + float64(n)*lh + 20
+	if len(opts) > n {
+		h += 36
+	}
+	x := math.Max(20, math.Min(scr.VW-w-20, g.bubbleAt.X-w/2))
+	y := g.bubbleAt.Y + 34
+	if y+h > scr.VH-20 {
+		y = g.bubbleAt.Y - 34 - h
+	}
+	// la pointe vers le macaron
+	tipY := y
+	if y < g.bubbleAt.Y {
+		tipY = y + h
+	}
+	polygon(dst, []V{{X: g.bubbleAt.X - 16, Y: tipY}, {X: g.bubbleAt.X + 16, Y: tipY}, {X: g.bubbleAt.X, Y: g.bubbleAt.Y}}, rgb(0x5a4a3a))
+	roundRect(dst, x, y+5, w, h, 20, rgba(0x000000, 0.3))
+	roundRect(dst, x, y, w, h, 20, rgb(0x5a4a3a))
+	roundRect(dst, x+4, y+4, w-8, h-8, 17, rgb(0xfff8ea))
+	sayFit(dst, tr.F("{lieu} : tu peux acheter", "lieu", tr.T(busNames[p.ID])), x+24, y+36, 22, true, -1, w-48, rgb(0x8a5a33))
+	for i := 0; i < n; i++ {
+		o := opts[i]
+		yy := y + 76 + float64(i)*lh
+		pw := math.Max(110, textWidth(o.price, 20, true)+30)
+		sayFit(dst, "• "+o.name, x+24, yy, 20, false, -1, w-pw-60, rgb(0x3b2a10))
+		roundRect(dst, x+w-pw-20, yy-17, pw, 34, 12, rgb(0x2fa86b))
+		sayFit(dst, o.price, x+w-20-pw/2, yy, 20, true, 0, pw-12, rgb(0xffffff))
+	}
+	if len(opts) > n {
+		say(dst, tr.F("… et {n} autre(s)", "n", itoa(len(opts)-n)), x+24, y+76+float64(n)*lh, 18, false, -1, rgb(0x8a7d66))
+	}
+	g.addButton(x, y, w, h, func() { g.bubble = "" }) // (un clic sur la bulle la ferme)
 }
 
 func (g *game) canBuyMairie() bool {

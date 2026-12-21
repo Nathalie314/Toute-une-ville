@@ -375,6 +375,13 @@ func newSaveShots(dir, file string) *saveShots {
 				g.goMap()
 				return "carte"
 			})
+			if v := os.Getenv("CAPMAP"); v != "1" { // CAPMAP=cremerie : et la bulle des achats de ce lieu (macaron « ! »)
+				s.queue = append(s.queue, func(g *game) string {
+					r := g.mapRects[v]
+					g.bubble, g.bubbleAt = v, V{X: r[0] + r[2] - 8, Y: r[1] + 8}
+					return "carte_bulle"
+				})
+			}
 		}
 		for _, p := range g.sim.Places {
 			p := p

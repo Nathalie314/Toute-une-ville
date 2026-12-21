@@ -4741,3 +4741,8 @@ Certains de ces lieux ne sont peut-être pas encore à toi : leurs usages t'atte
 # La page des badges : tourner les pages (21/12)
 Page précédente = Previous page
 Page suivante = Next page
+
+# La bulle du macaron « ! » sur la carte (21/12)
+{lieu} : tu peux acheter = {lieu}: you can buy
+… et {n} autre(s) = … and {n} more
+Stock + : {x} niv. {n}/{m} = Stock +: {x} lvl {n}/{m}

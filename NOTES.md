@@ -3731,3 +3731,9 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   rend ». La caméra suit le personnage, donc le point sous la souris immobile glissait. Maintenant, le point visé au
   moment du clic reste le même tant que la souris ne bouge pas (on peut toujours la déplacer pour changer de cap), et
   un clic sur un téléporteur vise son centre : le personnage s'y arrête pile.
+- Macaron « ! » des lieux sur la carte : « il est toujours là, mais je ne vois pas quelle action ». Il s'allume dès
+  qu'un achat du lieu est à portée (tuiles, « Stock + » et améliorations des machines, achats en points). « La bulle
+  seulement » : un clic sur le macaron d'un lieu à soi ouvre une bulle avec les 3 achats possibles les moins chers
+  et leur prix (ceux en points de l'école à la fin), puis « … et N autres » (buyOptions, drawBuyBubble, ui.go). Un clic
+  sur la bulle ou à côté la ferme ; un clic sur le lieu y va, comme avant. Ses testeurs diront si une flèche dans le
+  lieu manque encore. Capture : CAPMAP=exotique.

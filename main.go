@@ -115,6 +115,8 @@ type game struct {
 	walkHeld   bool // souris tenue : on marche vers walkTarget (fixé au clic, tant qu'elle ne bouge pas)
 	walkAnchor V    // où la souris a été enfoncée (pixels d'écran)
 	walkTarget V
+	bubble     string // le lieu dont la bulle des achats est ouverte (carte, clic sur le macaron « ! »)
+	bubbleAt   V
 
 	btns    []button
 	mouse   V // position de la souris en unités d'interface
@@ -259,6 +261,9 @@ func (g *game) input(dt float64) {
 		}
 		if g.panel != panelNone {
 			g.pressUI = true
+		}
+		if !g.pressUI {
+			g.bubble = "" // (un clic à côté ferme la bulle des achats)
 		}
 	}
 	_, wy := ebiten.Wheel()
@@ -411,6 +416,7 @@ func (g *game) goMap() {
 }
 
 func (g *game) goPlace(p *sim.Place) {
+	g.bubble = ""
 	g.sim.Enter(p)
 	g.scene = scenePlace
 	g.camPos = g.sim.Player.Pos
