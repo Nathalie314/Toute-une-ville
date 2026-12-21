@@ -147,7 +147,9 @@ func newFarm(g *Game) *Place {
 		column(ColumnIDs[i], vegNames[i], it, SerreX+float64(i)*ColumnW, 9+float64(i), true)
 	}
 	for i, it := range Fruits {
-		column(VergerIDs[i], fruitNames[i], it, VergerX+float64(i)*ColumnW, 8+float64(i), false)
+		// (21/12, demande : « mon étal de mûres est tout le temps vide » ; l'écart d'un arbre au suivant passe de 1 s
+		// à 0,5 s : fraisiers 8 s … mûrier 11 s, avant 14 s)
+		column(VergerIDs[i], fruitNames[i], it, VergerX+float64(i)*ColumnW, 8+0.5*float64(i), false)
 	}
 	field("fleurs", "Champ de fleurs", Fleur, FleursX, 14, "fleurs", 16000, 6) // (doublé : 6 colonnes)
 	// (18/12, demande : plus de réserve de fleurs pour le fleuriste ; il fait pousser les siennes, et les

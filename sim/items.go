@@ -380,7 +380,7 @@ var Items = [NItems]ItemInfo{
 	Legume:            {"Légumes", 15},
 	Lait:              {"Lait", 30},
 	Fleur:             {"Fleurs", 24},
-	Miel:              {"Miel", 40},
+	Miel:              {"Miel", 70},                 // (21/12, demande : plus que les mûres, 60 ; avant 40)
 	Gateau:            {"Gâteau au chocolat", 1600}, // (pâtisserie)
 	Canne:             {"Canne à sucre", 20},
 	Fromage:           {"Fromage de vache", 55},

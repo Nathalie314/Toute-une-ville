@@ -3704,3 +3704,13 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   14 réserves de la Mode : les drones avaient leur prix (droneUpgrades) et leur place (Pad), mais pas de tuile pour les
   acheter (les tests les achetaient directement). Une tuile « Drone » sous chaque réserve (12 000 € avant le
   coefficient, comme prévu).
+
+## 21/12 — Le miel et les mûres
+
+- « Pourquoi les mûres rapportent-elles plus que le miel, pourtant plus difficile à obtenir ? » Le miel valait 40 €
+  (fixé bien avant le mûrier, 60 €), alors qu'il faut le champ de fleurs et les ruches, achetés après le mûrier.
+  Miel : **70 €**.
+- « Malgré un verger à 200 %, mon étal de mûres est tout le temps vide. » Chaque arbre poussait 1 s plus lentement
+  que le précédent (fraisiers 8 s … mûrier 14 s, ×2,75 pour une colonne pleine : 22 s contre 38,5 s) ; les mûres
+  partent aussi à la crèmerie, au glacier, à la pâtisserie et au Palais. L'écart passe à 0,5 s (fraisiers 8 s …
+  mûrier 11 s : 30 s la colonne pleine). Prix des fruits inchangés.
