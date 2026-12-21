@@ -390,42 +390,63 @@ func placeHelp(id string) []string {
 // l'onglet de chaque niveau dans le « ? » de l'école, avec les usages de ses points, même ceux des lieux pas encore
 // achetés. À COMPLÉTER à chaque nouveau lieu qui utilise des points (PointKinds, ou un achat payé en points).
 func schoolPointUses(level int) []string {
+	// (21/12, demande : une ligne par lieu ; à l'université, le prix en points de chaque embauche)
 	switch level {
 	case 0:
 		return []string{
 			"Les points Ouvrier (primaire) améliorent le travail, dans presque tous les lieux :",
-			"• Entraînement des employés : vitesse de marche, mains expertes, charge portée.",
-			"• Machines, chefs, confiseurs, laborantins : vitesse, et rentabilité (des fabrications gratuites).",
-			"• Champs, serre, vergers et arbres : ils poussent plus vite. Animaux (soigneurs) : vitesse et sélection génétique.",
-			"• Drones, camions et bateaux de livraison : vitesse, charge, départs plus fréquents. Caisses, caddies, tapis roulants.",
-			"• Restaurants (crêperie, pizzeria, japonais) : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
-			"• Port : bateaux, dragues, râteau à sel. Mine : foreuses, wagonnets, trains, fonderies, laverie.",
-			"• Zoo : soigneurs et faim apaisée. Salon de coiffure : gestes, robots, bacs, postes. Parc : embarquement, trottinettes. Centre aquatique : réparations, accueil. Hôpital : imagerie.",
-			"• Commissariat : voitures en double et vidéosurveillance. Caserne : camions de pompiers. Prison : cellules et cabines.",
+			"• Partout : entraînement des employés (vitesse de marche, mains expertes, charge portée), caisses, drones, camions.",
+			"• Ateliers (boulangerie, crèmerie, glacier, pâtisserie, huilerie, Palais…) : machines plus rapides, rentabilité (des fabrications gratuites).",
+			"• Fermes : champs, serre, vergers et arbres poussent plus vite ; soigneurs plus rapides, sélection génétique.",
+			"• Supermarché : caddies, tapis roulants.",
+			"• Crêperie, pizzeria, restaurant japonais : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
+			"• Port : bateaux, dragues, râteau à sel.",
+			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
+			"• Pharmacie : laborantins.",
+			"• Parc d'attractions : embarquement, trottinettes.",
+			"• Salon de coiffure : gestes, robots, bacs, postes.",
+			"• Zoo : soigneurs, faim apaisée.",
+			"• Centre aquatique : réparations, accueil.",
+			"• Hôpital : imagerie.",
+			"• Commissariat : voitures en double, vidéosurveillance.",
+			"• Caserne : camions de pompiers.",
+			"• Prison : cellules, cabines.",
 		}
 	case 1:
 		return []string{
 			"Les points Marketing (collège) font venir les clients et les rendent heureux :",
-			"• Clients fidèles : ils reviennent plus vite. Panier moyen : ils achètent davantage.",
-			"• Réclame : plus de cadeaux des habitants, plus de clients ou de visiteurs.",
-			"• Bonheur des clients (crêperie, pizzeria, parc d'attractions) ; patience (pharmacie, restaurant japonais).",
-			"• Bijouterie : bijoutiers plus rapides. Restaurant japonais : rentabilité des chefs.",
-			"• Pharmacie : explorateurs (embauche et vitesse). Hôpital : ménage. Commissariat : lieutenants. Prison : cantine, salle de sport.",
+			"• Partout : clients fidèles (ils reviennent plus vite), panier moyen (ils achètent davantage), réclame (plus de cadeaux, plus de clients).",
+			"• Crêperie, pizzeria, parc d'attractions : bonheur des clients.",
+			"• Restaurant japonais : patience des clients, rentabilité des chefs.",
+			"• Pharmacie : patience des patients, explorateurs (embauche et vitesse).",
+			"• Bijouterie : bijoutiers plus rapides.",
+			"• Salon de coiffure : les premières formations de coupes.",
+			"• Hôpital : ménage.",
+			"• Commissariat : lieutenants.",
+			"• Prison : cantine, salle de sport.",
 		}
 	case 2:
 		return []string{
 			"Les points Comptable (lycée) font gagner plus d'argent :",
-			"• Comptables : chaque vente rapporte davantage.",
-			"• Logistique : plus de temps pour livrer les commandes.",
-			"• Assurance incendie : racheter ce qui a brûlé coûte moins cher.",
-			"• Pourboires (crêperie, pizzeria, salon de coiffure). Salon : meilleurs fournisseurs. Bijouterie : vendeurs. Mine : vente à la ville.",
-			"• Hôpital : infirmiers, laborantins, manipulateurs (radio, scanner, échographie, radiothérapie). Commissariat : capitaines. Prison : salles des familles, salle de travail.",
+			"• Partout : comptables (chaque vente rapporte davantage), logistique (plus de temps pour les commandes), assurance incendie.",
+			"• Crêperie, pizzeria : pourboires.",
+			"• Salon de coiffure : pourboires, meilleurs fournisseurs, formations de coupes.",
+			"• Bijouterie : vendeurs.",
+			"• Mine : vente à la ville.",
+			"• Hôpital : infirmiers, laborantins, manipulateurs (radio, scanner, échographie, radiothérapie).",
+			"• Commissariat : capitaines.",
+			"• Prison : salles des familles, salle de travail.",
 		}
 	}
 	return []string{
 		"Les points Formation (université), les plus rares, servent aux métiers les plus qualifiés :",
-		"• École : formation plus rapide de toutes les classes, pédagogie (moins d'échecs).",
-		"• Zoo : vétérinaires, enclos par enclos. Caserne : chargés de prévention.",
-		"• Pharmacie : pharmaciens. Hôpital : directeur, médecins spécialistes, anesthésistes. Commissariat : commissaire.",
+		"• École : formation plus rapide de toutes les classes, pédagogie (moins d'échecs) ; chaque point placé compte.",
+		"• Pharmacie : pharmacien 10 points, pharmacienne 20 points ; laborantins de 10 à 90 points.",
+		"• Salon de coiffure : les dernières formations de coupes, de 20 à 50 points.",
+		"• Zoo : vétérinaires, enclos par enclos ; chaque point placé compte.",
+		"• Commissariat : commissaire 10 points (sans lui, le commissariat ne fonctionne pas).",
+		"• Caserne : commandant 50 points (sans lui, la caserne ne fonctionne pas) ; chargés de prévention, chaque point placé compte.",
+		"• Prison : directeur 100 points (sans lui, la prison ne fonctionne pas) ; psychologue 200 points ; assistant social 200 points.",
+		"• Hôpital : directeur 100 points (sans lui, l'hôpital ne fonctionne pas) ; chaque médecin spécialiste, chirurgien, gynécologue ou anesthésiste 100 points.",
 	}
 }
