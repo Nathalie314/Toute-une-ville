@@ -28,7 +28,11 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	for y := ky; y < ky+kh; y += 80 {
 		for x := kx; x < kx+kw; x += 80 {
 			if (int((x-kx)/80)+int((y-ky)/80))%2 == 0 {
-				rect(dst, x, y, math.Min(80, kx+kw-x), math.Min(80, ky+kh-y), rgb(0xdfe3e7))
+				c := rgb(0xdfe3e7)
+				if p.ID == "mer" {
+					c = rgb(0xc9dcef) // (le carrelage bleu et blanc de la mer)
+				}
+				rect(dst, x, y, math.Min(80, kx+kw-x), math.Min(80, ky+kh-y), c)
 			}
 		}
 	}
@@ -89,6 +93,15 @@ func (g *game) crepGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		enseigne, ew = "RESTAURANT DE LA MER", 460
 	}
 	roundRect(dst, sim.CrepDoorX-ew/2, sim.CrepBotY-70, ew, 48, 10, rgb(0x1f4f8a))
+	if p.ID == "mer" { // (un auvent à rayures au-dessus de l'enseigne)
+		for k := 0; k < 12; k++ {
+			c := rgb(0xffffff)
+			if k%2 == 0 {
+				c = rgb(0x24467a)
+			}
+			rect(dst, sim.CrepDoorX-ew/2+float64(k)*ew/12, sim.CrepBotY-96, ew/12, 26, c)
+		}
+	}
 	sayFit(dst, enseigne, sim.CrepDoorX, sim.CrepBotY-46, 26, true, 0, ew-20, rgb(0xffffff))
 	// la terrasse : un plancher de bois, une barrière basse (ouverte en bas à gauche)
 	tx0, tx1 := p.RestoTerX0()-120, p.RestoTerX1()
@@ -517,6 +530,18 @@ func drawDiningSet(dst *ebiten.Image, tb *sim.CrepTable, style string) {
 		}
 		roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(dark))
 		roundRect(dst, x, y, w, h, 6, rgb(0xfdf8f0))
+		if style == "mer" { // (une nappe à rayures bretonnes, bordée de rouge : elle ressort sur le sol rayé)
+			roundRect(dst, x-4, y-4, w+8, h+8, 8, rgb(0xc0392b))
+			roundRect(dst, x, y, w, h, 6, rgb(0xfdf8f0))
+			n := 0
+			for yy := y + 5; yy < y+h-5; yy += 20 {
+				if n%2 == 0 {
+					rect(dst, x+3, yy, w-6, math.Min(10, y+h-5-yy), rgb(0x1f3f6a))
+				}
+				n++
+			}
+			return
+		}
 		const sq = 21.0
 		for yy := y + 3; yy < y+h-3; yy += sq {
 			for xx := x + 3; xx < x+w-3; xx += sq {

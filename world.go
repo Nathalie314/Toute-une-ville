@@ -1388,8 +1388,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.hat, lk.hatC = 7, 0xc0392b
 		}
 	case "mer":
-		if n >= 4000 { // serveur : chemise blanche, gilet et tablier bleu marine
-			lk.shirt, lk.pants = 0xffffff, 0x1f3f6a
+		if n >= 4000 { // serveur : marinière, pantalon et tablier bleu marine
+			lk.shirt, lk.pants, lk.mariniere = 0xffffff, 0x1f3f6a, true
 			lk.apron = 0x1f3f6a
 		} else { // commis : marinière, tablier blanc, charlotte
 			lk.shirt, lk.pants, lk.mariniere = 0xffffff, 0x4a4a4a, true

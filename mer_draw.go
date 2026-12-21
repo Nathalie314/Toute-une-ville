@@ -14,22 +14,17 @@ import (
 
 // merHall : le sol de la salle (un plancher blanchi, un grand tapis bleu) et sa décoration.
 func (g *game) merHall(dst *ebiten.Image, p *sim.Place, kx, sy, kw float64) {
-	rect(dst, kx, sy, kw, sim.CrepBotY-sy, rgb(0xe9e2d4))
-	for y := sy; y < sim.CrepBotY; y += 46 {
-		line(dst, kx, y, kx+kw, y, 1.5, rgba(0x9a8a70, 0.35))
-		off := 0.0
-		if int((y-sy)/46)%2 == 1 {
-			off = 150
+	// le sol : une marinière (de larges bandes blanches et bleu marine), un plancher en dessous
+	rect(dst, kx, sy, kw, sim.CrepBotY-sy, rgb(0xf7f8fa))
+	k := 0
+	for y := sy; y < sim.CrepBotY; y += 60 {
+		if k%2 == 1 {
+			rect(dst, kx, y, kw, math.Min(60, sim.CrepBotY-y), rgb(0x3d6aa6))
 		}
-		for x := kx + off; x < kx+kw; x += 300 {
-			line(dst, x, y, x, math.Min(y+46, sim.CrepBotY), 1.2, rgba(0x9a8a70, 0.3))
-		}
+		k++
 	}
-	// un tapis rayé bleu et blanc sous les tables
-	tx, ty, tw, th := 380.0, 360.0, 2700.0, 1020.0
-	roundRect(dst, tx, ty, tw, th, 30, rgba(0xffffff, 0.55))
-	for k := 0; k < 9; k++ {
-		rect(dst, tx+20, ty+20+float64(k)*th/9, tw-40, th/18, rgba(0x2b6cb0, 0.14))
+	for x := kx + 300.0; x < kx+kw; x += 300 { // (les lattes)
+		line(dst, x, sy, x, sim.CrepBotY, 1.2, rgba(0x000000, 0.06))
 	}
 	// un filet de pêche dans le coin en bas à droite, avec ses flotteurs
 	nx, ny := p.RestoBX1()-420, sim.CrepBotY-300.0
@@ -62,8 +57,25 @@ func (g *game) merHall(dst *ebiten.Image, p *sim.Place, kx, sy, kw float64) {
 // merWalls : les murs blancs à liseré bleu, et des hublots (la vue sur la mer) dans le mur du bas.
 func merWalls(dst *ebiten.Image, s *sim.Station) {
 	b := s.Body
-	rect(dst, b.X, b.Y, b.W, b.H, rgb(0xf4f6f8))
-	rect(dst, b.X, b.Y, b.W, math.Min(10, b.H), rgb(0x2b6cb0))
+	rect(dst, b.X, b.Y, b.W, b.H, rgb(0xffffff))
+	// des rayures bretonnes : bleu marine et blanc, le long du mur
+	if b.W >= b.H {
+		n := 0
+		for y := b.Y; y < b.Y+b.H; y += 12 {
+			if n%2 == 0 {
+				rect(dst, b.X, y, b.W, math.Min(6, b.Y+b.H-y), rgb(0x24467a))
+			}
+			n++
+		}
+	} else {
+		n := 0
+		for x := b.X; x < b.X+b.W; x += 12 {
+			if n%2 == 0 {
+				rect(dst, x, b.Y, math.Min(6, b.X+b.W-x), b.H, rgb(0x24467a))
+			}
+			n++
+		}
+	}
 	if s.ID == "mur_bas_g" || s.ID == "mur_bas_d" || s.ID == "mur_gauche" || s.ID == "mur_droite" {
 		vert := b.H > b.W
 		n := b.W

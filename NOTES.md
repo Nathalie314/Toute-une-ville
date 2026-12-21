@@ -3779,3 +3779,7 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   Badges : les quatre habituels (« Bienvenue à bord », « Toute la marée », « Brigade marine », premier couvert « Vue
   sur la mer », 1 000 clients « Pêche miraculeuse ») + « Écailler », « Moules-frites ! », « Douceur marine ».
 - Commissariat : 30 lieux, 8 voitures (TestCommissariat). Capture : CAPMER=1 (2 : tout juste acheté). Test TestMer.
+- Design (21/12, demande : « plus motif marin, les bandes bleu et blanc, genre breton ») : le sol de la salle est une
+  marinière (larges bandes blanches et bleues), les murs rayés bleu marine et blanc, les nappes rayées bordées de rouge
+  (pour ressortir sur le sol), un auvent rayé au-dessus de l'enseigne, le carrelage bleu et blanc en cuisine, les
+  serveurs en marinière. Dessin seulement (mer_draw.go, creperie_draw.go).
