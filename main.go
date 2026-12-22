@@ -114,6 +114,7 @@ type game struct {
 	barDrag    bool // on tient l'ascenseur d'une liste (page des badges)
 	walkHeld   bool // souris tenue : on marche vers walkTarget (fixé au clic, tant qu'elle ne bouge pas)
 	walkAnchor V    // où la souris a été enfoncée (pixels d'écran)
+	walkSnap   bool // le point visé est le centre d'un téléporteur (on s'y arrête pile, même au doigt)
 	walkTarget V
 	bubble     string // le lieu dont la bulle des achats est ouverte (carte, clic sur le macaron « ! »)
 	bubbleAt   V
@@ -199,7 +200,13 @@ func (g *game) Update() error {
 	if !g.lastTick.IsZero() {
 		real = math.Min(0.1, now.Sub(g.lastTick).Seconds())
 		g.lag += math.Min(0.25, now.Sub(g.lastTick).Seconds())
-		n = max(0, min(10, int(math.Floor(g.lag/dt+0.5)))) // (arrondi : un léger flottement de l'horloge ne saccade pas)
+		most := 10
+		if isWeb {
+			// (22/12, iPad : « lenteur, image saccadée ») : au navigateur, 4 pas au plus par image ; au-delà,
+			// le rattrapage prenait tant de temps que l'image suivante arrivait encore plus tard (cercle vicieux)
+			most = 4
+		}
+		n = max(0, min(most, int(math.Floor(g.lag/dt+0.5)))) // (arrondi : un léger flottement de l'horloge ne saccade pas)
 		g.lag = math.Max(-dt, math.Min(dt, g.lag-float64(n)*dt))
 	}
 	g.lastTick = now
@@ -332,15 +339,21 @@ func (g *game) input(dt float64) {
 			// (21/12, demande d'un testeur : la caméra suit le personnage, donc le point visé
 			// glissait sous la souris immobile) on garde le point visé au moment du clic tant que
 			// la souris ne bouge pas ; sur un téléporteur, on vise son centre (on s'y arrête pile)
+			// (22/12, une testeuse sur iPad : « mon personnage se bloque, je dois lever le doigt et rappuyer ») :
+			// au doigt, le point visé suit le doigt à chaque image, comme un joystick (un doigt immobile = on
+			// continue d'avancer dans sa direction) ; seul le centre d'un téléporteur reste fixe
 			mx, my := pointerPos()
-			if !g.walkHeld || math.Hypot(float64(mx)-g.walkAnchor.X, float64(my)-g.walkAnchor.Y) > 25*scr.S {
+			touch := len(touchIDs) > 0
+			if !g.walkHeld || (touch && !g.walkSnap) || math.Hypot(float64(mx)-g.walkAnchor.X, float64(my)-g.walkAnchor.Y) > 25*scr.S {
 				g.walkHeld = true
+				g.walkSnap = false
 				g.walkAnchor = V{X: float64(mx), Y: float64(my)}
 				g.walkTarget = g.worldView(1).toLogical(float64(mx), float64(my))
 				if p := g.sim.Cur; p != nil && g.scene == scenePlace {
 					for _, bd := range g.busDests(p) {
 						if bd.zone.Has(g.walkTarget) && !bd.here {
 							g.walkTarget = bd.zone.C()
+							g.walkSnap = true
 						}
 					}
 				}

@@ -37,6 +37,10 @@ const TreeTime = 1.5
 func (pl Plant) Empty() bool { return pl.G < 0 }
 
 type Station struct {
+	// (22/12, lenteur sur iPad) : ce que ce quai accepte, retenu le temps d'un pas de jeu (dockAccepts)
+	accT, accListT               float64
+	acc                          []int8 // 0 : pas encore demandé, 1 : oui, 2 : non
+	accList                      []Item
 	ID, Name                     string
 	Kind                         Kind
 	Body                         Rect // emprise du bâtiment (solide, sauf les champs)
@@ -356,6 +360,8 @@ type Place struct {
 	solid          *solidIdx           // (solidAt)
 	itemIdx        map[Item][]*Station // (byItem)
 	itemIdxN       int
+	palItems       []Item // (palletItems : les produits qui ont une palette ici)
+	palItemsN      int
 	salt           *Dredge // le râteau du marais salant (port)
 	boatsInit      bool
 	Vestiaire      Rect       // porte du vestiaire : on s'y arrête pour ouvrir la page « Personnage »
