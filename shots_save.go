@@ -484,6 +484,16 @@ func newSaveShots(dir, file string) *saveShots {
 						}
 						g.zoom = envF("CAPZOOM", 0.55)
 						g.sim.Player.Pos = sim.V{X: x, Y: y}
+						if os.Getenv("CAPIDLE") != "" { // CAPIDLE=1 : le joueur arrêté sur la case du premier étal (la bulle du nom)
+							for _, st := range p.Stations {
+								if nameStation(st) && st.Kind == sim.Shelf {
+									g.sim.Player.Pos = st.Zone.C()
+									g.camPos = st.Zone.C()
+									break
+								}
+							}
+							g.idlePos, g.idleT = g.sim.Player.Pos, 10
+						}
 						if f := strings.Split(os.Getenv("CAPFACE"), ","); len(f) == 2 { // CAPFACE=x,y : vers où le joueur regarde
 							fx, _ := strconv.ParseFloat(f[0], 64)
 							fy, _ := strconv.ParseFloat(f[1], 64)

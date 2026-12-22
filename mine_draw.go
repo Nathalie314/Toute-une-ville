@@ -932,8 +932,8 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 			sayFit(dst, k.Name, cx+14, cy+16, 16, true, -1, w-28, rgb(0x3b2a10))
 			ty = cy + h - 16
 		}
-		bw := 40.0
-		bx := cx + w - 10 - 2*bw - 6
+		bw := 44.0
+		bx := cx + w - 10 - 3*bw - 12
 		vt := k.Val(have)
 		vc := rgb(0x5a3a1a)
 		if pend > 0 {
@@ -943,16 +943,16 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 		say(dst, tr.F("{n} pt", "n", itoa(have)), cx+14, ty+10, 12, false, -1, rgb(0x8a6a3a))
 		if k.Max > 0 && have+pend >= k.Max {
 			roundRect(dst, cx+3, cy, w-6, h, 10, rgba(0x8a8a8a, 0.35))
-			roundRect(dst, bx, ty-13, 2*bw+6, 26, 8, rgb(0x9a9a9a))
-			say(dst, "MAX", bx+bw+3, ty, 15, true, 0, rgb(0xffffff))
+			roundRect(dst, bx, ty-15, 3*bw+12, 30, 8, rgb(0x9a9a9a))
+			say(dst, "MAX", bx+1.5*bw+6, ty, 15, true, 0, rgb(0xffffff))
 			return
 		}
-		for j, n := range []int{1, 10} {
+		for j, n := range []int{1, 10, 100} { // (26/12 : et +100)
 			add := min(n, *avail)
 			if k.Max > 0 {
 				add = min(add, k.Max-have-pend)
 			}
-			g.btn(dst, "+"+itoa(n), bx+float64(j)*(bw+6), ty-13, bw, 26, 0x2fa86b, add > 0, func() {
+			g.btn(dst, "+"+itoa(n), bx+float64(j)*(bw+6), ty-15, bw, 30, 0x2fa86b, add > 0, func() {
 				g.pending[key] += add
 			})
 		}
@@ -972,9 +972,26 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 			}
 		}
 	}
+	// (26/12) le train du bricolage : dans la colonne de la laverie, en face des cinq premières grottes (charbon, fer,
+	// cuivre, argent, or : pas de laverie) ; en troisième rangée du bas, il passait sous le bouton « Valider »
+	free := 0
+	for _, o := range sim.MineOres {
+		if _, ok := byKey["pts_"+o.ID+"_tri"]; ok {
+			break
+		}
+		free++
+	}
+	if t3 := []string{"pts_train3_vit", "pts_train3_cap"}; free >= 2 {
+		h := (float64(free)*rh - 8) / 2
+		for j, key := range t3 {
+			if k, ok := byKey[key]; ok {
+				cell(k, rx+lw+3*cw, y+2+float64(j)*(h+8), cw, h, true)
+			}
+		}
+	}
 	y += float64(rows)*rh + 8
 	bh := math.Min(62, (by-20-y-8)/2)
-	for r, keys := range [][]string{{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"}, {"pts_train_vit", "pts_train_cap", "pts_dr_vit", "pts_dr_cap"}, {"pts_train3_vit", "pts_train3_cap"}} {
+	for r, keys := range [][]string{{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"}, {"pts_train_vit", "pts_train_cap", "pts_dr_vit", "pts_dr_cap"}} {
 		n := 0
 		for _, key := range keys {
 			if k, ok := byKey[key]; ok {
