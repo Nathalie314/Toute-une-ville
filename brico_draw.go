@@ -348,12 +348,13 @@ func (g *game) bricoDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 	return ds
 }
 
-// bricoTrainItems : (dessin) ce que porte le train : des lingots de fer.
+// bricoTrainItems : (dessin) ce que porte le train : des lingots de fer (et, pour les meubles, de cuivre et d'or).
 func bricoTrainItems(p *sim.Place) []sim.Item {
-	n := min(p.BricoTrainLoad(), 70)
-	its := make([]sim.Item, n)
-	for k := range its {
-		its[k] = sim.LingotFer
+	var its []sim.Item
+	for _, it := range sim.MeubMetals {
+		for k := 0; k < p.Brico.Train.Cargo[it] && len(its) < 70; k++ {
+			its = append(its, it)
+		}
 	}
 	return its
 }

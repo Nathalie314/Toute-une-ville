@@ -28,16 +28,69 @@ func (g *Game) BricoTrainSpeed() float64 {
 	return TrainSpeedAt(g.Levels["mine.pts_train3_vit"]) * g.boostF("garage", "") // (le cadeau du garagiste aussi)
 }
 
-// BricoTrainLoad : ce que porte le train.
-func (p *Place) BricoTrainLoad() int { return p.Brico.Train.Cargo[LingotFer] }
-
-// bricoFerNeed : ce qui manque sur la palette du fer, moins ce que le train porte déjà.
-func (p *Place) bricoFerNeed() int {
-	st := p.Station("pal_fer")
-	if st == nil || !st.Built {
-		return 0
+// BricoTrainLoad : ce que porte le train (tous métaux).
+func (p *Place) BricoTrainLoad() int {
+	n := 0
+	for _, v := range p.Brico.Train.Cargo {
+		n += v
 	}
-	return st.PileMax - st.Pile - p.BricoTrainLoad()
+	return n
+}
+
+// (25/12) le train du bricolage continue jusqu'au magasin de meubles : il y porte du fer, du cuivre et de l'or.
+
+// MeubTrainStop : l'avant du train qui décharge à la palette de ce métal, au magasin de meubles.
+func MeubTrainStop(it Item) float64 { return MeubPalX(it) + 425 }
+
+// meubPal : la palette de ce métal au magasin de meubles (nil : pas de magasin, ou pas encore ouverte).
+func (g *Game) meubPal(it Item) *Station {
+	m := g.Place("meubles")
+	if m == nil || !m.Owned || m.Meub == nil {
+		return nil
+	}
+	if st := m.pallet(it); st != nil && st.Built {
+		return st
+	}
+	return nil
+}
+
+// bricoNeedOf : ce qui manque de ce métal (palette du fer du bricolage, palettes des meubles), moins ce que le
+// train porte déjà.
+func (p *Place) bricoNeedOf(it Item) int {
+	n := 0
+	if it == LingotFer {
+		if st := p.Station("pal_fer"); st != nil && st.Built {
+			n += st.PileMax - st.Pile
+		}
+	}
+	if st := p.g.meubPal(it); st != nil {
+		n += st.PileMax - st.Pile
+	}
+	if p.Brico.Train.Cargo != nil {
+		n -= p.Brico.Train.Cargo[it]
+	}
+	return n
+}
+
+// bricoFerNeed : ce qui manque en tout (tous les métaux du train).
+func (p *Place) bricoFerNeed() int {
+	n := 0
+	for _, it := range MeubMetals {
+		n += max(0, p.bricoNeedOf(it))
+	}
+	return n
+}
+
+// meubTrainNext : la prochaine palette des meubles (après k, dans MeubMetals) où le train a quelque chose à
+// décharger (-1 : aucune).
+func (p *Place) meubTrainNext(k int) int {
+	for j := k + 1; j < len(MeubMetals); j++ {
+		it := MeubMetals[j]
+		if st := p.g.meubPal(it); st != nil && st.Pile < st.PileMax && p.Brico.Train.Cargo[it] > 0 {
+			return j
+		}
+	}
+	return -1
 }
 
 // BricoTrainLeft : secondes avant que le train arrive à la mine (State 0) ou au bricolage (State 4).
@@ -47,7 +100,12 @@ func (p *Place) stepBricoTrain(dt float64) {
 	t := &p.Brico.Train
 	mine := p.g.Place("mine")
 	fer := p.Station("pal_fer")
-	if mine == nil || !mine.Owned || fer == nil || !fer.Built {
+	meub := p.g.Place("meubles")
+	meubOn := false
+	for _, it := range MeubMetals {
+		meubOn = meubOn || p.g.meubPal(it) != nil
+	}
+	if mine == nil || !mine.Owned || ((fer == nil || !fer.Built) && !meubOn) {
 		t.State, t.T = 0, bijTrainTravel
 		return
 	}
@@ -85,6 +143,8 @@ func (p *Place) stepBricoTrain(dt float64) {
 			t.State, t.T = 4, bijTrainTravel
 			if p.BricoTrainLoad() == 0 {
 				t.State, t.T = 0, bijTrainTravel
+			} else if t.Cargo[LingotFer] == 0 || fer == nil || !fer.Built || fer.Pile >= fer.PileMax {
+				t.State, t.T = 8, bijTrainTravel // (rien pour le bricolage : directement aux meubles)
 			}
 		}
 	case 4: // vers le bricolage
@@ -102,7 +162,7 @@ func (p *Place) stepBricoTrain(dt float64) {
 		}
 		t.moveT += dt
 		for t.moveT >= bijTrainUnload {
-			if t.Cargo[LingotFer] <= 0 || fer.Pile >= fer.PileMax {
+			if t.Cargo[LingotFer] <= 0 || fer == nil || fer.Pile >= fer.PileMax {
 				t.State = 7
 				break
 			}
@@ -116,8 +176,71 @@ func (p *Place) stepBricoTrain(dt float64) {
 		t.X += t.speed * dt
 		if t.X > p.MaxX()+400+BijTrainLen(cars) {
 			t.State, t.T = 0, bijTrainTravel
+			if p.meubTrainNext(-1) >= 0 {
+				t.State, t.T = 8, bijTrainTravel/2 // (les meubles sont juste après)
+			}
+		}
+	case 8: // vers le magasin de meubles
+		t.T -= dt * f
+		if t.T <= 0 {
+			t.Zone = p.meubTrainNext(-1)
+			t.State, t.speed = 9, vmax
+			if t.Zone < 0 || meub == nil {
+				t.State, t.T = 0, bijTrainTravel
+				break
+			}
+			t.X = meub.MinX() - 400
+		}
+	case 9:
+		if trainRun(&t.X, &t.speed, MeubTrainStop(MeubMetals[t.Zone]), vmax, dt) {
+			t.State, t.speed, t.moveT = 10, 0, 0
+		}
+	case 10: // il décharge le métal sur sa palette, par la trappe
+		if meub.robbed() {
+			return
+		}
+		t.moveT += dt
+		for t.moveT >= bijTrainUnload {
+			it := MeubMetals[t.Zone]
+			st := p.g.meubPal(it)
+			if st == nil || st.Pile >= st.PileMax || t.Cargo[it] <= 0 {
+				t.Zone = p.meubTrainNext(t.Zone)
+				t.State = 9
+				if t.Zone < 0 {
+					t.State = 11
+				}
+				break
+			}
+			t.Cargo[it]--
+			st.Pile++
+			p.g.Stats.Delivered++
+			t.moveT -= bijTrainUnload
+		}
+	case 11:
+		t.speed = math.Min(vmax, t.speed+300*dt)
+		t.X += t.speed * dt
+		if meub == nil || t.X > meub.MaxX()+400+BijTrainLen(cars) {
+			t.State, t.T = 0, bijTrainTravel/2
 		}
 	}
+}
+
+// MeubTrain : (dessin) le train du bricolage, s'il est au magasin de meubles (nil sinon).
+func (p *Place) MeubTrain() *BijTrain {
+	b := p.g.Place("bricolage")
+	if b == nil || b.Brico == nil {
+		return nil
+	}
+	if t := &b.Brico.Train; t.State >= 9 && t.State <= 11 {
+		return t
+	}
+	return nil
+}
+
+// MeubTrainUnloading : (dessin) le train décharge à cette palette des meubles.
+func (p *Place) MeubTrainUnloading(it Item) bool {
+	t := p.MeubTrain()
+	return t != nil && t.State == 10 && t.Zone >= 0 && MeubMetals[t.Zone] == it
 }
 
 // mineBrico : le bricolage, s'il est acheté.

@@ -109,7 +109,7 @@ var BricoCour = func() []Item {
 const BricoBase = 9.5e9
 
 func init() {
-	if bricoEnd != NItems {
+	if bricoEnd != MeubFirst {
 		panic("brico.go : NItems à mettre à jour (items.go)")
 	}
 	Items[BoisPin] = ItemInfo{"Bois de pin", 200}

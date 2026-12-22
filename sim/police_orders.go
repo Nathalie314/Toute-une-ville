@@ -108,6 +108,8 @@ func (g *Game) policeOrder(at string) *Order {
 		return g.crewOrder(whoPolice, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), k}, {int(Pizza3Fromages), l}, {int(PizzaCremeSaumon), g.InCustody()}})
 	case "mode": // (19/12) les uniformes : costume (commissaire), chemise (capitaines), pantalon (lieutenants), pyjama (garde à vue)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(modeIt("costume")), c}, {int(modeIt("chemise_h")), k}, {int(modeIt("pantalon_h")), l}, {int(modeIt("pyjama_h")), g.InCustody()}})
+	case "meubles": // (25/12) bureau (commissaire), fauteuils (capitaines), chaises (lieutenants), un lit par voleur en garde à vue
+		return g.crewOrder(whoPolice, at, [][2]int{{int(Bureau), c}, {int(Fauteuil), k}, {int(Chaise), l}, {int(Lit), g.InCustody()}})
 	case "papeterie": // (23/12) livre relié (commissaire), cahiers d'écriture (capitaines), ramettes (lieutenants), magazines (garde à vue)
 		return g.crewOrder(whoPolice, at, [][2]int{{int(LivreRelie), c}, {int(CahierEcriture), k}, {int(RamettePapier), l}, {int(Magazine), g.InCustody()}})
 	case "sylvi": // (22/12) pour chauffer le commissariat : bûches de chêne (commissaire), de hêtre (capitaines), granulés (lieutenants)
@@ -140,6 +142,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
 	case "mode": // (19/12) pyjama (détenus), chemise (personnel), costume (directeur)
 		return g.crewOrder(whoPrison, at, [][2]int{{int(modeIt("pyjama_h")), in}, {int(modeIt("chemise_h")), st}, {int(modeIt("costume")), w}})
+	case "meubles": // (25/12) un lit par détenu, une chaise pour le personnel, un bureau pour le directeur
+		return g.crewOrder(whoPrison, at, [][2]int{{int(Lit), in}, {int(Chaise), st}, {int(Bureau), w}})
 	case "bricolage": // (24/12) l'atelier des détenus : planches et clous (détenus), marteaux (personnel), une scie (directeur)
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PlanchePin), in}, {int(Clous), in}, {int(Marteau), st}, {int(ScieOutil), w}})
 	case "papeterie": // (23/12) cahiers d'écriture et crayons (détenus), magazines (personnel), livre relié (directeur)

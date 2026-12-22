@@ -108,6 +108,20 @@ var sylTables2 = []sylTable{
 // SylColPin : (24/12, le bricolage) la parcelle des pins, à droite de la forêt à papier.
 var SylColPin = sylCol{"pins", "Pins", BoisPin, 9, "bois_oeuvre"}
 
+// sylColsRares : (25/12, le magasin de meubles) les bois rares, encore à droite : un achat par essence.
+var sylColsRares = []sylCol{
+	{"tecks", "Tecks", Teck, 12, "teck"}, {"acajous", "Acajous", Acajou, 13, "acajou"}, {"ebeniers", "Ébéniers", Ebene, 14, "ebene"},
+}
+
+// SylMeub : (25/12) ce qui part au magasin de meubles depuis l'espace des bois rares (les autres bois : les
+// réserves du bricolage, que ses camions emportent aussi).
+var SylMeub = []Item{Teck, Acajou, Ebene}
+
+// sylRabais : (25/12, demande : « diminue les prix des autres arbres si besoin pour que ça rentre dans le budget
+// total ») avec les bois rares, tous les achats du sylviculteur coûtent 0,7 fois leur prix d'avant : il reste dans
+// la norme (tout débloquer ≤ 3 fois le lieu suivant) ; son coefficient ne bouge pas.
+const sylRabais = 0.7
+
 // SylBrico : (24/12) ce qui part au bricolage : le pin, et les bois de la première forêt qui lui servent
 // (châtaignier : terrasses et piquets ; chêne : linteaux ; frêne et hêtre : manches d'outils).
 var SylBrico = []Item{BoisPin, BoisChataignier, BoisChene, BoisFrene, BoisHetre}
@@ -180,8 +194,17 @@ var (
 // Syl3ResX : le milieu de la réserve n° k du bois d'œuvre (dans la rangée des vitrines).
 func Syl3ResX(k int) float64 { return Syl3X0 + 700 + float64(k)*250 }
 
+// (25/12) les bois rares : encore à droite, trois parcelles ; sous chacune, sa réserve pour le magasin de meubles.
+var (
+	Syl4X0   = Syl3X0 + Syl3Span + 400
+	Syl4Span = 2100.0
+)
+
+// Syl4ColX : le milieu de la parcelle n° k des bois rares (et de sa réserve, dans la rangée des vitrines).
+func Syl4ColX(k int) float64 { return Syl4X0 + 300 + float64(k)*600 }
+
 // SylW : la largeur du lieu.
-var SylW = Syl3X0 + Syl3Span + 900
+var SylW = Syl4X0 + Syl4Span + 900
 
 // SylColW : d'une parcelle à la suivante.
 var SylColW = float64(len(sylTables)) * SylTableW / float64(len(sylCols))
@@ -197,6 +220,10 @@ var sylZones = func() []*ShopZone {
 	oc := make([]float64, 1+len(SylBrico))
 	for k := range oc {
 		oc[k] = math.Round(70000*math.Pow(1.3, float64(k))/100) * 100
+	}
+	rc := make([]float64, 2*len(sylColsRares))
+	for k := range rc {
+		rc[k] = math.Round(90000*math.Pow(1.3, float64(k))/100) * 100
 	}
 	for k := range fc {
 		fc[k] = math.Round(5000*math.Pow(1.6, float64(k))/100) * 100
@@ -214,6 +241,8 @@ var sylZones = func() []*ShopZone {
 		{ID: "papier", Name: "Papier et tournerie", X0: Syl2X0 - 100, X1: Syl2X0 + Syl2Span, RestY: SylParcY - 55, Costs: pc},
 		// (24/12) le bois d'œuvre : un bûcheron pour les pins, un porteur par réserve du bricolage
 		{ID: "oeuvre", Name: "Bois d'œuvre", X0: Syl3X0 - 100, X1: Syl3X0 + Syl3Span, RestY: SylParcY - 55, Costs: oc},
+		// (25/12) les bois rares : un bûcheron par parcelle, un porteur par réserve du magasin de meubles
+		{ID: "rares", Name: "Bois rares", X0: Syl4X0 - 100, X1: Syl4X0 + Syl4Span, RestY: SylParcY - 55, Costs: rc},
 	}
 }()
 
@@ -240,6 +269,12 @@ func sylHint(id string) string {
 		return "Des tilleuls et l'atelier qui en fait des jouets en bois : ils partent en camion à la papeterie."
 	case "crayons":
 		return "Des cèdres et la fabrique de crayons : une mine de charbon de bois dans un crayon de cèdre. Ils partent en camion à la papeterie."
+	case "teck":
+		return "Des tecks, un bois rare qui ne craint pas l'eau : il part en camion au magasin de meubles (ses tables)."
+	case "acajou":
+		return "Des acajous, un bois rare d'un beau rouge : il part en camion au magasin de meubles (ses commodes)."
+	case "ebene":
+		return "Des ébéniers, le plus rare des bois, presque noir : il part en camion au magasin de meubles (ses cabinets)."
 	case "bois_oeuvre":
 		return "Des pins, et les réserves du bricolage : le pin, le châtaignier, le chêne, le frêne et le hêtre partent en camion à sa scierie et à ses outils."
 	}
@@ -266,6 +301,9 @@ func (p *Place) addSylCol(c sylCol, cx float64) {
 	}
 	if c.unlock == "bois_oeuvre" {
 		team = "oeuvre"
+	}
+	if c.unlock == "teck" || c.unlock == "acajou" || c.unlock == "ebene" {
+		team = "rares"
 	}
 	s := &Station{ID: c.id, Name: c.name, Kind: Field, Item: c.it, Time: c.t, Unlock: unl, Team: team}
 	s.Body = Rect{fx, sylFieldY, fw, sylRows*sylStepY + 50}
@@ -364,6 +402,19 @@ func newSylvi(g *Game) *Place {
 		p.Stations = append(p.Stations, s)
 	}
 	p.dock("quai_bricolage", "bricolage", Syl3X0+1000)
+	// (25/12) les bois rares : leurs parcelles (leur tas au parc à grumes), une réserve sous chacune ; le quai des
+	// meubles emporte aussi les bois des réserves du bricolage (hêtre, chêne, frêne, pin, châtaignier)
+	for k, c := range sylColsRares {
+		cx := Syl4ColX(k)
+		p.addSylCol(c, cx)
+		s := &Station{ID: "res_meub_" + itoa(int(c.it)), Name: tr.F("Réserve : {p} (meubles)", "p", lowerFirst(Items[c.it].Name)), Kind: Shelf, Item: c.it,
+			StockMax: 30, NoSale: true, Unlock: c.unlock, Team: "rares"}
+		s.Body = Rect{cx - 100, shelfY, 200, shelfH}
+		s.Zone = Rect{cx - 108, shelfY - 95, 216, 92}
+		s.Spot = V{cx, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, s)
+	}
+	p.dock("quai_meubles", "meubles", Syl4ColX(1)+300)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -392,13 +443,14 @@ func newSylvi(g *Game) *Place {
 				break
 			}
 		}
-		cost := niceRound(5000 * math.Pow(500000.0/5000, float64(i)/float64(len(sylUnlocks)-1)))
+		cost := niceRound(sylRabais * 5000 * math.Pow(500000.0/5000, float64(i)/float64(len(sylUnlocks)-1)))
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id)})
 	}
 	// (23/12) la forêt à papier et la tournerie : dès que la papeterie est achetée (sans se montrer avant), de
 	// 510 000 à 570 000 (plus cher que tout le reste)
-	needs := map[string][]string{"tour_bols": {"hetres"}, "crayons": {"charbon"}, "bois_oeuvre": {"frenes"}}
-	for i, id := range append(append([]string{}, sylUnlocks2...), "bois_oeuvre") {
+	needs := map[string][]string{"tour_bols": {"hetres"}, "crayons": {"charbon"}, "bois_oeuvre": {"frenes"},
+		"teck": {"bois_oeuvre"}, "acajou": {"teck"}, "ebene": {"acajou"}}
+	for i, id := range append(append([]string{}, sylUnlocks2...), "bois_oeuvre", "teck", "acajou", "ebene") {
 		var at Rect
 		name := ""
 		for _, s := range p.Stations {
@@ -409,14 +461,22 @@ func newSylvi(g *Game) *Place {
 				break
 			}
 		}
-		cost := 510000 + 20000*float64(i)
+		cost := sylRabais * (510000 + 20000*float64(i))
 		need := needs[id]
 		where, locked := "papeterie", "Il faut la papeterie"
 		if id == "bois_oeuvre" { // (24/12 : au parc à grumes, devant le tas des pins)
 			where, locked, name = "bricolage", "Il faut le magasin de bricolage", "Bois d'œuvre"
-			cost = 280000 // (une seule parcelle : le sylviculteur reste dans la norme, TestPaliers)
+			cost = sylRabais * 280000 // (une seule parcelle : le sylviculteur reste dans la norme, TestPaliers)
 			c := p.Station("tas_pins").Body.C()
 			at = Rect{c.X - 90, c.Y - 65, 180, 130}
+		}
+		for k, c := range sylColsRares { // (25/12 : les bois rares, au parc à grumes, devant leur tas ; plus chers que tout)
+			if id == c.unlock {
+				where, locked, name = "meubles", "Il faut le magasin de meubles", c.name
+				cost = sylRabais * (590000 + 20000*float64(k))
+				t := p.Station("tas_" + c.id).Body.C()
+				at = Rect{t.X - 90, t.Y - 65, 180, 130}
+			}
 		}
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id),
 			Requires: func() bool {
@@ -447,7 +507,7 @@ func newSylvi(g *Game) *Place {
 	shelvesTo100(p.ups[1])
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
 	for _, u := range p.droneUpgrades(2) { // (23/12) les drones des réserves de la papeterie (pas des vitrines)
-		for _, it := range append(append([]Item{}, SylPapet...), SylBrico...) {
+		for _, it := range append(append(append([]Item{}, SylPapet...), SylBrico...), SylMeub...) {
 			if u.Key == k(droneKey(it)) {
 				p.ups = append(p.ups, u)
 			}
@@ -476,6 +536,8 @@ func newSylvi(g *Game) *Place {
 			x, label, done = Syl2X0-310, "Papier et tournerie", "Embauché !"
 		case "oeuvre": // (24/12 : dans l'allée suivante)
 			x, label, done = Syl3X0-310, "Bois d'œuvre", "Embauché !"
+		case "rares": // (25/12 : et la suivante)
+			x, label, done = Syl4X0-310, "Bois rares", "Embauché !"
 		}
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: label, Team: z.ID, Zone: Rect{x, y, 220, 110},
 			Done: func(l int) string { return done }})
@@ -499,7 +561,7 @@ func (g *Game) SylShowcase(n int) {
 		}
 	}
 	for _, z := range sylZones {
-		if (z.ID != "papier" || g.Owns("papeterie")) && (z.ID != "oeuvre" || g.Owns("bricolage")) {
+		if (z.ID != "papier" || g.Owns("papeterie")) && (z.ID != "oeuvre" || g.Owns("bricolage")) && (z.ID != "rares" || g.Owns("meubles")) {
 			g.Levels[p.key(teamKey(z.ID))] = z.Max()
 		}
 	}

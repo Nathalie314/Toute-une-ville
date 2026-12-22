@@ -382,6 +382,7 @@ type Place struct {
 	Hop            *Hopital   // l'hôpital : patients, infirmiers, salles
 	Mode           *ModeState // (19/12) la Maison de la Mode : les défilés
 	Brico          *Brico     // (24/12) le bricolage : son train, les voitures de la cour des matériaux
+	Meub           *Meub      // (25/12) le magasin de meubles : les livraisons, les camions
 
 	spawnT   float64
 	queueSeq int
@@ -537,6 +538,9 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Brico != nil {
 		defer p.stepBrico(dt, active) // (24/12 : la boutique, puis le train et la cour des matériaux)
+	}
+	if p.Meub != nil {
+		defer p.stepMeub(dt, active) // (25/12 : la boutique, puis les camions de livraison)
 	}
 	// une caissière sans client s'ennuie (elle sifflote : dessin)
 	// (un incendie : elle fuit au vestiaire, comme les autres employés ; devant des voleurs, elle
@@ -710,7 +714,7 @@ func (p *Place) step(dt float64, active bool) {
 		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
 			here, lim = len(p.Customers), p.ShopMaxCust()
 		}
-		if here < lim {
+		if here < lim && !p.meubFull() { // (25/12 : les meubles : pas de client de plus si les camions ne suivent pas)
 			p.spawnCustomer()
 		}
 	}
@@ -1863,7 +1867,7 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1, 0
 	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
 		return 1, 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "mode" || p.ID == "sylvi" || p.ID == "papeterie" || p.ID == "bricolage") && s.Kind == Machine:
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "mode" || p.ID == "sylvi" || p.ID == "papeterie" || p.ID == "bricolage" || p.ID == "meubles") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)
