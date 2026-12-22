@@ -650,6 +650,12 @@ func init() {
 		madeBadge("fleuriste_mariee", "fleuriste", "Vive les mariés !", "Composer 50 bouquets de mariée.", BqMariee, 50, IconHeart),
 		Badge{ID: "fleuriste_tous", Place: "fleuriste", Name: "Langage des fleurs", Desc: "Composer au moins une fois chacun des 18 bouquets et compositions.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, FleurSold) }})
+	// le sylviculteur (22/12)
+	B(placeBadges("sylvi", "sylviculteur", "Premier arbre", "Toute la forêt", "Bûcherons au complet", "Sylviculteur réputé", 1000, IconFarm)...)
+	B(madeBadge("sylvi_chene", "sylvi", "Cœur de chêne", "Fendre 500 bûches de chêne.", BuchesChene, 500, IconStar),
+		madeBadge("sylvi_charbon", "sylvi", "Charbonnier", "Cuire 200 sacs de charbon de bois.", CharbonBois, 200, IconHeart),
+		Badge{ID: "sylvi_tous", Place: "sylvi", Name: "Au coin du feu", Desc: "Fabriquer au moins une fois chacun des 9 bois de chauffage.", Icon: IconStar,
+			Check: func(g *Game) bool { return allMade(g, SylSold) }})
 	// la teinturerie (19/12)
 	B(placeBadges("teinturerie", "teinturerie", "Première couleur", "Toute la palette", "Teinturiers au complet", "Teinturerie réputée", 1000, IconFlower)...)
 	B(madeBadge("teinture_coffret", "teinturerie", "L'artiste est servi", "Assembler 50 coffrets de l'artiste.", CoffretArtiste, 50, IconStar),

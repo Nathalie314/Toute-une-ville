@@ -1855,9 +1855,11 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_mac_vit"), 0
 	case p.ID == "filature" && filAnimals[s.ID]: // (19/12 : les moutons, les chèvres, les lapins, les vers à soie)
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")])
+	case s.IsSylTas(): // (le sylviculteur : un tas du parc à grumes range les troncs, sans plus)
+		return 1, 0
 	case s.IsCasier(): // (le fleuriste : un casier de la chambre froide range les fleurs, sans plus)
 		return 1, 0
-	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "mode") && s.Kind == Machine:
+	case (p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "pharma" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "mode" || p.ID == "sylvi") && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "ferme" && animalIDs[s.ID]:
 		return 1 + 3*p.ptsF("pts_soin"), RentSave(g.Levels[p.key("pts_soin_rent")]) // (sélection génétique)

@@ -316,6 +316,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.herboGround(dst, p, tl, br)
 	case "fleuriste":
 		g.fleurGround(dst, p, tl, br)
+	case "sylvi":
+		g.sylGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":

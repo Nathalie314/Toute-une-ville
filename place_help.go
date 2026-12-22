@@ -261,6 +261,16 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers (parfois un élève des beaux-arts : un coffret, des encres, des pastels). Les voleurs vident sa caisse ; les cuves chauffent : elle peut brûler (voir la caserne de pompiers). Rien ne part au supermarché.",
 			"La filature : quand tu l'as achetée et que la cuve de garance, d'indigo ou de gaude est construite, une réserve de ce pigment s'achète (à gauche, sous les cuves) : le surplus y est rangé, et un quai l'envoie en camion à la filature (l'atelier se sert d'abord). Un drone par réserve aide à la remplir.",
 		}
+	case "sylvi":
+		return []string{
+			"Le sylviculteur fait tout sur place, en trois étages : en haut la forêt, au milieu le parc à grumes, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
+			"La forêt : cinq essences (châtaigniers, hêtres, charmes, chênes et frênes), une parcelle chacune. Les bûcherons abattent les arbres mûrs, rangent les troncs au parc à grumes (un tas par essence) et replantent.",
+			"L'atelier : une machine par produit. L'artisan de la machine va chercher son bois au parc à grumes, le travaille, puis pose le produit dans sa vitrine. Fendeuses (bûches de châtaignier, de hêtre, de chêne, de frêne), scie à petit bois, broyeur à granulés, presse à briquettes, meule à charbon et paniers de bûches mêlées.",
+			"Deux espaces, chacun avec ses employés (un par parcelle, un par machine) : les bûcherons ne quittent pas la forêt, les artisans ne quittent pas l'atelier.",
+			"Le bois de chauffage se vend sur place. Plus tard, d'autres essences s'ajouteront à la forêt pour les lieux qui en auront besoin (planches, papier, objets tournés).",
+			"Commandes des particuliers (parfois un gîte qui fait le plein : paniers de bûches, charbon, petit bois), du commissariat, de la prison et de l'hôpital (pour se chauffer). Les voleurs vident sa caisse ; la meule à charbon chauffe : il peut brûler (voir la caserne de pompiers).",
+			"Points d'école : les bûcherons, la forêt, les machines (vitesse et rentabilité), la caisse, les gains et les commandes.",
+		}
 	case "fleuriste":
 		return []string{
 			"Le fleuriste fait tout sur place, en trois étages : en haut le jardin, au milieu la chambre froide, en bas l'atelier, puis la boutique (ses vitrines, sa caisse et sa caissière).",
@@ -413,6 +423,7 @@ func schoolPointUses(level int) []string {
 			"• Supermarché : caddies, tapis roulants.",
 			"• Crêperie, pizzeria, restaurant japonais : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
 			"• Restaurant de la mer : commis, serveurs, chefs des entrées, chefs des plats.",
+			"• Sylviculteur : la forêt pousse plus vite ; machines de l'atelier (vitesse, rentabilité).",
 			"• Port : bateaux, dragues, râteau à sel.",
 			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
 			"• Pharmacie : laborantins.",

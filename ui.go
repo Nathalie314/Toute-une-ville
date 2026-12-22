@@ -500,7 +500,7 @@ type gainsView struct {
 }
 
 // gainNames : le nom d'un lieu dans le tableau des gains.
-var gainNames = map[string]string{"mer": "Restaurant de la mer", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var gainNames = map[string]string{"mer": "Restaurant de la mer", "sylvi": "Sylviculteur", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
@@ -1463,6 +1463,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("filature", "Filature", 0x8a5a3a),
 		g.placeTile("mode", "Maison de la Mode", 0x2a2a3a),
 		g.placeTile("mer", "Restaurant de la mer", 0x1f6fb0),
+		g.placeTile("sylvi", "Sylviculteur", 0x4a7a2a),
 		{id: "hotel", name: "Hôtel", status: "Bientôt", col: 0x8e44ad},
 	}
 	services := []tile{
@@ -1995,7 +1996,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"huilerie", "L'huilerie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2375,6 +2376,8 @@ func placeDesc(id string) string {
 		txt = "La filature fait du tissu, comme autrefois : du coton, du lin et du chanvre dans ses champs ; des moutons mérinos, des chèvres cachemire et des lapins angora (nourris au foin et aux carottes de ma ferme), des vers à soie (aux feuilles du mûrier). Le filage en fait des bobines et des pelotes ; l'atelier, sur son tapis roulant, des toiles, des cordes, des rideaux, des tapis (aux pigments de la teinturerie). La boutique est une mercerie."
 	case "teinturerie":
 		txt = "La teinturerie fait des couleurs avec des plantes, comme autrefois : garance, pastel, gaude, coquelicots, indigo, sureau, safran, et les dahlias et les iris du fleuriste. Les cuves en font des pigments, l'atelier des peintures (à l'huile de lin de l'huilerie), des encres et des aquarelles (à la gomme de ses acacias), des pastels (à la cire d'abeille de ma ferme), des boîtes et le coffret de l'artiste."
+	case "sylvi":
+		txt = "Le sylviculteur plante sa forêt : châtaigniers, hêtres, charmes, chênes et frênes. Les bûcherons abattent les arbres, rangent les troncs au parc à grumes et replantent ; à l'atelier, les fendeuses, la scie, le broyeur, la presse et la meule en font du bois de chauffage (bûches, petit bois, granulés, briquettes, charbon), vendu sur place. Plus tard, son bois partira aussi vers d'autres lieux."
 	case "fleuriste":
 		txt = "Le fleuriste fait pousser ses fleurs dans son jardin (tulipes, roses, lys… et des orchidées sous serre) ; les jardiniers les rangent dans la chambre froide, et les fleuristes en font des bouquets et des compositions sur leurs tables, puis les posent en vitrine. Il a ses clients, ses commandes, et les voleurs aiment sa caisse."
 	case "japon":

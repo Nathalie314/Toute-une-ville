@@ -1079,6 +1079,11 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Séchoirs, mélangeurs, alambics, presse et ateliers vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
+	if p.ID == "sylvi" { // (22/12 : la forêt et l'atelier)
+		add("pts_agro", "ouvrier", "Forestiers", "Forêt", "Les arbres poussent plus vite (+1 % par point).", pctVal)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les fendeuses, la scie, le broyeur, la presse et la meule vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun bois.", rentVal)
+	}
 	if p.ID == "fleuriste" { // (18/12 : les tables de composition)
 		add("pts_mac_vit", "ouvrier", "Fleuristes", "Tables : vitesse", "Les tables de composition vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Fleuristes", "Tables : rentabilité", "Chaque bouquet peut être gratuit : il ne consomme alors aucune fleur.", rentVal)
