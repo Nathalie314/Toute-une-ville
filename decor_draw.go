@@ -115,6 +115,20 @@ func (g *game) placeDecor(p *sim.Place) *decorCache {
 		block(s.Zone, 30)
 		block(s.OutZone, 30)
 		block(s.OutZone2, 30)
+		// (signalé : un arbre cachait « niv. x/y » d'une case « Stock + ») : jamais de décor sur une case,
+		// ni sur le prix écrit dessous
+		if s.Stockable() {
+			block(s.StockZone(), 50)
+		}
+		if s.Kind == sim.Field {
+			block(s.LevelZone(), 50)
+			for _, c := range s.Slots {
+				block(sim.Rect{X: c.X - 38, Y: c.Y - 40, W: 76, H: 76}, 30)
+			}
+		}
+		if s.Kind == sim.Shelf {
+			block(s.PickZone(), 30)
+		}
 	}
 	for _, u := range p.Unlocks {
 		block(u.Zone, 40)

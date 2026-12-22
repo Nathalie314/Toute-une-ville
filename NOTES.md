@@ -3895,3 +3895,9 @@ Excellent. Ça donne une particularité à ce lieu » ; commandes : particuliers
 - Captures : `CAPBRICO=1` (tout équipé), `2` (tout juste acheté), `3` (avec la mine et le sylviculteur).
 - Tests : TestBrico (tout fabriqué, des voitures paient), TestBricoTrain (le fer arrive par le train), TestSylviBrico (les bois
   arrivent par camion).
+
+## 24/12 (suite) — Jamais de décor sur une case
+- Signalé (capture du domaine) : un arbre cachait « niv. x/y » de la case « Stock + » de la brasserie. Le masque du décor
+  (placeDecor, decor_draw.go) ne réservait que les bâtiments, leurs cases d'entrée/sortie, les achats et les cases au sol.
+  Il réserve maintenant aussi, dans tous les lieux, les cases « Stock + » (et leur prix), la case de niveau des champs,
+  les cases « +1 » des pousses et la case de reprise sous les étals. Un arbre garde toujours sa couronne hors de ces cases.
