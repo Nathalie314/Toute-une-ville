@@ -415,7 +415,7 @@ func whereLocked(it Item) string {
 			return "Depuis la boulangerie"
 		}
 	}
-	for _, b := range CremerieSold {
+	for _, b := range append(append([]Item{}, CremerieSold...), MilkShakes...) { // (les milk-shakes aussi : 25/12, « Depuis la ferme » s'affichait)
 		if b == it {
 			return "Depuis la crèmerie"
 		}
@@ -439,6 +439,9 @@ func whereLocked(it Item) string {
 		if b == it {
 			return "Depuis le port"
 		}
+	}
+	if it == Sapotille { // (l'arbre de la ferme exotique)
+		return "Depuis la ferme exotique"
 	}
 	if it == Raisin {
 		return "Depuis le domaine"

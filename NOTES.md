@@ -3901,3 +3901,9 @@ Excellent. Ça donne une particularité à ce lieu » ; commandes : particuliers
   (placeDecor, decor_draw.go) ne réservait que les bâtiments, leurs cases d'entrée/sortie, les achats et les cases au sol.
   Il réserve maintenant aussi, dans tous les lieux, les cases « Stock + » (et leur prix), la case de niveau des champs,
   les cases « +1 » des pousses et la case de reprise sous les étals. Un arbre garde toujours sa couronne hors de ces cases.
+
+## 25/12 — « Depuis la ferme » sur le milk-shake à la noisette
+- Signalé : au supermarché, la case grisée du milk-shake à la noisette (rayon Boissons) disait « Depuis la ferme ».
+  whereLocked (sim/super.go) ne connaissait pas les milk-shakes (liste MilkShakes, ajoutée après CremerieSold) ni la
+  sapotille : ils tombaient sur la réponse par défaut. Les treize milk-shakes disent maintenant « Depuis la crèmerie »,
+  la sapotille « Depuis la ferme exotique ». Vérifié : plus aucun produit du supermarché hors ferme n'affiche « la ferme ».
