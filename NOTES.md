@@ -3786,3 +3786,18 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
 - Design (21/12, « illisible, adoucir le bleu, rappeler la marinière ») : rayures du sol en bleu très pâle (#dbe8f5),
   murs bleu ciel (#9dbbdc), nappes rayées bleu clair bordées de bleu doux (le bord rouge est retiré). Seuls
   l'enseigne et son auvent gardent le bleu marine.
+
+## 22/12 — iPad : lenteur, image saccadée, personnage bloqué (retour d'une testeuse)
+- « Mon personnage se bloque, je dois lever le doigt et rappuyer » : depuis le 21/12, le point visé restait fixe tant
+  que le pointeur ne bougeait pas (demande d'un testeur sur PC, pour les téléporteurs). Au doigt, un doigt immobile ne
+  bouge pas : le personnage arrivait au point et s'arrêtait. Maintenant, au doigt, le point visé suit le doigt à chaque
+  image (comme un joystick) ; seul le centre d'un téléporteur reste fixe (walkSnap). À la souris : inchangé.
+- Lenteur : mesure avec tous les lieux tout équipés (tous les « Showcase ») : 4,5 ms par pas de jeu (pire 41 ms).
+  - Les ouvriers demandaient à chaque quai, pour chacun des ~1 300 produits, s'il l'accepte : la réponse est gardée le
+    temps d'un pas (Station.acc, dockAcceptList) et on ne teste que les produits qui ont une palette à l'arrivée
+    (palletItems).
+  - g.Place(id) : un index au lieu de parcourir la liste.
+  - Ce qui arrive vers chaque lieu (coming) : un seul passage sur les quais pour tous les lieux, tableaux réutilisés.
+  Résultat : 2,8 ms par pas (pire ~15–20 ms).
+- Navigateur : 4 pas de rattrapage au plus par image (10 sur PC) : sur un appareil lent, le rattrapage rendait
+  l'image suivante encore plus lente.

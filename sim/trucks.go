@@ -56,6 +56,26 @@ func (p *Place) byItem(it Item) []*Station {
 	return p.itemIdx[it]
 }
 
+// palletItems : les produits qui ont une palette dans ce lieu (au zoo, le bœuf : sa carcasse
+// va sur la palette de viande), dans l'ordre des produits
+func (p *Place) palletItems() []Item {
+	p.byItem(0) // (refait l'index si besoin)
+	if p.palItemsN != p.itemIdxN || p.palItems == nil {
+		p.palItems = p.palItems[:0]
+		for it := Item(0); it < NItems; it++ {
+			has := p.Zoo != nil && it == Boeuf && len(p.itemIdx[ViandeZoo]) > 0
+			for _, s := range p.itemIdx[it] {
+				has = has || s.Kind == Pallet
+			}
+			if has {
+				p.palItems = append(p.palItems, it)
+			}
+		}
+		p.palItemsN = p.itemIdxN
+	}
+	return p.palItems
+}
+
 // usesInput : une machine construite du lieu a besoin de ce produit.
 func (p *Place) usesInput(it Item) bool {
 	for _, s := range p.Stations {
@@ -74,6 +94,45 @@ func (p *Place) usesInput(it Item) bool {
 // Vers le supermarché : s'il y a un rayon ouvert pour lui ;
 // vers un atelier (boulangerie, glacier) : si une de ses machines s'en sert.
 func (g *Game) dockAccepts(dock *Station, it Item) bool {
+	// (22/12, « lenteur, image saccadée » sur iPad) : la réponse ne change pas pendant un pas de jeu ;
+	// les ouvriers la redemandaient pour chaque produit, à chaque quai, plusieurs fois par pas
+	if dock.acc == nil || dock.accT != g.T {
+		if dock.acc == nil {
+			dock.acc = make([]int8, NItems)
+		} else {
+			clear(dock.acc)
+		}
+		dock.accT = g.T
+	}
+	if v := dock.acc[it]; v != 0 {
+		return v == 1
+	}
+	ok := g.dockAcceptsNow(dock, it)
+	dock.acc[it] = 2
+	if ok {
+		dock.acc[it] = 1
+	}
+	return ok
+}
+
+// dockAcceptList : tous les produits que ce quai accepte en ce moment (une fois par pas de jeu)
+func (g *Game) dockAcceptList(dock *Station) []Item {
+	if dock.accList == nil || dock.accListT != g.T {
+		dock.accListT = g.T
+		dock.accList = dock.accList[:0]
+		if to := g.Place(dock.To); to != nil && to.Owned {
+			// (seuls les produits qui ont une palette là-bas peuvent être acceptés : on ne teste qu'eux)
+			for _, it := range to.palletItems() {
+				if g.dockAccepts(dock, it) {
+					dock.accList = append(dock.accList, it)
+				}
+			}
+		}
+	}
+	return dock.accList
+}
+
+func (g *Game) dockAcceptsNow(dock *Station, it Item) bool {
 	to := g.Place(dock.To)
 	if to == nil || !to.Owned || to.pallet(it) == nil {
 		return false
@@ -111,28 +170,35 @@ func (g *Game) palletRoom(to *Place, it Item) bool {
 // par produit. Calculé une fois par pas de jeu (avant : à chaque question d'un drone ou d'un
 // ouvrier, en parcourant tous les quais de tous les lieux, ce qui faisait ramer le jeu).
 func (g *Game) coming(to string) *[NItems]int {
-	if g.comingT != g.T {
+	// (22/12) tous les lieux d'un coup, en un seul passage sur les quais, et sans refaire les tableaux
+	if g.comingT != g.T || g.comingTo == nil {
 		g.comingT = g.T
-		for k := range g.comingTo {
-			delete(g.comingTo, k)
+		if g.comingTo == nil {
+			g.comingTo = map[string]*[NItems]int{}
 		}
-	}
-	if g.comingTo == nil {
-		g.comingTo = map[string]*[NItems]int{}
+		for _, c := range g.comingTo {
+			*c = [NItems]int{}
+		}
+		for _, from := range g.Places {
+			for _, q := range from.Stations {
+				if q.Kind != Dock {
+					continue
+				}
+				c := g.comingTo[q.To]
+				if c == nil {
+					c = &[NItems]int{}
+					g.comingTo[q.To] = c
+				}
+				for i := range c {
+					c[i] += q.Buf[i] + q.claim[i]
+				}
+			}
+		}
 	}
 	if c, ok := g.comingTo[to]; ok {
 		return c
 	}
 	c := &[NItems]int{}
-	for _, from := range g.Places {
-		for _, q := range from.Stations {
-			if q.Kind == Dock && q.To == to {
-				for i := range c {
-					c[i] += q.Buf[i] + q.claim[Item(i)]
-				}
-			}
-		}
-	}
 	g.comingTo[to] = c
 	return c
 }

@@ -153,7 +153,8 @@ type Game struct {
 	Custody  []*Custody              // des voleurs en garde à vue (commissariat)
 	comingTo map[string]*[NItems]int // (palletRoom : ce qui arrive vers chaque lieu, recalculé à chaque pas)
 	comingT  float64
-	stepping string // lieu en train d'avancer (pour les événements)
+	placeIdx map[string]*Place // (Place : les lieux par identifiant)
+	stepping string            // lieu en train d'avancer (pour les événements)
 	Money    float64
 	Places   []*Place
 	Cur      *Place // lieu où se trouve le joueur (nil : carte de la ville)
@@ -310,6 +311,16 @@ func (g *Game) sortPlaces() {
 }
 
 func (g *Game) Place(id string) *Place {
+	// (22/12) un index des lieux, refait si la liste change (appelé des millions de fois)
+	if len(g.placeIdx) != len(g.Places) {
+		g.placeIdx = make(map[string]*Place, len(g.Places))
+		for _, p := range g.Places {
+			g.placeIdx[p.ID] = p
+		}
+	}
+	if p, ok := g.placeIdx[id]; ok {
+		return p
+	}
 	for _, p := range g.Places {
 		if p.ID == id {
 			return p

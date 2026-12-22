@@ -112,11 +112,7 @@ func (p *Place) pickJob(w *Agent) *job {
 		case Oven:
 			items = PizzasCrues
 		default:
-			for it := Item(0); it < NItems; it++ {
-				if p.g.dockAccepts(dst, it) {
-					items = append(items, it)
-				}
-			}
+			items = p.g.dockAcceptList(dst)
 		}
 		for _, it := range items {
 			if !teamAllows(w, dst, it) {
