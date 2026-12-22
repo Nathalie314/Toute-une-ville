@@ -3801,3 +3801,9 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   Résultat : 2,8 ms par pas (pire ~15–20 ms).
 - Navigateur : 4 pas de rattrapage au plus par image (10 sur PC) : sur un appareil lent, le rattrapage rendait
   l'image suivante encore plus lente.
+
+## 22/12 — Les PPI : 1 PPI = 1 %
+- Demande : « les PPI ne servent à rien ; mes camions sauvaient tout, mon lieu le mieux protégé était à 80 % ». Avant :
+  10 PPI pour 1 % (900 PPI pour descendre à 10 %). Maintenant : 1 PPI = 1 % de risque en moins, 10 % au moins (90 PPI,
+  PPIMax). Au chargement, les PPI placés au-delà de 90 sur un lieu reviennent à répartir (sim/save.go). Boutons
+  « +1 PPI » et « +10 PPI » (au lieu de +10 / +100).

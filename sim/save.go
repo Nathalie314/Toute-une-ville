@@ -194,6 +194,14 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 				}
 			}
 		}
+		// caserne (22/12) : 1 PPI = 1 % (avant : 10 PPI pour 1 %) ; au-delà de PPIMax sur un lieu, les PPI
+		// en trop reviennent à répartir
+		for k, n := range g.Levels {
+			if strings.HasPrefix(k, "caserne.ppi_") && k != "caserne.ppi_prog" && n > PPIMax {
+				g.Levels["pts.ppi"] += n - PPIMax
+				g.Levels[k] = PPIMax
+			}
+		}
 		// parc : moins de places de parking et de trottinettes qu'avant : on borne
 		if g.Levels["parc.parking"] > (ParcParkMax-parcParkStart)/10 {
 			g.Levels["parc.parking"] = (ParcParkMax - parcParkStart) / 10

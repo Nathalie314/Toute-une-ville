@@ -12,7 +12,7 @@ import (
 // LES INCENDIES (événements, dès la boulangerie). Un lieu qui a des « zones chaudes » (fours,
 // plaques de cuisson ; seulement celles qui sont achetées) peut prendre feu : 10 points par
 // zone chaude dans le tirage du groupe. Le feu prend selon la prévention du lieu (100 % de
-// risque ; −1 % tous les 10 PPI ; 10 % au moins). Sinon : « un début d'incendie… ».
+// risque ; −1 % par PPI ; 10 % au moins). Sinon : « un début d'incendie… ».
 //
 // Un incendie dure 10 secondes par zone chaude, 1 minute au moins (FireTimeOf ; comme un vol : tout le monde fuit, le joueur court à sa zone). Les
 // camions de pompiers (avec leur pompier) sauvent chacun 1 élément (+1 tous les 1 000 points du
@@ -162,13 +162,15 @@ func (p *Place) stepInsurance() {
 // PPIOf : la prévention placée sur ce lieu.
 func (g *Game) PPIOf(id string) int { return g.Levels["caserne.ppi_"+id] }
 
-// FireRisk : la chance que le feu prenne vraiment (1 ; −1 % tous les 10 PPI ; 0,1 au moins).
+// FireRisk : la chance que le feu prenne vraiment (1 ; −1 % par PPI ; 0,1 au moins).
+// (22/12, demande : « les PPI ne servent à rien, mon lieu le mieux protégé était à 80 % » : 1 PPI = 1 %,
+// au lieu de 10 PPI pour 1 %)
 func (g *Game) FireRisk(id string) float64 {
-	return math.Max(0.1, 1-float64(g.PPIOf(id))/1000)
+	return math.Max(0.1, 1-float64(g.PPIOf(id))/100)
 }
 
 // PPIMax : les PPI au plus sur un lieu (le risque ne descend pas sous 10 %).
-const PPIMax = 900
+const PPIMax = 90
 
 // tryFire : le groupe « incendie » est tiré : le feu prend-il ?
 func (g *Game) tryFire(id string) {
@@ -737,7 +739,7 @@ func (g *Game) PPINext() float64 {
 	return (PPITime - p.Cas.Prog) / (float64(n) * g.PPIRate())
 }
 
-// SpendPPI : n PPI sur ce lieu (900 au plus).
+// SpendPPI : n PPI sur ce lieu (90 au plus).
 func (g *Game) SpendPPI(id string, n int) bool {
 	n = min(n, PPIMax-g.PPIOf(id), g.PPI())
 	if n <= 0 {
