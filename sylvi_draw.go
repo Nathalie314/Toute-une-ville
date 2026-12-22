@@ -16,20 +16,20 @@ import (
 // bois coupé (le cœur des bûches).
 var sylLeaf = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x5a8a2a, sim.BoisHetre: 0x7aa83a, sim.BoisCharme: 0x6a9a4a, sim.BoisChene: 0x3f6f2a, sim.BoisFrene: 0x8ab84a,
-	sim.Peuplier: 0x9ac04a, sim.Epicea: 0x2a5a3a, sim.Tilleul: 0xa8c858, sim.Cedre: 0x4a7a6a,
+	sim.Peuplier: 0x9ac04a, sim.Epicea: 0x2a5a3a, sim.Tilleul: 0xa8c858, sim.Cedre: 0x4a7a6a, sim.BoisPin: 0x3a7a4a,
 }
 var sylBark = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x6a4a2a, sim.BoisHetre: 0x9a9a8a, sim.BoisCharme: 0x8a8a7a, sim.BoisChene: 0x5a4030, sim.BoisFrene: 0x8a7a5a,
-	sim.Peuplier: 0xb8b8a8, sim.Epicea: 0x7a4a2a, sim.Tilleul: 0x8a7a6a, sim.Cedre: 0x8a5a3a,
+	sim.Peuplier: 0xb8b8a8, sim.Epicea: 0x7a4a2a, sim.Tilleul: 0x8a7a6a, sim.Cedre: 0x8a5a3a, sim.BoisPin: 0xa0623a,
 }
 var sylHeart = map[sim.Item]uint32{
 	sim.BoisChataignier: 0xd8a860, sim.BoisHetre: 0xe8c89a, sim.BoisCharme: 0xf0dcb8, sim.BoisChene: 0xc8945a, sim.BoisFrene: 0xf0e0c0,
-	sim.Peuplier: 0xf4ecd8, sim.Epicea: 0xf0dca8, sim.Tilleul: 0xf4e8c8, sim.Cedre: 0xd88a5a,
+	sim.Peuplier: 0xf4ecd8, sim.Epicea: 0xf0dca8, sim.Tilleul: 0xf4e8c8, sim.Cedre: 0xd88a5a, sim.BoisPin: 0xe8c88a,
 }
 
-// isSylTree : un des bois de la forêt (les cinq du chauffage, les quatre de la papeterie).
+// isSylTree : un des bois de la forêt (les cinq du chauffage, les quatre de la papeterie, le pin du bricolage).
 func isSylTree(it sim.Item) bool {
-	return (it >= sim.BoisChataignier && it <= sim.BoisFrene) || (it >= sim.Peuplier && it <= sim.Cedre)
+	return (it >= sim.BoisChataignier && it <= sim.BoisFrene) || (it >= sim.Peuplier && it <= sim.Cedre) || it == sim.BoisPin
 }
 
 func init() {
@@ -95,6 +95,7 @@ func (g *game) sylGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 	}
 	g.sylGround2(dst, p, path)
+	g.sylGround3(dst, p, path)
 	road(dst, tl, br, sim.RoadY)
 	gx := p.Gate.X
 	rect(dst, gx-70, 1460, 140, 180, path)
@@ -156,6 +157,46 @@ func (g *game) sylGround2(dst *ebiten.Image, p *sim.Place, path color.RGBA) {
 	say(dst, "LA TOURNERIE", x0+35, 457, 18, true, 0, rgb(0xfffbe6))
 }
 
+// sylGround3 : (24/12) le bois d'œuvre, encore à droite : la parcelle des pins et son parc à grumes ; avant le
+// bricolage, un pré clôturé et un panneau.
+func (g *game) sylGround3(dst *ebiten.Image, p *sim.Place, path color.RGBA) {
+	zs := sim.TeamZones(p.ID)
+	x0, x1 := zs[3].X0+60, zs[3].X1
+	if !g.sim.Owns("bricolage") && !p.ZoneOpen("oeuvre") {
+		for x := x0; x < x1; x += 60 {
+			rect(dst, x, sim.SylTop+80, 6, 40, rgb(0x8a6a3a))
+			rect(dst, x, 900, 6, 40, rgb(0x8a6a3a))
+		}
+		rect(dst, x0, sim.SylTop+90, x1-x0, 5, rgb(0x8a6a3a))
+		rect(dst, x0, 910, x1-x0, 5, rgb(0x8a6a3a))
+		cx := (x0 + x1) / 2
+		rect(dst, cx-6, 60, 12, 90, rgb(0x6a4a2a))
+		roundRect(dst, cx-280, 20, 560, 60, 10, rgb(0x6a4a2a))
+		say(dst, "TERRAIN RÉSERVÉ AU BRICOLAGE", cx, 50, 20, true, 0, rgb(0xfffbe6))
+		return
+	}
+	roundRect(dst, x0-40, sim.SylTop+60, x1-x0+80, -sim.SylTop-70, 34, rgb(0x5a7a3a))
+	roundRect(dst, x0-30, sim.SylTop+70, x1-x0+60, -sim.SylTop-90, 30, rgba(0xc8b07a, 0.9))
+	for k := 0; k < 70; k++ { // (des aiguilles de pin et des pommes de pin)
+		fx := x0 + math.Mod(float64(k)*331, x1-x0)
+		fy := sim.SylTop + 90 + math.Mod(float64(k)*197, -sim.SylTop-140)
+		if k%5 == 0 {
+			ellipse(dst, fx, fy, 5, 7, rgb(0x8a5a2a))
+			continue
+		}
+		line(dst, fx, fy, fx+10, fy-4, 1.5, rgba(0x6a5a2a, 0.6))
+	}
+	roundRect(dst, x0-130, sim.SylTop+80, 330, 34, 10, rgb(0x2f5a2a))
+	say(dst, "BOIS D'ŒUVRE", x0+35, sim.SylTop+97, 18, true, 0, rgb(0xfffbe6))
+	roundRect(dst, x0-60, -70, x1-x0+120, 110, 50, path)
+	cy := sim.SylParcY
+	roundRect(dst, x0-40, cy-40, x1-x0+80, 340, 24, rgb(0x8a6a4a))
+	roundRect(dst, x0-30, cy-30, x1-x0+60, 320, 20, rgb(0xc8a878))
+	rx0, rx1 := sim.Syl3ResX(0)-110, sim.Syl3ResX(len(sim.SylBrico)-1)+110 // (le panneau des réserves du bricolage)
+	roundRect(dst, rx0, 950, rx1-rx0, 46, 14, rgb(bricoOrange))
+	say(dst, "RÉSERVES DU BRICOLAGE", (rx0+rx1)/2, 973, 20, true, 0, rgb(0xffffff))
+}
+
 // drawLogEnd : le bout d'une bûche (un rond de bois, ses cernes, l'écorce autour).
 func drawLogEnd(dst *ebiten.Image, it sim.Item, x, y, r float64) {
 	circle(dst, x, y, r, rgb(sylBark[it]))
@@ -183,6 +224,13 @@ func drawSylPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64) bool {
 	cx, cy := x+sway, y-h
 	r := 46 * s
 	switch it {
+	case sim.BoisPin: // (24/12) un pin : un grand fût roux, nu, et un houppier en parasol tout en haut
+		line(dst, x, y-h, x+sway*0.3, y-h-r*0.5, 8*s+1, rgb(sylBark[it]))
+		for k := -1; k <= 1; k++ {
+			ellipse(dst, cx+float64(k)*r*0.55, cy-r*0.55, r*0.6, r*0.32, dark)
+		}
+		ellipse(dst, cx, cy-r*0.75, r*0.95, r*0.34, dark)
+		ellipse(dst, cx-r*0.1, cy-r*0.82, r*0.8, r*0.24, leaf)
 	case sim.Peuplier: // une colonne haute et étroite, qui frémit
 		ellipse(dst, cx, cy-r*0.3, r*0.4, r*1.3, dark)
 		ellipse(dst, cx-r*0.08, cy-r*0.4, r*0.28, r*1.1, leaf)

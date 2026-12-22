@@ -14,24 +14,34 @@ import (
 // drawBijTrain : la locomotive (bordeaux, filets d'or ; devant, à droite) et ses wagons blindés, ouverts sur le
 // dessus, où l'on voit les lingots et les pierres.
 func drawBijTrain(dst *ebiten.Image, x, y float64, cars int, items []sim.Item, moving bool, t float64) {
+	drawTrainStyle(dst, x, y, cars, items, moving, t, trainStyle{0x7a1f3a, 0x5a1528, 0x3e0e1b, 0xd4af37, 0x3d4652, "Bijoux"})
+}
+
+// trainStyle : les couleurs d'un train (24/12 : celui du bricolage est vert et jaune) et le nom sur sa chaudière.
+type trainStyle struct {
+	body, cab, roof, trim, wagon uint32
+	label                        string
+}
+
+func drawTrainStyle(dst *ebiten.Image, x, y float64, cars int, items []sim.Item, moving bool, t float64, st trainStyle) {
 	a := 0.0
 	if moving {
 		a = x / 16
 	}
 	roundRect(dst, x-296, y-80, 340, 112, 16, rgba(0x000000, 0.22))
 	// la chaudière, la cabine, la cheminée
-	roundRect(dst, x-300, y-90, 300, 110, 18, rgb(0x7a1f3a))
-	rect(dst, x-300, y-14, 300, 10, rgb(0xd4af37))
-	rect(dst, x-300, y-60, 300, 4, rgb(0xd4af37))
-	roundRect(dst, x-300, y-140, 120, 70, 10, rgb(0x5a1528))
-	rect(dst, x-304, y-148, 128, 14, rgb(0x3e0e1b))
+	roundRect(dst, x-300, y-90, 300, 110, 18, rgb(st.body))
+	rect(dst, x-300, y-14, 300, 10, rgb(st.trim))
+	rect(dst, x-300, y-60, 300, 4, rgb(st.trim))
+	roundRect(dst, x-300, y-140, 120, 70, 10, rgb(st.cab))
+	rect(dst, x-304, y-148, 128, 14, rgb(st.roof))
 	rect(dst, x-286, y-128, 40, 34, rgb(0xfff1c4))
 	rect(dst, x-238, y-128, 40, 34, rgb(0xfff1c4))
-	circle(dst, x-110, y-92, 18, rgb(0xd4af37)) // (le dôme)
+	circle(dst, x-110, y-92, 18, rgb(st.trim)) // (le dôme)
 	rect(dst, x-62, y-130, 30, 44, rgb(0x2a2a2e))
-	rect(dst, x-68, y-138, 42, 12, rgb(0xd4af37))
+	rect(dst, x-68, y-138, 42, 12, rgb(st.trim))
 	circle(dst, x-6, y-52, 14, rgb(0xfff3b0))
-	ring(dst, x-6, y-52, 14, 3, rgb(0xd4af37))
+	ring(dst, x-6, y-52, 14, 3, rgb(st.trim))
 	polygon(dst, []V{{X: x, Y: y - 10}, {X: x + 44, Y: y + 26}, {X: x, Y: y + 26}}, rgb(0x2a2a2e))
 	if moving {
 		for k := 0; k < 4; k++ {
@@ -42,11 +52,11 @@ func drawBijTrain(dst *ebiten.Image, x, y float64, cars int, items []sim.Item, m
 	for k := 0; k < 4; k++ {
 		wx := x - 260 + float64(k)*70
 		circle(dst, wx, y+22, 18, rgb(0x2a2a2e))
-		circle(dst, wx, y+22, 7, rgb(0xd4af37))
+		circle(dst, wx, y+22, 7, rgb(st.trim))
 		line(dst, wx, y+22, wx+12*math.Cos(a), y+22+12*math.Sin(a), 3, rgb(0xc8ced4))
 	}
 	line(dst, x-260+12*math.Cos(a), y+22+12*math.Sin(a), x-50+12*math.Cos(a), y+22+12*math.Sin(a), 5, rgb(0xc8ced4))
-	say(dst, "Bijoux", x-150, y-36, 22, true, 0, rgb(0xffe7a0))
+	say(dst, st.label, x-150, y-36, 22, true, 0, rgb(0xffe7a0))
 	// les wagons : chacun montre sa part du chargement
 	per := 0
 	if cars > 0 {
@@ -56,11 +66,11 @@ func drawBijTrain(dst *ebiten.Image, x, y float64, cars int, items []sim.Item, m
 		x0 := x - 300 - 10 - float64(c+1)*230
 		line(dst, x0+220, y-20, x0+240, y-20, 6, rgb(0x333333))
 		roundRect(dst, x0+6, y-70, 220, 96, 10, rgba(0x000000, 0.2))
-		roundRect(dst, x0, y-80, 220, 96, 10, rgb(0x3d4652))
+		roundRect(dst, x0, y-80, 220, 96, 10, rgb(st.wagon))
 		for k := 1; k < 5; k++ { // (les rivets du blindage)
 			circle(dst, x0+float64(k)*44, y-4, 3, rgb(0x8a929a))
 		}
-		rect(dst, x0, y-30, 220, 4, rgb(0xd4af37))
+		rect(dst, x0, y-30, 220, 4, rgb(st.trim))
 		rect(dst, x0+10, y-72, 200, 36, rgb(0x232830))
 		var mine []sim.Item
 		if per > 0 && c*per < len(items) {

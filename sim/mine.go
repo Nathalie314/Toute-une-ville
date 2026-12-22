@@ -468,12 +468,19 @@ func newMine(g *Game) *Place {
 			Desc: func(l int) string {
 				return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
 					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
+			}},
+		// (24/12) le train du bricolage : ses wagons à lui, ses points à lui
+		&Upgrade{Key: k("train_brico"), Name: "Train du bricolage : wagon", Max: TrainWagonsMax - 1, Base: 18000, Mult: 1.8,
+			Desc: func(l int) string {
+				return tr.F("Le train du bricolage a {n} wagon(s) (5 au plus) : il apporte {m} lingots de fer à chaque voyage.",
+					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.g.BricoWagonCap()))
 			}})
 	spot("entrepot", "Entrepôt +", Rect{MineGX(0) - 140, MineStoreY + 40, 130, 124}, func(l int) string {
 		return "Entrepôt agrandi : " + itoa(MineStoreMax(l)) + " par case !"
 	})
 	spot("train", "Train de la ville : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 40, 130, 124}, func(l int) string { return "Un wagon de plus au train de la ville !" })
 	spot("train_bijoux", "Train des bijoux : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 184, 130, 124}, func(l int) string { return "Un wagon de plus au train des bijoux !" })
+	spot("train_brico", "Train du bricolage : wagon +1", Rect{MineGX(0) + 10, MineStoreY + 328, 130, 124}, func(l int) string { return "Un wagon de plus au train du bricolage !" })
 	p.setupYard(-620)
 	// la caisse des commandes de la ville : à la gare (c'est le train qui livre ; rien à y déposer)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
@@ -566,6 +573,9 @@ func (p *Place) mineSpotVisible(sp *Spot) bool {
 			}
 			if sp.ID == "train_bijoux" { // (une fois la bijouterie achetée)
 				return p.mineBij() != nil
+			}
+			if sp.ID == "train_brico" { // (24/12 : une fois le bricolage acheté)
+				return p.mineBrico() != nil
 			}
 			return true
 		}
@@ -1054,6 +1064,10 @@ func (p *Place) minePointKinds(add func(key, t, grp, name, desc string, val func
 	}
 	add("pts_train_vit", "ouvrier", "Trains", "Trains : vitesse", "Les deux trains (celui de la ville et celui des bijoux) roulent plus vite et reviennent plus tôt (+3 % par point).", pct3)
 	add("pts_train_cap", "ouvrier", "Trains", "Trains : wagons", "Chaque wagon des deux trains (celui de la ville et celui des bijoux) emporte un lingot ou une pierre de plus par point (30 au départ).",
+		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
+	// (24/12) le train du bricolage : ses points à lui (« mettre des points primaire pour améliorer les wagons »)
+	add("pts_train3_vit", "ouvrier", "Train du bricolage", "Train du bricolage : vitesse", "Le train du bricolage roule plus vite et revient plus tôt (+3 % par point).", pct3)
+	add("pts_train3_cap", "ouvrier", "Train du bricolage", "Train du bricolage : wagons", "Chaque wagon du train du bricolage emporte un lingot de fer de plus par point (30 au départ).",
 		func(n int) string { return tr.F("{n} par wagon", "n", itoa(TrainWagonCapAt(n))) })
 	add("pts_dr_vit", "ouvrier", "Drones", "Drones : vitesse", "Les drones de l'entrepôt volent plus vite (+3 % par point).", pct3)
 	add("pts_dr_cap", "ouvrier", "Drones", "Drones : charge", "Chaque drone de l'entrepôt emporte un lingot ou une pierre de plus par point (10 au départ).",

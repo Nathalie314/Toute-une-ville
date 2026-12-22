@@ -295,6 +295,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Mode != nil {
 		ds = g.modeDrawables(dst, p, ds)
 	}
+	if p.Brico != nil {
+		ds = g.bricoDrawables(dst, p, ds)
+	}
 	if p.ID == "port" { // la passerelle des piétons, au-dessus des véhicules ; les piétons marchent dessus (17/12, 19/12)
 		ds = append(ds, drawable{y: 1e9, fn: func() { drawPortBridge(dst) }})
 	}
@@ -805,6 +808,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
+	if p.ID == "bricolage" && s.Kind == sim.Machine {
+		drawBricoMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
 	if p.ID == "sylvi" && s.Kind == sim.Machine {
 		drawSylMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1133,6 +1141,10 @@ func (g *game) drawShelf(dst *ebiten.Image, s *sim.Station) {
 		g.drawPalaisVitrine(dst, s)
 		return
 	}
+	if s.NoSale && s.PlaceID() == "bricolage" {
+		drawBricoRack(dst, s)
+		return
+	}
 	if s.NoSale {
 		drawStorageRack(dst, s, g.t)
 		return
@@ -1318,6 +1330,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0xb03a2a, 0x8a6a3a
 		case "papeterie":
 			lk.shirt, lk.apron = 0x2a4a6a, 0xf0e6d0
+		case "bricolage":
+			lk.shirt, lk.apron = 0xe07a1f, 0x3a3a3a
 		case "teinturerie":
 			lk.shirt, lk.apron = 0x2a5a8a, 0xe8d8c0
 		case "parfumerie":
@@ -1380,6 +1394,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "papeterie": // papetier : chemise bleu encre, tablier écru, lunettes dans les cheveux
 		lk.shirt, lk.pants = 0x3a5a8a, 0x3a3a4a
 		lk.apron = 0xf0e6d0
+	case "bricolage": // forgeron, scieur : polo orange, salopette grise, casque jaune à la scierie
+		lk.shirt, lk.pants = 0xe07a1f, 0x5a5f66
+		lk.apron = 0x4a4f56
 	case "sylvi": // bûcheron : chemise à carreaux rouges, pantalon de toile, casque orange ; artisan : tablier de cuir
 		lk.shirt, lk.pants = 0xc0392b, 0x3a4a2a
 		lk.apron = 0x8a5a2a
@@ -2542,6 +2559,8 @@ func placeShort(id string) string {
 		return "sylviculteur"
 	case "papeterie":
 		return "papeterie"
+	case "bricolage":
+		return "magasin de bricolage"
 	case "teinturerie":
 		return "teinturerie"
 	case "parfumerie":

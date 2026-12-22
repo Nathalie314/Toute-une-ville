@@ -3860,3 +3860,38 @@ bibliothèque ne demandera aucune marchandise, sauf par commandes spéciales).
   déjà pour l'école), Relieur, Sous presse.
 - Captures : `CAPPAP=1` (toute équipée), `2` (tout juste achetée), `3` (avec le sylviculteur, à photographier côté sylvi).
 - Tests : TestPapeterie (≈ 1,0e10 €/s, tout fabriqué), TestSylviPapeterie (tout arrive à la papeterie par camion).
+
+## 24/12 — Le magasin de bricolage (son train, le bois d'œuvre du sylviculteur)
+Demande : « Commencer le bricolage ». Ses réponses : une seule parcelle de plus au sylviculteur (les pins), la scierie est au
+bricolage (le sylviculteur n'envoie que des grumes) ; **un autre train** que celui des bijoux (« ce qui force à payer de nouveau des
+wagons et mettre des points primaire pour améliorer les wagons ») ; **deux zones** : « le magasin et la cour des matériaux.
+Excellent. Ça donne une particularité à ce lieu » ; commandes : particuliers (une terrasse), caserne, prison.
+- **Bricolage** (sim/brico.go, sim/brico_train.go, brico_draw.go), après la papeterie sur la carte. En haut la voie de son train et
+  la réserve (9 palettes : fer, frêne, hêtre, huile de lin, brou de noix, pigment jaune, pin, châtaignier, chêne) ; au milieu
+  l'atelier (forge : clous, vis, boulons ; outils : marteau, tournevis, scie, pelle, hache — fer + manche de frêne ou de hêtre ;
+  finitions : lasure = huile de lin + brou, peinture = huile de lin + jaune) et la scierie (planches et tasseaux en pin, lames de
+  terrasse et piquets en châtaignier, linteaux en chêne). 15 produits, 15 achats (5 000 → 500 000 avant coefficient).
+- **Le magasin** (à gauche) : 10 vitrines, une caisse. **La cour des matériaux** (à droite, derrière une clôture) : 5 racks
+  (NoSale, remplis par les scieurs) ; les voitures (Brico.Cars, CourCar) entrent par la voie du bas (vers la gauche), font
+  demi-tour, remontent la voie du haut, s'arrêtent devant chaque rack voulu (un objet par seconde, le conducteur sort charger),
+  puis paient à la **guérite** : son gardien (amélioration « guerite ») ou toi dans sa case ; sinon, au bout de 90 s × patience,
+  elles repartent fâchées sans payer (réputation −0,15). Rack vide trop longtemps : la voiture passe au suivant, mécontente.
+- **Train du bricolage** : troisième voie de la mine (MineTrain3Y = route + 400, sous le chemin des pompiers), voie derrière la
+  réserve, trappe vers la palette du fer. Il ne part de chez lui que si la palette attend du fer ; à quai à la mine, le drone du
+  fer le charge **avant** le train de la ville. Wagons : « Train du bricolage : wagon » à la mine (1 à 5, base 18 000 × 1,8),
+  points du primaire à la mine pts_train3_vit / pts_train3_cap. Sauvegarde : son fer revient à l'entrepôt (mineDroneFlush).
+- **Sylviculteur, « Bois d'œuvre »** (encore à droite, sa propre équipe : un bûcheron + un porteur par réserve) : un seul achat
+  secret, avec le bricolage, **280 000** (la parcelle de pins + 5 réserves NoSale : pin, châtaignier, chêne, frêne, hêtre, avec
+  leurs drones ; quai bricolage). Moins cher que les achats de la papeterie : à 590 000, le sylviculteur sortait de la norme
+  (tout débloquer ≤ 3 × le lieu suivant) ; extension sylvi 4104530/1664530. Avant le bricolage : « Terrain réservé au bricolage ».
+- Fournisseurs : huilerie (quai bricolage ; sa réserve de brou s'ouvre avec la teinturerie OU le bricolage), teinturerie (quai
+  bricolage ; la réserve de jaune s'ouvre aussi avec le bricolage).
+- Prix : BricoBase 9,5e9 (comme le premier produit de la papeterie) × 1,12^k ; tout équipé ≈ 2,6e10 €/s (≈ 2,5 × la papeterie :
+  la cour vend en gros) ; coefficient 3,639e8 dans TestPaliers.
+- Commandes : particuliers (1 fois sur 4 « un particulier qui fait sa terrasse » : lames, vis, lasure), caserne (une hache par
+  pompier, des pelles pour ceux des camions), prison (planches et clous pour l'atelier des détenus, marteaux, une scie).
+  Incendie : la forge. Voleurs : la caisse. Badges : Premier clou, Tout le bricolage, Bricoleurs au complet, Bricolage réputé,
+  Belle terrasse (500 lames), Coup de marteau (200 marteaux), Bois protégé (200 pots de lasure).
+- Captures : `CAPBRICO=1` (tout équipé), `2` (tout juste acheté), `3` (avec la mine et le sylviculteur).
+- Tests : TestBrico (tout fabriqué, des voitures paient), TestBricoTrain (le fer arrive par le train), TestSylviBrico (les bois
+  arrivent par camion).

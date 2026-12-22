@@ -368,7 +368,9 @@ const (
 	// crayons ; puis la papeterie (papeterie.go)
 	Syl2First = BijFirst + 436
 	PapFirst  = BijFirst + 444
-	NItems    = BijFirst + 456
+	// (24/12) le bricolage (brico.go) : le bois de pin du sylviculteur, puis ses quinze produits
+	BricoFirst = BijFirst + 456
+	NItems     = BijFirst + 472
 )
 
 type ItemInfo struct {

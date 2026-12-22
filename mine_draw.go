@@ -450,7 +450,8 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	roundRect(dst, gx1+196, sim.MineGareY-74, 48, 74, 6, rgb(0x6a3a2a))
 	// la route, et l'enseigne de la mine
-	g.mineBijGround(dst, p, tl, br) // (12/12 : à la place de la route, la seconde voie : le train des bijoux)
+	g.mineBijGround(dst, p, tl, br)   // (12/12 : à la place de la route, la seconde voie : le train des bijoux)
+	g.mineBricoGround(dst, p, tl, br) // (24/12 : la troisième voie, sous le chemin des pompiers)
 	mineFireRoad(dst)
 	roundRect(dst, sim.MineGX(0)-170, sim.MineGareY-150, 340, 60, 12, rgb(0x5b3a22))
 	say(dst, "LA MINE", sim.MineGX(0), sim.MineGareY-120, 30, true, 0, rgb(0xffd36b))
@@ -880,7 +881,7 @@ func (g *game) mineDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable, tl,
 		add(w.Pos.X, w.Pos.Y+30, func() { drawMineCart(dst, w.Pos, w.Dir, w.Cargo, capa, col) })
 	}
 	add(p.Mine.Train.X, sim.MineTrainY+40, func() { drawMineTrain(dst, p, t) })
-	return g.mineBijDrawables(dst, p, ds)
+	return g.mineBricoDrawables(dst, p, g.mineBijDrawables(dst, p, ds))
 }
 
 // mineHint : les premiers pas à la mine (tout y est automatique).
@@ -973,7 +974,7 @@ func (g *game) drawMinePoints(dst *ebiten.Image, cur *sim.Place, kinds []sim.Poi
 	}
 	y += float64(rows)*rh + 8
 	bh := math.Min(62, (by-20-y-8)/2)
-	for r, keys := range [][]string{{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"}, {"pts_train_vit", "pts_train_cap", "pts_dr_vit", "pts_dr_cap"}} {
+	for r, keys := range [][]string{{"pts_fonte_vit", "pts_fonte_rent", "pts_lave_vit"}, {"pts_train_vit", "pts_train_cap", "pts_dr_vit", "pts_dr_cap"}, {"pts_train3_vit", "pts_train3_cap"}} {
 		n := 0
 		for _, key := range keys {
 			if k, ok := byKey[key]; ok {
