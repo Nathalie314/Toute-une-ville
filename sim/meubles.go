@@ -55,7 +55,7 @@ type meubTable struct {
 }
 
 // MeubRooms : les pièces de la salle d'exposition, de gauche à droite.
-var MeubRooms = []string{"Salle à manger", "Chambre", "Salon", "Bureau", "Galerie des bois rares"}
+var MeubRooms = []string{"Salle à manger", "Chambre à coucher", "Salon", "Coin bureau", "Galerie des bois rares"}
 
 // de gauche à droite, pièce par pièce (c'est l'ordre de l'atelier et des meubles exposés)
 var meubTables = []meubTable{

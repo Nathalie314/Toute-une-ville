@@ -272,7 +272,7 @@ func NewGame() *Game {
 // MapOrder : les lieux dans l'ordre de la carte de la ville (ui.go, drawMap). Il
 // fixe l'ordre des listes (points d'école…) ; les prix suivent PriceRank (la rangée
 // du haut, sans l'école). Un nouveau lieu se met ici, à sa place sur la carte.
-var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "herbo", "parc", "pharma", "huilerie", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "commissariat", "prison", "caserne", "hopital"}
+var MapOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "commissariat", "prison", "caserne", "hopital"}
 
 // PriceRank : le rang du lieu dans la rangée du haut de la carte (les lieux qui rapportent ou
 // produisent : 1 ma ferme, 2 le supermarché, 3 la crèmerie…) ; c'est lui qui fixe les prix.
