@@ -3973,5 +3973,5 @@ particularité », l'horloge « super », commandes de l'école, de l'hôpital, 
   souris sur un étal ou un stock → une étiquette avec son nom ; personnage arrêté 1,5 s près d'un étal ou d'un
   stock → une bulle de pensée au-dessus de lui (marche aussi au doigt, sur l'iPad). names_draw.go ;
   capture : CAPIDLE=1 avec CAPAT.
-- Domaine : la palette de canne n'est plus cachée : sa case grisée dit « Il faut la réserve de canne (ferme
+- Domaine : les palettes de canne et de blé ne sont plus cachées (« il faut guider le joueur ») ; celle de la canne dit « Il faut la réserve de canne (ferme
   exotique) » (elle ne voyait pas d'où viendrait le sucre de canne après le whisky).
