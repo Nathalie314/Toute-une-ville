@@ -445,7 +445,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 		}
 		tr.Seen(txt)
 		sayFit(dst, txt, x+w/2, y, 20, true, 0, w-60, rgb(0x2b3a5a))
-		say(dst, "Chaque lieu commence à 100 % de risque : chaque PPI le baisse de 0,1 % (10 PPI : 1 % ; 10 % au moins).", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
+		say(dst, "Chaque lieu commence à 100 % de risque : chaque PPI le baisse de 1 % (10 % au moins : 90 PPI).", x+w/2, y+34, 18, false, 0, rgb(0x5a4a3a))
 		// la vitesse des PPI et son calcul
 		yy := y + 66
 		for _, l := range g.ppiSpeedLines() {
@@ -506,7 +506,7 @@ func (g *game) drawCasernePanel(dst *ebiten.Image) {
 			sub := tr.F("Risque d'incendie : {p} % ({z} zone(s) chaude(s), {n} PPI)", "p", pct1(gs.FireRisk(id)), "z", itoa(gs.HotZones(id)), "n", itoa(gs.PPIOf(id)))
 			tr.Seen(sub)
 			say(dst, sub, x+60, ry+58, 17, false, -1, rgb(0x5a4a3a))
-			for j, n := range []int{10, 100} {
+			for j, n := range []int{1, 10} { // (22/12 : 1 PPI = 1 %)
 				n := n
 				ok := gs.PPI() > 0 && gs.PPIOf(id) < sim.PPIMax
 				g.btn(dst, tr.F("+{n} PPI", "n", itoa(n)), right-float64(2-j)*190, ry+14, 170, 56, 0x2fa86b, ok, func() {
