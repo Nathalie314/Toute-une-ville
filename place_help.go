@@ -380,6 +380,13 @@ func placeHelp(id string) []string {
 			"La case « Vidéosurveillance » du hall ouvre le menu des capitaines : chacun surveille un lieu. Quand des voleurs y attaquent, il a une chance de les repérer (1 %, puis +1 % tous les 10 points du primaire placés dans son bureau) : ils volent quand même, mais sont arrêtés en partant.",
 			"Les voleurs arrêtés vont en garde à vue (à droite du bâtiment ; un par cellule, 10 cellules au plus) pendant 30 minutes de jeu : pendant ce temps, ils n'attaquent plus. Sans cellule libre, ils restent libres. Un par un, chacun passe dans le bureau du commissaire pour son interrogatoire (environ 2 minutes, aller et retour compris), puis revient dans sa cellule.",
 		}
+	case "biblio":
+		return []string{
+			"La bibliothèque s'ouvre (offerte) avec ton premier point d'université. Rien n'y fonctionne sans son directeur : 20 points d'université (sa case est dans son bureau, en haut à gauche). Comme les autres lieux du bas, elle ne tourne que pendant que tu joues.",
+			"Achète des tables d'écriture (un livre en cours par table) et les étagères (une par genre : il faut l'étagère d'un genre pour en écrire, et les livres finis s'y rangent). Au guichet (la case du hall, ou la touche L de partout), choisis le genre du livre de chaque table ; un livre fini, le suivant du même genre commence tout de suite.",
+			"Le directeur écrit seul au temps de base : contes 4 h, romans 8 h, sciences 16 h, histoire 32 h. Les auteurs et autrices (points d'université : 10, puis 20, 30… ; 20 au plus) s'assoient 5 par table : chacun divise par deux le temps du livre de sa table (5 auteurs : 32 fois plus vite).",
+			"Au guichet, échange les livres rangés contre des points d'école : un conte vaut 1 000 points du primaire, un roman 500 du collège, un livre de sciences 200 du lycée, un livre d'histoire 100 de l'université. Tu peux garder des livres pour plus tard.",
+		}
 	case "caserne":
 		return []string{
 			"La caserne s'ouvre (offerte) avec la boulangerie, en même temps que les incendies. Rien n'y fonctionne sans le commandant : 50 points d'université (sa case est dans son bureau). Comme le commissariat, elle ne tourne que pendant que tu joues.",

@@ -283,6 +283,30 @@ func newSaveShots(dir, file string) *saveShots {
 					func(g *game) string { g.vidOpen = false; g.closePanel(); return "" })
 			}
 		}
+		if v := os.Getenv("CAPBIB"); v != "" { // CAPBIB=1 : une bibliothèque équipée (2 : et son menu ; 3 : tout juste ouverte)
+			lv := g.sim.Levels
+			g.sim.Place("biblio").Owned = true
+			if v != "3" {
+				lv["biblio.directeur"] = 1
+				for _, k := range []string{"table_1", "table_2", "table_3", "etagere_contes", "etagere_romans", "etagere_sciences"} {
+					lv["biblio."+k] = 1
+				}
+				for n := 1; n <= 8; n++ {
+					lv["biblio.auteur_"+itoa(n)] = 1
+				}
+				lv["biblio.genre_1"], lv["biblio.genre_2"], lv["biblio.genre_3"] = 1, 3, 2
+				lv["biblio.prog_1"], lv["biblio.prog_2"], lv["biblio.prog_3"] = 600000, 250000, 850000
+				lv["biblio.livres_contes"], lv["biblio.livres_romans"], lv["biblio.livres_sciences"] = 23, 9, 2
+				lv["biblio.ecrits"] = 41
+			}
+			if v == "2" {
+				s.queue = append(s.queue, func(g *game) string {
+					g.goPlace(g.sim.Place("biblio"))
+					g.openPanel(panelBiblio)
+					return "biblio_menu"
+				}, func(g *game) string { g.openPanel(panelPlaceHelp); return "biblio_aide" }, func(g *game) string { g.closePanel(); return "" })
+			}
+		}
 		if v := os.Getenv("CAPCAS"); v != "" { // CAPCAS=1 : une caserne équipée (2 : et son menu)
 			lv := g.sim.Levels
 			for _, k := range []string{"commandant", "bureau_1", "bureau_2", "charge_1", "camion_1", "camion_2", "pompier_1", "pompier_2"} {

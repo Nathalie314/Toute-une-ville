@@ -274,6 +274,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Cas != nil {
 		ds = g.caserneDrawables(dst, p, ds)
 	}
+	if p.Bib != nil {
+		ds = g.biblioDrawables(dst, p, ds)
+	}
 	if p.Hop != nil {
 		ds = g.hopitalDrawables(dst, p, ds)
 	}

@@ -112,7 +112,7 @@ const (
 )
 
 // BottomRow : les lieux de la rangée du bas de la carte (ni argent ni marchandises).
-var BottomRow = map[string]bool{"ecole": true, "commissariat": true, "prison": true, "caserne": true, "hopital": true}
+var BottomRow = map[string]bool{"ecole": true, "biblio": true, "commissariat": true, "prison": true, "caserne": true, "hopital": true}
 
 // TopRow : les lieux de la rangée du haut de la carte, dans l'ordre (l'école est en bas).
 func TopRow() []string {

@@ -800,6 +800,17 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["prison.reinseres"] > 0 }},
 		Badge{ID: "prison_cent", Place: "prison", Name: "Ville plus sûre", Desc: "100 prisonniers réinsérés.", Icon: IconHeart,
 			Check: func(g *Game) bool { return g.Levels["prison.reinseres"] >= 100 }})
+	// la bibliothèque (27/12)
+	B(Badge{ID: "biblio_ouvert", Place: "biblio", Name: "Rat de bibliothèque", Desc: "Ouvrir la bibliothèque (elle s'ouvre avec le premier point d'université).", Icon: IconStar,
+		Check: func(g *Game) bool { return g.Place("biblio").Owned }},
+		Badge{ID: "biblio_directeur", Place: "biblio", Name: "Chut !", Desc: "Faire venir le directeur de la bibliothèque.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.HasLibrarian() }},
+		Badge{ID: "biblio_premier", Place: "biblio", Name: "Il était une fois", Desc: "Écrire un premier livre.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.BibWritten() > 0 }},
+		Badge{ID: "biblio_cent", Place: "biblio", Name: "Grande bibliothèque", Desc: "Écrire 100 livres.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.BibWritten() >= 100 }},
+		Badge{ID: "biblio_auteurs", Place: "biblio", Name: "Cercle des écrivains", Desc: "Réunir les 20 auteurs et autrices.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.BibAuthors() >= BibAuthorN }})
 	// la caserne de pompiers
 	B(Badge{ID: "caserne_ouvert", Place: "caserne", Name: "Sirène", Desc: "Ouvrir la caserne de pompiers (elle s'ouvre avec la boulangerie).", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Place("caserne").Owned }},
