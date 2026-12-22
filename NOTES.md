@@ -3833,3 +3833,30 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   essence), tas de grumes (bouts de bûches et leurs cernes), établis et machines (fendeuse, scie circulaire, broyeur,
   presse, meule qui fume, panier), boutique en parquet de chêne, stères devant la boutique. Bûcherons : chemise à
   carreaux rouges, casque orange.
+
+## 23/12 — La papeterie (et la forêt à papier du sylviculteur)
+Demande : « Commencer la papeterie ». Ses réponses : « papier à dessin à grain » (pas de marque) ; magazines et jeux à gratter
+imprimés sur place ; la papeterie vend des **livres vides** (plus tard, à la bibliothèque, les gens écriront des livres ; la
+bibliothèque ne demandera aucune marchandise, sauf par commandes spéciales).
+- **Papeterie** (sim/papeterie.go, papeterie_draw.go), après le sylviculteur sur la carte : en haut la réserve (palettes de pâte à
+  papier, pigments rouge/bleu/jaune, bols, jouets, crayons, peaux de vache, bois d'épicéa) et la **tannerie** ; en bas l'atelier,
+  12 machines : moulins à feuilles (papier blanc, rouge, bleu, jaune, papier à dessin à grain), presse à bristol, reliure (cahiers
+  d'écriture, cahiers de dessin, livres en cuir), maroquinerie (trousses), imprimerie (jeux à gratter, magazines). La boutique :
+  12 vitrines + un **rayon en vrac** (bols, jouets, crayons du sylviculteur, vendus tels quels). Deux équipes : magasiniers
+  (tannerie + rayons en vrac), papetiers (un par machine). 16 achats.
+- La **tannerie est à la papeterie** (pas à la Mode : elle n'a pas de camions qui partent ; le port n'a plus de place pour un
+  quai) : peaux de vache de l'élevage (sa réserve s'ouvre avec la Mode OU la papeterie), tannées **à l'écorce d'épicéa**, à
+  l'ancienne. Les pigments : réserves de la teinturerie (ouvertes avec la filature OU la papeterie), quai papeterie.
+- **Sylviculteur, seconde forêt « Papier et tournerie »** (à droite, sa propre équipe, ses 8 employés) : 4 achats secrets,
+  visibles seulement avec la papeterie — forêt à papier (peupliers + épicéas → moulin à papier → pâte), tour à bols (en
+  **hêtre**, demande les hêtres), jouets (tilleuls + atelier), crayons (cèdres + fabrique ; la mine est son **charbon de bois**,
+  demande la meule). Chaque produit a sa réserve et son drone ; quai papeterie. Avant la papeterie : un pré clôturé et le
+  panneau « Terrain réservé à la papeterie ».
+- Prix : 4 achats groupés seulement (510 à 570 k) car la règle « tout débloquer ≤ 3 × le lieu suivant » refusait 11 achats ;
+  extension sylvi 3824530/1664530 ; papeterie 1,715e8 dans TestPaliers ; ventes PapBase 9,5e9 × 1,12^k (≈ 2 × le sylviculteur).
+- Commandes : particuliers (parfois des grands-parents : livre, jouet, cahier de dessin), **rentrée des classes** de l'école (une
+  fourniture par élève), commissariat, prison, hôpital. Incendie : tannerie et imprimerie. Badges : Première ramette, Toute la
+  papeterie, Papetiers au complet, Papeterie réputée, Cartables pleins (300 cahiers d'écriture ; « Rentrée des classes » existait
+  déjà pour l'école), Relieur, Sous presse.
+- Captures : `CAPPAP=1` (toute équipée), `2` (tout juste achetée), `3` (avec le sylviculteur, à photographier côté sylvi).
+- Tests : TestPapeterie (≈ 1,0e10 €/s, tout fabriqué), TestSylviPapeterie (tout arrive à la papeterie par camion).

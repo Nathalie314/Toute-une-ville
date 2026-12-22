@@ -800,6 +800,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
+	if p.ID == "papeterie" && s.Kind == sim.Machine {
+		drawPapMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
 	if p.ID == "sylvi" && s.Kind == sim.Machine {
 		drawSylMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
@@ -1311,6 +1316,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0xc04a7a, 0x6a9a4a
 		case "sylvi":
 			lk.shirt, lk.apron = 0xb03a2a, 0x8a6a3a
+		case "papeterie":
+			lk.shirt, lk.apron = 0x2a4a6a, 0xf0e6d0
 		case "teinturerie":
 			lk.shirt, lk.apron = 0x2a5a8a, 0xe8d8c0
 		case "parfumerie":
@@ -1370,6 +1377,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "teinturerie": // teinturier : chemise bleu indigo, tablier taché, foulard
 		lk.shirt, lk.pants = 0x3a5a9a, 0x4a3a2a
 		lk.apron = 0xd8c8a8
+	case "papeterie": // papetier : chemise bleu encre, tablier écru, lunettes dans les cheveux
+		lk.shirt, lk.pants = 0x3a5a8a, 0x3a3a4a
+		lk.apron = 0xf0e6d0
 	case "sylvi": // bûcheron : chemise à carreaux rouges, pantalon de toile, casque orange ; artisan : tablier de cuir
 		lk.shirt, lk.pants = 0xc0392b, 0x3a4a2a
 		lk.apron = 0x8a5a2a
@@ -2530,6 +2540,8 @@ func placeShort(id string) string {
 		return "fleuriste"
 	case "sylvi":
 		return "sylviculteur"
+	case "papeterie":
+		return "papeterie"
 	case "teinturerie":
 		return "teinturerie"
 	case "parfumerie":

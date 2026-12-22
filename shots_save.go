@@ -174,6 +174,15 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.ModeShowcase(n)
 		}
+		if v := os.Getenv("CAPPAP"); v != "" { // CAPPAP=1 : une papeterie toute équipée (3 : avec le sylviculteur ; 2 : tout juste achetée)
+			n, _ := strconv.Atoi(v)
+			if n == 3 {
+				g.sim.Place("papeterie").Owned = true
+				g.sim.SylShowcase(1)
+				n = 1
+			}
+			g.sim.PapShowcase(n)
+		}
 		if v := os.Getenv("CAPSYL"); v != "" { // CAPSYL=1 : un sylviculteur tout équipé (2 : tout juste acheté)
 			n, _ := strconv.Atoi(v)
 			g.sim.SylShowcase(n)

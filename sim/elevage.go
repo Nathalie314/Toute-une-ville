@@ -69,6 +69,8 @@ func teamZonesOf(place string) []*ShopZone {
 		return fleurZones
 	case "sylvi":
 		return sylZones
+	case "papeterie":
+		return papZones
 	case "teinturerie":
 		return teintZones
 	case "parfumerie":
@@ -207,9 +209,10 @@ func newElevage(g *Game) *Place {
 	trash.Body = Rect{4760, rowA + 50, 70, 70} // (le compost, à droite de l'espace des porcs)
 	trash.Zone = Rect{4740, rowA + 10, 110, 150}
 	p.Stations = append(p.Stations, trash)
-	p.dock("quai", "boucherie", 2305) // le camion frigorifique (entre les frigos des bovins et ceux des ovins)
-	p.dock("quai_zoo", "zoo", 2565)   // les carcasses de bœuf pour les carnivores du zoo
-	p.dock("quai_mode", "mode", 2825) // (19/12 : les peaux de la Maison de la Mode)
+	p.dock("quai", "boucherie", 2305)           // le camion frigorifique (entre les frigos des bovins et ceux des ovins)
+	p.dock("quai_zoo", "zoo", 2565)             // les carcasses de bœuf pour les carnivores du zoo
+	p.dock("quai_mode", "mode", 2825)           // (19/12 : les peaux de la Maison de la Mode)
+	p.dock("quai_papeterie", "papeterie", 3085) // (23/12 : les peaux de vache de la tannerie de la papeterie)
 
 	// déblocages, espace par espace
 	unlock := func(id, name string, cost float64, hint, needs, locked string) {
@@ -242,10 +245,16 @@ func newElevage(g *Game) *Place {
 	for i, pk := range ElevPeaux { // (19/12) dès que la Mode est achetée (et l'abattoir), sans se montrer avant
 		pk := pk
 		r := p.Station(pk.id).Body
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: pk.id, Name: p.Station(pk.id).Name, Cost: 90000 + 10000*float64(i),
+		u := &Unlock{ID: pk.id, Name: p.Station(pk.id).Name, Cost: 90000 + 10000*float64(i),
 			Zone: Rect{r.X - 5, r.Y - 120, 170, 110}, Hint: "L'abattoir donne aussi la peau : elle part en camion à la Maison de la Mode (la tannerie).",
 			Requires: func() bool { return g.Owns("mode") && p.builtOrUnlocked(pk.abattoir) },
-			Locked:   "Il faut la Maison de la Mode", Secret: true})
+			Locked:   "Il faut la Maison de la Mode", Secret: true}
+		if pk.it == PeauVache { // (23/12 : la papeterie tanne aussi ses peaux de vache)
+			u.Hint = "L'abattoir donne aussi la peau : elle part en camion à la Maison de la Mode et à la papeterie (leurs tanneries)."
+			u.Requires = func() bool { return (g.Owns("mode") || g.Owns("papeterie")) && p.builtOrUnlocked(pk.abattoir) }
+			u.Locked = "Il faut la Maison de la Mode ou la papeterie"
+		}
+		p.Unlocks = append(p.Unlocks, u)
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

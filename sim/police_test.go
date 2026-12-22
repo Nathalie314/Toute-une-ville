@@ -19,7 +19,7 @@ func TestCommissariat(t *testing.T) {
 	if !pol.Owned {
 		t.Fatal("le commissariat ne s'ouvre pas avec le supermarché")
 	}
-	if PriceRank("commissariat") != 0 || len(TopRow()) != 31 || PolCars() != 8 {
+	if PriceRank("commissariat") != 0 || len(TopRow()) != 32 || PolCars() != 8 {
 		t.Fatalf("rangées de la carte : rang %d, %d lieux en haut, %d voitures", PriceRank("commissariat"), len(TopRow()), PolCars())
 	}
 	// le commissaire : 10 points d'université, sur sa case
@@ -99,8 +99,8 @@ func TestVideosurveillance(t *testing.T) {
 	if r := []int{survRank(1), survRank(2), survRank(3), survRank(4), survRank(5), survRank(6), survRank(7)}; r[0] != 3 || r[1] != 6 || r[2] != 7 || r[3] != 10 || r[4] != 11 || r[5] != 14 || r[6] != 15 {
 		t.Fatalf("rangs des bureaux : %v", r)
 	}
-	if PolOffices() != 13 { // (le Palais des Douceurs : un 8e bureau ; la bijouterie : un 9e ; la pharmacie : un 10e ; le fleuriste : un 11e ; la filature : un 12e ; la Mode : un 13e)
-		t.Fatalf("%d bureaux (attendu : 13)", PolOffices())
+	if PolOffices() != 14 { // (le Palais des Douceurs : un 8e bureau ; la bijouterie : un 9e ; la pharmacie : un 10e ; le fleuriste : un 11e ; la filature : un 12e ; la Mode : un 13e ; la papeterie : un 14e)
+		t.Fatalf("%d bureaux (attendu : 14)", PolOffices())
 	}
 	g := NewGame()
 	g.Place("super").Owned = true
