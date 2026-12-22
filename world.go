@@ -457,7 +457,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) || drawTeintPlant(dst, it, x, y, gr, t) || drawParfPlant(dst, it, x, y, gr, t) || drawFilPlant(dst, it, x, y, gr, t) || drawModePlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) || drawSylPlant(dst, it, x, y, gr, t) || drawTeintPlant(dst, it, x, y, gr, t) || drawParfPlant(dst, it, x, y, gr, t) || drawFilPlant(dst, it, x, y, gr, t) || drawModePlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -797,6 +797,11 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.ID == "herbo" && s.Kind == sim.Machine {
 		drawHerbMachine(dst, s, g.t)
+		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
+		return
+	}
+	if p.ID == "sylvi" && s.Kind == sim.Machine {
+		drawSylMachine(dst, s, g.t)
 		sign(dst, s.Body.C().X, s.Body.Y-14, s.Name)
 		return
 	}
@@ -1304,6 +1309,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.apron = 0x4a7a3a, 0xf4ece0
 		case "fleuriste":
 			lk.shirt, lk.apron = 0xc04a7a, 0x6a9a4a
+		case "sylvi":
+			lk.shirt, lk.apron = 0xb03a2a, 0x8a6a3a
 		case "teinturerie":
 			lk.shirt, lk.apron = 0x2a5a8a, 0xe8d8c0
 		case "parfumerie":
@@ -1363,6 +1370,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "teinturerie": // teinturier : chemise bleu indigo, tablier taché, foulard
 		lk.shirt, lk.pants = 0x3a5a9a, 0x4a3a2a
 		lk.apron = 0xd8c8a8
+	case "sylvi": // bûcheron : chemise à carreaux rouges, pantalon de toile, casque orange ; artisan : tablier de cuir
+		lk.shirt, lk.pants = 0xc0392b, 0x3a4a2a
+		lk.apron = 0x8a5a2a
+		lk.hat, lk.hatC = 2, 0xf08a24
 	case "fleuriste": // fleuriste : chemise rose, tablier vert, chapeau de paille au jardin
 		lk.shirt, lk.pants = 0xf49ac1, 0x4a4a5a
 		lk.apron = 0x5a8a3a
@@ -2517,6 +2528,8 @@ func placeShort(id string) string {
 		return "restaurant japonais"
 	case "fleuriste":
 		return "fleuriste"
+	case "sylvi":
+		return "sylviculteur"
 	case "teinturerie":
 		return "teinturerie"
 	case "parfumerie":

@@ -3807,3 +3807,29 @@ Demandée juste après la filature, « immense, quitte à la séparer en plusieu
   10 PPI pour 1 % (900 PPI pour descendre à 10 %). Maintenant : 1 PPI = 1 % de risque en moins, 10 % au moins (90 PPI,
   PPIMax). Au chargement, les PPI placés au-delà de 90 sur un lieu reviennent à répartir (sim/save.go). Boutons
   « +1 PPI » et « +10 PPI » (au lieu de +10 / +100).
+
+## 22/12 (suite) — Le sylviculteur (1re étape : le bois de chauffage)
+- Projet (demande) : un sylviculteur (bois de chauffage vendu sur place ; bois d'œuvre pour un magasin de bricolage ;
+  papier et tournerie — bols, jouets, crayons — pour une papeterie ; plus tard les bois rares pour un magasin de
+  meubles), puis la papeterie, le bricolage, les meubles et une bibliothèque (lieu du bas : elle ne reçoit rien, passe
+  des commandes de livres ; on achète étagères et zones contre de l'argent, les gens contre des points d'école ; ils
+  écrivent des livres, chaque livre = 1 « point livre », échangé au choix contre 1 000 points primaire, 500 collège,
+  200 lycée ou 100 université).
+- Décidé : les espaces bois d'œuvre, papier et tournerie arrivent au sylviculteur avec les lieux qui achètent leurs
+  produits (comme les réserves du fleuriste avec la teinturerie) : on ne paie jamais pour rien. Le marronnier
+  proposé est devenu le châtaignier (le marronnier brûle mal).
+- sim/sylvi.go (modèle : le fleuriste) : 31e lieu de la rangée du haut, après le restaurant de la mer. Trois étages :
+  la forêt (châtaigniers, hêtres, charmes, chênes, frênes ; 4 × 6 arbres par parcelle), le parc à grumes (un tas par
+  essence, IsSylTas), l'atelier (9 machines, une vitrine chacune) : bûches de châtaignier, de hêtre, petit bois
+  (charme), bûches de chêne, de frêne, granulés (hêtre + frêne), briquettes (châtaignier + charme), charbon de bois
+  (chêne + hêtre : la meule chauffe, zone chaude), paniers de bûches (chêne, hêtre, charme). Prix : 7,4 × 10⁹ €, +12 %
+  par produit (tout équipé : ~5 × 10⁹ €/s, environ deux fois la mer ; TestSylvi). 14 déblocages, rien n'est offert.
+  Coefficient 9,676 × 10⁷ (TestPaliers).
+- Bûcherons (forêt) et artisans (atelier), un par parcelle / par machine. Points d'école : forestiers (pts_agro),
+  machines (vitesse, rentabilité). Commandes : particuliers (parfois un gîte : paniers, charbon, petit bois),
+  commissariat, prison, hôpital (pour se chauffer) ; voleurs ; incendie (la meule). Badges : placeBadges + « Cœur de
+  chêne », « Charbonnier », « Au coin du feu ». Bus : « Forêt ». Capture : CAPSYL=1 (2 : tout juste acheté).
+- Dessin (sylvi_draw.go) : sous-bois moussu (fougères, champignons), arbres qui grandissent (une couronne par
+  essence), tas de grumes (bouts de bûches et leurs cernes), établis et machines (fendeuse, scie circulaire, broyeur,
+  presse, meule qui fume, panier), boutique en parquet de chêne, stères devant la boutique. Bûcherons : chemise à
+  carreaux rouges, casque orange.

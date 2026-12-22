@@ -362,7 +362,9 @@ const (
 	BijPerleFirst = BijFirst + 404
 	// le restaurant de la mer (21/12, mer.go) : ses quatre entrées et ses quatre plats (par paires)
 	MerFirst = BijFirst + 414
-	NItems   = BijFirst + 422
+	// le sylviculteur (22/12, sylvi.go) : ses cinq bois, puis son bois de chauffage
+	SylFirst = BijFirst + 422
+	NItems   = BijFirst + 436
 )
 
 type ItemInfo struct {
