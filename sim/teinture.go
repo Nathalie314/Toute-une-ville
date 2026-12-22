@@ -371,6 +371,7 @@ func newTeinture(g *Game) *Place {
 	}
 	p.dock("quai_filature", "filature", 1450)   // (près des réserves, à droite du portail)
 	p.dock("quai_papeterie", "papeterie", 1710) // (23/12 : les pigments des papiers de couleur de la papeterie)
+	p.dock("quai_bricolage", "bricolage", 1970) // (24/12 : le pigment jaune de la peinture du bricolage)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -411,11 +412,11 @@ func newTeinture(g *Game) *Place {
 		id, cuve := teintRes[it], []string{"cuve_garance", "cuve_indigo", "cuve_gaude"}[i]
 		c := p.Station(id).Body.C()
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{520000, 540000, 560000}[i],
-			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: "Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).",
+			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: []string{"Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).", "Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).", "Le surplus de ce pigment part en camion à la filature, à la papeterie et au bricolage (l'atelier d'abord)."}[i],
 			Requires: func() bool {
-				return (g.Owns("filature") || g.Owns("papeterie")) && p.builtOrUnlocked(cuve)
+				return (g.Owns("filature") || g.Owns("papeterie") || (i == 2 && g.Owns("bricolage"))) && p.builtOrUnlocked(cuve)
 			},
-			Locked: "Il faut la filature ou la papeterie", Secret: true})
+			Locked: []string{"Il faut la filature ou la papeterie", "Il faut la filature ou la papeterie", "Il faut la filature, la papeterie ou le magasin de bricolage"}[i], Secret: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

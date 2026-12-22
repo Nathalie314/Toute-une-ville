@@ -97,7 +97,7 @@ var PapSold = func() []Item {
 const PapBase = 9.5e9
 
 func init() {
-	if papEnd != NItems {
+	if papEnd != BricoFirst {
 		panic("papeterie.go : NItems à mettre à jour (items.go)")
 	}
 	names := map[Item]string{RamettePapier: "Ramette de papier blanc", FeuillesRouges: "Feuilles rouges", Bristol: "Bristol",

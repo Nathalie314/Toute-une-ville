@@ -183,9 +183,10 @@ func placeHelp(id string) []string {
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre, que les drones de leurs cases de l'entrepôt chargent dans ses wagons tant qu'il est à quai (achète-les, sous les cases ; il attend au moins 20 secondes) : d'abord un wagon, cinq au plus (case « Train de la ville : wagon +1 » ; juste en dessous, celle du train des bijoux).",
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
 			"La Maison de la Mode : le train des bijoux pousse jusqu'à elle (après la bijouterie) et décharge du cuivre et de l'argent sur ses palettes. Quand la Mode attend du cuivre et que le train de la ville n'en prend pas, le drone du cuivre en charge aussi dans le train des bijoux.",
+			"Le bricolage a son train à lui, sur une troisième voie (tout en bas, sous le chemin des pompiers) : il vient chercher les lingots de fer dont sa palette a besoin, et le drone du fer le charge avant le train de la ville. Ses wagons s'achètent ici (case « Train du bricolage : wagon +1 », sous celle du train des bijoux), ses points du primaire aussi.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
 			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
-			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des deux trains (celui de la ville et celui des bijoux) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
+			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des trois trains (celui de la ville, celui des bijoux, celui du bricolage) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
 		}
 	case "bijouterie":
 		return []string{
@@ -208,6 +209,18 @@ func placeHelp(id string) []string {
 			"Une armoire vide : le patient paie ce qu'il a eu, mais repart mécontent, et la réputation baisse ; tout eu : elle monte. Il repart fâché aussi s'il attend trop dans la file. La réputation fixe le nombre de patients (2 + 2 par étoile, 12 au plus).",
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
+		}
+	case "bricolage":
+		return []string{
+			"Le magasin de bricolage a deux parties. En haut, la réserve (ses palettes) et, derrière, la voie de son train ; au milieu, l'atelier et la scierie ; en bas, à gauche, le magasin (ses vitrines, sa caisse et sa caissière), à droite, derrière la clôture, la cour des matériaux.",
+			"La réserve : le fer arrive de la mine par le train du bricolage, qui le décharge par une trappe sur sa palette ; ses wagons et ses points du primaire (vitesse, wagons) s'achètent à la mine. Le pin, le châtaignier, le chêne, le frêne et le hêtre arrivent du sylviculteur en camion, l'huile de lin et le brou de noix de l'huilerie, le pigment jaune de la teinturerie.",
+			"L'atelier : la forge (clous, vis, boulons, avec du fer), les outils (marteaux, tournevis, scies, pelles et haches : une tête en fer et un manche en frêne ou en hêtre) et les finitions (la lasure : huile de lin et brou de noix ; la peinture pour la maison : huile de lin et pigment jaune). Chaque produit va dans sa vitrine du magasin.",
+			"La scierie : les planches et les tasseaux (en pin), les lames de terrasse et les piquets de clôture (en châtaignier), les linteaux (en chêne). Chaque produit va dans son rack de la cour des matériaux.",
+			"La cour des matériaux : les clients y entrent en voiture par la voie du bas, font demi-tour, puis s'arrêtent devant chaque rack qui a ce qu'ils veulent et chargent leur coffre. À la guérite, ils paient : tiens-toi dans sa case pour encaisser, ou embauche son gardien. Un rack vide les fait attendre, puis repartir mécontents ; personne pour encaisser : ils repartent fâchés, sans payer.",
+			"Deux espaces, chacun avec ses employés : l'atelier (un par machine de la forge, des outils et des finitions) et la scierie (un scieur par machine).",
+			"Ce qu'il faut ailleurs : à la mine, la fonderie de fer ; au sylviculteur, son bois d'œuvre (les pins et les réserves du bricolage) ; à l'huilerie, la presse à lin et la réserve de brou ; à la teinturerie, la réserve de jaune. Rien n'est offert avec le magasin.",
+			"Commandes des particuliers (parfois quelqu'un qui fait sa terrasse : des lames, des vis, de la lasure), de la caserne de pompiers (des haches, des pelles) et de la prison (l'atelier des détenus). Les voleurs vident sa caisse ; la forge peut prendre feu (voir la caserne de pompiers).",
+			"Points d'école : les machines (vitesse et rentabilité), la caisse, les gains et les commandes ; à la mine, son train.",
 		}
 	case "papeterie":
 		return []string{
@@ -280,6 +293,7 @@ func placeHelp(id string) []string {
 			"Deux espaces, chacun avec ses employés (un par parcelle, un par machine) : les bûcherons ne quittent pas la forêt, les artisans ne quittent pas l'atelier.",
 			"Le bois de chauffage se vend sur place. Plus tard, d'autres essences s'ajouteront à la forêt pour les lieux qui en auront besoin (planches, meubles).",
 			"Avec la papeterie, à droite : une seconde forêt et la tournerie, avec leurs propres employés (« Papier et tournerie » : un par parcelle, un par machine). Quatre achats : la forêt à papier (peupliers, épicéas et le moulin à papier), le tour à bols (en hêtre), les jouets (des tilleuls et leur atelier), les crayons (des cèdres et la fabrique : une mine de charbon de bois). Rien ne s'y vend : la pâte à papier, les bols, les jouets, les crayons et du bois d'épicéa (le tan de sa tannerie) partent en camion à la papeterie ; chaque réserve a son drone.",
+			"Avec le magasin de bricolage, encore à droite : le bois d'œuvre, avec ses employés (un bûcheron pour les pins, un porteur par réserve). Un achat : les pins et les cinq réserves du bricolage (pin, châtaignier, chêne, frêne, hêtre), remplies aux tas du parc à grumes ; tout part en camion à sa scierie et à ses outils, chaque réserve a son drone.",
 			"Commandes des particuliers (parfois un gîte qui fait le plein : paniers de bûches, charbon, petit bois), du commissariat, de la prison et de l'hôpital (pour se chauffer). Les voleurs vident sa caisse ; la meule à charbon chauffe : il peut brûler (voir la caserne de pompiers).",
 			"Points d'école : les bûcherons, la forêt, les machines (vitesse et rentabilité), la caisse, les gains et les commandes.",
 		}
@@ -437,6 +451,7 @@ func schoolPointUses(level int) []string {
 			"• Restaurant de la mer : commis, serveurs, chefs des entrées, chefs des plats.",
 			"• Sylviculteur : la forêt pousse plus vite ; machines de l'atelier (vitesse, rentabilité).",
 			"• Papeterie : la tannerie et les machines de l'atelier (vitesse, rentabilité).",
+			"• Bricolage : la forge, les outils, les finitions et la scierie (vitesse, rentabilité) ; à la mine, son train (vitesse, wagons).",
 			"• Port : bateaux, dragues, râteau à sel.",
 			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
 			"• Pharmacie : laborantins.",

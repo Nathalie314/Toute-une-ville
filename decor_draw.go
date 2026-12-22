@@ -320,6 +320,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.sylGround(dst, p, tl, br)
 	case "papeterie":
 		g.papGround(dst, p, tl, br)
+	case "bricolage":
+		g.bricoGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":

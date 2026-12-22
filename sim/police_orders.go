@@ -140,6 +140,8 @@ func (g *Game) prisonOrder(at string) *Order {
 		return g.crewOrder(whoPrison, at, [][2]int{{int(PizzaCremeSaumon), in}, {int(PizzaPouletAnanas), st}, {int(PizzaMagretFigue), w}})
 	case "mode": // (19/12) pyjama (détenus), chemise (personnel), costume (directeur)
 		return g.crewOrder(whoPrison, at, [][2]int{{int(modeIt("pyjama_h")), in}, {int(modeIt("chemise_h")), st}, {int(modeIt("costume")), w}})
+	case "bricolage": // (24/12) l'atelier des détenus : planches et clous (détenus), marteaux (personnel), une scie (directeur)
+		return g.crewOrder(whoPrison, at, [][2]int{{int(PlanchePin), in}, {int(Clous), in}, {int(Marteau), st}, {int(ScieOutil), w}})
 	case "papeterie": // (23/12) cahiers d'écriture et crayons (détenus), magazines (personnel), livre relié (directeur)
 		return g.crewOrder(whoPrison, at, [][2]int{{int(CahierEcriture), in}, {int(CrayonPapier), in}, {int(Magazine), st}, {int(LivreRelie), w}})
 	case "sylvi": // (22/12) pour chauffer la prison : briquettes (détenus), bûches de hêtre (personnel), panier de bûches (directeur)
@@ -228,6 +230,8 @@ func (g *Game) caserneOrder(at string) *Order {
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(PizzaMagretFigue), c}, {int(PizzaJambon), pv}, {int(PizzaOeufOlive), d}})
 	case "mode": // (19/12) des bottes pour chaque pompier ; des gants de forgeron (ils résistent à la chaleur) pour ceux des camions
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(modeIt("bottes_h")), c + pv + d}, {int(modeIt("gants_forgeron")), d}})
+	case "bricolage": // (24/12) une hache par pompier ; des pelles pour ceux des camions (les feux de forêt)
+		return g.crewOrder(whoCaserne, at, [][2]int{{int(Hache), c + pv + d}, {int(Pelle), d}})
 	case "filature": // (19/12) des cordes : deux par pompier
 		return g.crewOrder(whoCaserne, at, [][2]int{{int(Corde), 2 * (c + pv + d)}})
 	case "mer": // (21/12) pavé de saumon (commandant), tartare (prévention), moules frites (pompiers)

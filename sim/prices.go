@@ -118,7 +118,8 @@ var extension = map[string]float64{
 	// la théière du restaurant japonais (14/12, le thé de la ferme exotique) : 1 600 000 de plus ; les autres prix ne bougent pas
 	"japon": 7244769.647305448 / 5644769.647305448,
 	// (23/12, la papeterie) le sylviculteur : la forêt à papier, le tour à bols, les jouets, les crayons (510 000 à 570 000)
-	"sylvi":      3824530.0 / 1664530,
+	// (24/12, le bricolage) le bois d'œuvre : les pins et les réserves du bricolage (280 000)
+	"sylvi":      4104530.0 / 1664530,
 	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
 }
 

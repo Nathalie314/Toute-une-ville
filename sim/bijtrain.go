@@ -49,11 +49,12 @@ type BijTrain struct {
 
 // MineDrone : le drone d'une case de l'entrepôt de la mine (argent, or, pierres).
 type MineDrone struct {
-	Ore   int
-	Pos   V
-	Phase int // 0 posé ; 1 vers l'entrepôt ; 2 vers le train (chargé) ; 3 retour
-	N     int
-	ToBij bool // (19/12) son voyage va au train des bijoux (le cuivre : vers la Maison de la Mode, quand elle en veut)
+	Ore     int
+	Pos     V
+	Phase   int // 0 posé ; 1 vers l'entrepôt ; 2 vers le train (chargé) ; 3 retour
+	N       int
+	ToBij   bool // (19/12) son voyage va au train des bijoux (le cuivre : vers la Maison de la Mode, quand elle en veut)
+	ToBrico bool // (24/12) son voyage va au train du bricolage (le fer, quand la palette du bricolage en attend)
 }
 
 // ---------------------------------------------------------------- géométrie
@@ -461,11 +462,26 @@ func (p *Place) stepMineDrones(dt float64) {
 			}
 		}
 	}
+	// (24/12) le train du bricolage : à quai ? combien de place, de fer attendu ?
+	br := p.mineBrico()
+	bricoLoading := br != nil && br.Brico.Train.State == 2
+	var brt *BijTrain
+	bricoRoom, bricoNeed := 0, 0
+	if bricoLoading {
+		brt = &br.Brico.Train
+		bricoRoom = p.g.BricoTrainCars()*p.g.BricoWagonCap() - br.BricoTrainLoad()
+		bricoNeed = br.bricoFerNeed()
+	}
 	carry, speed := p.MineDroneCap(), p.MineDroneSpeed()
 	for _, d := range m.Drones {
 		c := d.N
 		if d.Phase == 1 {
 			c = carry
+		}
+		if d.ToBrico {
+			bricoRoom -= c
+			bricoNeed -= c
+			continue
 		}
 		if d.ToBij {
 			bijRoom -= c
@@ -494,10 +510,14 @@ func (p *Place) stepMineDrones(dt float64) {
 		if d.Phase == 0 && d.N == 0 { // (le cuivre : vers le train des bijoux si la Mode en veut et que celui de la ville n'en prend pas)
 			bij = MineToBij(i) || (it == LingotCuivre && bijLoading && need[it] > 0 && !(cityLoading && cityRoom > 0))
 			d.ToBij = bij
+			d.ToBrico = it == LingotFer && bricoLoading && bricoNeed > 0 && bricoRoom > 0 // (24/12 : le bricolage d'abord)
 		}
 		loading, room, want := cityLoading, &cityRoom, carry
 		if bij {
 			loading, room, want = bijLoading, &bijRoom, need[it]
+		}
+		if d.ToBrico {
+			loading, room, want = bricoLoading, &bricoRoom, bricoNeed
 		}
 		switch d.Phase {
 		case 0: // posé
@@ -512,6 +532,9 @@ func (p *Place) stepMineDrones(dt float64) {
 				if bij {
 					need[it] -= carry
 				}
+				if d.ToBrico {
+					bricoNeed -= carry
+				}
 			}
 		case 1: // vers l'entrepôt
 			if fly(d, V{MineGX(i), MineStoreY + MineStoreH - 40}) {
@@ -520,6 +543,9 @@ func (p *Place) stepMineDrones(dt float64) {
 					n = min(carry, sto.Stock, max(0, *room+carry))
 					if bij {
 						n = min(n, max(0, need[it]+carry))
+					}
+					if d.ToBrico {
+						n = min(n, max(0, bricoNeed+carry))
 					}
 				}
 				sto.Stock -= n
@@ -534,7 +560,14 @@ func (p *Place) stepMineDrones(dt float64) {
 				d.Phase = 3 // (le train est parti : il garde son chargement pour le prochain)
 				break
 			}
-			if bij {
+			if d.ToBrico {
+				c := max(0, min(p.g.BricoTrainCars()-1, int(math.Round((brt.X-425-MineGX(i))/230))))
+				if fly(d, V{BijWagonX(brt.X, c), MineTrain3Y - 90}) {
+					brt.Cargo[it] += d.N
+					d.N = 0
+					d.Phase = 3
+				}
+			} else if bij {
 				c := max(0, min(b.BijTrainCars()-1, int(math.Round((bt.X-425-MineGX(i))/230))))
 				if fly(d, V{BijWagonX(bt.X, c), MineTrain2Y - 90}) {
 					bt.Cargo[it] += d.N
@@ -556,7 +589,9 @@ func (p *Place) stepMineDrones(dt float64) {
 			}
 		}
 		if loading && (d.Phase == 1 || d.Phase == 2) { // (le train attend les drones en vol)
-			if bij {
+			if d.ToBrico {
+				brt.idle = 0
+			} else if bij {
 				bt.idle = 0
 			} else {
 				ct.idle = 0
@@ -571,6 +606,15 @@ func (p *Place) mineDroneFlush(ps *PlaceSave) {
 	for _, d := range p.Mine.Drones {
 		if d.N > 0 {
 			ps.Stock[MineStoreID(d.Ore)] += d.N
+		}
+	}
+	if br := p.mineBrico(); br != nil { // (24/12 : le fer du train du bricolage aussi)
+		if n := br.Brico.Train.Cargo[LingotFer]; n > 0 {
+			for i, o := range MineOres {
+				if o.Out == LingotFer {
+					ps.Stock[MineStoreID(i)] += n
+				}
+			}
 		}
 	}
 	if b := p.mineBij(); b != nil {

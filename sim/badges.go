@@ -655,6 +655,11 @@ func init() {
 	B(madeBadge("papeterie_cahiers", "papeterie", "Cartables pleins", "Relier 300 cahiers d'écriture.", CahierEcriture, 300, IconStar),
 		madeBadge("papeterie_livres", "papeterie", "Relieur", "Relier 100 livres en cuir.", LivreRelie, 100, IconHeart),
 		madeBadge("papeterie_magazines", "papeterie", "Sous presse", "Imprimer 200 magazines.", Magazine, 200, IconStar))
+	// le magasin de bricolage (24/12)
+	B(placeBadges("bricolage", "bricolage", "Premier clou", "Tout le bricolage", "Bricoleurs au complet", "Bricolage réputé", 1000, IconStar)...)
+	B(madeBadge("bricolage_terrasse", "bricolage", "Belle terrasse", "Scier 500 lames de terrasse.", LameTerrasse, 500, IconStar),
+		madeBadge("bricolage_marteaux", "bricolage", "Coup de marteau", "Forger 200 marteaux.", Marteau, 200, IconHeart),
+		madeBadge("bricolage_lasure", "bricolage", "Bois protégé", "Préparer 200 pots de lasure.", Lasure, 200, IconStar))
 	// le sylviculteur (22/12)
 	B(placeBadges("sylvi", "sylviculteur", "Premier arbre", "Toute la forêt", "Bûcherons au complet", "Sylviculteur réputé", 1000, IconFarm)...)
 	B(madeBadge("sylvi_chene", "sylvi", "Cœur de chêne", "Fendre 500 bûches de chêne.", BuchesChene, 500, IconStar),

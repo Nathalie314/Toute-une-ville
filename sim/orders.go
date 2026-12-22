@@ -276,6 +276,10 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		if g.sylOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.sylOrder})
 		}
+	case "bricolage": // (24/12 : des fournitures, ou une terrasse, dès que deux vitrines ou racks sont ouverts)
+		if g.bricoOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.bricoOrder})
+		}
 	case "papeterie": // (23/12 : des fournitures, dès que deux vitrines sont ouvertes)
 		if g.papOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.papOrder})
@@ -516,6 +520,8 @@ func placeTo(id string) string {
 		return "chez le sylviculteur"
 	case "papeterie":
 		return "la papeterie"
+	case "bricolage":
+		return "le magasin de bricolage"
 	case "teinturerie":
 		return "la teinturerie"
 	case "parfumerie":

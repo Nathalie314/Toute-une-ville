@@ -172,6 +172,7 @@ func newHuilerie(g *Game) *Place {
 	p.dock("quai_teinture", "teinturerie", mid+935) // (19/12 : l'huile de lin et le brou de noix de la teinturerie)
 	p.dock("quai_parfum", "parfumerie", mid+1235)   // (19/12 : l'huile d'olive des savons de la parfumerie)
 	p.dock("quai_mer", "mer", mid+1535)             // (21/12 : les huiles d'olive et de tournesol du restaurant de la mer)
+	p.dock("quai_bricolage", "bricolage", mid+1835) // (24/12 : l'huile de lin et le brou de noix de la lasure et de la peinture)
 
 	// --- déblocages, dans l'ordre (rien n'est offert)
 	unlock := func(id, name string, cost float64, hint string) {
@@ -212,8 +213,8 @@ func newHuilerie(g *Game) *Place {
 		u := p.Unlocks[len(p.Unlocks)-1]
 		c := p.Station("brou").Body.C()
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
-		u.Requires = func() bool { q := g.Place("teinturerie"); return q != nil && q.Owned && p.builtOrUnlocked("noyer") }
-		u.Locked, u.Secret = "Il faut la teinturerie", true
+		u.Requires = func() bool { return (g.Owns("teinturerie") || g.Owns("bricolage")) && p.builtOrUnlocked("noyer") }
+		u.Locked, u.Secret = "Il faut la teinturerie ou le magasin de bricolage", true
 	}
 
 	// --- améliorations
