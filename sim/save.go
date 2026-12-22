@@ -173,6 +173,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	migrateAvocatier(s)
 	migratePatisserie(s)
 	migrateRayonsAgrumes(s)
+	g.migrateHerboSuper(s)
 	// crêperie : « Clients fidèles » (absences) est devenu « Clients heureux » (elle n'ouvre que quand on joue)
 	// (de même au parc : « Visiteurs heureux »)
 	for _, id := range []string{"creperie", "parc"} {
@@ -745,4 +746,33 @@ func migrateRayonsAgrumes(s *Save) {
 			ps.Paid[id] = c[1]
 		}
 	}
+}
+
+// migrateHerboSuper (25/12, demande : « On l'enlève et tu rends l'argent au cas où mes testeurs en seraient déjà
+// là ») : l'espace « Herboristerie » du supermarché n'existe plus. Ses rayons achetés (ce qui avait été payé) et ses
+// magasiniers (au prix de la règle : la moitié du prix de l'herboristerie, en prix qui montent de 10 %) sont rendus,
+// une seule fois : la sauvegarde suivante ne les contient plus.
+func (g *Game) migrateHerboSuper(s *Save) {
+	refund := 0.0
+	if ps := s.Places["super"]; ps != nil {
+		for _, it := range HerboSold {
+			id := "r_" + itoa(int(it))
+			if v := ps.Paid[id]; v > 0 {
+				refund += v * g.Place("super").scale1()
+				delete(ps.Paid, id)
+			}
+		}
+	}
+	key := "super." + teamKey("herbo")
+	if n := s.Levels[key]; n > 0 {
+		if _, pr := g.superSource(HerboSold[0]); pr > 0 {
+			m := float64(len(HerboSold))
+			c0 := superMagas * pr * (superCroit - 1) / (math.Pow(superCroit, m) - 1)
+			for l := 0; l < n && l < len(HerboSold); l++ {
+				refund += math.Max(50, math.Round(c0*math.Pow(superCroit, float64(l))/50)*50)
+			}
+		}
+		delete(s.Levels, key)
+	}
+	s.Money += refund
 }

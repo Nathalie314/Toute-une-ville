@@ -3907,3 +3907,13 @@ Excellent. Ça donne une particularité à ce lieu » ; commandes : particuliers
   whereLocked (sim/super.go) ne connaissait pas les milk-shakes (liste MilkShakes, ajoutée après CremerieSold) ni la
   sapotille : ils tombaient sur la réponse par défaut. Les treize milk-shakes disent maintenant « Depuis la crèmerie »,
   la sapotille « Depuis la ferme exotique ». Vérifié : plus aucun produit du supermarché hors ferme n'affiche « la ferme ».
+
+## 25/12 (suite) — Plus de plantes de l'herboristerie au supermarché
+- Elle a été surprise de les y trouver : ce n'était pas dans sa demande (je l'avais ajouté seul, le 14/12, comme pour
+  les lieux d'avant). Décision : « On l'enlève et tu rends l'argent au cas où mes testeurs en seraient déjà là ».
+- L'espace « Herboristerie » du supermarché disparaît (c'était le dernier : les autres espaces ne bougent pas), et le
+  quai « → supermarché » de l'herboristerie aussi. Ses produits se vendent seulement sur place (et partent toujours à
+  la pizzeria, au glacier, à la pharmacie, au Palais, à la parfumerie).
+- Remboursement au chargement (migrateHerboSuper, save.go), une seule fois : ce qui avait été payé pour ses rayons,
+  et ses magasiniers au prix de la règle (la moitié du prix de l'herboristerie, en prix qui montent de 10 %).
+  Vérifié : un rayon et deux magasiniers rendus au premier chargement, rien au second.

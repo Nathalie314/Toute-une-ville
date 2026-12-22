@@ -311,7 +311,7 @@ func newHerbo(g *Game) *Place {
 	trash.Zone = Rect{W - 170, 880, 124, 150}
 	p.Stations = append(p.Stations, trash)
 	// les quais, au bord de la route : le supermarché, la pizzeria (le basilic), le glacier (la menthe)
-	p.dock("quai", "super", 2600)
+	// (25/12 : plus de quai du supermarché : ses plantes ne s'y vendent plus ; la place reste vide)
 	p.dock("quai_pizzeria", "pizzeria", 2900)
 	p.dock("quai_glace", "glacier", 3200)
 	p.dock("quai_pharma", "pharma", 3500)     // (15/12 : la passiflore et la verveine de la pharmacie)

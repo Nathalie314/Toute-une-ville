@@ -422,7 +422,7 @@ func placeHelp(id string) []string {
 			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel n'est pas fait ici : il arrive en camion de ma ferme, sur sa palette.",
 			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets.",
 			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert aux crèmes au souci, aux baumes à l'arnica, aux crèmes de nuit (avec la lavande) et au savon. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
-			"Tous ses produits partent au supermarché (espace « Herboristerie »). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
+			"Ses produits se vendent sur place (pas au supermarché). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
 			"Les alambics chauffent : l'herboristerie peut prendre feu (voir la caserne de pompiers).",
 			cmd,
 		}
