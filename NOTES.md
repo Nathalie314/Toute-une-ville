@@ -3993,3 +3993,6 @@ sciences 16 h, histoire 32 h, rien hors ligne (comme les autres lieux du bas), �
   vertes, livre ouvert qui se remplit, plume), rayonnages à droite (une reliure par livre rangé). Menu : tables (genre,
   avancement, temps restant) et échange (1 ou tout). Touche L de partout. Badges : Rat de bibliothèque, Chut !, Il était
   une fois, Grande bibliothèque, Cercle des écrivains. Capture : CAPBIB=1 (2 : menu et aide ; 3 : tout juste ouverte).
+- Équilibrage vérifié sur deux parties (la sienne : un élève d'université en 31 min, 6 tables → 100 points ≈ 8 h 30 ;
+  son testeur : 46 s → ≈ 13 min). Sa décision : on garde. Un vrai gain en début de partie, peu d'intérêt ensuite,
+  « et c'est tant mieux ». À revoir après les tests.
