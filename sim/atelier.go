@@ -365,7 +365,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "meubles": "le magasin de meubles", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.
@@ -427,7 +427,9 @@ func needsText(needs string) string {
 		"mine:fonderie_argent": "la fonderie d'argent (mine)",
 		"sylvi:foret_papier":   "la forêt à papier (sylviculteur)", "sylvi:tour_bols": "le tour à bols (sylviculteur)",
 		"sylvi:jouets": "les jouets en bois (sylviculteur)", "sylvi:crayons": "les crayons (sylviculteur)",
-		"sylvi:bois_oeuvre": "le bois d'œuvre (sylviculteur)", "mine:fonderie_fer": "la fonderie de fer (mine)"}
+		"sylvi:bois_oeuvre": "le bois d'œuvre (sylviculteur)", "mine:fonderie_fer": "la fonderie de fer (mine)",
+		"sylvi:teck": "les tecks (sylviculteur)", "sylvi:acajou": "les acajous (sylviculteur)", "sylvi:ebene": "les ébéniers (sylviculteur)",
+		"mine:fonderie_or": "la fonderie d'or (mine)"}
 	var parts []string
 	for _, n := range strings.Split(needs, ",") {
 		t := txt[n]

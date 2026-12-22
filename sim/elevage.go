@@ -73,6 +73,8 @@ func teamZonesOf(place string) []*ShopZone {
 		return papZones
 	case "bricolage":
 		return bricoZones
+	case "meubles":
+		return meubZones
 	case "teinturerie":
 		return teintZones
 	case "parfumerie":

@@ -366,6 +366,7 @@ func newFilature(g *Game) *Place {
 		p.Stations = append(p.Stations, s)
 	}
 	p.dock("quai_mode", "mode", FilResX(len(ModeFromFil)/2)-115)
+	p.dock("quai_meubles", "meubles", FilResX(len(ModeFromFil)/2)+185) // (25/12 : la toile de lin des fauteuils, des lits et des canapés)
 	// la laine sert à six machines de l'atelier (et se vend en pelotes) : une tonte en donne beaucoup, le rouet
 	// en fait plusieurs pelotes
 	p.Station("bergerie").Yield = 4

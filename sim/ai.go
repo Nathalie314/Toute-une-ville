@@ -843,7 +843,11 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 					total += Items[w.It].Price * float64(w.Got)
 				}
 				total *= p.g.priceMult(p) * p.SellMult
-				p.g.earn(total, reg.Body.C().Add(V{0, -40}), p.ID)
+				if p.Meub != nil { // (25/12 : les meubles : l'argent arrive avec le camion de livraison)
+					p.meubPaid(c, total)
+				} else {
+					p.g.earn(total, reg.Body.C().Add(V{0, -40}), p.ID)
+				}
 				p.g.Stats.Served++
 				p.Served++
 				switch c.Mood {

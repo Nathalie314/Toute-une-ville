@@ -346,6 +346,9 @@ func (g *Game) PapShowcase(n int) {
 // selon sa classe, une ramette par adulte).
 const WhoRentree = "la rentrée des classes (école)"
 
+// WhoClasses : (25/12) l'école ouvre de nouvelles classes : ses commandes au magasin de meubles.
+const WhoClasses = "les nouvelles classes de l'école"
+
 // papOrder : un particulier commande des fournitures (nil : moins de deux vitrines), même celles que la papeterie
 // ne fait pas encore (pour amener à les ouvrir) ; une fois sur cinq, un grand-parent gâte ses petits-enfants (un
 // livre relié, des jouets en bois, des cahiers de dessin).

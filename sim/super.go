@@ -60,8 +60,9 @@ var SuperZones = []*SuperZone{
 	{ID: "poisson", Name: "Poissonnerie", Items: PortSold, Cols: 3, open: ownedFn("port")}, // (le port s'ouvre avant la boucherie)
 	{ID: "boucherie", Name: "Boucherie-charcuterie", Items: BoucherieSold, Cols: 6, open: ownedFn("boucherie")},
 	{ID: "patisserie", Name: "Pâtisserie", Items: PatisserieSold, Cols: 2, open: ownedFn("patisserie")},
-	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")},   // (les six huiles de l'huilerie, après la pâtisserie)
-	{ID: "herbo", Name: "Herboristerie", rank: 13, Items: HerboSold, Cols: 2, open: ownedFn("herbo")}, // (14/12 : herbes fraîches, tisanes, huiles essentielles, soins)
+	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")}, // (les six huiles de l'huilerie, après la pâtisserie)
+	// (25/12, demande : l'espace « Herboristerie » est enlevé : elle ne l'avait pas demandé ; ce qui y était acheté est
+	// remboursé au chargement, migrateHerboSuper)
 }
 
 func ownedFn(id string) func(g *Game) bool {
@@ -415,7 +416,7 @@ func whereLocked(it Item) string {
 			return "Depuis la boulangerie"
 		}
 	}
-	for _, b := range CremerieSold {
+	for _, b := range append(append([]Item{}, CremerieSold...), MilkShakes...) { // (les milk-shakes aussi : 25/12, « Depuis la ferme » s'affichait)
 		if b == it {
 			return "Depuis la crèmerie"
 		}
@@ -440,6 +441,9 @@ func whereLocked(it Item) string {
 			return "Depuis le port"
 		}
 	}
+	if it == Sapotille { // (l'arbre de la ferme exotique)
+		return "Depuis la ferme exotique"
+	}
 	if it == Raisin {
 		return "Depuis le domaine"
 	}
@@ -449,11 +453,6 @@ func whereLocked(it Item) string {
 	for _, b := range append(append([]Item{}, HuilesSold...), HuilerieRaw...) {
 		if b == it {
 			return "Depuis l'huilerie"
-		}
-	}
-	for _, b := range HerboSold {
-		if b == it {
-			return "Depuis l'herboristerie"
 		}
 	}
 	for _, b := range FutureSold {

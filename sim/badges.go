@@ -655,6 +655,11 @@ func init() {
 	B(madeBadge("papeterie_cahiers", "papeterie", "Cartables pleins", "Relier 300 cahiers d'écriture.", CahierEcriture, 300, IconStar),
 		madeBadge("papeterie_livres", "papeterie", "Relieur", "Relier 100 livres en cuir.", LivreRelie, 100, IconHeart),
 		madeBadge("papeterie_magazines", "papeterie", "Sous presse", "Imprimer 200 magazines.", Magazine, 200, IconStar))
+	// le magasin de meubles (25/12)
+	B(placeBadges("meubles", "magasin de meubles", "Premier meuble", "Tous les meubles", "Ébénistes au complet", "Magasin de meubles réputé", 1000, IconStar)...)
+	B(madeBadge("meubles_chaises", "meubles", "Prenez place", "Fabriquer 500 chaises.", Chaise, 500, IconStar),
+		madeBadge("meubles_horloges", "meubles", "Tic-tac", "Fabriquer 100 horloges comtoises.", Horloge, 100, IconHeart),
+		madeBadge("meubles_ebene", "meubles", "Bois précieux", "Fabriquer 50 cabinets en ébène.", CabinetEbene, 50, IconStar))
 	// le magasin de bricolage (24/12)
 	B(placeBadges("bricolage", "bricolage", "Premier clou", "Tout le bricolage", "Bricoleurs au complet", "Bricolage réputé", 1000, IconStar)...)
 	B(madeBadge("bricolage_terrasse", "bricolage", "Belle terrasse", "Scier 500 lames de terrasse.", LameTerrasse, 500, IconStar),

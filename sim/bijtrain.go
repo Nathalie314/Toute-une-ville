@@ -466,11 +466,14 @@ func (p *Place) stepMineDrones(dt float64) {
 	br := p.mineBrico()
 	bricoLoading := br != nil && br.Brico.Train.State == 2
 	var brt *BijTrain
-	bricoRoom, bricoNeed := 0, 0
+	bricoRoom := 0
+	bricoNeed := map[Item]int{} // (25/12 : le fer, et le cuivre et l'or du magasin de meubles)
 	if bricoLoading {
 		brt = &br.Brico.Train
 		bricoRoom = p.g.BricoTrainCars()*p.g.BricoWagonCap() - br.BricoTrainLoad()
-		bricoNeed = br.bricoFerNeed()
+		for _, it := range MeubMetals {
+			bricoNeed[it] = br.bricoNeedOf(it)
+		}
 	}
 	carry, speed := p.MineDroneCap(), p.MineDroneSpeed()
 	for _, d := range m.Drones {
@@ -480,7 +483,7 @@ func (p *Place) stepMineDrones(dt float64) {
 		}
 		if d.ToBrico {
 			bricoRoom -= c
-			bricoNeed -= c
+			bricoNeed[MineOres[d.Ore].Out] -= c
 			continue
 		}
 		if d.ToBij {
@@ -509,15 +512,18 @@ func (p *Place) stepMineDrones(dt float64) {
 		bij := d.ToBij
 		if d.Phase == 0 && d.N == 0 { // (le cuivre : vers le train des bijoux si la Mode en veut et que celui de la ville n'en prend pas)
 			bij = MineToBij(i) || (it == LingotCuivre && bijLoading && need[it] > 0 && !(cityLoading && cityRoom > 0))
+			if it == LingotOr && bricoLoading && bricoNeed[it] > 0 && bricoRoom > 0 && !(bijLoading && need[it] > 0) {
+				bij = false // (25/12 : l'or des poignées des meubles, quand la bijouterie n'en attend pas)
+			}
 			d.ToBij = bij
-			d.ToBrico = it == LingotFer && bricoLoading && bricoNeed > 0 && bricoRoom > 0 // (24/12 : le bricolage d'abord)
+			d.ToBrico = !bij && bricoLoading && bricoNeed[it] > 0 && bricoRoom > 0 // (24/12 : le bricolage d'abord ; 25/12 : et les meubles)
 		}
 		loading, room, want := cityLoading, &cityRoom, carry
 		if bij {
 			loading, room, want = bijLoading, &bijRoom, need[it]
 		}
 		if d.ToBrico {
-			loading, room, want = bricoLoading, &bricoRoom, bricoNeed
+			loading, room, want = bricoLoading, &bricoRoom, bricoNeed[it]
 		}
 		switch d.Phase {
 		case 0: // posé
@@ -533,7 +539,7 @@ func (p *Place) stepMineDrones(dt float64) {
 					need[it] -= carry
 				}
 				if d.ToBrico {
-					bricoNeed -= carry
+					bricoNeed[it] -= carry
 				}
 			}
 		case 1: // vers l'entrepôt
@@ -545,7 +551,7 @@ func (p *Place) stepMineDrones(dt float64) {
 						n = min(n, max(0, need[it]+carry))
 					}
 					if d.ToBrico {
-						n = min(n, max(0, bricoNeed+carry))
+						n = min(n, max(0, bricoNeed[it]+carry))
 					}
 				}
 				sto.Stock -= n
@@ -609,9 +615,9 @@ func (p *Place) mineDroneFlush(ps *PlaceSave) {
 		}
 	}
 	if br := p.mineBrico(); br != nil { // (24/12 : le fer du train du bricolage aussi)
-		if n := br.Brico.Train.Cargo[LingotFer]; n > 0 {
+		for it, n := range br.Brico.Train.Cargo { // (25/12 : et le cuivre, l'or des meubles)
 			for i, o := range MineOres {
-				if o.Out == LingotFer {
+				if o.Out == it && n > 0 {
 					ps.Stock[MineStoreID(i)] += n
 				}
 			}

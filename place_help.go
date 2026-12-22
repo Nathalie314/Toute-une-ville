@@ -183,7 +183,7 @@ func placeHelp(id string) []string {
 			"Un tapis roulant porte lingots et pierres à l'entrepôt (une case par produit, à agrandir). Le train de la ville passe à la gare et achète les lingots de fer et de cuivre, que les drones de leurs cases de l'entrepôt chargent dans ses wagons tant qu'il est à quai (achète-les, sous les cases ; il attend au moins 20 secondes) : d'abord un wagon, cinq au plus (case « Train de la ville : wagon +1 » ; juste en dessous, celle du train des bijoux).",
 			"L'argent, l'or et les pierres vont à la bijouterie par le train des bijoux, sur la seconde voie (en bas, à la place de la route). Sous chacune de ces cases de l'entrepôt, achète son drone (il faut la bijouterie) : tant que le train est à quai, il y charge ce dont les réserves de la bijouterie ont besoin.",
 			"La Maison de la Mode : le train des bijoux pousse jusqu'à elle (après la bijouterie) et décharge du cuivre et de l'argent sur ses palettes. Quand la Mode attend du cuivre et que le train de la ville n'en prend pas, le drone du cuivre en charge aussi dans le train des bijoux.",
-			"Le bricolage a son train à lui, sur une troisième voie (tout en bas, sous le chemin des pompiers) : il vient chercher les lingots de fer dont sa palette a besoin, et le drone du fer le charge avant le train de la ville. Ses wagons s'achètent ici (case « Train du bricolage : wagon +1 », sous celle du train des bijoux), ses points du primaire aussi.",
+			"Le bricolage a son train à lui, sur une troisième voie (tout en bas, sous le chemin des pompiers) : il vient chercher les lingots de fer dont sa palette a besoin, et le drone du fer le charge avant le train de la ville. Ses wagons s'achètent ici (case « Train du bricolage : wagon +1 », sous celle du train des bijoux), ses points du primaire aussi. Avec le magasin de meubles, il pousse jusqu'à lui et y décharge du fer, du cuivre et de l'or : le drone de l'or le charge quand la bijouterie n'en attend pas.",
 			"Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché.",
 			"De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais.",
 			"Points d'école (tout au primaire) : pour chaque grotte, la vitesse des foreuses, celle des wagonnets et leur charge ; la vitesse et la rentabilité de la fonte ; la vitesse du lavage (toutes les machines) et la rentabilité de chaque machine de la laverie ; la vitesse des trois trains (celui de la ville, celui des bijoux, celui du bricolage) et la contenance de leurs wagons ; la vitesse et la charge des drones de l'entrepôt. Au lycée : le prix payé par la ville et l'assurance incendie.",
@@ -209,6 +209,18 @@ func placeHelp(id string) []string {
 			"Une armoire vide : le patient paie ce qu'il a eu, mais repart mécontent, et la réputation baisse ; tout eu : elle monte. Il repart fâché aussi s'il attend trop dans la file. La réputation fixe le nombre de patients (2 + 2 par étoile, 12 au plus).",
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
+		}
+	case "meubles":
+		return []string{
+			"Le magasin de meubles a trois parties. En haut, la réserve (ses palettes) et, derrière, la voie du train du bricolage ; au milieu, l'atelier (l'ébénisterie et, à droite, les bois rares) ; en bas, la salle d'exposition, ses cinq pièces (salle à manger, chambre, salon, bureau, galerie des bois rares) et sa caisse ; à droite, le quai de livraison.",
+			"La réserve : le fer, le cuivre et l'or arrivent de la mine par le train du bricolage, qui pousse jusqu'ici après le bricolage et décharge chaque métal par sa trappe. Le hêtre, le chêne, le frêne, le pin et le châtaignier arrivent du sylviculteur en camion (ses réserves du bricolage), comme le teck, l'acajou et l'ébène (ses bois rares) ; l'huile de lin de l'huilerie, la toile de lin de la filature.",
+			"L'atelier : seize établis, un par meuble. Chaises, tables, buffets ; tables de chevet, lits, commodes, armoires ; étagères, fauteuils, canapés ; bureaux, coffres, horloges ; et, aux bois rares, la table en teck, la commode en acajou et le cabinet en ébène. Chaque meuble va dans sa pièce de la salle d'exposition.",
+			"La salle d'exposition : les clients se promènent de pièce en pièce, choisissent, puis paient à la caisse. Mais ils repartent les mains vides : on leur livre leurs meubles. Chaque commande attend au quai qu'un camion la charge ; le camion part, et l'argent arrive à son retour. Sans camion, rien n'est livré, rien n'est gagné, et quand trop de commandes attendent, les clients ne viennent plus.",
+			"Les camions : chaque achat (case « Camion + », au quai) est un camion et son livreur, six au plus. Points du primaire : la vitesse des livraisons et la charge d'un camion (4 meubles, un de plus tous les 2 points).",
+			"Deux espaces, chacun avec ses employés : l'ébénisterie (un ébéniste par établi) et les bois rares (un par établi).",
+			"Ce qu'il faut ailleurs : à la mine, les fonderies de fer, de cuivre et d'or ; au sylviculteur, son bois d'œuvre et ses bois rares ; à l'huilerie, la presse à lin ; à la filature, la réserve de tissus de la Mode. Rien n'est offert avec le magasin.",
+			"Commandes des particuliers (parfois un jeune couple qui s'installe et veut toute une pièce), des nouvelles classes de l'école (chaises, bureaux, étagères), de l'hôpital, du commissariat et de la prison. Les voleurs vident sa caisse ; l'atelier peut prendre feu (voir la caserne de pompiers).",
+			"Points d'école : les établis (vitesse et rentabilité), les livraisons (vitesse, charge), la caisse, les gains et les commandes ; à la mine, le train du bricolage.",
 		}
 	case "bricolage":
 		return []string{
@@ -267,7 +279,7 @@ func placeHelp(id string) []string {
 			"L'atelier : seize machines (toiles, drap de laine, corde, pelotes teintes, rideaux, tapis, soie, kit de tricot, et le tapis d'Orient). Les pigments rouge, bleu et jaune arrivent de la teinturerie, en camion.",
 			"Deux espaces, chacun avec ses employés : les éleveurs (un par champ, par bâtiment d'animaux et par machine du filage), les tisserands (un par machine) à l'atelier.",
 			"Le tapis roulant : il court entre le filage et l'atelier. Le tapis de chaque machine s'achète à part (la case au-dessus d'elle) ; une machine branchée se sert toute seule au passage. Points du primaire : la vitesse du tapis.",
-			"Ce qu'il faut ailleurs : à ma ferme, le grenier (le foin), les carottes et le panier de feuilles de mûrier ; à la teinturerie, les réserves de rouge, de bleu et de jaune (et leurs drones). Rien n'est offert avec la boutique.",
+			"Ce qu'il faut ailleurs : à ma ferme, le grenier (le foin), les carottes et le panier de feuilles de mûrier ; à la teinturerie, les réserves de rouge, de bleu et de jaune (et leurs drones). Rien n'est offert avec la boutique. Le magasin de meubles reçoit sa toile de lin de la réserve de tissus (son quai, juste à côté).",
 			"La Maison de la Mode : quand tu l'as achetée, trois achats s'ouvrent à droite du filage : les réserves de tissus, de pelotes et de fils. Le surplus y est rangé (les vitrines d'abord), et un quai l'envoie en camion à la Mode ; un drone par réserve aide à la remplir.",
 			"Commandes des particuliers (l'hiver : des pelotes et des kits de tricot), de l'hôpital (des draps), du marin du port (des cordes) et de la caserne (des cordes). Les voleurs vident sa caisse ; la poussière de fibre des machines du filage peut prendre feu (voir la caserne de pompiers). Rien ne part au supermarché.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des animaux (soins, « Sélection génétique »), des champs et des machines, et la vitesse du tapis ; au collège et au lycée, comme ailleurs.",
@@ -294,6 +306,7 @@ func placeHelp(id string) []string {
 			"Le bois de chauffage se vend sur place. Plus tard, d'autres essences s'ajouteront à la forêt pour les lieux qui en auront besoin (planches, meubles).",
 			"Avec la papeterie, à droite : une seconde forêt et la tournerie, avec leurs propres employés (« Papier et tournerie » : un par parcelle, un par machine). Quatre achats : la forêt à papier (peupliers, épicéas et le moulin à papier), le tour à bols (en hêtre), les jouets (des tilleuls et leur atelier), les crayons (des cèdres et la fabrique : une mine de charbon de bois). Rien ne s'y vend : la pâte à papier, les bols, les jouets, les crayons et du bois d'épicéa (le tan de sa tannerie) partent en camion à la papeterie ; chaque réserve a son drone.",
 			"Avec le magasin de bricolage, encore à droite : le bois d'œuvre, avec ses employés (un bûcheron pour les pins, un porteur par réserve). Un achat : les pins et les cinq réserves du bricolage (pin, châtaignier, chêne, frêne, hêtre), remplies aux tas du parc à grumes ; tout part en camion à sa scierie et à ses outils, chaque réserve a son drone.",
+			"Avec le magasin de meubles, tout à droite : les bois rares, avec leurs employés. Trois achats, l'un après l'autre : les tecks, les acajous et les ébéniers, chacun avec sa réserve des meubles (remplie au tas du parc à grumes) ; tout part en camion au magasin de meubles, avec le hêtre, le chêne, le frêne, le pin et le châtaignier des réserves du bricolage.",
 			"Commandes des particuliers (parfois un gîte qui fait le plein : paniers de bûches, charbon, petit bois), du commissariat, de la prison et de l'hôpital (pour se chauffer). Les voleurs vident sa caisse ; la meule à charbon chauffe : il peut brûler (voir la caserne de pompiers).",
 			"Points d'école : les bûcherons, la forêt, les machines (vitesse et rentabilité), la caisse, les gains et les commandes.",
 		}
@@ -409,7 +422,7 @@ func placeHelp(id string) []string {
 			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel n'est pas fait ici : il arrive en camion de ma ferme, sur sa palette.",
 			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets.",
 			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert aux crèmes au souci, aux baumes à l'arnica, aux crèmes de nuit (avec la lavande) et au savon. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
-			"Tous ses produits partent au supermarché (espace « Herboristerie »). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
+			"Ses produits se vendent sur place (pas au supermarché). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
 			"Les alambics chauffent : l'herboristerie peut prendre feu (voir la caserne de pompiers).",
 			cmd,
 		}
@@ -420,6 +433,7 @@ func placeHelp(id string) []string {
 			"Sous chaque culture, sa presse (le moulin pour les olives) fait l'huile ; les graines ne se vendent pas.",
 			"Les six huiles partent au supermarché (espace « Huiles »), les olives au rayon Fruits, les noisettes et les noix à l'Épicerie. L'huile d'olive ira aussi à la future pizzeria.",
 			"Rien n'est offert : même le premier champ s'achète.",
+			"Au bord de la route, un quai par lieu qui s'y fournit : le supermarché, la pizzeria, le Palais des Douceurs, la crèmerie, la teinturerie, la parfumerie, le restaurant de la mer, le bricolage et le magasin de meubles (l'huile de lin qui vernit ses meubles).",
 		}
 	case "parc":
 		return []string{
@@ -452,6 +466,7 @@ func schoolPointUses(level int) []string {
 			"• Sylviculteur : la forêt pousse plus vite ; machines de l'atelier (vitesse, rentabilité).",
 			"• Papeterie : la tannerie et les machines de l'atelier (vitesse, rentabilité).",
 			"• Bricolage : la forge, les outils, les finitions et la scierie (vitesse, rentabilité) ; à la mine, son train (vitesse, wagons).",
+			"• Magasin de meubles : les établis (vitesse, rentabilité), les livraisons (vitesse des camions, charge).",
 			"• Port : bateaux, dragues, râteau à sel.",
 			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
 			"• Pharmacie : laborantins.",

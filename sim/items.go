@@ -370,7 +370,10 @@ const (
 	PapFirst  = BijFirst + 444
 	// (24/12) le bricolage (brico.go) : le bois de pin du sylviculteur, puis ses quinze produits
 	BricoFirst = BijFirst + 456
-	NItems     = BijFirst + 472
+	// (25/12) le magasin de meubles (meubles.go) : les bois rares du sylviculteur (teck, acajou, ébène), puis ses
+	// seize meubles
+	MeubFirst = BijFirst + 472
+	NItems    = BijFirst + 491
 )
 
 type ItemInfo struct {

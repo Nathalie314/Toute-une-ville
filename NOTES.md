@@ -3895,3 +3895,69 @@ Excellent. Ça donne une particularité à ce lieu » ; commandes : particuliers
 - Captures : `CAPBRICO=1` (tout équipé), `2` (tout juste acheté), `3` (avec la mine et le sylviculteur).
 - Tests : TestBrico (tout fabriqué, des voitures paient), TestBricoTrain (le fer arrive par le train), TestSylviBrico (les bois
   arrivent par camion).
+
+## 24/12 (suite) — Jamais de décor sur une case
+- Signalé (capture du domaine) : un arbre cachait « niv. x/y » de la case « Stock + » de la brasserie. Le masque du décor
+  (placeDecor, decor_draw.go) ne réservait que les bâtiments, leurs cases d'entrée/sortie, les achats et les cases au sol.
+  Il réserve maintenant aussi, dans tous les lieux, les cases « Stock + » (et leur prix), la case de niveau des champs,
+  les cases « +1 » des pousses et la case de reprise sous les étals. Un arbre garde toujours sa couronne hors de ces cases.
+
+## 25/12 — « Depuis la ferme » sur le milk-shake à la noisette
+- Signalé : au supermarché, la case grisée du milk-shake à la noisette (rayon Boissons) disait « Depuis la ferme ».
+  whereLocked (sim/super.go) ne connaissait pas les milk-shakes (liste MilkShakes, ajoutée après CremerieSold) ni la
+  sapotille : ils tombaient sur la réponse par défaut. Les treize milk-shakes disent maintenant « Depuis la crèmerie »,
+  la sapotille « Depuis la ferme exotique ». Vérifié : plus aucun produit du supermarché hors ferme n'affiche « la ferme ».
+
+## 25/12 (suite) — Plus de plantes de l'herboristerie au supermarché
+- Elle a été surprise de les y trouver : ce n'était pas dans sa demande (je l'avais ajouté seul, le 14/12, comme pour
+  les lieux d'avant). Décision : « On l'enlève et tu rends l'argent au cas où mes testeurs en seraient déjà là ».
+- L'espace « Herboristerie » du supermarché disparaît (c'était le dernier : les autres espaces ne bougent pas), et le
+  quai « → supermarché » de l'herboristerie aussi. Ses produits se vendent seulement sur place (et partent toujours à
+  la pizzeria, au glacier, à la pharmacie, au Palais, à la parfumerie).
+- Remboursement au chargement (migrateHerboSuper, save.go), une seule fois : ce qui avait été payé pour ses rayons,
+  et ses magasiniers au prix de la règle (la moitié du prix de l'herboristerie, en prix qui montent de 10 %).
+  Vérifié : un rayon et deux magasiniers rendus au premier chargement, rien au second.
+
+## 25/12 (suite) — L'huilerie passe juste après la pâtisserie
+- Sa demande : « mettre l'huilerie après la pâtisserie et avant l'herboristerie, pour finir avec le supermarché et passer
+  aux lieux supérieurs qui ne passent plus par le supermarché » (« et tu adaptes tous les prix »). L'huilerie est
+  maintenant le dernier lieu dont les produits vont au supermarché (rayons Huiles, Fruits, Épicerie).
+- Nouvel ordre : … crêperie, pâtisserie, **huilerie**, herboristerie, parc d'attractions, pharmacie, pizzeria…
+  (MapOrder, game.go ; et dans le même ordre : les tuiles de la carte, le bus et ses touches, la page des badges,
+  le README). La règle des paliers recalcule tout : l'huilerie coûte 8 fois moins (trois rangs plus tôt :
+  coefficient 466,9 au lieu de 3 735), l'herboristerie, le parc et la pharmacie 2 fois plus (581, 57,99, 2 177) ; la
+  pizzeria et la suite ne bougent pas. Ses rayons et magasiniers au supermarché suivent (superPrices).
+- Ce qui est déjà payé reste payé (les sauvegardes gardent les montants sans coefficient).
+
+## 25/12 — Le magasin de meubles (35e lieu, après le bricolage)
+`sim/meubles.go`, `meubles_draw.go`, `sim/meubles_test.go`. Ses réponses : bois rares « à la sylviculture » (en baissant
+les autres arbres pour tenir le budget), salle d'exposition et camions « ton idée est parfaite : chaque lieu a sa
+particularité », l'horloge « super », commandes de l'école, de l'hôpital, du commissariat, de la prison « oui super ».
+- **Trois parties** : en haut la réserve (13 palettes) et la voie du train du bricolage ; au milieu l'atelier (deux
+  espaces : l'ébénisterie, 13 établis ; les bois rares, 3) ; en bas la salle d'exposition, cinq pièces meublées (salle
+  à manger, chambre à coucher, salon, coin bureau, galerie des bois rares), la caisse ; à droite le quai de livraison.
+- **16 meubles** : chaise (hêtre), table (chêne), buffet (chêne, fer, huile de lin), table de chevet (frêne, fer), lit
+  (hêtre, toile de lin), commode (chêne, fer), armoire (frêne, fer), étagère (pin), fauteuil (hêtre, toile), canapé
+  (pin, toile), bureau, coffre (châtaignier, cuivre), horloge comtoise (chêne, cuivre), table en teck (teck, huile de
+  lin), commode en acajou (acajou, or), cabinet en ébène (ébène, or).
+- **Sa particularité : la livraison.** Les clients choisissent dans les pièces, paient à la caisse et repartent les
+  mains vides ; leur commande attend au quai. Un camion (acheté avec son livreur : un seul achat, 6 au plus) en charge
+  4 (+1 tous les 2 points du primaire « Livraisons : charge »), roule jusqu'au bout de la route, et l'argent arrive à
+  son retour (« Livraisons : vitesse »). Trop de commandes en attente : les clients ne viennent plus.
+- **Fournisseurs** : le train du bricolage pousse jusqu'aux meubles et y décharge fer, cuivre et or par trois trappes
+  (l'or : le drone de l'or charge le train du bricolage quand la bijouterie n'en attend pas). Le sylviculteur envoie
+  hêtre, chêne, frêne, pin, châtaignier (réserves du bricolage) et ses **bois rares** ; l'huilerie l'huile de lin (quai),
+  la filature la toile de lin (réserve de tissus de la Mode, quai).
+- Choix faits seul, à lui dire : la finition est l'huile de lin de l'huilerie (pas la lasure du bricolage : un lieu ne
+  dépend pas d'un lieu qui vend au public) ; pas de vis du bricolage (le métal vient du train) ; camion et livreur en
+  un seul achat.
+- **Bois rares** (sylviculteur, tout à droite, après le bois d'œuvre) : tecks, puis acajous, puis ébéniers, chacun avec
+  sa réserve « (meubles) » et son équipe « Bois rares ». Pour tenir le budget (tout débloquer ≤ 3 fois le lieu
+  suivant), **tous les achats du sylviculteur coûtent 0,7 fois** ce qu'ils coûtaient (sylRabais) : « Diminue les prix
+  des autres arbres si besoin ».
+- Commandes : particuliers (1 fois sur 4, « un jeune couple qui s'installe » : toute une pièce), les nouvelles classes
+  de l'école (chaises, bureaux, étagères), l'hôpital, le commissariat, la prison. Badges : Premier meuble, Tous les
+  meubles, Ébénistes au complet, Magasin de meubles réputé, Prenez place (500 chaises), Tic-tac (100 horloges), Bois
+  précieux (50 cabinets en ébène). Incendies : le buffet et la table en teck (l'huile). MeubBase = 5e10 (environ 2 fois
+  ce que rapporte le bricolage). Captures : `CAPMEUB=1` (tout équipé), `2` (tout juste acheté), `3` (avec la mine, le
+  bricolage et le sylviculteur).

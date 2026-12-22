@@ -119,7 +119,9 @@ var extension = map[string]float64{
 	"japon": 7244769.647305448 / 5644769.647305448,
 	// (23/12, la papeterie) le sylviculteur : la forêt à papier, le tour à bols, les jouets, les crayons (510 000 à 570 000)
 	// (24/12, le bricolage) le bois d'œuvre : les pins et les réserves du bricolage (280 000)
-	"sylvi":      4104530.0 / 1664530,
+	// (25/12, le magasin de meubles) les bois rares (teck, acajou, ébène : 590 000 à 630 000) ; pour rester dans la norme,
+	// tous les achats du sylviculteur coûtent 0,7 fois leur prix d'avant (demande : « diminue les prix des autres arbres »)
+	"sylvi":      4153785.2 / 1664530,
 	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
 }
 

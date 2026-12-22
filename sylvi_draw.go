@@ -17,19 +17,23 @@ import (
 var sylLeaf = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x5a8a2a, sim.BoisHetre: 0x7aa83a, sim.BoisCharme: 0x6a9a4a, sim.BoisChene: 0x3f6f2a, sim.BoisFrene: 0x8ab84a,
 	sim.Peuplier: 0x9ac04a, sim.Epicea: 0x2a5a3a, sim.Tilleul: 0xa8c858, sim.Cedre: 0x4a7a6a, sim.BoisPin: 0x3a7a4a,
+	sim.Teck: 0x6a9a3a, sim.Acajou: 0x4a6a2a, sim.Ebene: 0x2a4a2a,
 }
 var sylBark = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x6a4a2a, sim.BoisHetre: 0x9a9a8a, sim.BoisCharme: 0x8a8a7a, sim.BoisChene: 0x5a4030, sim.BoisFrene: 0x8a7a5a,
 	sim.Peuplier: 0xb8b8a8, sim.Epicea: 0x7a4a2a, sim.Tilleul: 0x8a7a6a, sim.Cedre: 0x8a5a3a, sim.BoisPin: 0xa0623a,
+	sim.Teck: 0x9a8a6a, sim.Acajou: 0x7a3a24, sim.Ebene: 0x3a3230,
 }
 var sylHeart = map[sim.Item]uint32{
 	sim.BoisChataignier: 0xd8a860, sim.BoisHetre: 0xe8c89a, sim.BoisCharme: 0xf0dcb8, sim.BoisChene: 0xc8945a, sim.BoisFrene: 0xf0e0c0,
 	sim.Peuplier: 0xf4ecd8, sim.Epicea: 0xf0dca8, sim.Tilleul: 0xf4e8c8, sim.Cedre: 0xd88a5a, sim.BoisPin: 0xe8c88a,
+	sim.Teck: 0xc8964a, sim.Acajou: 0xa84a2a, sim.Ebene: 0x2a2220,
 }
 
 // isSylTree : un des bois de la forêt (les cinq du chauffage, les quatre de la papeterie, le pin du bricolage).
 func isSylTree(it sim.Item) bool {
-	return (it >= sim.BoisChataignier && it <= sim.BoisFrene) || (it >= sim.Peuplier && it <= sim.Cedre) || it == sim.BoisPin
+	return (it >= sim.BoisChataignier && it <= sim.BoisFrene) || (it >= sim.Peuplier && it <= sim.Cedre) || it == sim.BoisPin ||
+		(it >= sim.Teck && it <= sim.Ebene) // (25/12 : les bois rares des meubles)
 }
 
 func init() {
@@ -96,6 +100,7 @@ func (g *game) sylGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	g.sylGround2(dst, p, path)
 	g.sylGround3(dst, p, path)
+	g.sylGround4(dst, p, path)
 	road(dst, tl, br, sim.RoadY)
 	gx := p.Gate.X
 	rect(dst, gx-70, 1460, 140, 180, path)
@@ -195,6 +200,46 @@ func (g *game) sylGround3(dst *ebiten.Image, p *sim.Place, path color.RGBA) {
 	rx0, rx1 := sim.Syl3ResX(0)-110, sim.Syl3ResX(len(sim.SylBrico)-1)+110 // (le panneau des réserves du bricolage)
 	roundRect(dst, rx0, 950, rx1-rx0, 46, 14, rgb(bricoOrange))
 	say(dst, "RÉSERVES DU BRICOLAGE", (rx0+rx1)/2, 973, 20, true, 0, rgb(0xffffff))
+}
+
+// sylGround4 : (25/12) les bois rares, tout à droite : trois parcelles, leur parc à grumes, les réserves du magasin
+// de meubles ; avant lui, un pré clôturé et un panneau.
+func (g *game) sylGround4(dst *ebiten.Image, p *sim.Place, path color.RGBA) {
+	zs := sim.TeamZones(p.ID)
+	x0, x1 := zs[4].X0+60, zs[4].X1
+	if !g.sim.Owns("meubles") && !p.ZoneOpen("rares") {
+		for x := x0; x < x1; x += 60 {
+			rect(dst, x, sim.SylTop+80, 6, 40, rgb(0x8a6a3a))
+			rect(dst, x, 900, 6, 40, rgb(0x8a6a3a))
+		}
+		rect(dst, x0, sim.SylTop+90, x1-x0, 5, rgb(0x8a6a3a))
+		rect(dst, x0, 910, x1-x0, 5, rgb(0x8a6a3a))
+		cx := (x0 + x1) / 2
+		rect(dst, cx-6, 60, 12, 90, rgb(0x6a4a2a))
+		roundRect(dst, cx-330, 20, 660, 60, 10, rgb(0x6a4a2a))
+		say(dst, "TERRAIN RÉSERVÉ AU MAGASIN DE MEUBLES", cx, 50, 20, true, 0, rgb(0xfffbe6))
+		return
+	}
+	roundRect(dst, x0-40, sim.SylTop+60, x1-x0+80, -sim.SylTop-70, 34, rgb(0x2a5a2a))
+	roundRect(dst, x0-30, sim.SylTop+70, x1-x0+60, -sim.SylTop-90, 30, rgba(0x4a7a3a, 0.95))
+	for k := 0; k < 80; k++ { // (une forêt tropicale : de grandes feuilles, des fleurs)
+		fx := x0 + math.Mod(float64(k)*331, x1-x0)
+		fy := sim.SylTop + 90 + math.Mod(float64(k)*197, -sim.SylTop-140)
+		if k%6 == 0 {
+			circle(dst, fx, fy, 5, rgb(0xe84a8a))
+			continue
+		}
+		ellipse(dst, fx, fy, 14, 6, rgba(0x2a6a2a, 0.7))
+	}
+	roundRect(dst, x0-130, sim.SylTop+80, 330, 34, 10, rgb(0x2a2220))
+	say(dst, "BOIS RARES", x0+35, sim.SylTop+97, 18, true, 0, rgb(0xf2d34a))
+	roundRect(dst, x0-60, -70, x1-x0+120, 110, 50, path)
+	cy := sim.SylParcY
+	roundRect(dst, x0-40, cy-40, x1-x0+80, 340, 24, rgb(0x8a6a4a))
+	roundRect(dst, x0-30, cy-30, x1-x0+60, 320, 20, rgb(0xc8a878))
+	rx0, rx1 := sim.Syl4ColX(0)-110, sim.Syl4ColX(len(sim.SylMeub)-1)+110 // (le panneau des réserves des meubles)
+	roundRect(dst, rx0, 950, rx1-rx0, 46, 14, rgb(meubBrun))
+	say(dst, "RÉSERVES DU MAGASIN DE MEUBLES", (rx0+rx1)/2, 973, 20, true, 0, rgb(0xfff1c4))
 }
 
 // drawLogEnd : le bout d'une bûche (un rond de bois, ses cernes, l'écorce autour).

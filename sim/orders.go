@@ -280,6 +280,10 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		if g.bricoOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.bricoOrder})
 		}
+	case "meubles": // (25/12 : des meubles, ou toute une pièce pour un jeune couple, dès que deux meubles sont exposés)
+		if g.meubOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.meubOrder})
+		}
 	case "papeterie": // (23/12 : des fournitures, dès que deux vitrines sont ouvertes)
 		if g.papOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.papOrder})
@@ -295,7 +299,7 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 	}
 	if owned("ecole") { // la cantine de l'école
 		switch id {
-		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon", "papeterie": // (au palais : la fête de l'école ; à la papeterie : la rentrée)
+		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon", "papeterie", "meubles": // (au palais : la fête de l'école ; à la papeterie : la rentrée ; aux meubles : les nouvelles classes)
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
 		}
 	}
@@ -522,6 +526,8 @@ func placeTo(id string) string {
 		return "la papeterie"
 	case "bricolage":
 		return "le magasin de bricolage"
+	case "meubles":
+		return "le magasin de meubles"
 	case "teinturerie":
 		return "la teinturerie"
 	case "parfumerie":
@@ -662,7 +668,8 @@ func (g *Game) schoolOrder(at string) *Order {
 		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)},                                           // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 		"mode":        {modeIt("tshirt_g"), modeIt("tshirt_fi"), modeIt("robe_fi"), modeIt("pantalon_g"), modeIt("chemise_f")}, // (le spectacle de fin d'année : un costume par élève ; les adultes, une chemise)
 		"parfumerie":  {BougieMimosa, EdtViolette, EdtMimosa, EdtRose, BougieVanille},
-		"papeterie":   {CahierDessin, CahierEcriture, TrousseCuir, LivreRelie, RamettePapier}, // (23/12, la rentrée : primaire, collège, lycée, université ; les adultes, une ramette)                                          // (la fête des mères : chaque élève offre un cadeau à sa maman)
+		"papeterie":   {CahierDessin, CahierEcriture, TrousseCuir, LivreRelie, RamettePapier},
+		"meubles":     {Chaise, Chaise, Chaise, Bureau, Etagere}, // (25/12, de nouvelles classes : une chaise par élève, un bureau par étudiant ; les adultes, une étagère) // (23/12, la rentrée : primaire, collège, lycée, université ; les adultes, une ramette)                                          // (la fête des mères : chaque élève offre un cadeau à sa maman)
 	}[at]
 	if at == "palais" && g.rng.Intn(3) == 0 { // (17/12 : une fois sur trois, des chewing-gums)
 		menu = []Item{CGFraise, CGTutti, CGPomme, CGMenthe, CGCafe}
@@ -697,6 +704,9 @@ func (g *Game) schoolOrder(at string) *Order {
 	}
 	if at == "papeterie" {
 		o.Who = WhoRentree
+	}
+	if at == "meubles" {
+		o.Who = WhoClasses
 	}
 	value := 0.0
 	for _, it := range menu {
