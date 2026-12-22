@@ -61,6 +61,7 @@ const (
 	panelPoliceTuto
 	panelPrison  // la prison : les améliorations (points d'école)
 	panelCaserne // la caserne : la prévention (PPI), les camions
+	panelBiblio  // la bibliothèque : les tables, l'échange des livres
 	panelHistory // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
 	panelZooInfo // le pupitre d'un enclos du zoo : les nouvelles, les animaux
 )
@@ -98,6 +99,7 @@ type game struct {
 	prisZoneIn bool      // … sur la case des améliorations de la prison
 	casZoneIn  bool      // … sur une case du hall de la caserne
 	casTab     int       // menu de la caserne : 0 la prévention, 1 les camions
+	bibZoneIn  bool      // … sur la case du guichet de la bibliothèque
 	zooLecIn   int       // zoo : le joueur est devant le pupitre de cet enclos (+1 ; 0 : aucun)
 	zooEnc     int       // … l'enclos dont la fenêtre est ouverte
 	zooTab     int       // … son onglet : 0 les nouvelles, 1 les animaux
@@ -548,6 +550,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawPrisonPanel(dst)
 	case panelCaserne:
 		g.drawCasernePanel(dst)
+	case panelBiblio:
+		g.drawBiblioPanel(dst)
 	case panelZooInfo:
 		g.drawZooInfo(dst)
 	}

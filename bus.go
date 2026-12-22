@@ -15,10 +15,10 @@ import (
 // On reste une seconde dessus pour partir. Raccourcis : 1 à 9 (lieux), 0 (carte),
 // V (mairie), P (personnage). Le vestiaire ouvre aussi la page « Personnage ».
 
-var busOrder = []string{"ferme", "ecole", "super", "cremerie", "exotique", "boulangerie", "glacier", "elevage", "boucherie", "port", "domaine", "creperie", "patisserie", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "commissariat", "prison", "caserne", "hopital"} // (le port : touche 0 ; le domaine : sans touche au départ)
+var busOrder = []string{"ferme", "ecole", "biblio", "super", "cremerie", "exotique", "boulangerie", "glacier", "elevage", "boucherie", "port", "domaine", "creperie", "patisserie", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "commissariat", "prison", "caserne", "hopital"} // (le port : touche 0 ; le domaine : sans touche au départ)
 
-var busNames = map[string]string{"mer": "Mer", "sylvi": "Forêt", "papeterie": "Papeterie", "bricolage": "Bricolage", "meubles": "Meubles", "ferme": "Ma ferme", "ecole": "École", "super": "Supermarché", "boulangerie": "Boulangerie", "cremerie": "Crèmerie", "glacier": "Glacier", "elevage": "Élevage", "boucherie": "Boucherie", "exotique": "Exotique", "port": "Port", "domaine": "Domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "herbo": "Herbes", "parc": "Parc", "pharma": "Pharmacie", "huilerie": "Huilerie", "pizzeria": "Pizzeria", "salon": "Coiffure", "zoo": "Zoo", "aqua": "Piscine", "palais": "Douceurs", "mine": "Mine", "bijouterie": "Bijoux", "japon": "Japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfums", "filature": "Filature", "mode": "Mode", "commissariat": "Police", "prison": "Prison", "caserne": "Pompiers", "hopital": "Hôpital"}
-var busCols = map[string]uint32{"mer": 0x1f6fb0, "sylvi": 0x4a7a2a, "papeterie": 0x2a4a6a, "bricolage": 0xe07a1f, "meubles": 0x7a4a2a, "ferme": 0xc0623a, "ecole": 0xd4a017, "super": 0x2fa86b, "boulangerie": 0xa0522d, "cremerie": 0x7fb3d5, "glacier": 0x5aa0e0, "elevage": 0x8a5a2b, "boucherie": 0xb03a3a, "exotique": 0x1f8a5a, "port": 0x2b6cd6, "domaine": 0x7a2a4a, "creperie": 0xd9a55a, "patisserie": 0xe0567f, "herbo": 0x5a8a4a, "parc": 0xff8a3d, "pharma": 0x2f9a6a, "huilerie": 0x8a8a2a, "pizzeria": 0xc0392b, "salon": 0xd2557f, "zoo": 0x7a9a2a, "aqua": 0x1f9fd8, "palais": 0xf49ac1, "mine": 0x7d6a55, "bijouterie": 0x9b59b6, "japon": 0xb8322a, "fleuriste": 0xff6fa8, "teinturerie": 0x2a5a8a, "parfumerie": 0x7a4a8a, "filature": 0x8a5a3a, "mode": 0x2a2a3a, "commissariat": 0x2b4f8a, "prison": 0x5d6d7e, "caserne": 0xd62d20, "hopital": 0xe74c3c, "": 0x5b7fd6}
+var busNames = map[string]string{"biblio": "Bibliothèque", "mer": "Mer", "sylvi": "Forêt", "papeterie": "Papeterie", "bricolage": "Bricolage", "meubles": "Meubles", "ferme": "Ma ferme", "ecole": "École", "super": "Supermarché", "boulangerie": "Boulangerie", "cremerie": "Crèmerie", "glacier": "Glacier", "elevage": "Élevage", "boucherie": "Boucherie", "exotique": "Exotique", "port": "Port", "domaine": "Domaine", "creperie": "Crêperie", "patisserie": "Pâtisserie", "herbo": "Herbes", "parc": "Parc", "pharma": "Pharmacie", "huilerie": "Huilerie", "pizzeria": "Pizzeria", "salon": "Coiffure", "zoo": "Zoo", "aqua": "Piscine", "palais": "Douceurs", "mine": "Mine", "bijouterie": "Bijoux", "japon": "Japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfums", "filature": "Filature", "mode": "Mode", "commissariat": "Police", "prison": "Prison", "caserne": "Pompiers", "hopital": "Hôpital"}
+var busCols = map[string]uint32{"biblio": 0x8a5a34, "mer": 0x1f6fb0, "sylvi": 0x4a7a2a, "papeterie": 0x2a4a6a, "bricolage": 0xe07a1f, "meubles": 0x7a4a2a, "ferme": 0xc0623a, "ecole": 0xd4a017, "super": 0x2fa86b, "boulangerie": 0xa0522d, "cremerie": 0x7fb3d5, "glacier": 0x5aa0e0, "elevage": 0x8a5a2b, "boucherie": 0xb03a3a, "exotique": 0x1f8a5a, "port": 0x2b6cd6, "domaine": 0x7a2a4a, "creperie": 0xd9a55a, "patisserie": 0xe0567f, "herbo": 0x5a8a4a, "parc": 0xff8a3d, "pharma": 0x2f9a6a, "huilerie": 0x8a8a2a, "pizzeria": 0xc0392b, "salon": 0xd2557f, "zoo": 0x7a9a2a, "aqua": 0x1f9fd8, "palais": 0xf49ac1, "mine": 0x7d6a55, "bijouterie": 0x9b59b6, "japon": 0xb8322a, "fleuriste": 0xff6fa8, "teinturerie": 0x2a5a8a, "parfumerie": 0x7a4a8a, "filature": 0x8a5a3a, "mode": 0x2a2a3a, "commissariat": 0x2b4f8a, "prison": 0x5d6d7e, "caserne": 0xd62d20, "hopital": 0xe74c3c, "": 0x5b7fd6}
 
 type busDest struct {
 	id   string // "" : la carte
@@ -64,7 +64,7 @@ func anyKey(ks ...ebiten.Key) bool {
 
 // FixedKeys : les lettres des lieux du bas de la carte (écrites sur la carte et l'hélicoptère).
 // L'école et la prison : on y va ; le commissariat, la caserne : leur menu s'ouvre de partout.
-var FixedKeys = map[string]string{"ecole": "E·K", "commissariat": "C·O", "prison": "R·G", "caserne": "I·F", "hopital": "H", "mairie": "V·T", "vetements": "P"}
+var FixedKeys = map[string]string{"ecole": "E·K", "commissariat": "C·O", "prison": "R·G", "caserne": "I·F", "hopital": "H", "biblio": "L", "mairie": "V·T", "vetements": "P"}
 
 // updateBus : attente sur une case de l'arrêt, et raccourcis clavier.
 func (g *game) updateBus(dt float64) {
@@ -155,6 +155,15 @@ func (g *game) updateBus(dt float64) {
 		g.openPanel(panelHistory)
 		return
 	}
+	// L : le guichet de la bibliothèque (comme Livres, Library), de partout, dès que le directeur est là
+	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
+		if bib := g.sim.Place("biblio"); bib == nil || !bib.Owned || !g.sim.HasLibrarian() {
+			g.toast("Il faut d'abord un directeur à la bibliothèque.", "")
+			return
+		}
+		g.openPanel(panelBiblio)
+		return
+	}
 	// I, F : la caserne (comme Incendie, Fire), de partout, dès que le commandant est là
 	if anyKey(ebiten.KeyI, ebiten.KeyF) {
 		if cas := g.sim.Place("caserne"); cas == nil || !cas.Owned || !g.sim.HasCommander() {
@@ -233,7 +242,7 @@ func (g *game) drawBus(dst *ebiten.Image, p *sim.Place) {
 		if d.id == "ecole" { // (ses lettres)
 			key = FixedKeys[d.id]
 		}
-		if d.id == "prison" { // (21/12 : R·G ouvre le menu de la prison, sans y aller : pas de touche ici)
+		if d.id == "prison" || d.id == "biblio" { // (21/12 : R·G ouvre le menu de la prison, sans y aller : pas de touche ici ; L, le guichet de la bibliothèque)
 			key = ""
 		}
 		if key != "" {

@@ -790,6 +790,9 @@ func (p *Place) graduate(at V, level int) {
 	t := PointTypes[level]
 	g.Levels["pts."+t]++
 	g.Levels["ecole.diplomes"]++
+	if t == "formation" {
+		g.Levels["ecole.univ_gagnes"]++ // (la bibliothèque s'ouvre avec le premier)
+	}
 	g.emit(Event{Kind: EvPoint, Pos: at, Text: t})
 }
 
@@ -894,7 +897,7 @@ func (p *Place) cooks() bool {
 
 // sells : lieux qui reçoivent des clients.
 func (p *Place) sells() bool {
-	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
+	return p.ID != "ecole" && p.ID != "elevage" && p.ID != "huilerie" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital" && p.ID != "biblio"
 }
 
 // EarnsMoney : le lieu gagne-t-il de l'argent (des clients) ? L'école, la ferme
@@ -904,7 +907,7 @@ func (p *Place) EarnsMoney() bool { return p.sells() || p.ID == "mine" }
 
 // hasStaff : lieux qui ont des employés (marche, charge).
 func (p *Place) hasStaff() bool {
-	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital"
+	return p.ID != "ecole" && p.ID != "parc" && p.ID != "zoo" && p.ID != "mine" && p.ID != "commissariat" && p.ID != "prison" && p.ID != "caserne" && p.ID != "hopital" && p.ID != "biblio"
 } // (au parc, personne ne marche)
 
 // hasOrders : lieux où l'on livre des commandes.

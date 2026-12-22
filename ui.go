@@ -410,7 +410,7 @@ func (g *game) hint() (string, V, bool) {
 	if p.Hop != nil {
 		return g.hopitalHint(p)
 	}
-	if p.Pol != nil || p.Pris != nil || p.Cas != nil {
+	if p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Bib != nil {
 		return "", V{}, false // (au commissariat : le tutoriel, et l'aide « ? »)
 	}
 	if p.ID != "ferme" {
@@ -701,6 +701,7 @@ func (g *game) drawHUD(dst *ebiten.Image) {
 	g.policeHUD(dst)
 	g.prisonHUD(dst)
 	g.caserneHUD(dst)
+	g.biblioHUD(dst)
 	g.zooHUD()
 
 	// alerte : clients en attente sans caissière
@@ -1472,6 +1473,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 	}
 	services := []tile{
 		g.placeTile("ecole", "École", 0xf1c40f),
+		g.placeTile("biblio", "Bibliothèque", 0x8a5a34),
 		g.placeTile("commissariat", "Commissariat", 0x2b4f8a),
 		g.placeTile("prison", "Prison", 0x5d6d7e),
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
@@ -1672,6 +1674,16 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 	case "hopital": // un bâtiment blanc, sa croix rouge
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, 0xf4f4f4, 0x9aa4ae)
 		drawHopCross(dst, bx, by-34, 22)
+	case "biblio": // un bâtiment à colonnes, des livres dans la vitrine
+		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, wall, shadeHex(wall, 0.6))
+		for k := 0; k < 4; k++ {
+			rect(dst, bx-84+float64(k)*52, by-54, 14, 74, rgb(0xf2e6cc))
+		}
+		for k := 0; k < 3; k++ {
+			for j := 0; j < 4; j++ {
+				rect(dst, bx-62+float64(k)*52+float64(j)*8, by-30-float64(j%2)*4, 6, 22+float64(j%2)*4, rgb(sim.BibGenres[(k+j)%4].Col))
+			}
+		}
 	case "caserne": // un bâtiment rouge, ses portes de garage
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, wall, shadeHex(wall, 0.6))
 		for k := 0; k < 3; k++ {
@@ -2000,7 +2012,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"ecole", "L'école"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2461,6 +2473,18 @@ func (g *game) superTile() tile {
 func (g *game) placeTile(id, name string, col uint32) tile {
 	sup := g.sim.Place(id)
 	t := tile{id: id, name: name, col: col, open: true, place: id}
+	if id == "biblio" { // (offerte : elle s'ouvre avec le premier point d'université)
+		switch {
+		case !sup.Owned:
+			t.open, t.status = false, "S'ouvre avec le premier point d'université"
+		case !g.sim.HasLibrarian():
+			t.status = "Il lui faut un directeur"
+		default:
+			t.status = tr.F("Ouverte : {n} livre(s) écrit(s)", "n", itoa(g.sim.BibWritten()))
+		}
+		t.fn = func() { g.goPlace(sup) }
+		return t
+	}
 	if id == "caserne" { // (offerte : elle s'ouvre avec la boulangerie)
 		switch {
 		case !sup.Owned:

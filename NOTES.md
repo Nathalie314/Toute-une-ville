@@ -3975,3 +3975,24 @@ particularité », l'horloge « super », commandes de l'école, de l'hôpital, 
   capture : CAPIDLE=1 avec CAPAT.
 - Domaine : les palettes de canne et de blé ne sont plus cachées (« il faut guider le joueur ») ; celle de la canne dit « Il faut la réserve de canne (ferme
   exotique) » (elle ne voyait pas d'où viendrait le sucre de canne après le whisky).
+
+## 27/12 — La bibliothèque
+Demande : « Commencer la bibliothèque ». Ses réponses : une seule salle, des étagères par genre (contes → primaire, romans → collège,
+sciences → lycée, histoire → université) ; le directeur (20 points d'université) ; le joueur choisit le livre à écrire ; un livre
+s'échange contre 1 000 primaire, 500 collège, 200 lycée ou 100 université ; auteurs et autrices en points d'université (10, 20,
+30… ; 20 au plus), 5 par livre, chacun divise le temps par deux ; ouverte avec le premier point d'université, juste après l'école
+sur la carte. Puis : le directeur écrit seul au temps de base, tables et étagères achetées avec de l'argent, contes 4 h, romans 8 h,
+sciences 16 h, histoire 32 h, rien hors ligne (comme les autres lieux du bas), échange au guichet (un bouton).
+- sim/biblio.go (modèle : la caserne) : 4 tables (1 × 10⁵ €, ×100 chacune : la 2e sert dès le 6e auteur), 4 étagères
+  (5 × 10⁴ €, ×10), 20 auteurs assis 5 par table (les auteurs 6 à 10 à la table 2…). Le genre d'une table se choisit au
+  guichet ; un livre fini, le suivant du même genre commence (en changer abandonne le livre en cours). L'état tient dans
+  g.Levels (biblio.genre_n, prog_n en millionièmes, livres_<genre>, ecrits) : rien à ajouter à la sauvegarde.
+- Ouverture : compteur ecole.univ_gagnes (school.go, graduate) ; les parties d'avant : des points d'université en poche ou
+  un achat payé en points d'université suffisent.
+- biblio_draw.go : direction et accueil (guichet, case du menu) à gauche, salle d'écriture au tapis vert (tables, lampes
+  vertes, livre ouvert qui se remplit, plume), rayonnages à droite (une reliure par livre rangé). Menu : tables (genre,
+  avancement, temps restant) et échange (1 ou tout). Touche L de partout. Badges : Rat de bibliothèque, Chut !, Il était
+  une fois, Grande bibliothèque, Cercle des écrivains. Capture : CAPBIB=1 (2 : menu et aide ; 3 : tout juste ouverte).
+- Équilibrage vérifié sur deux parties (la sienne : un élève d'université en 31 min, 6 tables → 100 points ≈ 8 h 30 ;
+  son testeur : 46 s → ≈ 13 min). Sa décision : on garde. Un vrai gain en début de partie, peu d'intérêt ensuite,
+  « et c'est tant mieux ». À revoir après les tests.

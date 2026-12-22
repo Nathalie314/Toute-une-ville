@@ -14,6 +14,8 @@
 
 Mais la ville attire aussi les **voleurs** : ils attaquent un lieu, font fuir les clients et vident les caisses. Le **commissariat** (commissaire, voitures de police, lieutenants et capitaines formés à l'école) envoie des patrouilles qui protègent les lieux de ton choix, surveille les autres par vidéosurveillance et garde à vue les voleurs arrêtés. La **prison** (directeur, surveillants, cellules, cantine, salle de bain, salle de sport, salles des familles, atelier, psy et assistant social) les aide à se réinsérer : chaque voleur réinséré quitte la ville pour toujours. Le commissariat et la prison passent aussi leurs commandes, chacun selon son rang : croissants des lieutenants, fraisier du commissaire, foie gras du directeur… Dès la boulangerie, attention aux **incendies** : un lieu qui a des fours peut brûler et revenir à zéro. La **caserne de pompiers** les prévient (chargés de prévention) et sauve ce qu'elle peut (camions de pompiers). Avec le parc d'attractions, la ville devient grande : les **épidémies** ferment un lieu cinq minutes, d'autant plus souvent qu'il y a de monde (employés et clients) et que le facteur épidémiologique est haut — sauf au centre aquatique, le petit miracle de la ville. L'**hôpital** fait baisser ce facteur à chaque patient guéri : patients en ambulance, infirmiers, quatorze spécialistes (du dentiste à l'oncologue), radio, échographie, scanner, IRM, prise de sang et son laboratoire, blocs opératoires et leurs anesthésistes, maternité, radiothérapie, chimiothérapie, 50 chambres où les patients se reposent entre leurs examens, ménage, et les médicaments de la pharmacie.
 
+Avec ton premier point d'université s'ouvre la **bibliothèque** : son directeur, des tables d'écriture, quatre étagères (contes, romans, sciences, histoire) et jusqu'à vingt auteurs et autrices, cinq par table, qui écrivent chacun deux fois plus vite. Chaque livre fini s'échange au guichet contre des points d'école : un conte contre des points du primaire, un roman du collège, un livre de sciences du lycée, un livre d'histoire de l'université.
+
 *Le jeu existe en français et en anglais : la langue se choisit au premier lancement, ou avec les drapeaux de la carte de la ville. Au tout début, un **tutoriel** (facultatif) te guide pas à pas : ferme, école, mairie, vestiaire. Envie de le traduire dans ta langue ? Tout est expliqué dans [langues/LISEZMOI.txt](langues/LISEZMOI.txt).*
 
 ### ⬇️ Télécharger pour Windows
@@ -43,7 +45,8 @@ La partie est enregistrée automatiquement, dans un fichier à côté du jeu (`T
 | C | Vidéosurveillance (commissariat) |
 | O | Patrouilles (commissariat) |
 | I ou F | Caserne de pompiers (incendies) |
-| H | Hôpital (bientôt) |
+| H | Aller à l'hôpital |
+| L | Bibliothèque : le guichet (genres des livres, échange) |
 | J | Historique : les 10 derniers événements (aussi au kiosque à journaux de ta zone) |
 | V ou T | Mairie (points de l'école) |
 | P | Personnage |
@@ -116,6 +119,8 @@ go test ./sim
 
 But the town also draws **thieves**: they raid a place, scare the customers away and empty the registers. The **police station** (a police chief, police cars, lieutenants and captains trained at the school) sends out patrols that protect the places you choose, watches the others with CCTV and holds the arrested thieves in custody. The **prison** (warden, guards, cells, cafeteria, washroom, gym, family rooms, workshop, psychologist and social worker) helps them get back on track: every rehabilitated thief leaves the town for good. The police station and the prison place their own orders too, each by rank: the lieutenants' croissants, the chief's strawberry cake, the warden's foie gras… From the bakery on, watch out for **fires**: a place with ovens can burn down and go back to square one. The **fire station** prevents them (fire prevention officers) and saves what it can (fire trucks). With the amusement park, the town becomes big: **epidemics** close a place for five minutes, all the more often when it is crowded (staff and customers) and the epidemic factor is high — except at the aquatic center, the town's little miracle. The **hospital** lowers that factor with each cured patient: patients by ambulance, nurses, fourteen specialists (from the dentist to the oncologist), X-ray, ultrasound, CT scanner, MRI, blood tests and their lab, operating rooms and their anesthesiologists, maternity, radiation therapy, chemotherapy, 50 rooms where patients rest between their exams, cleaners, and medicine from the pharmacy.
 
+Your first university point opens the **library**: its head librarian, writing tables, four shelves (fairy tales, novels, science, history) and up to twenty authors, five per table, each one making the writing twice as fast. Every finished book is exchanged at the front desk for school points: a fairy tale for elementary points, a novel for middle school, a science book for high school, a history book for university.
+
 *The game is available in English and in French: choose your language at first launch, or with the flags on the town map. At the very start, an optional **tutorial** guides you step by step: farm, school, city hall, locker room.*
 
 ### ⬇️ Download for Windows
@@ -145,7 +150,8 @@ Your game is saved automatically, in a file next to the game (`ToutUneVille_sauv
 | C | CCTV (police station) |
 | O | Patrols (police station) |
 | I or F | Fire station (fires) |
-| H | Hospital (coming soon) |
+| H | Go to the hospital |
+| L | Library: the front desk (book genres, exchange) |
 | J | History: the last 10 events (also at the newsstand in your area) |
 | V or T | City Hall (school points) |
 | P | Character |

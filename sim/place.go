@@ -371,6 +371,7 @@ type Place struct {
 	Pol            *Police    // commissariat : commissaire, lieutenants
 	Pris           *Prison    // prison : détenus, fourgons
 	Cas            *Caserne   // caserne de pompiers : la prévention
+	Bib            *Biblio    // bibliothèque : les livres en cours
 	Salon          *Salon     // salon de coiffure : zones, clients, coiffeurs
 	Zoo            *Zoo       // zoo : enclos, animaux, auges, soigneurs
 	Aq             *Aqua      // centre aquatique : zones, visiteurs, vestiaire
@@ -500,6 +501,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Cas != nil {
 		p.stepCaserne(dt, active)
+		return
+	}
+	if p.Bib != nil {
+		p.stepBiblio(dt, active)
 		return
 	}
 	if p.Hop != nil {
@@ -737,7 +742,7 @@ func (p *Place) step(dt float64, active bool) {
 // NoRep : pas de réputation ici (pas de clients : la ferme d'élevage ; un restaurant,
 // où la jauge de bonheur décide des pourboires : la crêperie ; le zoo, où elle ne servait à rien).
 func (p *Place) NoRep() bool {
-	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.Mine != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Hop != nil
+	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.Mine != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Hop != nil || p.Bib != nil
 }
 
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
@@ -1578,6 +1583,10 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	if sp.Room != nil {
 		u := p.SpotUpgrade(sp)
 		return sp.Room.built && p.g.Levels[u.Key] < u.Max
+	}
+	if p.Bib != nil {
+		u := p.SpotUpgrade(sp)
+		return u != nil && p.g.Levels[u.Key] < u.Max && p.bibSpotOK(sp.ID)
 	}
 	if p.Pris != nil { // (à la prison : tant qu'il reste à acheter, une fois ce qui précède acheté)
 		u := p.SpotUpgrade(sp)
