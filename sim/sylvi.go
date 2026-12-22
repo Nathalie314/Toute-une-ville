@@ -3,6 +3,8 @@ package sim
 import (
 	"math"
 	"math/rand"
+
+	"ville/tr"
 )
 
 // LE SYLVICULTEUR (22/12, après le restaurant de la mer). Une forêt qu'on plante, qu'on abat et qu'on
@@ -36,6 +38,19 @@ const (
 	sylEnd
 )
 
+// (23/12, la papeterie) la forêt à papier et la tournerie : quatre bois de plus, et ce qui part à la papeterie
+const (
+	Peuplier = Syl2First + iota
+	Epicea
+	Tilleul
+	Cedre
+	PatePapier
+	BolBois
+	JouetBois
+	CrayonPapier
+	syl2End
+)
+
 // Bois : les cinq bois de la forêt, dans l'ordre des parcelles.
 var Bois = []Item{BoisChataignier, BoisHetre, BoisCharme, BoisChene, BoisFrene}
 
@@ -44,11 +59,19 @@ type sylCol struct {
 	id, name string
 	it       Item
 	t        float64
+	unlock   string // (la seconde forêt : le déblocage qui l'ouvre ; vide : son identifiant)
 }
 
 var sylCols = []sylCol{
-	{"chataigniers", "Châtaigniers", BoisChataignier, 9}, {"hetres", "Hêtres", BoisHetre, 10}, {"charmes", "Charmes", BoisCharme, 10.5},
-	{"chenes", "Chênes", BoisChene, 12}, {"frenes", "Frênes", BoisFrene, 11},
+	{"chataigniers", "Châtaigniers", BoisChataignier, 9, ""}, {"hetres", "Hêtres", BoisHetre, 10, ""}, {"charmes", "Charmes", BoisCharme, 10.5, ""},
+	{"chenes", "Chênes", BoisChene, 12, ""}, {"frenes", "Frênes", BoisFrene, 11, ""},
+}
+
+// sylCols2 : (23/12) la forêt à papier (peupliers, épicéas) et le bois de la tournerie (tilleuls, cèdres), à
+// droite de la première forêt ; ils ne s'ouvrent qu'avec la papeterie (les bols : du hêtre).
+var sylCols2 = []sylCol{
+	{"peupliers", "Peupliers", Peuplier, 9.5, "foret_papier"}, {"epiceas", "Épicéas", Epicea, 10, "foret_papier"},
+	{"tilleuls", "Tilleuls", Tilleul, 11, "jouets"}, {"cedres", "Cèdres", Cedre, 12, "crayons"},
 }
 
 // sylTable : une machine de l'atelier.
@@ -57,20 +80,33 @@ type sylTable struct {
 	out      Item
 	in       []Item
 	t        float64
+	unlock   string // (la seconde partie : le déblocage qui l'ouvre ; vide : son identifiant)
 }
 
 // sylTables : dans l'ordre de l'atelier (de gauche à droite), qui est celui des vitrines et des achats.
 var sylTables = []sylTable{
-	{"buches_chataignier", "Fendeuse : châtaignier", BuchesChataignier, []Item{BoisChataignier}, 4},
-	{"buches_hetre", "Fendeuse : hêtre", BuchesHetre, []Item{BoisHetre}, 4},
-	{"petit_bois", "Scie à petit bois", PetitBois, []Item{BoisCharme}, 4.5},
-	{"buches_chene", "Fendeuse : chêne", BuchesChene, []Item{BoisChene}, 5},
-	{"buches_frene", "Fendeuse : frêne", BuchesFrene, []Item{BoisFrene}, 5},
-	{"granules", "Broyeur à granulés", Granules, []Item{BoisHetre, BoisFrene}, 6},
-	{"briquettes", "Presse à briquettes", Briquettes, []Item{BoisChataignier, BoisCharme}, 6},
-	{"charbon", "Meule à charbon", CharbonBois, []Item{BoisChene, BoisHetre}, 7},
-	{"panier", "Paniers de bûches", PanierBuches, []Item{BoisChene, BoisHetre, BoisCharme}, 8},
+	{"buches_chataignier", "Fendeuse : châtaignier", BuchesChataignier, []Item{BoisChataignier}, 4, ""},
+	{"buches_hetre", "Fendeuse : hêtre", BuchesHetre, []Item{BoisHetre}, 4, ""},
+	{"petit_bois", "Scie à petit bois", PetitBois, []Item{BoisCharme}, 4.5, ""},
+	{"buches_chene", "Fendeuse : chêne", BuchesChene, []Item{BoisChene}, 5, ""},
+	{"buches_frene", "Fendeuse : frêne", BuchesFrene, []Item{BoisFrene}, 5, ""},
+	{"granules", "Broyeur à granulés", Granules, []Item{BoisHetre, BoisFrene}, 6, ""},
+	{"briquettes", "Presse à briquettes", Briquettes, []Item{BoisChataignier, BoisCharme}, 6, ""},
+	{"charbon", "Meule à charbon", CharbonBois, []Item{BoisChene, BoisHetre}, 7, ""},
+	{"panier", "Paniers de bûches", PanierBuches, []Item{BoisChene, BoisHetre, BoisCharme}, 8, ""},
 }
+
+// sylTables2 : (23/12) le moulin à papier et la tournerie ; ce qu'ils font ne se vend pas ici : il part en camion
+// à la papeterie (une réserve sous chaque machine).
+var sylTables2 = []sylTable{
+	{"moulin_papier", "Moulin à papier", PatePapier, []Item{Peuplier, Epicea}, 6, "foret_papier"},
+	{"tour_bols", "Tour à bols", BolBois, []Item{BoisHetre}, 5, "tour_bols"},
+	{"tour_jouets", "Atelier des jouets", JouetBois, []Item{Tilleul}, 6, "jouets"},
+	{"fab_crayons", "Fabrique de crayons", CrayonPapier, []Item{Cedre, CharbonBois}, 6, "crayons"},
+}
+
+// SylPapet : ce qui part à la papeterie (la réserve d'épicéa : le tan de sa tannerie, l'écorce d'épicéa).
+var SylPapet = []Item{PatePapier, BolBois, JouetBois, CrayonPapier, Epicea}
 
 // SylSold : ce que vendent les vitrines (dans l'ordre des machines).
 var SylSold = func() []Item {
@@ -86,7 +122,7 @@ var SylSold = func() []Item {
 const SylBase = 7.4e9
 
 func init() {
-	if sylEnd != NItems {
+	if sylEnd != Syl2First || syl2End != PapFirst {
 		panic("sylvi.go : NItems à mettre à jour (items.go)")
 	}
 	for i, n := range []string{"Bois de châtaignier", "Bois de hêtre", "Bois de charme", "Bois de chêne", "Bois de frêne"} {
@@ -98,6 +134,11 @@ func init() {
 	for k, t := range sylTables {
 		Items[t.out] = ItemInfo{names[t.out], niceRound(SylBase * math.Pow(1.12, float64(k)))}
 	}
+	for i, n := range []string{"Bois de peuplier", "Bois d'épicéa", "Bois de tilleul", "Bois de cèdre"} {
+		Items[Peuplier+Item(i)] = ItemInfo{n, 150 + 10*float64(i)}
+	}
+	Items[PatePapier] = ItemInfo{"Pâte à papier", 2000}
+	// (les bols, les jouets et les crayons : leur prix est celui de la papeterie, qui les vend ; papeterie.go)
 }
 
 // Géométrie : les machines de l'atelier fixent la largeur ; les parcelles se répartissent au-dessus.
@@ -113,8 +154,18 @@ const (
 	sylRows   = 6      // rangées d'arbres
 )
 
+// (23/12) la forêt à papier et la tournerie : à droite, après une allée ; quatre parcelles, quatre machines.
+var (
+	Syl2X0   = SylX0 + float64(len(sylTables))*SylTableW + 400
+	Syl2Span = 3200.0
+)
+
+// Syl2ColX, Syl2TableX : le milieu d'une parcelle, d'une machine de la seconde partie.
+func Syl2ColX(k int) float64   { return Syl2X0 + (float64(k)+0.5)*Syl2Span/float64(len(sylCols2)) }
+func Syl2TableX(k int) float64 { return Syl2X0 + (float64(k)+0.5)*Syl2Span/float64(len(sylTables2)) }
+
 // SylW : la largeur du lieu.
-var SylW = SylX0 + float64(len(sylTables))*SylTableW + 900
+var SylW = Syl2X0 + Syl2Span + 900
 
 // SylColW : d'une parcelle à la suivante.
 var SylColW = float64(len(sylTables)) * SylTableW / float64(len(sylCols))
@@ -126,16 +177,21 @@ func SylTableX(k int) float64 { return SylX0 + (float64(k)+0.5)*SylTableW }
 // les deux espaces (pour les embauches et le repos) : un bûcheron par parcelle, un artisan par machine
 var sylZones = func() []*ShopZone {
 	x1 := SylX0 + float64(len(sylTables))*SylTableW
-	fc, ac := make([]float64, len(sylCols)), make([]float64, len(sylTables))
+	fc, ac, pc := make([]float64, len(sylCols)), make([]float64, len(sylTables)), make([]float64, len(sylCols2)+len(sylTables2))
 	for k := range fc {
 		fc[k] = math.Round(5000*math.Pow(1.6, float64(k))/100) * 100
 	}
 	for k := range ac {
 		ac[k] = math.Round(7000*math.Pow(1.45, float64(k))/100) * 100
 	}
+	for k := range pc {
+		pc[k] = math.Round(60000*math.Pow(1.3, float64(k))/100) * 100
+	}
 	return []*ShopZone{
 		{ID: "foret", Name: "Forêt", X0: SylX0, X1: x1, RestY: SylParcY - 55, Costs: fc},
 		{ID: "atelier", Name: "Atelier", X0: SylX0, X1: x1, RestY: 975, Costs: ac},
+		// (23/12) la forêt à papier et la tournerie : un bûcheron par parcelle, un artisan par machine
+		{ID: "papier", Name: "Papier et tournerie", X0: Syl2X0 - 100, X1: Syl2X0 + Syl2Span, RestY: SylParcY - 55, Costs: pc},
 	}
 }()
 
@@ -145,8 +201,24 @@ var sylUnlocks = []string{
 	"chenes", "buches_chene", "frenes", "buches_frene", "granules", "briquettes", "charbon", "panier",
 }
 
+// sylUnlocks2 : (23/12) les déblocages de la papeterie (secrets jusqu'à son achat), plus chers que les autres.
+// Quatre achats (la règle des paliers : le sylviculteur ne doit pas coûter plus de trois fois la papeterie) : la
+// forêt à papier (peupliers, épicéas, moulin et réserves), le tour à bols, les jouets (tilleuls et leur atelier), les
+// crayons (cèdres et leur fabrique).
+var sylUnlocks2 = []string{"foret_papier", "tour_bols", "jouets", "crayons"}
+
 // sylHint : l'explication d'un déblocage.
 func sylHint(id string) string {
+	switch id {
+	case "foret_papier":
+		return "Des peupliers, des épicéas et le moulin qui les broie en pâte à papier : elle part en camion à la papeterie, avec du bois d'épicéa (le tan de sa tannerie)."
+	case "tour_bols":
+		return "Un tour à bois : des bols en hêtre, qui partent en camion à la papeterie."
+	case "jouets":
+		return "Des tilleuls et l'atelier qui en fait des jouets en bois : ils partent en camion à la papeterie."
+	case "crayons":
+		return "Des cèdres et la fabrique de crayons : une mine de charbon de bois dans un crayon de cèdre. Ils partent en camion à la papeterie."
+	}
 	for _, c := range sylCols {
 		if c.id == id {
 			return "Les bûcherons abattent les arbres, rangent les troncs au parc à grumes et replantent."
@@ -158,6 +230,37 @@ func sylHint(id string) string {
 // IsSylTas : un tas du parc à grumes (les bûcherons y rangent les troncs, les artisans s'y servent).
 func (s *Station) IsSylTas() bool {
 	return s.place == "sylvi" && s.Kind == Machine && len(s.Inputs) == 1 && s.Inputs[0] == s.Item
+}
+
+// addSylCol : une parcelle de 4 × 6 arbres ; dessous, son tas au parc à grumes.
+func (p *Place) addSylCol(c sylCol, cx float64) {
+	fw := 40 + sylStepX*sylCols5
+	fx := cx - fw/2
+	unl, team := c.id, "foret"
+	if c.unlock != "" {
+		unl, team = c.unlock, "papier"
+	}
+	s := &Station{ID: c.id, Name: c.name, Kind: Field, Item: c.it, Time: c.t, Unlock: unl, Team: team}
+	s.Body = Rect{fx, sylFieldY, fw, sylRows*sylStepY + 50}
+	s.Zone = s.Body
+	for kk := 0; kk < sylRows; kk++ {
+		r := sylRows - 1 - kk
+		for j := 0; j < sylCols5; j++ {
+			cc := j
+			if kk%2 == 1 {
+				cc = sylCols5 - 1 - j
+			}
+			s.Slots = append(s.Slots, V{fx + 75 + float64(cc)*sylStepX, sylFieldY + 80 + float64(r)*sylStepY})
+		}
+	}
+	s.Plants = []Plant{{P: s.Slots[0], G: 1}}
+	p.Stations = append(p.Stations, s)
+	m := &Station{ID: "tas_" + c.id, Name: "Grumes : " + c.name, Kind: Machine, Item: c.it, Inputs: []Item{c.it},
+		Time: 0.3, PileMax: 40, BufMax: 12, Unlock: unl, Team: team, Shared: true}
+	m.Body = Rect{cx - 130, SylParcY, 260, 160}
+	m.Zone = Rect{cx - 135, SylParcY + 178, 130, 90}
+	m.OutZone = Rect{cx + 5, SylParcY + 178, 130, 90}
+	p.Stations = append(p.Stations, m)
 }
 
 func newSylvi(g *Game) *Place {
@@ -173,36 +276,14 @@ func newSylvi(g *Game) *Place {
 
 	// la forêt : une parcelle de 4 × 6 arbres par essence ; dessous, son tas au parc à grumes
 	for k, c := range sylCols {
-		cx := SylColX(k)
-		fw := 40 + sylStepX*sylCols5
-		fx := cx - fw/2
-		s := &Station{ID: c.id, Name: c.name, Kind: Field, Item: c.it, Time: c.t, Unlock: c.id, Team: "foret"}
-		s.Body = Rect{fx, sylFieldY, fw, sylRows*sylStepY + 50}
-		s.Zone = s.Body
-		for kk := 0; kk < sylRows; kk++ {
-			r := sylRows - 1 - kk
-			for j := 0; j < sylCols5; j++ {
-				cc := j
-				if kk%2 == 1 {
-					cc = sylCols5 - 1 - j
-				}
-				s.Slots = append(s.Slots, V{fx + 75 + float64(cc)*sylStepX, sylFieldY + 80 + float64(r)*sylStepY})
-			}
-		}
-		s.Plants = []Plant{{P: s.Slots[0], G: 1}}
-		p.Stations = append(p.Stations, s)
-		m := &Station{ID: "tas_" + c.id, Name: "Grumes : " + c.name, Kind: Machine, Item: c.it, Inputs: []Item{c.it},
-			Time: 0.3, PileMax: 40, BufMax: 12, Unlock: c.id, Team: "foret", Shared: true}
-		m.Body = Rect{cx - 130, SylParcY, 260, 160}
-		m.Zone = Rect{cx - 135, SylParcY + 178, 130, 90}
-		m.OutZone = Rect{cx + 5, SylParcY + 178, 130, 90}
-		p.Stations = append(p.Stations, m)
+		p.addSylCol(c, SylColX(k))
 	}
 	// l'atelier : une machine par produit, sa vitrine dessous
 	for k, t := range sylTables {
 		cx := SylTableX(k)
 		mw := 260 + 50*math.Max(0, float64(len(t.in)-1))
 		m := &Station{ID: t.id, Name: t.name, Kind: Machine, Item: t.out, Inputs: t.in, Time: t.t, PileMax: 12, BufMax: 10, Unlock: t.id, Team: "atelier"}
+		m.Shared = t.id == "charbon" // (23/12 : la fabrique de crayons y prend son charbon de bois)
 		m.Body = Rect{cx - mw/2 - 40, bldY, mw, bldH}
 		m.Zone = Rect{cx - mw/2 - 50, bldY + bldH + 18, mw/2 + 5, 90}
 		m.OutZone = Rect{cx - 35, bldY + bldH + 18, 130, 90}
@@ -213,6 +294,36 @@ func newSylvi(g *Game) *Place {
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
+	// (23/12) la forêt à papier et la tournerie, à droite ; leurs machines, et une réserve sous chacune
+	for k, c := range sylCols2 {
+		p.addSylCol(c, Syl2ColX(k))
+	}
+	for k, t := range sylTables2 {
+		cx := Syl2TableX(k)
+		mw := 260 + 50*math.Max(0, float64(len(t.in)-1))
+		m := &Station{ID: t.id, Name: t.name, Kind: Machine, Item: t.out, Inputs: t.in, Time: t.t, PileMax: 12, BufMax: 10, Unlock: t.unlock, Team: "papier"}
+		m.Body = Rect{cx - mw/2 - 40, bldY, mw, bldH}
+		m.Zone = Rect{cx - mw/2 - 50, bldY + bldH + 18, mw/2 + 5, 90}
+		m.OutZone = Rect{cx - 35, bldY + bldH + 18, 130, 90}
+		p.Stations = append(p.Stations, m)
+		s := &Station{ID: "res_" + t.id, Name: tr.F("Réserve : {p} (papeterie)", "p", lowerFirst(Items[t.out].Name)), Kind: Shelf, Item: t.out,
+			StockMax: 30, NoSale: true, Unlock: t.unlock, Team: "papier"}
+		s.Body = Rect{cx - 110, shelfY, 220, shelfH}
+		s.Zone = Rect{cx - 118, shelfY - 95, 236, 92}
+		s.Spot = V{cx, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, s)
+	}
+	{ // la réserve d'épicéa (le tan de la tannerie de la papeterie), à droite de son tas au parc à grumes
+		cx := Syl2ColX(1)
+		s := &Station{ID: "res_epicea", Name: tr.F("Réserve : {p} (papeterie)", "p", lowerFirst(Items[Epicea].Name)), Kind: Shelf, Item: Epicea,
+			StockMax: 30, NoSale: true, Team: "papier", Unlock: "foret_papier"}
+		s.Body = Rect{cx + 170, SylParcY + 30, 180, shelfH}
+		s.Zone = Rect{cx + 160, SylParcY + 102, 200, 92}
+		s.Spot = V{cx + 260, SylParcY + 200}
+		s.Pad = Rect{cx + 200, SylParcY + 205, 120, 104}
+		p.Stations = append(p.Stations, s)
+	}
+	p.dock("quai_papeterie", "papeterie", Syl2X0+Syl2Span/2-115)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -244,6 +355,36 @@ func newSylvi(g *Game) *Place {
 		cost := niceRound(5000 * math.Pow(500000.0/5000, float64(i)/float64(len(sylUnlocks)-1)))
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id)})
 	}
+	// (23/12) la forêt à papier et la tournerie : dès que la papeterie est achetée (sans se montrer avant), de
+	// 510 000 à 570 000 (plus cher que tout le reste)
+	needs := map[string][]string{"tour_bols": {"hetres"}, "crayons": {"charbon"}}
+	for i, id := range sylUnlocks2 {
+		var at Rect
+		name := ""
+		for _, s := range p.Stations {
+			if s.Unlock == id && s.Kind == Machine && !s.IsSylTas() {
+				c := s.Body.C()
+				name = s.Name
+				at = Rect{c.X - 90, c.Y - 65, 180, 130}
+				break
+			}
+		}
+		cost := 510000 + 20000*float64(i)
+		need := needs[id]
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id),
+			Requires: func() bool {
+				if !g.Owns("papeterie") {
+					return false
+				}
+				for _, n := range need {
+					if !p.builtOrUnlocked(n) {
+						return false
+					}
+				}
+				return true
+			},
+			Locked: "Il faut la papeterie", Secret: true})
+	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
 			s.Built = true
@@ -258,6 +399,20 @@ func newSylvi(g *Game) *Place {
 	}
 	shelvesTo100(p.ups[1])
 	p.ups = append(p.ups, p.teamUpgrades("Employé", "Il ne travaille que dans son espace.")...)
+	for _, u := range p.droneUpgrades(2) { // (23/12) les drones des réserves de la papeterie (pas des vitrines)
+		for _, it := range SylPapet {
+			if u.Key == k(droneKey(it)) {
+				p.ups = append(p.ups, u)
+			}
+		}
+	}
+	for _, st := range p.Stations {
+		if st.Kind == Shelf && st.NoSale {
+			it := st.Item
+			p.Spots = append(p.Spots, &Spot{ID: droneKey(it), Label: "Drone", Shelf: st, Zone: st.DronePad(),
+				Done: func(int) string { return tr.F("Drone acheté pour « {p} » !", "p", Items[it].Name) }})
+		}
+	}
 	p.Spots = append(p.Spots,
 		&Spot{ID: "caissiere", Label: "Caissière", Zone: Rect{40, 960, 145, 130}, Done: func(int) string { return "Caissière embauchée !" }},
 		&Spot{ID: "etals", Label: "Vitrines +", Zone: Rect{40, 1105, 130, 120}, Done: func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" }})
@@ -266,10 +421,14 @@ func newSylvi(g *Game) *Place {
 		z := z
 		y := -480.0
 		label, done := "Bûcheron", "Bûcheron +1 !"
-		if z.ID == "atelier" {
+		x := SylX0 - 280
+		switch z.ID {
+		case "atelier":
 			y, label, done = 640, "Artisan", "Artisan +1 !"
+		case "papier": // (dans l'allée entre les deux forêts)
+			x, label, done = Syl2X0-310, "Papier et tournerie", "Embauché !"
 		}
-		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: label, Team: z.ID, Zone: Rect{SylX0 - 280, y, 220, 110},
+		p.Spots = append(p.Spots, &Spot{ID: teamKey(z.ID), Label: label, Team: z.ID, Zone: Rect{x, y, 220, 110},
 			Done: func(l int) string { return done }})
 	}
 	p.setupYard(-620)
@@ -286,10 +445,14 @@ func (g *Game) SylShowcase(n int) {
 		return
 	}
 	for _, u := range p.Unlocks {
-		p.complete(u)
+		if u.Requires == nil || u.Requires() { // (la seconde forêt : seulement avec la papeterie)
+			p.complete(u)
+		}
 	}
 	for _, z := range sylZones {
-		g.Levels[p.key(teamKey(z.ID))] = z.Max()
+		if z.ID != "papier" || g.Owns("papeterie") {
+			g.Levels[p.key(teamKey(z.ID))] = z.Max()
+		}
 	}
 	g.Levels[p.key("caissiere")] = 1
 	for _, s := range p.Stations {

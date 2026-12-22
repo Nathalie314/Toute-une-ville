@@ -364,7 +364,11 @@ const (
 	MerFirst = BijFirst + 414
 	// le sylviculteur (22/12, sylvi.go) : ses cinq bois, puis son bois de chauffage
 	SylFirst = BijFirst + 422
-	NItems   = BijFirst + 436
+	// (23/12) le sylviculteur, pour la papeterie : quatre bois de plus, la pâte à papier, les bols, les jouets et les
+	// crayons ; puis la papeterie (papeterie.go)
+	Syl2First = BijFirst + 436
+	PapFirst  = BijFirst + 444
+	NItems    = BijFirst + 456
 )
 
 type ItemInfo struct {

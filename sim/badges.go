@@ -650,6 +650,11 @@ func init() {
 		madeBadge("fleuriste_mariee", "fleuriste", "Vive les mariés !", "Composer 50 bouquets de mariée.", BqMariee, 50, IconHeart),
 		Badge{ID: "fleuriste_tous", Place: "fleuriste", Name: "Langage des fleurs", Desc: "Composer au moins une fois chacun des 18 bouquets et compositions.", Icon: IconFlower,
 			Check: func(g *Game) bool { return allMade(g, FleurSold) }})
+	// la papeterie (23/12)
+	B(placeBadges("papeterie", "papeterie", "Première ramette", "Toute la papeterie", "Papetiers au complet", "Papeterie réputée", 1000, IconStar)...)
+	B(madeBadge("papeterie_cahiers", "papeterie", "Cartables pleins", "Relier 300 cahiers d'écriture.", CahierEcriture, 300, IconStar),
+		madeBadge("papeterie_livres", "papeterie", "Relieur", "Relier 100 livres en cuir.", LivreRelie, 100, IconHeart),
+		madeBadge("papeterie_magazines", "papeterie", "Sous presse", "Imprimer 200 magazines.", Magazine, 200, IconStar))
 	// le sylviculteur (22/12)
 	B(placeBadges("sylvi", "sylviculteur", "Premier arbre", "Toute la forêt", "Bûcherons au complet", "Sylviculteur réputé", 1000, IconFarm)...)
 	B(madeBadge("sylvi_chene", "sylvi", "Cœur de chêne", "Fendre 500 bûches de chêne.", BuchesChene, 500, IconStar),

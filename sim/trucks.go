@@ -155,6 +155,13 @@ func (g *Game) dockAcceptsNow(dock *Station, it Item) bool {
 	if to.Crep != nil && to.Crep.isFridge(it) {
 		return true // (les frigos du cidre et des salades de la crêperie : les serveurs s'y servent)
 	}
+	if to.ID == "papeterie" { // (23/12 : le rayon en vrac revend tels quels les bols, les jouets et les crayons)
+		for _, s := range to.byItem(it) {
+			if s.Kind == Shelf && s.Built {
+				return true
+			}
+		}
+	}
 	return to.usesInput(it)
 }
 

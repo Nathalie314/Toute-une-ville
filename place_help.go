@@ -209,6 +209,17 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "papeterie":
+		return []string{
+			"La papeterie vend un peu de tout, en deux étages : en haut la réserve, en bas l'atelier, puis la boutique (ses vitrines, son rayon en vrac, sa caisse et sa caissière).",
+			"La réserve : les palettes de ce qui arrive en camion (la pâte à papier, les bols, les jouets et les crayons du sylviculteur, les pigments rouge, bleu et jaune de la teinturerie, les peaux de vache de la ferme d'élevage, le bois d'épicéa du sylviculteur) et la tannerie, qui tanne les peaux à l'écorce d'épicéa, à l'ancienne : leur cuir sert aux trousses et aux livres.",
+			"L'atelier : une machine par produit. Les moulins à feuilles (papier blanc, feuilles rouges, bleues et jaunes, papier à dessin à grain), la presse à bristol, la reliure (cahiers d'écriture, cahiers de dessin, livres vides reliés en cuir), la maroquinerie (trousses en cuir) et l'imprimerie (magazines, jeux à gratter).",
+			"Le rayon en vrac : les bols, les jouets en bois et les crayons à papier du sylviculteur se vendent tels quels.",
+			"Deux espaces, chacun avec ses employés : les magasiniers (un pour la tannerie, un par rayon en vrac) à la réserve, les papetiers (un par machine) à l'atelier.",
+			"Ce qu'il faut ailleurs : au sylviculteur, sa forêt à papier, son tour à bols, ses jouets et ses crayons ; à la teinturerie, ses réserves de rouge, de bleu et de jaune ; à la ferme d'élevage, sa réserve de peaux de vache (et leurs drones). Rien n'est offert avec la boutique.",
+			"Commandes des particuliers (parfois des grands-parents qui gâtent leurs petits-enfants), de l'école (la rentrée des classes : une fourniture par élève), du commissariat, de la prison et de l'hôpital. Les voleurs vident sa caisse ; le papier brûle : l'imprimerie et la tannerie peuvent prendre feu (voir la caserne de pompiers).",
+			"Points d'école : les machines (vitesse et rentabilité), la caisse, les gains et les commandes.",
+		}
 	case "parfumerie":
 		return []string{
 			"La parfumerie fait des parfums avec des fleurs, en trois étages : en haut le jardin des parfums, au milieu les alambics, en bas l'atelier, puis la boutique (ses vitrines, leurs testeurs, sa caisse et sa caissière).",
@@ -267,7 +278,8 @@ func placeHelp(id string) []string {
 			"La forêt : cinq essences (châtaigniers, hêtres, charmes, chênes et frênes), une parcelle chacune. Les bûcherons abattent les arbres mûrs, rangent les troncs au parc à grumes (un tas par essence) et replantent.",
 			"L'atelier : une machine par produit. L'artisan de la machine va chercher son bois au parc à grumes, le travaille, puis pose le produit dans sa vitrine. Fendeuses (bûches de châtaignier, de hêtre, de chêne, de frêne), scie à petit bois, broyeur à granulés, presse à briquettes, meule à charbon et paniers de bûches mêlées.",
 			"Deux espaces, chacun avec ses employés (un par parcelle, un par machine) : les bûcherons ne quittent pas la forêt, les artisans ne quittent pas l'atelier.",
-			"Le bois de chauffage se vend sur place. Plus tard, d'autres essences s'ajouteront à la forêt pour les lieux qui en auront besoin (planches, papier, objets tournés).",
+			"Le bois de chauffage se vend sur place. Plus tard, d'autres essences s'ajouteront à la forêt pour les lieux qui en auront besoin (planches, meubles).",
+			"Avec la papeterie, à droite : une seconde forêt et la tournerie, avec leurs propres employés (« Papier et tournerie » : un par parcelle, un par machine). Quatre achats : la forêt à papier (peupliers, épicéas et le moulin à papier), le tour à bols (en hêtre), les jouets (des tilleuls et leur atelier), les crayons (des cèdres et la fabrique : une mine de charbon de bois). Rien ne s'y vend : la pâte à papier, les bols, les jouets, les crayons et du bois d'épicéa (le tan de sa tannerie) partent en camion à la papeterie ; chaque réserve a son drone.",
 			"Commandes des particuliers (parfois un gîte qui fait le plein : paniers de bûches, charbon, petit bois), du commissariat, de la prison et de l'hôpital (pour se chauffer). Les voleurs vident sa caisse ; la meule à charbon chauffe : il peut brûler (voir la caserne de pompiers).",
 			"Points d'école : les bûcherons, la forêt, les machines (vitesse et rentabilité), la caisse, les gains et les commandes.",
 		}
@@ -424,6 +436,7 @@ func schoolPointUses(level int) []string {
 			"• Crêperie, pizzeria, restaurant japonais : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
 			"• Restaurant de la mer : commis, serveurs, chefs des entrées, chefs des plats.",
 			"• Sylviculteur : la forêt pousse plus vite ; machines de l'atelier (vitesse, rentabilité).",
+			"• Papeterie : la tannerie et les machines de l'atelier (vitesse, rentabilité).",
 			"• Port : bateaux, dragues, râteau à sel.",
 			"• Mine : foreuses, wagonnets, trains, fonderies, laverie.",
 			"• Pharmacie : laborantins.",

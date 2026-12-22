@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -15,12 +16,20 @@ import (
 // bois coupé (le cœur des bûches).
 var sylLeaf = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x5a8a2a, sim.BoisHetre: 0x7aa83a, sim.BoisCharme: 0x6a9a4a, sim.BoisChene: 0x3f6f2a, sim.BoisFrene: 0x8ab84a,
+	sim.Peuplier: 0x9ac04a, sim.Epicea: 0x2a5a3a, sim.Tilleul: 0xa8c858, sim.Cedre: 0x4a7a6a,
 }
 var sylBark = map[sim.Item]uint32{
 	sim.BoisChataignier: 0x6a4a2a, sim.BoisHetre: 0x9a9a8a, sim.BoisCharme: 0x8a8a7a, sim.BoisChene: 0x5a4030, sim.BoisFrene: 0x8a7a5a,
+	sim.Peuplier: 0xb8b8a8, sim.Epicea: 0x7a4a2a, sim.Tilleul: 0x8a7a6a, sim.Cedre: 0x8a5a3a,
 }
 var sylHeart = map[sim.Item]uint32{
 	sim.BoisChataignier: 0xd8a860, sim.BoisHetre: 0xe8c89a, sim.BoisCharme: 0xf0dcb8, sim.BoisChene: 0xc8945a, sim.BoisFrene: 0xf0e0c0,
+	sim.Peuplier: 0xf4ecd8, sim.Epicea: 0xf0dca8, sim.Tilleul: 0xf4e8c8, sim.Cedre: 0xd88a5a,
+}
+
+// isSylTree : un des bois de la forêt (les cinq du chauffage, les quatre de la papeterie).
+func isSylTree(it sim.Item) bool {
+	return (it >= sim.BoisChataignier && it <= sim.BoisFrene) || (it >= sim.Peuplier && it <= sim.Cedre)
 }
 
 func init() {
@@ -85,6 +94,7 @@ func (g *game) sylGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			line(dst, x, y, x, y+36, 1.2, rgba(0x9a6a3a, 0.3))
 		}
 	}
+	g.sylGround2(dst, p, path)
 	road(dst, tl, br, sim.RoadY)
 	gx := p.Gate.X
 	rect(dst, gx-70, 1460, 140, 180, path)
@@ -104,6 +114,48 @@ func (g *game) sylGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 }
 
+// sylGround2 : (23/12) la forêt à papier et la tournerie, à droite ; avant la papeterie, un pré clôturé et un
+// panneau.
+func (g *game) sylGround2(dst *ebiten.Image, p *sim.Place, path color.RGBA) {
+	zs := sim.TeamZones(p.ID)
+	x0, x1 := zs[2].X0+60, zs[2].X1
+	if !g.sim.Owns("papeterie") && !p.ZoneOpen("papier") {
+		for x := x0; x < x1; x += 60 {
+			rect(dst, x, sim.SylTop+80, 6, 40, rgb(0x8a6a3a))
+			rect(dst, x, 900, 6, 40, rgb(0x8a6a3a))
+		}
+		rect(dst, x0, sim.SylTop+90, x1-x0, 5, rgb(0x8a6a3a))
+		rect(dst, x0, 910, x1-x0, 5, rgb(0x8a6a3a))
+		cx := (x0 + x1) / 2
+		rect(dst, cx-6, 60, 12, 90, rgb(0x6a4a2a))
+		roundRect(dst, cx-250, 20, 500, 60, 10, rgb(0x6a4a2a))
+		say(dst, "TERRAIN RÉSERVÉ À LA PAPETERIE", cx, 50, 20, true, 0, rgb(0xfffbe6))
+		return
+	}
+	roundRect(dst, x0-40, sim.SylTop+60, x1-x0+80, -sim.SylTop-70, 34, rgb(0x3a6a3a))
+	roundRect(dst, x0-30, sim.SylTop+70, x1-x0+60, -sim.SylTop-90, 30, rgba(0x5a8a4a, 0.9))
+	for k := 0; k < 60; k++ { // (des aiguilles de pin et des fougères)
+		fx := x0 + math.Mod(float64(k)*331, x1-x0)
+		fy := sim.SylTop + 90 + math.Mod(float64(k)*197, -sim.SylTop-140)
+		for j := -2; j <= 2; j++ {
+			line(dst, fx, fy, fx+float64(j)*7, fy-12+math.Abs(float64(j))*3, 2, rgba(0x2a5a2a, 0.6))
+		}
+	}
+	roundRect(dst, x0-130, sim.SylTop+80, 380, 34, 10, rgb(0x2f5a2a))
+	say(dst, "PAPIER ET TOURNERIE", x0+60, sim.SylTop+97, 18, true, 0, rgb(0xfffbe6))
+	roundRect(dst, x0-60, -70, x1-x0+120, 110, 50, path)
+	cy := sim.SylParcY
+	roundRect(dst, x0-40, cy-40, x1-x0+80, 340, 24, rgb(0x8a6a4a))
+	roundRect(dst, x0-30, cy-30, x1-x0+60, 320, 20, rgb(0xc8a878))
+	roundRect(dst, x0-40, 420, x1-x0+80, 500, 30, rgb(0x9a6a3a))
+	roundRect(dst, x0-30, 430, x1-x0+60, 480, 26, rgb(0xf0dcb8))
+	for y := 450.0; y < 900; y += 40 {
+		line(dst, x0-20, y, x1+20, y, 2, rgba(0xb08a5a, 0.35))
+	}
+	roundRect(dst, x0-130, 440, 330, 34, 10, rgb(0x6a4a2a))
+	say(dst, "LA TOURNERIE", x0+35, 457, 18, true, 0, rgb(0xfffbe6))
+}
+
 // drawLogEnd : le bout d'une bûche (un rond de bois, ses cernes, l'écorce autour).
 func drawLogEnd(dst *ebiten.Image, it sim.Item, x, y, r float64) {
 	circle(dst, x, y, r, rgb(sylBark[it]))
@@ -115,7 +167,7 @@ func drawLogEnd(dst *ebiten.Image, it sim.Item, x, y, r float64) {
 // drawSylPlant : les arbres de la forêt (faux si ce n'en est pas un). Un jeune plant, puis un arbre qui
 // grandit ; prêt à abattre, il est au plus haut.
 func drawSylPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64) bool {
-	if it < sim.BoisChataignier || it > sim.BoisFrene {
+	if !isSylTree(it) {
 		return false
 	}
 	sway := 0.0
@@ -131,6 +183,30 @@ func drawSylPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64) bool {
 	cx, cy := x+sway, y-h
 	r := 46 * s
 	switch it {
+	case sim.Peuplier: // une colonne haute et étroite, qui frémit
+		ellipse(dst, cx, cy-r*0.3, r*0.4, r*1.3, dark)
+		ellipse(dst, cx-r*0.08, cy-r*0.4, r*0.28, r*1.1, leaf)
+	case sim.Epicea, sim.Cedre: // un conifère : des étages de branches (le cèdre, plus large et plus plat)
+		n, w, hh := 4, 0.9, 0.55
+		if it == sim.Cedre {
+			n, w, hh = 3, 1.3, 0.35
+		}
+		for k := 0; k < n; k++ {
+			ww := r * w * (1 - float64(k)*0.2)
+			yy := cy + r*0.6 - float64(k)*r*hh
+			polygon(dst, []V{{X: cx - ww, Y: yy}, {X: cx + ww, Y: yy}, {X: cx, Y: yy - r*0.75}}, dark)
+			polygon(dst, []V{{X: cx - ww*0.75, Y: yy - r*0.08}, {X: cx + ww*0.55, Y: yy - r*0.08}, {X: cx - ww*0.1, Y: yy - r*0.68}}, leaf)
+		}
+	case sim.Tilleul: // une couronne en cœur, vert tendre ; en fleur, des points jaunes
+		circle(dst, cx-r*0.35, cy-r*0.2, r*0.6, dark)
+		circle(dst, cx+r*0.35, cy-r*0.2, r*0.6, dark)
+		polygon(dst, []V{{X: cx - r*0.9, Y: cy}, {X: cx + r*0.9, Y: cy}, {X: cx, Y: cy + r*0.8}}, dark)
+		circle(dst, cx-r*0.25, cy-r*0.25, r*0.45, leaf)
+		if gr >= 1 {
+			for k := 0; k < 5; k++ {
+				circle(dst, cx-r*0.5+float64(k)*r*0.25, cy+float64(k%2)*r*0.3-r*0.1, r*0.07, rgb(0xf0e070))
+			}
+		}
 	case sim.BoisChene: // une couronne large et ronde, en boules
 		for k := 0; k < 6; k++ {
 			a := float64(k) * math.Pi / 3
@@ -190,6 +266,10 @@ func drawSylMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	// le bois en attente, posé sur l'établi
 	for k, in := range s.Inputs {
 		for j := 0; j < min(3, s.Buf[in]); j++ {
+			if !isSylTree(in) { // (le charbon de la fabrique de crayons)
+				drawItem(dst, in, b.X+36+float64(k)*46+float64(j)*12, b.Y+56-float64(j%2)*8, 12)
+				continue
+			}
 			drawLogEnd(dst, in, b.X+36+float64(k)*46+float64(j)*12, b.Y+60-float64(j%2)*8, 10)
 		}
 	}
@@ -236,6 +316,50 @@ func drawSylMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 		if s.Working {
 			circle(dst, mx+20, my+20, 4, rgb(0xf07a2a))
 		}
+	case "moulin_papier": // une cuve de pâte, une roue qui tourne, une feuille qui sèche
+		roundRect(dst, mx-40, my-4, 80, 34, 8, rgb(0x5a7a9a))
+		ellipse(dst, mx, my-4, 40, 8, rgb(0xf4ecd8))
+		a := 0.0
+		if s.Working {
+			a = t * 3
+		}
+		ring(dst, mx+30, my-24, 20, 4, rgb(0x6a4a2a))
+		for k := 0; k < 6; k++ {
+			aa := a + float64(k)*math.Pi/3
+			line(dst, mx+30, my-24, mx+30+math.Cos(aa)*20, my-24+math.Sin(aa)*20, 3, rgb(0x8a6a3a))
+		}
+		rect(dst, mx-36, my-44, 34, 26, rgb(0xfaf6ea))
+	case "tour_bols", "tour_jouets": // un tour à bois : un banc, la pièce qui tourne, des copeaux
+		rect(dst, mx-40, my+14, 80, 10, rgb(0x4a5a6a))
+		rect(dst, mx-40, my-10, 12, 30, rgb(0x4a5a6a))
+		rect(dst, mx+28, my-10, 12, 30, rgb(0x4a5a6a))
+		w := 1.0
+		if s.Working {
+			w = 0.8 + 0.2*math.Abs(math.Sin(t*20))
+		}
+		if s.ID == "tour_bols" {
+			ellipse(dst, mx, my, 22*w, 16, rgb(0xe8c89a))
+			ellipse(dst, mx, my-6, 16*w, 6, rgb(0xb8844a))
+		} else {
+			rect(dst, mx-24*w, my-6, 48*w, 12, rgb(0xf0dcb8))
+			circle(dst, mx-12, my+10, 6, rgb(0xc0392b))
+			circle(dst, mx+12, my+10, 6, rgb(0x2a6ab0))
+		}
+		if s.Working {
+			for k := 0; k < 3; k++ {
+				ph := math.Mod(t*2+float64(k)*0.33, 1)
+				ellipse(dst, mx+10+ph*30, my-10-ph*20, 4, 2, rgba(0xf0d8a8, 1-ph))
+			}
+		}
+	case "fab_crayons": // une machine à crayons : des baguettes de cèdre, un crayon qui sort
+		roundRect(dst, mx-40, my-30, 60, 56, 8, rgb(0x2a6a4a))
+		rect(dst, mx-34, my-24, 48, 12, rgb(0xd88a5a))
+		d := 0.0
+		if s.Working {
+			d = math.Mod(t*30, 30)
+		}
+		rect(dst, mx+20, my+2, 10+d, 8, rgb(0xf0c040))
+		polygon(dst, []V{{X: mx + 30 + d, Y: my + 2}, {X: mx + 40 + d, Y: my + 6}, {X: mx + 30 + d, Y: my + 10}}, rgb(0xf0d8a8))
 	case "panier": // un grand panier d'osier
 		ellipse(dst, mx, my+14, 34, 14, rgb(0xa87a3a))
 		rect(dst, mx-34, my-6, 68, 20, rgb(0xc8944a))
@@ -266,10 +390,10 @@ func drawSylMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 
 // drawItemSyl : les icônes du sylviculteur (faux si ce n'en est pas une).
 func drawItemSyl(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
-	if it < sim.BoisChataignier || it > sim.PanierBuches {
+	if (it < sim.BoisChataignier || it > sim.PanierBuches) && (it < sim.Peuplier || it > sim.CrayonPapier) {
 		return false
 	}
-	if it <= sim.BoisFrene { // un tronc couché, son bout coupé
+	if isSylTree(it) { // un tronc couché, son bout coupé
 		roundRect(dst, x-r*0.9, y-r*0.35, r*1.5, r*0.7, r*0.3, rgb(sylBark[it]))
 		line(dst, x-r*0.7, y-r*0.1, x+r*0.3, y-r*0.15, r*0.06, rgba(0x000000, 0.25))
 		drawLogEnd(dst, it, x+r*0.6, y, r*0.42)
@@ -316,6 +440,26 @@ func drawItemSyl(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 			polygon(dst, []V{{X: x - r*0.5 + float64(k)*r*0.3, Y: y - r*0.75}, {X: x - r*0.35 + float64(k)*r*0.3, Y: y - r}, {X: x - r*0.2 + float64(k)*r*0.3, Y: y - r*0.75}}, rgb(0x2a2a2a))
 		}
 		rect(dst, x-r*0.45, y-r*0.1, r*0.9, r*0.3, rgb(0x2a2a2a))
+	case sim.PatePapier: // une balle de pâte blanche, cerclée
+		roundRect(dst, x-r*0.75, y-r*0.6, r*1.5, r*1.2, r*0.12, rgb(0xf4ecd8))
+		line(dst, x-r*0.75, y-r*0.2, x+r*0.75, y-r*0.2, r*0.08, rgb(0x6a5a4a))
+		line(dst, x-r*0.75, y+r*0.25, x+r*0.75, y+r*0.25, r*0.08, rgb(0x6a5a4a))
+	case sim.BolBois: // un bol en hêtre, son cerne
+		ellipse(dst, x, y+r*0.05, r*0.85, r*0.55, rgb(0xc8945a))
+		ellipse(dst, x, y-r*0.15, r*0.85, r*0.3, rgb(0xe8c89a))
+		ellipse(dst, x, y-r*0.12, r*0.6, r*0.18, rgb(0xb8844a))
+	case sim.JouetBois: // une petite voiture en bois
+		roundRect(dst, x-r*0.8, y-r*0.2, r*1.6, r*0.5, r*0.12, rgb(0xf0dcb8))
+		roundRect(dst, x-r*0.35, y-r*0.6, r*0.8, r*0.45, r*0.1, rgb(0xe8c89a))
+		circle(dst, x-r*0.45, y+r*0.38, r*0.22, rgb(0xc0392b))
+		circle(dst, x+r*0.45, y+r*0.38, r*0.22, rgb(0x2a6ab0))
+	case sim.CrayonPapier: // deux crayons de cèdre, mine taillée
+		for k := 0; k < 2; k++ {
+			yy := y - r*0.2 + float64(k)*r*0.4
+			rect(dst, x-r*0.8, yy-r*0.12, r*1.2, r*0.24, rgb([]uint32{0xf0c040, 0x2a6a4a}[k]))
+			polygon(dst, []V{{X: x + r*0.4, Y: yy - r*0.12}, {X: x + r*0.8, Y: yy}, {X: x + r*0.4, Y: yy + r*0.12}}, rgb(0xd8a878))
+			circle(dst, x+r*0.76, yy, r*0.05, rgb(0x2a2a2a))
+		}
 	case sim.PanierBuches: // un panier d'osier, des bûches mêlées
 		drawLogEnd(dst, sim.BoisChene, x-r*0.35, y-r*0.25, r*0.32)
 		drawLogEnd(dst, sim.BoisHetre, x+r*0.25, y-r*0.3, r*0.32)

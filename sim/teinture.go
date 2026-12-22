@@ -369,7 +369,8 @@ func newTeinture(g *Game) *Place {
 		s.Pad = Rect{x + 25, TeintCuveY + 205, 120, 104}
 		p.Stations = append(p.Stations, s)
 	}
-	p.dock("quai_filature", "filature", 1450) // (près des réserves, à droite du portail)
+	p.dock("quai_filature", "filature", 1450)   // (près des réserves, à droite du portail)
+	p.dock("quai_papeterie", "papeterie", 1710) // (23/12 : les pigments des papiers de couleur de la papeterie)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 5}
 	reg.Body = Rect{180, shelfY, 210, shelfH}
 	reg.Spot = V{285, shelfY - 40}
@@ -410,12 +411,11 @@ func newTeinture(g *Game) *Place {
 		id, cuve := teintRes[it], []string{"cuve_garance", "cuve_indigo", "cuve_gaude"}[i]
 		c := p.Station(id).Body.C()
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{520000, 540000, 560000}[i],
-			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: "Le surplus de ce pigment part en camion à la filature (l'atelier d'abord).",
+			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: "Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).",
 			Requires: func() bool {
-				q := g.Place("filature")
-				return q != nil && q.Owned && p.builtOrUnlocked(cuve)
+				return (g.Owns("filature") || g.Owns("papeterie")) && p.builtOrUnlocked(cuve)
 			},
-			Locked: "Il faut la filature", Secret: true})
+			Locked: "Il faut la filature ou la papeterie", Secret: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

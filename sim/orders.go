@@ -276,6 +276,10 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		if g.sylOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.sylOrder})
 		}
+	case "papeterie": // (23/12 : des fournitures, dès que deux vitrines sont ouvertes)
+		if g.papOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.papOrder})
+		}
 	case "mer": // (21/12 : des plats du restaurant de la mer, dès qu'il en propose deux)
 		if g.merOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.merOrder})
@@ -287,7 +291,7 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 	}
 	if owned("ecole") { // la cantine de l'école
 		switch id {
-		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon": // (au palais : la fête de l'école)
+		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon", "papeterie": // (au palais : la fête de l'école ; à la papeterie : la rentrée)
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
 		}
 	}
@@ -510,6 +514,8 @@ func placeTo(id string) string {
 		return "chez le fleuriste"
 	case "sylvi":
 		return "chez le sylviculteur"
+	case "papeterie":
+		return "la papeterie"
 	case "teinturerie":
 		return "la teinturerie"
 	case "parfumerie":
@@ -649,7 +655,8 @@ func (g *Game) schoolOrder(at string) *Order {
 		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},                                               // (la fête de l'école : des douceurs)
 		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)},                                           // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 		"mode":        {modeIt("tshirt_g"), modeIt("tshirt_fi"), modeIt("robe_fi"), modeIt("pantalon_g"), modeIt("chemise_f")}, // (le spectacle de fin d'année : un costume par élève ; les adultes, une chemise)
-		"parfumerie":  {BougieMimosa, EdtViolette, EdtMimosa, EdtRose, BougieVanille},                                          // (la fête des mères : chaque élève offre un cadeau à sa maman)
+		"parfumerie":  {BougieMimosa, EdtViolette, EdtMimosa, EdtRose, BougieVanille},
+		"papeterie":   {CahierDessin, CahierEcriture, TrousseCuir, LivreRelie, RamettePapier}, // (23/12, la rentrée : primaire, collège, lycée, université ; les adultes, une ramette)                                          // (la fête des mères : chaque élève offre un cadeau à sa maman)
 	}[at]
 	if at == "palais" && g.rng.Intn(3) == 0 { // (17/12 : une fois sur trois, des chewing-gums)
 		menu = []Item{CGFraise, CGTutti, CGPomme, CGMenthe, CGCafe}
@@ -681,6 +688,9 @@ func (g *Game) schoolOrder(at string) *Order {
 	}
 	if at == "mode" {
 		o.Who = WhoSpectacle
+	}
+	if at == "papeterie" {
+		o.Who = WhoRentree
 	}
 	value := 0.0
 	for _, it := range menu {
