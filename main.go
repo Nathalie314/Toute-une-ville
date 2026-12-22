@@ -78,6 +78,8 @@ type game struct {
 	windowed   bool       // PC : le joueur préfère jouer en fenêtre (gardé dans la sauvegarde)
 	lastPlace  *sim.Place // le dernier lieu visité (Tab sur la carte y ramène)
 	mapHover   string     // carte : le lieu sous la main ou la souris (un chiffre en fait un favori)
+	idlePos    sim.V      // (26/12) où le personnage s'est arrêté, et depuis combien de temps (la bulle du nom)
+	idleT      float64
 	sim        *sim.Game
 	scene      scene
 	panel      panel
@@ -210,6 +212,11 @@ func (g *game) Update() error {
 		g.lag = math.Max(-dt, math.Min(dt, g.lag-float64(n)*dt))
 	}
 	g.lastTick = now
+	if pp := g.sim.Player.Pos; math.Hypot(pp.X-g.idlePos.X, pp.Y-g.idlePos.Y) > 2 {
+		g.idlePos, g.idleT = pp, 0
+	} else {
+		g.idleT += real
+	}
 	step := float64(n) * dt
 	g.t += step
 	// (18/12, une testeuse sur iPhone : « les déplacements du personnage sont hachés », avec des chaussures

@@ -3961,3 +3961,15 @@ particularité », l'horloge « super », commandes de l'école, de l'hôpital, 
   précieux (50 cabinets en ébène). Incendies : le buffet et la table en teck (l'huile). MeubBase = 5e10 (environ 2 fois
   ce que rapporte le bricolage). Captures : `CAPMEUB=1` (tout équipé), `2` (tout juste acheté), `3` (avec la mine, le
   bricolage et le sylviculteur).
+
+## 26/12 — Points de l'école plus pratiques, nom des marchandises
+
+- Cartes des points : les mots du groupe (ENTRAÎNEMENT, MÉCANICIENS…) disparaissent, l'icône et la couleur suffisent
+  (pas de légende, d'accord avec elle) ; au salon, plus de HOMMES/FEMMES… dans les cartes (la colonne est nommée).
+  Trois boutons +1, +10, +100 (demande d'une testeuse), plus grands, en haut à droite de chaque carte.
+  Mine : +100 aussi ; les cartes du train du bricolage passent dans la colonne de la laverie (en face du charbon…
+  de l'or, sans laverie) : elles passaient sous « Valider ». Livraisons des meubles : icône de camion.
+- Nom des marchandises (demande d'une testeuse : « du mal à repérer l'élément d'après son seul logo ») :
+  souris sur un étal ou un stock → une étiquette avec son nom ; personnage arrêté 1,5 s près d'un étal ou d'un
+  stock → une bulle de pensée au-dessus de lui (marche aussi au doigt, sur l'iPad). names_draw.go ;
+  capture : CAPIDLE=1 avec CAPAT.

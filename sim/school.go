@@ -853,7 +853,7 @@ func (p *Place) pointIcon(key, name string) string {
 		return "drone"
 	case has("pts_cam_") && p.ID == "exotique", has("pts_bat_"):
 		return "bateau"
-	case has("pts_cam_", "pts_scoot_", "pts_zoo_voiture", "pts_zoo_soute"):
+	case has("pts_cam_", "pts_scoot_", "pts_zoo_voiture", "pts_zoo_soute", "pts_livr_"):
 		return "vehicule"
 	case has("pts_caisse"):
 		return "caisse"

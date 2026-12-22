@@ -662,6 +662,7 @@ func (g *game) btn(dst *ebiten.Image, label string, x, y, w, h float64, col uint
 }
 
 func (g *game) drawHUD(dst *ebiten.Image) {
+	g.drawItemNames(dst)
 	g.moneyBox(dst, true)
 	// (les boutons de droite restent serrés : l'objectif, à gauche, ne doit pas passer dessous)
 	x := scr.VW - 20
@@ -3033,17 +3034,6 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			}
 			roundRect(dst, kx+5, ky, 12, ch, 6, rgb(ic))
 			drawPointIcon(dst, k.Icon, kx+38, ky+22*math.Min(sc, 150.0/128), 15*fs)
-			grpCol := rgb(0x8a6a3a)
-			if salZones {
-				for z, zd := range sim.SalZones {
-					if zd.Name == k.Group {
-						grpCol = rgb(salThemes[z].accent)
-					}
-				}
-			}
-			if z := sim.BijPointZone(k.Key); cur.Bij != nil && z >= 0 {
-				grpCol = rgb(bijThemes[z].accent)
-			}
 			// cartes serrées (le zoo : 20 cartes) : les boutons montent en haut à droite, petits,
 			// pour laisser deux lignes lisibles à la phrase du bas (9/12, demande)
 			long := k.Desc
@@ -3051,8 +3041,16 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				long = tr.F("5 points = 1 % de fabrications gratuites (90 % au plus, à {max} points).", "max", itoa(k.Max))
 			}
 			compact := sc < 0.85 || len(wrap(long, 14*fs, cw-50, false)) > 1 // (une phrase sur deux lignes : la place pour elle)
-			nameY, valY, valW, ptY := ky+46*sc, ky+76*sc, cw-200, ky+20*sc
-			bx0, bw, by0, bh := kx+cw-15-2*84, 76.0, ky+62*sc, 34*sc
+			nameY, valY, valW := ky+46*sc, ky+76*sc, cw-110
+			// (26/12, demande d'une testeuse : des boutons plus grands, et un « +100 ». Le mot du groupe —
+			// entraînement, mécaniciens, soigneurs… — n'est plus écrit : l'icône et la couleur suffisent, et les
+			// trois boutons prennent sa place, en haut à droite de la carte)
+			gx0 := kx + 38 + 15*fs + 8
+			const bgap = 6.0
+			bh := math.Max(30, math.Min(36, 32*sc))
+			bw := math.Min(70, (kx+cw-15-gx0-2*bgap)/3)
+			bx0, by0 := kx+cw-15-3*bw-2*bgap, ky+5
+
 			// la phrase du bas (12/12) : sur deux lignes ; plus longue (cartes étroites de la bijouterie), sur trois ou
 			// quatre, le nom et la valeur remontent pour lui faire de la place, au lieu de tasser la fin, illisible
 			desc := k.Desc
@@ -3084,22 +3082,12 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 				if maxL > 2 {
 					nameY, valY = ky+50, ky+50+26*fs
 				}
-				valW, ptY = cw-110, valY
-				bx0, bw, by0, bh = kx+cw-15-2*58, 50, ky+5, 22
 			}
-			gx0 := kx + 38 + 15*fs + 8
-			if bz >= 0 && bx0-gx0 < 60 { // (carte étroite, sans place pour le nom de la zone : le titre sous le dessin)
-				nameY, valY = nameY+8, valY+8
-				if ptY > ky+20*sc {
-					ptY += 8
-				}
+			if top := by0 + bh + 4 + 11*fs; nameY < top { // (le nom sous les boutons, jamais dessous)
+				valY += top - nameY
+				nameY = top
 			}
-			if compact {
-				sayFit(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+18, 15*fs, true, -1, bx0-gx0-8, grpCol)
-			} else {
-				say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(k.Group))), gx0, ky+20*sc, 15*fs, true, -1, grpCol)
-			}
-			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, ptY, 15*fs, true, 1, rgb(0x8a6a3a))
+			say(dst, tr.F("{n} pt", "n", itoa(have)), kx+cw-22, valY, 15*fs, true, 1, rgb(0x8a6a3a))
 			sayFit(dst, k.Name, kx+26, nameY, 22*fs, true, -1, cw-50, rgb(0x3b2a10))
 			if pend > 0 {
 				vs := tr.T(k.Val(have)) + "  →  " + tr.T(k.Val(have+pend))
@@ -3127,17 +3115,17 @@ func (g *game) drawPointsPanel(dst *ebiten.Image) {
 			if k.Max > 0 && have+pend >= k.Max {
 				// le maximum est atteint : la case est grisée, « MAX »
 				roundRect(dst, kx+5, ky, cw-10, ch, 14, rgba(0x8a8a8a, 0.35))
-				roundRect(dst, bx0, by0, 2*bw+8, bh, 10, rgb(0x9a9a9a))
-				say(dst, "MAX", bx0+bw+4, by0+bh/2, 20*fs, true, 0, rgb(0xffffff))
+				roundRect(dst, bx0, by0, 3*bw+2*bgap, bh, 10, rgb(0x9a9a9a))
+				say(dst, "MAX", bx0+1.5*bw+bgap, by0+bh/2, 20*fs, true, 0, rgb(0xffffff))
 				continue
 			}
-			for j, n := range []int{1, 10} {
-				// « +10 » place jusqu'à 10 points (ce qui reste s'il y en a moins, et pas au-delà du maximum)
+			for j, n := range []int{1, 10, 100} {
+				// « +10 », « +100 » placent jusqu'à 10, 100 points (ce qui reste s'il y en a moins, et pas au-delà du maximum)
 				add := min(n, left[t])
 				if k.Max > 0 {
 					add = min(add, k.Max-have-pend)
 				}
-				g.btn(dst, "+"+itoa(n), bx0+float64(j)*(bw+8), by0, bw, bh, 0x2fa86b, add > 0, func() {
+				g.btn(dst, "+"+itoa(n), bx0+float64(j)*(bw+bgap), by0, bw, bh, 0x2fa86b, add > 0, func() {
 					g.pending[key] += add
 				})
 			}
