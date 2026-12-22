@@ -60,7 +60,7 @@ var SuperZones = []*SuperZone{
 	{ID: "poisson", Name: "Poissonnerie", Items: PortSold, Cols: 3, open: ownedFn("port")}, // (le port s'ouvre avant la boucherie)
 	{ID: "boucherie", Name: "Boucherie-charcuterie", Items: BoucherieSold, Cols: 6, open: ownedFn("boucherie")},
 	{ID: "patisserie", Name: "Pâtisserie", Items: PatisserieSold, Cols: 2, open: ownedFn("patisserie")},
-	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")},   // (les six huiles de l'huilerie, après la pâtisserie)
+	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")}, // (les six huiles de l'huilerie, après la pâtisserie)
 	// (25/12, demande : l'espace « Herboristerie » est enlevé : elle ne l'avait pas demandé ; ce qui y était acheté est
 	// remboursé au chargement, migrateHerboSuper)
 }
