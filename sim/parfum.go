@@ -382,7 +382,7 @@ func newParfum(g *Game) *Place {
 		un := &Unlock{ID: u.id, Name: name, Cost: cost, Zone: at, Hint: parfHint(u.id)}
 		if need := u.needs; need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }
-			un.Locked = needsText(need)
+			un.Locked, un.Need = needsText(need), need
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}

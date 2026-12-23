@@ -431,7 +431,7 @@ func newMode(g *Game) *Place {
 		un := &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: modeHint(id)}
 		if need := modeNeeds(modeInputs(id)); need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }
-			un.Locked = needsText(need)
+			un.Locked, un.Need = needsText(need), need
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}

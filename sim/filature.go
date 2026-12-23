@@ -408,7 +408,7 @@ func newFilature(g *Game) *Place {
 		un := &Unlock{ID: u.id, Name: name, Cost: cost, Zone: at, Hint: filHint(u.id)}
 		if need := u.needs; need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }
-			un.Locked = needsText(need)
+			un.Locked, un.Need = needsText(need), need
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}
@@ -422,13 +422,13 @@ func newFilature(g *Game) *Place {
 				r = p.Station(filResID(it)).Body
 			}
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: gr.id, Name: gr.name, Cost: 620000 + 20000*float64(k),
+		p.Unlocks = append(p.Unlocks, (&Unlock{ID: gr.id, Name: gr.name, Cost: 620000 + 20000*float64(k),
 			Zone: Rect{r.X, r.Y - 40, 170, 130}, Hint: "Le surplus part en camion à la Maison de la Mode (les vitrines d'abord).",
 			Requires: func() bool {
 				q := g.Place("mode")
 				return q != nil && q.Owned
 			},
-			Locked: "Il faut la Maison de la Mode", Secret: true})
+			Locked: "Il faut la Maison de la Mode", Secret: true}).waitFor("mode"))
 	}
 	// (26/12) les draps et les serviettes (pour l'hôtel, et vendus à la mercerie) : à acheter tout de suite (sa demande),
 	// plus chers que tout le reste de la filature

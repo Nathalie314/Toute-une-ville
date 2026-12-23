@@ -217,6 +217,7 @@ func newHuilerie(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { return (g.Owns("teinturerie") || g.Owns("bricolage")) && p.builtOrUnlocked("noyer") }
 		u.Locked, u.Secret = "Il faut la teinturerie ou le magasin de bricolage", true
+		u.waitFor("teinturerie", "bricolage")
 	}
 
 	// --- améliorations
