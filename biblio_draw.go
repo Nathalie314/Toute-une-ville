@@ -195,7 +195,9 @@ func (g *game) biblioDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 				y0 := byy - 24 + float64(k%8)*7
 				rect(dst, x0, y0, 44-float64((k*7)%13), 2, rgba(0x2b2b3a, 0.7))
 			}
-			if na > 0 || gs.HasLibrarian() {
+			if !gs.BibWrites(n) { // (29/12 : personne n'écrit à cette table)
+				sayOutlined(dst, "Personne n'écrit : il faut un auteur", bx, byy-52, 15, 0, rgb(0xffffff), rgb(0x6a2a1a))
+			} else {
 				a := t * 3
 				qx, qy := bx+30+math.Sin(a)*10, byy+10+math.Cos(a*1.3)*4
 				line(dst, qx, qy, qx+22, qy-30, 3, rgb(0xf4f4f4))
@@ -270,7 +272,7 @@ func (g *game) drawBiblioPanel(dst *ebiten.Image) {
 	txt := tr.F("Livres écrits : {n}. Auteurs : {a} sur {m}.", "n", itoa(gs.BibWritten()), "a", itoa(gs.BibAuthors()), "m", itoa(sim.BibAuthorN))
 	tr.Seen(txt)
 	sayFit(dst, txt, x+w/2, y+28, 20, true, 0, w-60, rgb(0x4a3a22))
-	say(dst, "Le directeur écrit seul au temps de base ; chaque auteur de la table (5 au plus) le divise par deux.", x+w/2, y+60, 17, false, 0, rgb(0x5a4a3a))
+	say(dst, "Le directeur écrit seul au temps de base, à la première table sans auteur ; chaque auteur de la table (5 au plus) le divise par deux.", x+w/2, y+60, 17, false, 0, rgb(0x5a4a3a))
 	// les tables
 	rw := w - 60
 	for n := 1; n <= sim.BibTableN; n++ {
@@ -283,7 +285,14 @@ func (g *game) drawBiblioPanel(dst *ebiten.Image) {
 			continue
 		}
 		na := gs.BibTableAuthors(n)
-		say(dst, tr.F("{n} auteur(s)", "n", itoa(na)), x+56, ry+64, 17, false, -1, rgb(0x5a4a3a))
+		switch {
+		case na > 0:
+			say(dst, tr.F("{n} auteur(s)", "n", itoa(na)), x+56, ry+64, 17, false, -1, rgb(0x5a4a3a))
+		case gs.BibDirectorTable() == n:
+			say(dst, "Le directeur, seul", x+56, ry+64, 17, false, -1, rgb(0x5a4a3a))
+		default:
+			say(dst, "Personne", x+56, ry+64, 17, false, -1, rgb(0x8a3a2a))
+		}
 		gi := gs.BibGenreAt(n)
 		// l'avancement
 		mx := x + 250
@@ -292,9 +301,13 @@ func (g *game) drawBiblioPanel(dst *ebiten.Image) {
 			pr := gs.BibProgress(n)
 			roundRect(dst, mx, ry+20, 300, 20, 10, rgba(0x4a3a22, 0.2))
 			roundRect(dst, mx, ry+20, 300*pr, 20, 10, rgb(ge.Col))
-			l := tr.F("Fini dans {t}", "t", bibDur(gs.BibLeft(n)))
-			tr.Seen(l)
-			say(dst, l, mx, ry+64, 17, true, -1, rgb(0x2b5a3a))
+			if gs.BibWrites(n) {
+				l := tr.F("Fini dans {t}", "t", bibDur(gs.BibLeft(n)))
+				tr.Seen(l)
+				say(dst, l, mx, ry+64, 17, true, -1, rgb(0x2b5a3a))
+			} else {
+				say(dst, "En attente : il faut un auteur à cette table.", mx, ry+64, 17, true, -1, rgb(0x8a3a2a))
+			}
 		} else {
 			say(dst, "Aucun livre : choisis un genre.", mx, ry+46, 17, true, -1, rgb(0x8a3a2a))
 		}

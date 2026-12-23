@@ -4130,3 +4130,42 @@ de caisse des commandes (japon.go, atelier.go). Leurs points d'école sur les co
 japonais « Réclame ») disparaissent : au chargement, ceux déjà placés sont rendus (save.go), et une commande en
 cours dans l'un d'eux est annulée. La crêperie (crêpes nature) et la pizzeria gardent toutes les leurs. Aide et
 en.txt suivent.
+
+## 29/12 — Bibliothèque : le directeur n'écrit qu'à une table
+Remarque : « Quand il n'y a aucun auteur à une table de la bibliothèque, on peut quand même créer un livre. C'est
+bizarre. » (le directeur écrivait seul à toutes les tables à la fois). Sa décision : le directeur à une seule table.
+- sim/biblio.go : BibDirectorTable (la première table achetée sans auteur) et BibWrites (des auteurs, ou le
+  directeur) ; aux autres tables sans auteur, le livre attend (stepBiblio, BibLeft). Rien à changer à la sauvegarde.
+- biblio_draw.go : au menu, « Le directeur, seul » ou « Personne » et « En attente : il faut un auteur à cette
+  table. » ; sur la table, « Personne n'écrit : il faut un auteur » (sans plume). Aide et en.txt suivent ; TestBiblio
+  le vérifie.
+
+## 29/12 — Badge « Tout le troupeau » : on garde la règle
+Remarque : « je n'ai pas le badge "Tout le troupeau" ». Sur sa sauvegarde du 22/12, il ne manquait que les trois
+réserves de peaux (achetées, pas offertes), cachées tant que la Maison de la Mode (ou la papeterie) n'est pas achetée.
+J'avais fait que les déblocages qui attendent un autre lieu ne comptent plus ; sa décision : « Non. Le badge doit se
+débloquer quand le joueur a acheté tout ce qu'il peut (ou pourra) acheter. » Changement annulé : allUnlocked compte
+tout, même ce qui n'est pas encore visible.
+
+## 29/12 — « Se débloquera avec … » : le joueur ne doit pas douter
+Demande : « le joueur ne doit pas douter. Il faut faire apparaître, partout où ça se produit, un truc du genre "Cet
+endroit se débloquera avec [lieu concerné]" (par exemple à la ferme pour la grange à foin ou pour le silo à blé, à
+la ferme exotique pour l'hévéa...) », « ça se produit aussi à la crèmerie, avec les milk shake », et « un joueur qui
+ouvrirait la boulangerie avant la ferme exotique verrait une case grisée sous les brioches, les croissants et le pain
+au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
+- Les déblocages cachés qui attendent un autre lieu (Secret) sont montrés verrouillés tant qu'aucun de leurs lieux
+  n'est acheté : Unlock.Avec / AvecText, waitFor (place.go), ShowLocked. Concernés : grenier à foin, silo, réserves de
+  cire et de feuilles (ma ferme) ; réserve de canne, sève, hévéas (ferme exotique) ; brou (huilerie) ; peaux (élevage) ;
+  surplus de la filature, du fleuriste, du sylviculteur, de la teinturerie ; milk-shakes de la crèmerie (ferme
+  exotique, port, huilerie). Une fois le lieu acheté, on revient à l'ancien comportement (caché tant qu'il manque
+  un achat sur place) ; les hévéas restent montrés : « Se débloquera avec la semellerie de la Maison de la Mode ».
+- Les déblocages qui demandent les produits d'un autre lieu (needsMet, Unlock.Need) : tant que ce lieu n'est pas
+  acheté, leur case dit « Se débloquera avec la ferme exotique » (MissingPlaces ; plusieurs : « … la crèmerie et la
+  ferme exotique »), puis, le lieu acheté, ce qu'il y manque (« Il faut la chocolaterie (ferme exotique) »).
+- La raison s'écrit sur deux lignes si besoin (sayWrap). placeName connaît maintenant le port (« le port »).
+- Badges « tout débloquer » : inchangés (tout compte, même ce qui attend un autre lieu).
+- Question : « Tu appliques bien ça à tous les lieux ? » Vérifié par un test (jetable) : dans chaque lieu, chaque
+  déblocage qui attend un autre lieu est montré, avec « Se débloquera avec … » (ou le produit qui manque). Restaient
+  les espaces fermés du supermarché (« FERMÉ — Il faut la crèmerie ») : maintenant « Se débloquera avec la crèmerie »,
+  la Poissonnerie (qui n'avait aucun texte) « … avec le port », les Boissons « … avec le domaine ou les milk-shakes de
+  la crèmerie ». Les rayons d'un espace ouvert gardent « Depuis la boucherie » (le produit doit d'abord y être fait).

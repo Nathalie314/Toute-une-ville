@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"slices"
 	"strings"
 )
 
@@ -285,10 +286,66 @@ type Unlock struct {
 	Requires func() bool // condition (ex. produit débloqué à la ferme)
 	Locked   string      // texte quand la condition manque
 	Secret   bool        // pas montré (même verrouillé) tant que la condition manque
+	// Avec : (29/12, demande : « le joueur ne doit pas douter ») les lieux dont il dépend (l'un d'eux suffit) ; tant
+	// qu'aucun n'est acheté, il est montré verrouillé, même secret : « Se débloquera avec … » (AvecText)
+	Avec     []string
+	AvecText string
+	Need     string // (needsMet) ce qu'il faut ailleurs, « lieu:poste,… » : les lieux pas encore achetés s'affichent
+}
+
+// MissingPlaces : les lieux dont il a besoin (Need) et qui ne sont pas encore achetés (29/12, demande : « Se
+// débloquera avec la ferme exotique » sous les croissants d'une boulangerie ouverte avant elle).
+func (p *Place) MissingPlaces(u *Unlock) []string {
+	var ids []string
+	if u.Need == "" || u.Done {
+		return nil
+	}
+	for _, n := range strings.Split(u.Need, ",") {
+		id, _, _ := strings.Cut(n, ":")
+		if id != p.ID && !p.g.Owns(id) && !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+// PlaceTheName : le nom d'un lieu avec son article (« la ferme exotique »).
+func PlaceTheName(id string) string { return placeName(id) }
+
+// waitFor : le déblocage attend l'un de ces lieux ; son texte vient de Locked (« Il faut la filature » →
+// « Se débloquera avec la filature »).
+func (u *Unlock) waitFor(ids ...string) *Unlock {
+	u.Avec = ids
+	u.AvecText = "Se débloquera avec " + strings.TrimPrefix(u.Locked, "Il faut ")
+	return u
+}
+
+// AvecWaiting : attend-il encore un autre lieu (aucun des siens n'est acheté) ?
+func (p *Place) AvecWaiting(u *Unlock) bool {
+	if len(u.Avec) == 0 || u.Done {
+		return false
+	}
+	for _, id := range u.Avec {
+		if p.g.Owns(id) {
+			return false
+		}
+	}
+	return true
+}
+
+// LockedText : la raison affichée sur un déblocage verrouillé.
+func (p *Place) LockedText(u *Unlock) string {
+	if p.AvecWaiting(u) {
+		return u.AvecText
+	}
+	return u.Locked
 }
 
 // ShowLocked : montrer ce déblocage verrouillé (avec la raison) ?
 func (p *Place) ShowLocked(u *Unlock) bool {
+	if p.AvecWaiting(u) {
+		return true
+	}
 	if u.Done || u.Secret || u.Requires == nil || u.Requires() {
 		return false
 	}

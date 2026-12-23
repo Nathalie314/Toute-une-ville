@@ -332,7 +332,7 @@ func newFleuriste(g *Game) *Place {
 		case r.to[0] == "parfumerie":
 			hint, locked = "Le surplus de fleurs part en camion à la parfumerie (les bouquets d'abord).", "Il faut la parfumerie"
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: r.cost, Zone: Rect{c.X - 90, c.Y - 40, 180, 130},
+		p.Unlocks = append(p.Unlocks, (&Unlock{ID: id, Name: p.Station(id).Name, Cost: r.cost, Zone: Rect{c.X - 90, c.Y - 40, 180, 130},
 			Hint: hint,
 			Requires: func() bool {
 				if !p.builtOrUnlocked(r.field) {
@@ -345,7 +345,7 @@ func newFleuriste(g *Game) *Place {
 				}
 				return false
 			},
-			Locked: locked, Secret: true})
+			Locked: locked, Secret: true}).waitFor(r.to...))
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

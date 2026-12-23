@@ -153,7 +153,7 @@ func bundleUnlocks(g *Game, p *Place, recipes []recipe, step int, cost []float64
 			if i >= step {
 				prev = recipes[i-step].id
 			}
-			u.Locked = needsText(need)
+			u.Locked, u.Need = needsText(need), need
 			uu := u
 			u.Requires = func() bool {
 				if prev != "" && !done(prev) {
@@ -167,7 +167,7 @@ func bundleUnlocks(g *Game, p *Place, recipes []recipe, step int, cost []float64
 					}
 				}
 				if len(miss) > 0 {
-					uu.Locked = needsText(strings.Join(miss, ","))
+					uu.Locked, uu.Need = needsText(strings.Join(miss, ",")), strings.Join(miss, ",")
 				}
 				return len(miss) == 0
 			}

@@ -228,7 +228,7 @@ func newDomaine(g *Game) *Place {
 		u := &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: hint}
 		if needs != "" {
 			u.Requires = func() bool { return g.needsMet(needs) }
-			u.Locked = locked
+			u.Locked, u.Need = locked, needs
 		}
 		p.Unlocks = append(p.Unlocks, u)
 	}

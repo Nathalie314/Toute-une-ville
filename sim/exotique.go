@@ -257,6 +257,7 @@ func newExotic(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
+		u.waitFor("domaine")
 	}
 	// (17/12) la sève du sapotillier, dès que le Palais des Douceurs est acheté (le sapotillier lui-même suit
 	// l'oranger, 18/12 : son prix d'avant, 190 000, passe en partie à la réserve de sève ; le total ne bouge pas)
@@ -267,6 +268,7 @@ func newExotic(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("palais"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le Palais des Douceurs", true
+		u.waitFor("palais")
 	}
 	unlock("hevea", "Hévéas", 400000, "On saigne les hévéas : leur latex part au bateau de la Maison de la Mode (les semelles en caoutchouc).")
 	{
@@ -275,7 +277,9 @@ func newExotic(g *Game) *Place {
 		// pas encore) seulement quand la semellerie de la Mode est l'un de ses deux prochains achats.
 		u := p.Unlocks[len(p.Unlocks)-1]
 		u.Requires = func() bool { return g.Owns("mode") && g.modeSoon("semellerie") }
-		u.Locked, u.Secret = "Il faut la Maison de la Mode", true
+		u.Locked = "Il faut la Maison de la Mode"
+		u.waitFor("mode")
+		u.Locked = "Se débloquera avec la semellerie de la Maison de la Mode" // (29/12 : montré verrouillé, plus secret)
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

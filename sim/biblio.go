@@ -15,7 +15,8 @@ import (
 //   - Quatre étagères (argent), une par genre : il faut l'étagère d'un genre pour en écrire ; les livres finis
 //     s'y rangent. Contes → points du primaire, romans → collège, sciences → lycée, histoire → université.
 //   - Le joueur choisit le genre de chaque table. Le directeur écrit seul au temps de base (contes 4 h,
-//     romans 8 h, sciences 16 h, histoire 32 h) ; chaque auteur ou autrice de la table (5 au plus) divise ce
+//     romans 8 h, sciences 16 h, histoire 32 h), à une seule table : la première qui n'a pas d'auteur (29/12,
+//     demande : avant, il écrivait à toutes à la fois) ; chaque auteur ou autrice de la table (5 au plus) divise ce
 //     temps par deux. Les auteurs coûtent des points d'université (10, 20, 30… ; 20 au plus) et s'assoient
 //     à la première table qui a une place (les auteurs 6 à 10 à la deuxième…).
 //   - Un livre fini, le suivant du même genre commence tout de suite (on change le genre au menu).
@@ -232,6 +233,24 @@ func (g *Game) BibTableAuthors(n int) int {
 	return max(0, min(BibSeats, g.BibAuthors()-(n-1)*BibSeats))
 }
 
+// BibDirectorTable : la table où le directeur écrit seul, la première achetée sans auteur (0 : aucune).
+func (g *Game) BibDirectorTable() int {
+	if !g.HasLibrarian() {
+		return 0
+	}
+	for n := 1; n <= BibTableN; n++ {
+		if g.BibHasTable(n) && g.BibTableAuthors(n) == 0 {
+			return n
+		}
+	}
+	return 0
+}
+
+// BibWrites : quelqu'un écrit-il à la table n ? (ses auteurs, ou le directeur)
+func (g *Game) BibWrites(n int) bool {
+	return g.HasLibrarian() && g.BibHasTable(n) && (g.BibTableAuthors(n) > 0 || g.BibDirectorTable() == n)
+}
+
 // BibHasTable, BibHasShelf : achetées ?
 func (g *Game) BibHasTable(n int) bool { return g.bibLv("table_"+itoa(n)) > 0 }
 func (g *Game) BibHasShelf(i int) bool { return g.bibLv("etagere_"+BibGenres[i].ID) > 0 }
@@ -254,7 +273,7 @@ func (g *Game) BibProgress(n int) float64 {
 // BibLeft : le temps qu'il reste au livre de la table n (0 : rien en cours).
 func (g *Game) BibLeft(n int) float64 {
 	i := g.BibGenreAt(n)
-	if i < 0 || !g.BibHasTable(n) || !g.HasLibrarian() {
+	if i < 0 || !g.BibWrites(n) {
 		return 0
 	}
 	return (1 - g.BibProgress(n)) * BibTime(i, g.BibTableAuthors(n))
@@ -346,8 +365,8 @@ func (p *Place) stepBiblio(dt float64, active bool) {
 	p.bibLoad()
 	for n := 1; n <= BibTableN; n++ {
 		i := g.BibGenreAt(n)
-		if i < 0 || !g.BibHasTable(n) || !g.BibHasShelf(i) {
-			continue
+		if i < 0 || !g.BibWrites(n) || !g.BibHasShelf(i) {
+			continue // (personne à la table : le livre attend)
 		}
 		pr := &p.Bib.prog[n-1]
 		*pr += dt / BibTime(i, g.BibTableAuthors(n))

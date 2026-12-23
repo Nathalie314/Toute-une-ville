@@ -404,19 +404,19 @@ func newTeinture(g *Game) *Place {
 		un := &Unlock{ID: u.id, Name: name, Cost: cost, Zone: at, Hint: teintHint(u.id)}
 		if need := u.needs; need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }
-			un.Locked = needsText(need)
+			un.Locked, un.Need = needsText(need), need
 		}
 		p.Unlocks = append(p.Unlocks, un)
 	}
 	for i, it := range TeintPourFil { // (19/12) dès que la filature est achetée (et la cuve), sans se montrer avant
 		id, cuve := teintRes[it], []string{"cuve_garance", "cuve_indigo", "cuve_gaude"}[i]
 		c := p.Station(id).Body.C()
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{520000, 540000, 560000}[i],
+		p.Unlocks = append(p.Unlocks, (&Unlock{ID: id, Name: p.Station(id).Name, Cost: []float64{520000, 540000, 560000}[i],
 			Zone: Rect{c.X - 85, c.Y - 40, 170, 130}, Hint: []string{"Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).", "Le surplus de ce pigment part en camion à la filature et à la papeterie (l'atelier d'abord).", "Le surplus de ce pigment part en camion à la filature, à la papeterie et au bricolage (l'atelier d'abord)."}[i],
 			Requires: func() bool {
 				return (g.Owns("filature") || g.Owns("papeterie") || (i == 2 && g.Owns("bricolage"))) && p.builtOrUnlocked(cuve)
 			},
-			Locked: []string{"Il faut la filature ou la papeterie", "Il faut la filature ou la papeterie", "Il faut la filature, la papeterie ou le magasin de bricolage"}[i], Secret: true})
+			Locked: []string{"Il faut la filature ou la papeterie", "Il faut la filature ou la papeterie", "Il faut la filature, la papeterie ou le magasin de bricolage"}[i], Secret: true}).waitFor([][]string{{"filature", "papeterie"}, {"filature", "papeterie"}, {"filature", "papeterie", "bricolage"}}[i]...))
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

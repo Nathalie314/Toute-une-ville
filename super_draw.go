@@ -226,8 +226,11 @@ func drawZoneBarrier(dst *ebiten.Image, s *sim.Station) {
 	txt := "Bientôt"
 	for _, z := range sim.SuperZones {
 		if "barriere_"+z.ID == s.ID && !z.Soon {
-			txt = map[string]string{"legumes": "Il faut la serre (ma ferme)", "fruits": "Il faut le verger (ma ferme)",
-				"cremerie": "Il faut la crèmerie", "boulangerie": "Il faut la boulangerie", "glace": "Il faut le glacier", "boucherie": "Il faut la boucherie", "epicerie": "Il faut la ferme exotique", "alcool": "Il faut le domaine", "patisserie": "Il faut la pâtisserie", "huiles": "Il faut l'huilerie", "herbo": "Il faut l'herboristerie"}[z.ID]
+			// (29/12, demande : « le joueur ne doit pas douter » ; la poissonnerie n'avait pas de texte)
+			txt = map[string]string{"legumes": "Se débloquera avec la serre (ma ferme)", "fruits": "Se débloquera avec le verger (ma ferme)",
+				"cremerie": "Se débloquera avec la crèmerie", "boulangerie": "Se débloquera avec la boulangerie", "glace": "Se débloquera avec le glacier",
+				"boucherie": "Se débloquera avec la boucherie", "epicerie": "Se débloquera avec la ferme exotique", "alcool": "Se débloquera avec le domaine ou les milk-shakes de la crèmerie",
+				"patisserie": "Se débloquera avec la pâtisserie", "huiles": "Se débloquera avec l'huilerie", "poisson": "Se débloquera avec le port"}[z.ID]
 		}
 	}
 	roundRect(dst, b.C().X-170, b.C().Y-34, 340, 68, 12, rgba(0x2b2140, 0.85))

@@ -156,7 +156,7 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 			roundRect(dst, r.X, r.Y, r.W, r.H, 18, rgba(0x000000, 0.12))
 			dashedRect(dst, r.X+4, r.Y+4, r.W-8, r.H-8, 4, 14, 0, rgba(0x8a8a8a, 0.8))
 			say(dst, u.Name, r.C().X, r.Y+32, 19, true, 0, rgb(0x7a7a7a))
-			say(dst, u.Locked, r.C().X, r.Y+r.H-36, 16, false, 0, rgb(0x7a7a7a))
+			sayWrap(dst, lockedText(p, u), r.C().X, r.Y+r.H-40, r.W-12, 16, rgb(0x7a7a7a)) // (29/12 : sur deux lignes s'il le faut)
 		}
 	}
 	for _, s := range p.Stations {
@@ -3026,4 +3026,25 @@ func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
 		f := (e - at0) / (at1 - at0)
 		truck(x0+2200*(1-f)*(1-f), lane+(park-lane)*math.Max(0, (f-0.66)*3))
 	}
+}
+
+// lockedText : la raison d'un déblocage verrouillé ; s'il attend un lieu pas encore acheté, on le dit
+// (29/12, demande : « le joueur ne doit pas douter » : « Se débloquera avec la ferme exotique »).
+func lockedText(p *sim.Place, u *sim.Unlock) string {
+	if miss := p.MissingPlaces(u); len(miss) > 0 && !p.AvecWaiting(u) {
+		names := make([]string, len(miss))
+		for i, id := range miss {
+			names[i] = tr.T(sim.PlaceTheName(id))
+		}
+		l := names[len(names)-1]
+		if len(names) > 1 {
+			a := names[0]
+			for _, n := range names[1 : len(names)-1] {
+				a = tr.F("{a}, {b}", "a", a, "b", n)
+			}
+			l = tr.F("{a} et {b}", "a", a, "b", l)
+		}
+		return tr.F("Se débloquera avec {lieu}", "lieu", l)
+	}
+	return p.LockedText(u)
 }

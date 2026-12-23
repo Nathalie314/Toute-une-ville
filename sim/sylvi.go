@@ -478,7 +478,7 @@ func newSylvi(g *Game) *Place {
 				at = Rect{t.X - 90, t.Y - 65, 180, 130}
 			}
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id),
+		p.Unlocks = append(p.Unlocks, (&Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: sylHint(id),
 			Requires: func() bool {
 				if !g.Owns(where) {
 					return false
@@ -490,7 +490,7 @@ func newSylvi(g *Game) *Place {
 				}
 				return true
 			},
-			Locked: locked, Secret: true})
+			Locked: locked, Secret: true}).waitFor(where))
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

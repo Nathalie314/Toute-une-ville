@@ -368,6 +368,7 @@ func newFarm(g *Game) *Place {
 		u := p.Unlocks[len(p.Unlocks)-1]
 		u.Requires = func() bool { q := g.Place("elevage"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut la ferme d'élevage", true
+		u.waitFor("elevage")
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 	unlock("silo", "Silo à blé", 30000, "Les ouvriers du blé y rangent du blé ; un drone l'emporte au domaine (whisky).")
@@ -378,6 +379,7 @@ func newFarm(g *Game) *Place {
 		u.Zone = Rect{c.X - 90, c.Y - 65, 180, 130}
 		u.Requires = func() bool { q := g.Place("domaine"); return q != nil && q.Owned }
 		u.Locked, u.Secret = "Il faut le domaine", true
+		u.waitFor("domaine")
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
@@ -392,6 +394,7 @@ func newFarm(g *Game) *Place {
 			return (q != nil && q.Owned || r != nil && r.Owned) && p.builtOrUnlocked("ruche")
 		}
 		u.Locked, u.Secret = "Il faut la teinturerie ou la parfumerie", true
+		u.waitFor("teinturerie", "parfumerie")
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 
@@ -406,6 +409,7 @@ func newFarm(g *Game) *Place {
 			return q != nil && q.Owned && p.builtOrUnlocked("murier")
 		}
 		u.Locked, u.Secret = "Il faut la filature", true
+		u.waitFor("filature")
 		p.Unlocks = append([]*Unlock{u}, p.Unlocks[:len(p.Unlocks)-1]...)
 	}
 

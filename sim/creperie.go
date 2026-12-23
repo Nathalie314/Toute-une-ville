@@ -607,7 +607,7 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 			return need == "" || g.needsMet(need)
 		}
 		if need != "" {
-			u.Locked = needsText(need)
+			u.Locked, u.Need = needsText(need), need
 		}
 	}
 	// améliorations : serveurs (autant que de tables), parking (5 places à la fois)
