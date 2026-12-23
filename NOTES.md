@@ -4232,3 +4232,11 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
 - Dessin (italien_draw.go) : sol en tomettes, murs ocre au liseré vert-blanc-rouge, carrelage vert d'eau en cuisine,
   marmite et poêle de sauce à chaque poste, nappes à carreaux verts, une Vespa et un tonneau dans la salle, l'enseigne
   TRATTORIA, et derrière le mur de droite une petite place pavée avec sa fontaine et deux citronniers. Captures : CAPITAL=1.
+
+## 30/12 — Ferme exotique : vanille et cannelle agrandies
+
+- Demande : « doubler (vers le haut) la taille du champ de vanille. Même avec des points école, on en manque tout le
+  temps ». Au-dessus, les quais de la rivière : seulement deux rangées de plus (7 rangées, 21 plants au lieu de 15) ;
+  pour doubler quand même la récolte, la vanille pousse plus vite (12 s → 8,4 s). Elle a accepté (« Soit »).
+- « Mets le champ de canelle de la même taille » : les cannelliers ont aussi 7 rangées (21 plants), même vitesse
+  qu'avant. Les nouvelles cases viennent après les anciennes : les sauvegardes gardent leurs plants.

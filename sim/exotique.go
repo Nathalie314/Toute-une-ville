@@ -55,6 +55,13 @@ func newExotic(g *Game) *Place {
 			s.Body = Rect{x, fieldY - 180, 40 + 80*float64(cols), fieldH + 180}
 			s.Zone = s.Body
 		}
+		if id == "vanille" || id == "cannelle" { // (30/12 ; les cannelliers aussi : « Mets le champ de canelle de la même taille », demande : « doubler (vers le haut) la taille du champ de vanille » ; au-dessus,
+			// les quais de la rivière : deux rangées de plus seulement (21 plants au lieu de 15), et la vanille
+			// pousse plus vite (12 s → 8,4 s) : la récolte double (15/12 → 21/8,4 = 2 fois plus)
+			rows = []int{2, 1, 0, -1, -2, -3, -4}
+			s.Body = Rect{x, fieldY - 360, 40 + 80*float64(cols), fieldH + 360}
+			s.Zone = s.Body
+		}
 		for k, r := range rows {
 			for i := 0; i < cols; i++ {
 				c := i
@@ -158,7 +165,7 @@ func newExotic(g *Game) *Place {
 	shelf("riz", Riz, 4710, 360, "riz", false)
 	// --- épices : vanille, cannelle, thé (le thé en dernier : son séchoir dessous, à
 	// droite ; l'embauche des épices au milieu, sous les cannelliers)
-	field("vanille", "Vanille", "epices", Vanille, 5450, 12, 3, "vanille")
+	field("vanille", "Vanille", "epices", Vanille, 5450, 8.4, 3, "vanille")
 	field("cannelle", "Cannelliers", "epices", Cannelle, 5830, 11, 3, "cannelle")
 	field("the", "Théiers", "epices", FeuillesThe, 6210, 7, 3, "the")
 	field("poivre", "Poivriers", "epices", BaiesPoivre, 6590, 10, 3, "poivre") // (lianes sur tuteurs, grappes vertes puis rouges)
@@ -203,8 +210,8 @@ func newExotic(g *Game) *Place {
 	p.riverDock("quai_parfum", "parfumerie", 5860) // (19/12 : la vanille de la parfumerie)
 	p.riverDock("quai_mode", "mode", 6210)         // (19/12 : le latex de la Maison de la Mode)
 	p.riverDock("quai_mer", "mer", 6560)           // (21/12 : citrons, mangues, oranges et riz du restaurant de la mer)
-	p.riverDock("quai_grand", "grand", 6910)
-	p.riverDock("quai_italien", "italien", 7260) // (30/12 : le poivre du restaurant italien)       // (29/12 : agrumes, ananas, riz, chocolat, avocats, sucre, coco, poivre, vanille du Grand Restaurant)
+	p.riverDock("quai_grand", "grand", 6910)       // (29/12 : agrumes, ananas, riz, chocolat, avocats, sucre, coco, poivre, vanille du Grand Restaurant)
+	p.riverDock("quai_italien", "italien", 7260)   // (30/12 : le poivre du restaurant italien)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
