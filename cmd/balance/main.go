@@ -23,7 +23,9 @@ func main() {
 	pause := flag.Float64("pause", 120, "pause entre deux séances dans la journée (minutes)")
 	finish := flag.Float64("finir", 0, "mode humain : elle finit ce qui coûte moins de cette part du prix du lieu suivant avant de l'acheter (0 : réglage par défaut)")
 	depart := flag.String("depart", "", "repartir d'une vraie sauvegarde (fichier .json) au lieu d'une partie neuve")
+	sansMusee := flag.Bool("sansmusee", false, "sans le bonus des badges du musée (pour comparer)")
 	flag.Parse()
+	sim.MusOff = *sansMusee
 	if *human {
 		days := 7.0
 		if flag.NArg() > 0 {

@@ -106,8 +106,8 @@ var MeubMetals = []Item{LingotFer, LingotCuivre, LingotOr}
 const MeubBase = 5e10
 
 func init() {
-	if meubEnd != NItems {
-		panic("meubles.go : NItems à mettre à jour (items.go)")
+	if meubEnd != HotFirst {
+		panic("meubles.go : HotFirst à mettre à jour (items.go)")
 	}
 	Items[Teck] = ItemInfo{"Bois de teck", 300}
 	Items[Acajou] = ItemInfo{"Bois d'acajou", 320}

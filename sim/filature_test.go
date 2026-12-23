@@ -89,7 +89,7 @@ func TestFilatureCamions(t *testing.T) {
 		}
 	}
 	for _, u := range p.Unlocks {
-		if !u.Done && !strings.HasPrefix(u.ID, "res_mode_") { // (les réserves de la Mode : TestModeCamions)
+		if !u.Done && !strings.HasPrefix(u.ID, "res_mode_") && u.ID != "draps" && u.ID != "serviettes" { // (les réserves de la Mode : TestModeCamions ; les métiers de l'hôtel, avec lui)
 			t.Errorf("la filature : « %s » reste bloqué (%s)", u.Name, u.Locked)
 		}
 	}

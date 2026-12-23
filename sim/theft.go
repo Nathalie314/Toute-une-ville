@@ -263,6 +263,9 @@ func (p *Place) theftFlee() {
 			}
 		}
 	}
+	if p.Hot != nil {
+		p.hotFlee()
+	}
 	if p.Jap != nil {
 		p.japFlee()
 	}

@@ -338,6 +338,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.bricoGround(dst, p, tl, br)
 	case "meubles":
 		g.meubGround(dst, p, tl, br)
+	case "hotel":
+		g.hotelGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":
@@ -354,6 +356,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.prisonGround(dst, p, tl, br)
 	case "caserne":
 		g.caserneGround(dst, p, tl, br)
+	case "musee":
+		g.museeGround(dst, p, tl, br)
 	case "biblio":
 		g.biblioGround(dst, p, tl, br)
 	case "hopital":

@@ -2,7 +2,7 @@ package sim
 
 import "strings"
 
-// Badges : de petits trophées, juste pour le plaisir (ils ne rapportent rien).
+// Badges : de petits trophées, exposés au musée (28/12) : chacun fait monter les gains de son lieu (sim/musee.go).
 
 type Badge struct {
 	ID, Place, Name, Desc string
@@ -287,7 +287,7 @@ var Badges = []Badge{
 			}
 			return true
 		}},
-	{ID: "g_veilleur", Place: "ville", Name: "Nuits tranquilles", Desc: "Veilleur de nuit au niveau maximum.", Icon: IconMoon, Check: lvl("mairie.veilleur", 5)},
+	{ID: "g_veilleur", Place: "mairie", Name: "Nuits tranquilles", Desc: "Veilleur de nuit au niveau maximum.", Icon: IconMoon, Check: lvl("mairie.veilleur", 5)},
 	{ID: "g_sac", Place: "ville", Name: "Gros bras", Desc: "Le sac sans fond.", Icon: IconBag, Check: lvl("perso.sac", 8)},
 	// l'école
 	{ID: "e_ecole", Place: "ecole", Name: "Rentrée des classes", Desc: "Ouvrir l'école (elle est offerte !).", Icon: IconStar, Check: func(g *Game) bool { return g.Place("ecole").Owned }},
@@ -433,6 +433,14 @@ func staffFull(p *Place) bool {
 			}
 		}
 		return p.JapCashierHired()
+	}
+	if p.Hot != nil { // (à l'hôtel : les agents d'accueil, les hommes et femmes à tout faire, le ménage)
+		for _, k := range []string{"accueil", "bricoleurs", "menage"} {
+			if g.Levels[p.key(k)] < HotFloors {
+				return false
+			}
+		}
+		return true
 	}
 	if p.Pha != nil && (!p.PharServerHired(0) || !p.PharServerHired(1)) {
 		return false // (à la pharmacie : les laborantins, le pharmacien et la pharmacienne)
@@ -660,6 +668,16 @@ func init() {
 	B(madeBadge("meubles_chaises", "meubles", "Prenez place", "Fabriquer 500 chaises.", Chaise, 500, IconStar),
 		madeBadge("meubles_horloges", "meubles", "Tic-tac", "Fabriquer 100 horloges comtoises.", Horloge, 100, IconHeart),
 		madeBadge("meubles_ebene", "meubles", "Bois précieux", "Fabriquer 50 cabinets en ébène.", CabinetEbene, 50, IconStar))
+	// l'hôtel (26/12)
+	B(placeBadges("hotel", "hôtel", "Bienvenue à l'hôtel", "Toutes les chambres", "Personnel au complet", "Palace", 1000, IconStar)...)
+	B(Badge{ID: "hotel_meubles", Place: "hotel", Name: "Tout confort", Desc: "Monter 500 meubles dans les chambres de l'hôtel.", Icon: IconWorker,
+		Check: func(g *Game) bool { return g.Levels["hotel.meubles_montes"] >= 500 }},
+		Badge{ID: "hotel_menage", Place: "hotel", Name: "Draps tout propres", Desc: "Faire 1 000 chambres.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.Levels["hotel.chambres_faites"] >= 1000 }},
+		Badge{ID: "hotel_pourboires", Place: "hotel", Name: "Petites attentions", Desc: "Recevoir 100 pourboires (un client qui a tout trouvé).", Icon: IconCoin,
+			Check: func(g *Game) bool { return g.Levels["hotel.pourboires"] >= 100 }},
+		Badge{ID: "hotel_suite", Place: "hotel", Name: "Suite royale", Desc: "Meubler une chambre tout en niveau 5.", Icon: IconStar,
+			Check: func(g *Game) bool { return hotSuite(g) }})
 	// le magasin de bricolage (24/12)
 	B(placeBadges("bricolage", "bricolage", "Premier clou", "Tout le bricolage", "Bricoleurs au complet", "Bricolage réputé", 1000, IconStar)...)
 	B(madeBadge("bricolage_terrasse", "bricolage", "Belle terrasse", "Scier 500 lames de terrasse.", LameTerrasse, 500, IconStar),
@@ -801,6 +819,46 @@ func init() {
 		Badge{ID: "prison_cent", Place: "prison", Name: "Ville plus sûre", Desc: "100 prisonniers réinsérés.", Icon: IconHeart,
 			Check: func(g *Game) bool { return g.Levels["prison.reinseres"] >= 100 }})
 	// la bibliothèque (27/12)
+	// (28/12, sa demande) la vitrine de la mairie : le veilleur de nuit, et les objets du personnage au maximum
+	gmax := func(ids ...string) func(g *Game) bool {
+		return func(g *Game) bool {
+			for _, id := range ids {
+				if gr := GearByID(id); gr == nil || g.GearLevel(id) < gr.Max() {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	allGears := func(g *Game) bool {
+		for _, gr := range Gears {
+			if g.GearLevel(gr.ID) < gr.Max() {
+				return false
+			}
+		}
+		return true
+	}
+	B(Badge{ID: "perso_chaussures", Place: "mairie", Name: "Sandales de l'éclair", Desc: "Les chaussures du personnage au niveau maximum.", Icon: IconClock,
+		Check: gmax("chaussures")},
+		Badge{ID: "perso_sac", Place: "mairie", Name: "Sac magique", Desc: "Le sac du personnage au niveau maximum.", Icon: IconBag,
+			Check: gmax("sac")},
+		Badge{ID: "perso_toque", Place: "mairie", Name: "Toque d'or", Desc: "La toque du personnage au niveau maximum.", Icon: IconCake,
+			Check: gmax("toque")},
+		Badge{ID: "perso_mains", Place: "mairie", Name: "Des mains en or", Desc: "L'arrosoir, le sifflet et le mégaphone au niveau maximum.", Icon: IconWorker,
+			Check: gmax("arrosoir", "sifflet", "megaphone")},
+		Badge{ID: "perso_diplome", Place: "mairie", Name: "Diplômé légendaire", Desc: "Les quatre pièces de l'ensemble du diplômé au niveau maximum.", Icon: IconShirt,
+			Check: gmax(Diplome...)},
+		Badge{ID: "perso_tout", Place: "mairie", Name: "Garde-robe de légende", Desc: "Tous les objets du personnage au niveau maximum.", Icon: IconStar,
+			Check: allGears})
+	// (28/12) le musée : ses vitrines
+	B(Badge{ID: "musee_visite", Place: "musee", Name: "Visite guidée", Desc: "Entrer au musée.", Icon: IconStar,
+		Check: func(g *Game) bool { return g.Cur != nil && g.Cur.ID == "musee" }},
+		Badge{ID: "musee_vitrine", Place: "musee", Name: "Pièce de collection", Desc: "Compléter une vitrine du musée.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.MusFullCount() >= 1 }},
+		Badge{ID: "musee_dix", Place: "musee", Name: "Commissaire d'exposition", Desc: "Compléter 10 vitrines du musée.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.MusFullCount() >= 10 }},
+		Badge{ID: "musee_cent", Place: "musee", Name: "Conservateur", Desc: "Exposer 200 badges au musée.", Icon: IconWorker,
+			Check: func(g *Game) bool { return len(g.Badges) >= 200 }})
 	B(Badge{ID: "biblio_ouvert", Place: "biblio", Name: "Rat de bibliothèque", Desc: "Ouvrir la bibliothèque (elle s'ouvre avec le premier point d'université).", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Place("biblio").Owned }},
 		Badge{ID: "biblio_directeur", Place: "biblio", Name: "Chut !", Desc: "Faire venir le directeur de la bibliothèque.", Icon: IconWorker,

@@ -66,6 +66,7 @@ func newSaveShots(dir, file string) *saveShots {
 					return "tuto_15_vestiaire"
 				},
 				func(g *game) string { g.setTuto(tutoWard); g.openPanel(panelWardrobe); return "tuto_16_perso" },
+				func(g *game) string { g.closePanel(); g.setTuto(tutoMusee); return "tuto_14b_musee" },
 				func(g *game) string { g.closePanel(); g.setTuto(tutoBravo); return "tuto_17_bravo" },
 			)
 			return ""
@@ -204,6 +205,20 @@ func newSaveShots(dir, file string) *saveShots {
 				n = 1
 			}
 			g.sim.MeubShowcase(n)
+		}
+		if v := os.Getenv("CAPHOTEL"); v != "" { // CAPHOTEL=1 : un hôtel tout équipé (2 : tout juste acheté ; 3 : trois chambres, un employé de chaque)
+			n, _ := strconv.Atoi(v)
+			g.sim.HotShowcase(n)
+		}
+		if v := os.Getenv("CAPMUSEE"); v != "" { // CAPMUSEE=5 : la moitié des badges au musée (v/10), et la page d'une vitrine
+			n, _ := strconv.Atoi(v)
+			g.sim.MusShowcase(float64(n) / 10)
+			s.queue = append(s.queue, func(g *game) string {
+				g.goPlace(g.sim.Place("musee"))
+				g.badgeSect, g.scroll = "boulangerie", 0
+				g.openPanel(panelBadges)
+				return "musee_vitrine"
+			}, func(g *game) string { g.closePanel(); g.badgeSect = ""; return "" })
 		}
 		if v := os.Getenv("CAPSYL"); v != "" { // CAPSYL=1 : un sylviculteur tout équipé (2 : tout juste acheté)
 			n, _ := strconv.Atoi(v)

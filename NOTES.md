@@ -3996,3 +3996,93 @@ sciences 16 h, histoire 32 h, rien hors ligne (comme les autres lieux du bas), �
 - Équilibrage vérifié sur deux parties (la sienne : un élève d'université en 31 min, 6 tables → 100 points ≈ 8 h 30 ;
   son testeur : 46 s → ≈ 13 min). Sa décision : on garde. Un vrai gain en début de partie, peu d'intérêt ensuite,
   « et c'est tant mieux ». À revoir après les tests.
+
+## 26/12 — L'hôtel
+Demande : « Hôtel — Le joueur achète un agent d'accueil, des chambres, les hommes et femmes à tout faire, le personnel de
+ménage… » puis ses réponses (linge à la filature, plan A, un employé de chaque par étage, meubles du magasin de meubles jusqu'au
+niveau 5, truffe du palais, pâte à tartiner, un étage par étoile, croissant, pain au chocolat, miel, lait). « Oui, ça me va,
+tu peux commencer l'hôtel. »
+- Sur la carte après le magasin de meubles (rangée du haut, règle des paliers : coefficient 2,362e8 dans TestPaliers).
+  Pas d'incendie (absent de hotIDs), des voleurs (les clients du rez-de-chaussée s'en vont sans payer).
+- Plan : à gauche le rez-de-chaussée (restaurant du petit-déjeuner en haut, réserve et salle de pause au milieu, accueil et
+  ses quatre guichets en bas, la porte au tapis rouge) ; à droite les quatre étages côte à côte (2 × 5 chambres de part et
+  d'autre du couloir, l'ascenseur en bas, le chariot de ménage au milieu du couloir). L'ascenseur : un petit temps d'attente
+  puis on réapparaît à l'étage.
+- Achats (argent) : 40 chambres une à une, 19 buffets un à un, les agents d'accueil (4), les hommes et femmes à tout faire
+  (un par étage), le ménage (un par étage), la réserve (10 produits par palette, +5 par niveau). Formations des hommes et
+  femmes à tout faire : une case par étage dans la salle de pause, 10 puis 20 points du collège, 10 puis 20 du lycée.
+- Meubles (lit, table de chevet, armoire, chaise, table) : niveau = nombre de meubles montés dessus. Durée de vie en
+  clients : lit 5, chevet 7, armoire 3, table 10, chaise 20 ; au bout, −1 niveau (au niveau 1 : il disparaît, on le
+  remplace). L'employé apporte d'un coup tous les meubles qui manquent (un chariot) et, une fois par départ de client, un
+  meuble de plus pour monter le plus bas jusqu'à son niveau. Jamais dans une chambre prête ou occupée.
+- Ménage : draps obligatoires, puis serviette, savon, feuille, crayon, truffe ; un objet par voyage, +1 tous les 5 points
+  du collège (6 : toute la chambre). Chaque employé fait les chambres de son étage chacune son tour (au début, il revenait
+  toujours aux trois premières et les autres restaient « à faire »).
+- Panneaux : occupée (rouge), à faire (orange), prête (vert), fermée (gris, pas de lit).
+- Clients : taxi → clé à l'accueil (sans agent : le joueur derrière le premier guichet ; sinon, fâché au bout de 2 min) →
+  une chambre prête d'un étage ouvert (un par étoile) → nuit de 90 s (60 % à 5 étoiles, et des taxis deux fois plus
+  souvent) → 3 envies parmi les 19 → buffet, table → paiement : HotBase × niveau moyen des meubles (HotBase 4,5e11 : un
+  hôtel tout équipé rapporte environ deux fois le magasin de meubles tout équipé, TestHotel). Sur 8 : 0-3 la réputation
+  baisse, 4-7 elle monte, 8 elle monte et +20 % de pourboire.
+- Fournitures : pas de quais ni de drones ; la camionnette de l'hôtel achète un de chaque produit qui manque toutes les 4 s
+  aux vitrines (ou réserves) des commerces, qui sont payés (comme l'hôpital et sa pharmacie). Nouveaux produits : Draps (toile
+  de coton) et Serviette de bain (fil de coton), deux métiers de la filature, cachés tant que l'hôtel n'est pas acheté
+  (extension de la filature montée : 7 351 471,7 / 4 051 216,9).
+- Points d'école : primaire (marche, montage, vitesse du ménage, guichets), collège (charge du ménage), lycée (gains).
+- Badges : Bienvenue à l'hôtel, Toutes les chambres, Personnel au complet, Premier client, Bonne adresse, Palace, Tout
+  confort (500 meubles), Draps tout propres (1 000 chambres), Petites attentions (100 pourboires), Suite royale (une chambre
+  tout en niveau 5). Capture : CAPHOTEL=1 (2 : tout juste acheté ; 3 : trois chambres, un employé de chaque).
+- Ses retours, le même jour :
+  - « A la filature, ouvre tout de suite les draps et les serviettes de bain et mets-les en vente là où est vendu le
+    reste » : les deux métiers ne demandent plus l'hôtel ; leurs vitrines étaient déjà à la mercerie.
+  - Le chariot de ménage : « il faut que quelqu'un remplisse le chariot, non ? ». C'est l'homme ou la femme à tout faire
+    de l'étage : quand il n'a pas de meuble à monter, il va à la réserve et le remplit (6 de chaque : draps, serviettes,
+    savons, feuilles, crayons, truffes) ; tout de suite s'il n'y a plus de draps (sans eux, aucune chambre ne rouvre). Le
+    ménage ne se sert plus qu'au chariot.
+  - Chaque chambre a sa salle de bain (d'après celle de la prison : damier, douche à paroi vitrée, lavabo et miroir,
+    toilettes), contre le mur du fond ; la serviette y pend, le savon est sur le lavabo. Les chambres passent de 620 à
+    920 de large, les étages de 1 500 à 2 280.
+  - « Dans les couloirs, les gens doivent pouvoir se croiser sans se superposer » : couloirs de 400 (au lieu de 220) et
+    deux voies (on tient sa droite : ceux qui montent à 80 à gauche du milieu, ceux qui descendent à 80 à droite) ; de
+    même dans l'allée du rez-de-chaussée, dont le tapis s'élargit.
+  - La charge du ménage passe en points du primaire, comme ailleurs.
+  - Avec le chariot à remplir, un hôtel tout équipé rapportait moins : HotBase 5,5e11 (≈ 2 fois le magasin de meubles).
+  - « Le lit doit être posé contre un mur et pas devant une porte » : la tête du lit contre la cloison de la salle de
+    bain, dont la porte descend en bas de cette cloison ; « La table peut être dans un angle. La chaise devant la
+    longueur » : la table dans l'angle du bas côté couloir, la chaise au-dessus, son dossier vers la chambre.
+
+## 28/12 — Le musée
+
+Sa demande : « Premier lieu en bas à gauche, avant même l'école. Offert dès le départ, avec la ferme et l'école. […]
+Le bouton « Badges » en haut disparaît. Les badges […] sont maintenant dans le musée. Des visiteurs (fictifs, pour
+faire joli) viennent s'y promener et regarder. Chaque badge rapporte 1 € par minute […] Une vitrine complète obtient un
+bonus de ×1000 aux gains. » J'ai calculé : 386 badges à 1 €/min, c'est 6 €/s (6 400 €/s avec toutes les vitrines
+complètes), rien dès la crèmerie ; elle a choisi le pourcentage : « ok pour le pourcentage, rien à acheter, hors ligne oui ».
+
+- sim/musee.go : le lieu (rangée du bas, MapOrder juste après la ferme ; Owned dès NewGame et forcé au chargement :
+  les vieilles sauvegardes l'ont aussi). Rien à acheter, pas de clients (sells, hasStaff, NoRep : non).
+- Le bonus : chaque badge +2 % aux gains de son lieu ; vitrine complète : bonus doublé. Les badges des lieux qui ne
+  gagnent rien (EarnsMoney faux : école, bibliothèque, police, prison, pompiers, hôpital, ferme d'élevage, huilerie,
+  musée) et ceux de Clairbourg : +0,5 % à toute la ville (doublé aussi). Il passe par earn (museeMult, en cache, recalculé
+  quand un badge arrive) : il compte aussi hors ligne. MusOff (cmd/balance -sansmusee) l'éteint pour comparer.
+- Simulation (balance -humain 3, 9 h 30 de jeu) : 1,10 M€ sans le musée, 1,53 M€ avec (+39 %) ; le supermarché
+  après 1 h 30 de jeu au lieu de 2 h. En fin de partie, un lieu tout badgé gagne environ +36 % (9 badges) et la ville
+  jusqu'à +30 % (60 badges « ville »).
+- Les vitrines (MusVitrines : l'ordre de la carte, puis Clairbourg) : 6 par rangée, 8 médailles par rangée de vitrine ;
+  un badge gagné = une médaille sur son socle, un badge manquant = un socle vide (« ? ») ; vitrine complète : cadre doré
+  et étincelles ; la plaque dit le nom, le compte et le bonus. S'arrêter sur le tapis devant une vitrine ouvre la page
+  de ses badges (avec la ligne du bonus) ; la case du guichet, tous les badges. Un nouveau lieu a sa vitrine tout seul
+  (dès qu'il a des badges et sa place dans MapOrder).
+- Des visiteurs (6, +1 tous les 10 badges, 40 au plus) entrent, regardent 3 à 6 vitrines (le plus souvent la voisine)
+  par les allées, puis s'en vont.
+- Le bouton « Badges » du haut et celui de la carte ont disparu ; elle a demandé de garder une lettre : B (M coupe le
+  son), écrite dans le hall du musée. U : aller au musée.
+- Le tutoriel : une étape « Allons voir le musée » après la page des points (tutoMusee, ajoutée en fin de liste pour ne
+  pas décaler les étapes d'une partie sauvegardée en plein tutoriel ; tutoNext, tutoStep).
+- 4 badges : Visite guidée, Pièce de collection (1 vitrine complète), Commissaire d'exposition (10), Conservateur
+  (200 badges).
+- Sa question : « Y a-t-il un bonus du genre "Tous les objets du perso au max" ? Ça pourrait aller dans la vitrine
+  "Mairie" ». Il n'y en avait pas : une vitrine « La mairie » (après le musée… dans MusVitrines, avant Clairbourg ; elle
+  compte pour toute la ville, +0,5 % par badge) reçoit le veilleur de nuit (g_veilleur, venu de Clairbourg : même ID,
+  rien ne se perd) et 6 badges du personnage : chaussures, sac, toque au maximum ; arrosoir + sifflet + mégaphone ;
+  les quatre pièces du diplômé ; « Garde-robe de légende » : tous les objets au maximum.

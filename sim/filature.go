@@ -119,6 +119,9 @@ var filTables = []teintTable{
 	{"soie", "Métier à soie", Soie, []Item{FilSoie}, 6},
 	{"soie_teinte", "Soie teinte", SoieTeinte, []Item{Soie, PigRouge}, 6.5},
 	{"tapis_orient", "Tapis d'Orient", TapisOrient, []Item{PeloteLaine, FilSoie, PigRouge, PigIndigo, PigJaune}, 9},
+	// (26/12, l'hôtel) les draps de ses lits, ses serviettes de bain
+	{"draps", "Métier à draps", Draps, []Item{ToileCoton}, 6},
+	{"serviettes", "Métier à serviettes (éponge)", Serviette, []Item{FilCoton}, 6},
 }
 
 // FilSold : ce que vendent les vitrines, dans leur ordre (les bobines et les pelotes du filage aussi).
@@ -127,7 +130,7 @@ var FilSold = func() []Item {
 	for it := FilCoton; it < filEnd; it++ {
 		out = append(out, it)
 	}
-	return out
+	return append(out, Draps, Serviette) // (26/12 : pour l'hôtel ; ils se vendent aussi à la mercerie)
 }()
 
 // FilFibres : les fibres, dans l'ordre de la rangée du haut.
@@ -147,7 +150,8 @@ func init() {
 		PeloteAngora: "Pelote d'angora", Corde: "Corde de chanvre", ToileChanvre: "Toile de chanvre", TapisChanvre: "Tapis de chanvre",
 		PeloteBleue: "Pelote de laine bleue", PeloteJaune: "Pelote de laine jaune", PeloteCachemire: "Pelote de cachemire",
 		RideauxLin: "Rideaux de lin", KitTricot: "Kit de tricot", TapisLaine: "Tapis de laine", RideauxCoton: "Rideaux de coton imprimés",
-		FilSoie: "Bobine de fil de soie", Soie: "Soie", SoieTeinte: "Soie teinte", TapisOrient: "Tapis d'Orient"}
+		FilSoie: "Bobine de fil de soie", Soie: "Soie", SoieTeinte: "Soie teinte", TapisOrient: "Tapis d'Orient",
+		Draps: "Draps", Serviette: "Serviette de bain"}
 	for k, it := range FilSold {
 		if it == KitTricot {
 			continue
@@ -425,6 +429,13 @@ func newFilature(g *Game) *Place {
 				return q != nil && q.Owned
 			},
 			Locked: "Il faut la Maison de la Mode", Secret: true})
+	}
+	// (26/12) les draps et les serviettes (pour l'hôtel, et vendus à la mercerie) : à acheter tout de suite (sa demande),
+	// plus chers que tout le reste de la filature
+	for k, id := range []string{"draps", "serviettes"} {
+		c := p.Station(id).Body.C()
+		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: 680000 + 20000*float64(k),
+			Zone: Rect{c.X - 90, c.Y - 65, 180, 130}, Hint: "Des draps (de la toile de coton) et des serviettes de bain (du fil de coton, tissé en éponge) : vendus à la mercerie, et à l'hôtel."})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {
