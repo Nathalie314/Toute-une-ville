@@ -4196,3 +4196,10 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
 
 - Remarque : le texte citait les arbres « jusqu'à orangers » sans la sapotille. Le sapotillier profitait déjà du point
   (toutes les colonnes de la ferme exotique) : seul le texte est corrigé (FR et EN).
+
+## 30/12 — Bibliothèque : un macaron « livre » sur la carte
+
+- Demande : « Le ! indique qu'on peut acheter quelque chose. Il faut un autre symbole pour dire "Il y a des livres
+  disponibles à l'échange" (ça peut être un livre) ». Sur la carte, la tuile de la bibliothèque porte une pastille bleue
+  avec un livre ouvert dès qu'un livre rangé attend l'échange au guichet (bookBadge, ui.go) ; si un achat est aussi
+  possible, le « ! » reste à sa place et le livre se met à sa gauche.

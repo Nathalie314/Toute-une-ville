@@ -1522,6 +1522,13 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		}
 		roundRect(dst, x+8, y+10, tw, th, 18, rgba(0x1d3a12, 0.22)) // (ombre portée)
 		g.drawTile(dst, tl, x, y, tw, th, farm)
+		if tl.id == "biblio" && g.bibBooksReady() { // (30/12, demande : des livres à échanger au guichet : un macaron livre, pas le « ! »)
+			bx := x + tw - 8
+			if hot {
+				bx -= 48
+			}
+			bookBadge(dst, bx, y+8, g.t)
+		}
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
 			// (21/12, demande d'une testeuse : « je ne vois pas quelle action ») un clic sur le
@@ -1953,6 +1960,34 @@ func badge(dst *ebiten.Image, x, y, t float64) {
 	circle(dst, x, y, r+3, rgb(0xffffff))
 	circle(dst, x, y, r, rgb(0xe74c3c))
 	say(dst, "!", x, y, 24, true, 0, rgb(0xffffff))
+}
+
+// bookBadge : pastille bleue avec un livre ouvert (des livres attendent l'échange à la bibliothèque).
+func bookBadge(dst *ebiten.Image, x, y, t float64) {
+	r := 17 + 2*math.Sin(t*5)
+	circle(dst, x, y, r+3, rgb(0xffffff))
+	circle(dst, x, y, r, rgb(0x2f6fd0))
+	// le livre ouvert : deux pages et la reliure
+	polygon(dst, []V{{X: x - 12, Y: y - 7}, {X: x - 1, Y: y - 4}, {X: x - 1, Y: y + 9}, {X: x - 12, Y: y + 6}}, rgb(0xffffff))
+	polygon(dst, []V{{X: x + 12, Y: y - 7}, {X: x + 1, Y: y - 4}, {X: x + 1, Y: y + 9}, {X: x + 12, Y: y + 6}}, rgb(0xffffff))
+	for k := 0; k < 3; k++ {
+		yy := y - 2 + float64(k)*3.5
+		line(dst, x-10, yy-2, x-3, yy, 1, rgb(0x9ab8e8))
+		line(dst, x+10, yy-2, x+3, yy, 1, rgb(0x9ab8e8))
+	}
+}
+
+// bibBooksReady : des livres rangés à la bibliothèque, à échanger au guichet contre des points d'école.
+func (g *game) bibBooksReady() bool {
+	if pl := g.sim.Place("biblio"); pl == nil || !pl.Owned {
+		return false
+	}
+	for i := range sim.BibGenres {
+		if g.sim.BibStock(i) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // ---------------------------------------------------------------- remise à zéro
