@@ -4191,3 +4191,8 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
   pastiers en tablier vert. Captures : CAPPATES=1 (toute équipée), 2 (tout juste achetée).
 - Glacier (demande) : la palette de mûres est juste après celle des fraises, près de la machine à glace à la mûre (avant,
   tout au fond à droite : les ouvriers traversaient tout l'entrepôt).
+
+## 30/12 — Point « Arbres fruitiers » de la ferme exotique
+
+- Remarque : le texte citait les arbres « jusqu'à orangers » sans la sapotille. Le sapotillier profitait déjà du point
+  (toutes les colonnes de la ferme exotique) : seul le texte est corrigé (FR et EN).
