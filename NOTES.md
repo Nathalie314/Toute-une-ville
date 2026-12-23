@@ -4121,3 +4121,12 @@ restaurants, trois textes de l'aide (place_help.go) étaient vraiment dépassés
 zoo, le commissariat, la prison, la caserne et l'hôpital), la pizzeria (le stand de pizzas du zoo et l'hôpital), la
 pharmacie (« Plus tard, l'hôpital aura besoin des remèdes » : il existe, et il prend dans les armoires une boîte de
 chaque remède qui lui manque toutes les 8 s, et la paie). en.txt suit.
+
+## 29/12 — Plus de commandes aux restaurants, sauf la crêperie et la pizzeria
+Demande : « Retire les commandes aux restaurants autres que la crêperie et la pizzeria ». Au restaurant japonais,
+à celui de la mer et au Grand Restaurant : plus de commandes de particuliers (japOrder, merOrder, grandOrder
+supprimés), ni de la cantine (le japonais), ni du commissariat, de la prison, de la caserne et de l'hôpital ; plus
+de caisse des commandes (japon.go, atelier.go). Leurs points d'école sur les commandes (logistique, cadeaux ; au
+japonais « Réclame ») disparaissent : au chargement, ceux déjà placés sont rendus (save.go), et une commande en
+cours dans l'un d'eux est annulée. La crêperie (crêpes nature) et la pizzeria gardent toutes les leurs. Aide et
+en.txt suivent.

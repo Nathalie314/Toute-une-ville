@@ -1892,12 +1892,6 @@ func (g *Game) hopitalOrder(at string) *Order {
 		return g.crewOrder(whoHopital, at, [][2]int{{int(RamettePapier), d + m}, {int(Magazine), s}, {int(JeuGratter), pt}})
 	case "sylvi": // (22/12) pour la chaudière : des granulés (un sac par membre du personnel), du chêne pour le directeur
 		return g.crewOrder(whoHopital, at, [][2]int{{int(BuchesChene), d}, {int(Granules), m + s}})
-	case "grand": // (29/12) filet de bœuf (directeur), homard (médecins), steak frites (personnel)
-		return g.crewOrder(whoHopital, at, [][2]int{{int(GrandDish(10)), d}, {int(GrandDish(7)), m}, {int(GrandDish(1)), s}})
-	case "mer": // (21/12) pavé de saumon (directeur), tartare (médecins), brandade (personnel)
-		return g.crewOrder(whoHopital, at, [][2]int{{int(MerDish(7)), d}, {int(MerDish(5)), m}, {int(MerDish(1)), s}})
-	case "japon": // canard laqué (directeur), sushi de saumon (médecins), maki thon-avocat (personnel)
-		return g.crewOrder(whoHopital, at, [][2]int{{int(JapDish(7)), d}, {int(JapDish(3)), m}, {int(JapDish(10)), s}})
 	}
 	return nil
 }

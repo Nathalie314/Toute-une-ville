@@ -173,39 +173,6 @@ func (p *Place) grandPallet(it Item) *Station {
 	return best
 }
 
-// grandOrder : un habitant commande deux ou trois plats du Grand Restaurant (ceux qu'il propose).
-func (g *Game) grandOrder() *Order {
-	p := g.Place("grand")
-	var its []Item
-	for k := 0; k < GrandN; k++ {
-		if p.crepMade(GrandDish(k)) {
-			its = append(its, GrandDish(k))
-		}
-	}
-	if len(its) < 3 {
-		return nil
-	}
-	o := &Order{Who: g.orderPerson("grand"), At: "grand", Left: orderTime, Total: orderTime, Fast: 60}
-	k := 2
-	if len(its) >= 6 && g.rng.Float64() < 0.4 {
-		k = 3
-	}
-	used := map[Item]bool{}
-	value := 0.0
-	for len(o.Lines) < k {
-		it := its[g.rng.Intn(len(its))]
-		if used[it] {
-			continue
-		}
-		used[it] = true
-		n := 2 + g.rng.Intn(4)
-		o.Lines = append(o.Lines, OrderLine{It: it, N: n})
-		value += Items[it].Price * float64(n)
-	}
-	o.Reward = math.Round(value*3/10) * 10
-	return o
-}
-
 // GrandShowcase : (captures) un Grand Restaurant tout équipé, la réserve pleine, des clients à table
 // (mode 2 : tout juste acheté).
 func (g *Game) GrandShowcase(mode int) {

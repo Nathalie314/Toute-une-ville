@@ -1913,11 +1913,7 @@ func (p *Place) crepPointKinds(add func(key, t, grp, name, desc string, val func
 	}
 	// collège : plus de clients à la fois ; les absences (comme partout)
 	add("pts_reclame", "marketing", "Réclame", "Clients", "Plus de tables de clients à la fois (+1 % par point) : attention à ne pas les faire trop attendre.", pctVal)
-	if p.ID == "grand" {
-		add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du Grand Restaurant durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
-	} else if p.ID == "mer" {
-		add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du restaurant de la mer durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
-	} else {
+	if p.hasOrders() { // (29/12, demande : plus de commandes au restaurant de la mer ni au Grand Restaurant)
 		add("pts_cadeaux", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes de la crêperie durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
 	}
 	// (la crêperie n'est ouverte que quand on joue : pas de « Clients fidèles », mais des clients plus patients)
@@ -1927,7 +1923,9 @@ func (p *Place) crepPointKinds(add func(key, t, grp, name, desc string, val func
 	add("pts_pourboire", "comptable", "Pourboires", "Pourboires", "Une table contente laisse plus : +1 % de l'addition tous les 5 points (1 % au départ, sans maximum).",
 		func(n int) string { return itoa(1+n/5) + " %" })
 	add("pts_comptable", "comptable", "Comptables", "Gains", "Les ventes rapportent plus (+1 % par point).", pctVal)
-	add("pts_logist", "comptable", "Logistique", "Commandes", "Plus de temps pour livrer les commandes (+1 % par point).", pctVal)
+	if p.hasOrders() {
+		add("pts_logist", "comptable", "Logistique", "Commandes", "Plus de temps pour livrer les commandes (+1 % par point).", pctVal)
+	}
 }
 
 // ---------------------------------------------------------------- sauvegarde

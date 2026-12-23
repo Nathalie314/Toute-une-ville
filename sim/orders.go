@@ -288,22 +288,11 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		if g.papOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.papOrder})
 		}
-	case "grand": // (29/12 : des plats du Grand Restaurant, dès qu'il en propose trois)
-		if g.grandOrder() != nil {
-			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.grandOrder})
-		}
-	case "mer": // (21/12 : des plats du restaurant de la mer, dès qu'il en propose deux)
-		if g.merOrder() != nil {
-			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.merOrder})
-		}
-	case "japon": // (13/12 : des plats du restaurant japonais, dès qu'il en propose deux)
-		if g.japOrder() != nil {
-			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.japOrder})
-		}
 	}
 	if owned("ecole") { // la cantine de l'école
 		switch id {
-		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "japon", "papeterie", "meubles": // (au palais : la fête de l'école ; à la papeterie : la rentrée ; aux meubles : les nouvelles classes)
+		case "boulangerie", "cremerie", "glacier", "creperie", "palais", "papeterie", "meubles": // (au palais : la fête de l'école ; à la papeterie : la rentrée ; aux meubles : les nouvelles classes ;
+			// 29/12, demande : plus de commandes aux restaurants, sauf la crêperie et la pizzeria)
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.schoolOrder(id) }})
 		}
 	}
@@ -671,7 +660,6 @@ func (g *Game) schoolOrder(at string) *Order {
 		"cremerie":    {Lait, FromageBlanc, Yaourt, Fromage, Beurre},
 		"glacier":     {SorbetFraise, SorbetMangue, SorbetAnanas, GlaceVanille, GlaceCafe},
 		"palais":      {SucetteCerise, BonbonFraise, PFFraise, Truffes, TabNoir},                                               // (la fête de l'école : des douceurs)
-		"japon":       {JapDish(2), JapDish(14), JapDish(3), JapDish(8), JapDish(1)},                                           // (brochette de poulet, nems au poulet, sushi de saumon, maki saumon-avocat ; les adultes : sashimi de thon)
 		"mode":        {modeIt("tshirt_g"), modeIt("tshirt_fi"), modeIt("robe_fi"), modeIt("pantalon_g"), modeIt("chemise_f")}, // (le spectacle de fin d'année : un costume par élève ; les adultes, une chemise)
 		"parfumerie":  {BougieMimosa, EdtViolette, EdtMimosa, EdtRose, BougieVanille},
 		"papeterie":   {CahierDessin, CahierEcriture, TrousseCuir, LivreRelie, RamettePapier},

@@ -122,7 +122,7 @@ func placeHelp(id string) []string {
 			"En cuisine, un chef par poste : les entrées sur la glace pilée (en haut), les plats sur le feu (en dessous). Les commis leur portent les ingrédients de la réserve, puis les plats finis au comptoir.",
 			"Les ingrédients arrivent en camion : poissons et coquillages du port, citrons, mangues, oranges et riz de la ferme exotique, pommes de terre, tomates, salade et miel de ma ferme, les huiles de l'huilerie, le fromage blanc et le beurre de la crèmerie, les baguettes de la boulangerie, le vin blanc du domaine.",
 			"Il n'y a pas de caisse : la table paie ce qu'elle a reçu en partant ; contente, elle laisse un pourboire que toi seul peux ramasser. Il n'est ouvert que quand tu joues.",
-			"Commandes des particuliers, du commissariat, de la prison, de la caserne et de l'hôpital. Les voleurs le visent ; les plats chauds (brandade, Saint-Jacques, moules, pavé) peuvent prendre feu (voir la caserne de pompiers).",
+			"Pas de commandes. Les voleurs le visent ; les plats chauds (brandade, Saint-Jacques, moules, pavé) peuvent prendre feu (voir la caserne de pompiers).",
 		}
 	case "pizzeria":
 		return []string{
@@ -218,7 +218,7 @@ func placeHelp(id string) []string {
 			"Tout se fait sur place : la cuisine reçoit les produits bruts (rien de tout prêt). Les frites, la mayonnaise, la meringue, le sorbet, le feuilletage sont faits par les chefs, d'où des plats plus longs à préparer. Les ingrédients arrivent en camion de ma ferme, de la ferme exotique, du port, de la boucherie, de l'huilerie, de la crèmerie, du domaine et de la boulangerie.",
 			"Les chefs s'achètent trois par trois : œufs mimosa, steak frites, salade de fruits ; carpaccio de Saint-Jacques, cabillaud au riz et aux huîtres chaudes, poire Conférence au chocolat ; tartare de langoustines royales, homard et pommes vapeur, meringue et sorbet coco ; pressé de foie gras mi-cuit, filet de bœuf Aubrac au beurre noisette, mille-feuille.",
 			"Les fourneaux peuvent prendre feu (les plats chauds, la friteuse, les fours de la meringue et du feuilletage) et des voleurs peuvent venir. Une table contente laisse un pourboire, que toi seul ramasses.",
-			"Points d'école : au primaire, les commis, les serveurs, et les chefs des entrées, des plats et des desserts (vitesse, rentabilité) ; au collège, les clients, le bonheur et les cadeaux ; au lycée, les pourboires, les gains et les commandes.",
+			"Points d'école : au primaire, les commis, les serveurs, et les chefs des entrées, des plats et des desserts (vitesse, rentabilité) ; au collège, les clients et le bonheur ; au lycée, les pourboires et les gains.",
 		}
 	case "hotel":
 		return []string{
@@ -350,8 +350,8 @@ func placeHelp(id string) []string {
 			"Un client prend autant de plats que le restaurant a d'étoiles (1 à 5). En entrant, il classe au hasard tous les plats proposés. Au comptoir, il attend les premiers de sa liste (au-dessus de sa tête) et prend celui qui passe : sa jauge de bonheur monte. S'il attend trop, il passe au suivant de sa liste : la jauge baisse. Il boit aussi un saké s'il en passe un. Moins de plats proposés que de plats à manger : il prend deux fois le même.",
 			"Puis il paie à la caisse de la sortie : la caissière, ou toi derrière la caisse. Sans personne, il finit par partir fâché, sans payer. Sa jauge de bonheur fait monter ou baisser la réputation, qui fixe aussi le nombre de clients : 5 + 5 par étoile (30 au plus, sans dépasser les tabourets).",
 			"Le restaurant japonais n'est ouvert que quand tu joues : en ton absence, il ne rapporte rien.",
-			"Commandes des particuliers, de l'école, du commissariat, de la caserne et de la prison : prends les plats demandés au passage, sur le tapis, et pose-les dans la caisse des commandes ; les chefs cuisinent aussi pour elles. Le restaurant peut brûler (le cuiseur, le distilleur, les grillades) et les voleurs vident sa caisse.",
-			"Points d'école : au primaire, la marche et la cuisine des chefs, le tapis roulant, le cuiseur, le distilleur, la théière et la caisse ; au collège, la rentabilité des chefs, la patience des clients et les cadeaux ; au lycée, les gains, les commandes et l'assurance incendie.",
+			"Pas de commandes. Le restaurant peut brûler (le cuiseur, le distilleur, les grillades) et les voleurs vident sa caisse.",
+			"Points d'école : au primaire, la marche et la cuisine des chefs, le tapis roulant, le cuiseur, le distilleur, la théière et la caisse ; au collège, la rentabilité des chefs et la patience des clients ; au lycée, les gains et l'assurance incendie.",
 		}
 	case "aqua":
 		return []string{
@@ -439,7 +439,7 @@ func placeHelp(id string) []string {
 			"Le ménage (points du collège, 10 au plus) nettoie chaque salle après son patient en quelques secondes ; sans lui, c'est l'employé de la salle, 5 fois plus lentement, et la salle attend. Entre deux salles, il retourne s'asseoir dans la sienne, autour de sa machine à café. Les infirmiers et le personnel des salles sans patient vont, au bout de 20 secondes, en salle de pause ; les médecins dans la leur, à côté de leurs bureaux. Un patient qui arrive les rappelle : l'examen commence quand ils sont revenus.",
 			"Les chambres (en haut, par le passage entre la pause des médecins et la radio ; 50 au plus, à acheter une par une, les 10 premières à petit prix) : quand le médecin a demandé des examens et qu'au moins un est possible, le patient quitte sa chaise pour une chambre. Il y attend qu'un de ses examens se libère, y va, revient, et ainsi de suite ; puis il retourne voir son médecin et repart. Sa chaise se libère : d'autres patients peuvent arriver. Sans chambre libre, il reste sur sa chaise (et moins de patients arrivent). Le ménage nettoie la chambre après lui.",
 			"Les repas : un patient qui va attendre longtemps dans sa chambre reçoit un plateau repas. Un infirmier libre le prend au chariot du poste de soins et le lui apporte ; le ménage remporte le plateau vide. Ça ne coûte ni ne rapporte rien.",
-			"Commandes de l'hôpital (directeur, médecins, personnel, patients) : à la boulangerie, à la crèmerie, à la pâtisserie, à la crêperie, à la pizzeria, au restaurant japonais et à la pharmacie (la trousse de secours du personnel). Livrée : les médecins guérissent 2 fois plus souvent pendant 5 minutes ; ratée : 2 fois moins.",
+			"Commandes de l'hôpital (directeur, médecins, personnel, patients) : à la boulangerie, à la crèmerie, à la pâtisserie, à la crêperie, à la pizzeria et à la pharmacie (la trousse de secours du personnel). Livrée : les médecins guérissent 2 fois plus souvent pendant 5 minutes ; ratée : 2 fois moins.",
 		}
 	case "prison":
 		return []string{

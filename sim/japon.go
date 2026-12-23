@@ -412,14 +412,10 @@ func newJapon(g *Game) *Place {
 			j.Chefs[k] = &JapChef{K: k, A: &Agent{Kind: WorkerAgent, Pos: JapCookAt(k), Face: V{0, 1}, Look: 30000 + k*41}}
 		}
 	}
-	// la caisse, la caisse des commandes
+	// la caisse (29/12, demande : plus de caisse des commandes, le restaurant n'en reçoit plus)
 	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, Built: true, Body: JapRegBody(), Zone: off}
 	reg.Spot = V{2030, JapRegY - 40}
 	p.Stations = append(p.Stations, reg)
-	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
-	cmd.Body = Rect{1150, 1230, 180, 60}
-	cmd.Zone = Rect{1140, 1302, 200, 96}
-	p.Stations = append(p.Stations, cmd)
 	// les améliorations
 	k := p.key
 	p.ups = []*Upgrade{
@@ -1200,37 +1196,7 @@ func (p *Place) japPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_caisse", "ouvrier", "Caisse", "Encaissement", "On encaisse plus vite à la caisse (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	add("pts_chef_rent", "marketing", "Chefs", "Rentabilité", "Chaque plat peut être gratuit : rien n'est pris à la réserve.", rentVal)
 	add("pts_patience", "marketing", "Clients", "Patience", "Les clients attendent plus longtemps leurs plats préférés avant de les oublier (+1 % par point).", pctVal)
-	add("pts_reclame", "marketing", "Réclame", "Cadeaux", "Les cadeaux des commandes du restaurant durent plus longtemps (+1 % par point) et les cadeaux spéciaux viennent plus souvent.", pctVal)
 	add("pts_comptable", "comptable", "Comptables", "Gains", "Les repas rapportent plus (+1 % par point).", pctVal)
-	add("pts_logist", "comptable", "Logistique", "Commandes", "Plus de temps pour livrer les commandes (+1 % par point).", pctVal)
-}
-
-// japOrder : un particulier commande deux ou trois plats proposés (nil : moins de deux plats).
-func (g *Game) japOrder() *Order {
-	p := g.Place("japon")
-	its := p.JapDishesOn()
-	if len(its) < 2 {
-		return nil
-	}
-	o := &Order{Who: g.orderPerson("japon"), At: "japon", Left: orderTime, Total: orderTime, Fast: 60}
-	k := 2
-	if len(its) >= 4 && g.rng.Float64() < 0.4 {
-		k = 3
-	}
-	used := map[Item]bool{}
-	value := 0.0
-	for len(o.Lines) < k {
-		it := its[g.rng.Intn(len(its))]
-		if used[it] {
-			continue
-		}
-		used[it] = true
-		n := 2 + g.rng.Intn(4)
-		o.Lines = append(o.Lines, OrderLine{It: it, N: n})
-		value += Items[it].Price * float64(n)
-	}
-	o.Reward = math.Round(value*3/10) * 10
-	return o
 }
 
 // JapShowcase : (captures) un restaurant tout équipé et sa réserve pleine (mode 2 : tout juste acheté).

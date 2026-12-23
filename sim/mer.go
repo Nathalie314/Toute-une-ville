@@ -187,39 +187,6 @@ func merIndex(id string) int {
 	return -1
 }
 
-// merOrder : un habitant commande deux ou trois plats du restaurant de la mer (ceux qu'il propose).
-func (g *Game) merOrder() *Order {
-	p := g.Place("mer")
-	var its []Item
-	for k := 0; k < MerN; k++ {
-		if p.crepMade(MerDish(k)) {
-			its = append(its, MerDish(k))
-		}
-	}
-	if len(its) < 2 {
-		return nil
-	}
-	o := &Order{Who: g.orderPerson("mer"), At: "mer", Left: orderTime, Total: orderTime, Fast: 60}
-	k := 2
-	if len(its) >= 4 && g.rng.Float64() < 0.4 {
-		k = 3
-	}
-	used := map[Item]bool{}
-	value := 0.0
-	for len(o.Lines) < k {
-		it := its[g.rng.Intn(len(its))]
-		if used[it] {
-			continue
-		}
-		used[it] = true
-		n := 2 + g.rng.Intn(4)
-		o.Lines = append(o.Lines, OrderLine{It: it, N: n})
-		value += Items[it].Price * float64(n)
-	}
-	o.Reward = math.Round(value*3/10) * 10
-	return o
-}
-
 // MerShowcase : (captures) un restaurant de la mer tout équipé, la réserve pleine, des clients à table
 // (mode 2 : tout juste acheté).
 func (g *Game) MerShowcase(mode int) {
