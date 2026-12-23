@@ -503,7 +503,7 @@ type gainsView struct {
 }
 
 // gainNames : le nom d'un lieu dans le tableau des gains.
-var gainNames = map[string]string{"mer": "Restaurant de la mer", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var gainNames = map[string]string{"mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "patisserie": "Pâtisserie", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
@@ -1473,6 +1473,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("bricolage", "Bricolage", 0xe07a1f),
 		g.placeTile("meubles", "Meubles", 0x7a4a2a),
 		g.placeTile("hotel", "Hôtel", 0x7a1f35),
+		g.placeTile("grand", "Grand Restaurant", 0x6a1420),
 	}
 	services := []tile{
 		g.placeTile("musee", "Musée", 0x6a4a8a),
@@ -2022,7 +2023,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {
@@ -2394,6 +2395,8 @@ func placeDesc(id string) string {
 		txt = "Le Palais des Douceurs fabrique tout ce qu'il vend, dans cinq espaces : confitures, bonbons, chocolats, pâtes de fruits et chewing-gums. Ses ingrédients arrivent en camion (ferme, ferme exotique, crèmerie, port, huilerie, domaine). Les clients viennent en voiture, prennent un caddie et passent devant les vitrines : achète des places et des caddies !"
 	case "port":
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo, au Palais des Douceurs et au restaurant de la mer."
+	case "grand":
+		txt = "Le Grand Restaurant : chaque client prend une entrée, un plat puis un dessert, servis l'un après l'autre, et chaque table reçoit du sel, du poivre et du vin rouge. Tout se fait sur place : la cuisine reçoit les produits bruts de toute la ville. Les chefs s'achètent trois par trois (une entrée, un plat, un dessert). Il n'est ouvert que quand tu joues."
 	case "mer":
 		txt = "Le restaurant de la mer : chaque client prend une entrée puis un plat (huîtres, Saint-Jacques, gambas, rillettes de sardines ; brandade, moules frites, tartare, pavé de saumon au miel), et chaque table reçoit du vin blanc, du pain et du beurre. Serveurs en salle, chefs et commis en cuisine, comme à la crêperie. Il n'est ouvert que quand tu joues."
 	case "creperie":

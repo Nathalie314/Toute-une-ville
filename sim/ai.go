@@ -133,6 +133,9 @@ func (p *Place) pickJob(w *Agent) *job {
 				if src.Team != "" && w.Team != "" && src.Team != w.Team && !src.Shared {
 					continue // (on ne se sert pas dans l'espace des autres)
 				}
+				if p.Crep != nil && p.crepFridgeSt(src) {
+					continue // (les frigos et la desserte de la salle : aux serveurs ; 29/12, le poivre des tables)
+				}
 				av := p.available(src)
 				if ovenSrc {
 					av = src.Buf[it] - src.claim[it]

@@ -251,7 +251,20 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		}
 	}
 	g.salClampStaff() // (7/12 : 5 coiffeurs par zone au plus)
-	g.salSplitPts()   // (7/12 : les points primaire du salon, zone par zone)
+	// 29/12, demande : plus de commandes aux restaurants, sauf la crêperie et la pizzeria ; les points
+	// d'école placés sur leurs commandes (logistique, cadeaux) sont rendus
+	for _, r := range []struct{ id, key, typ string }{
+		{"japon", "pts_logist", "comptable"}, {"japon", "pts_reclame", "marketing"},
+		{"mer", "pts_logist", "comptable"}, {"mer", "pts_cadeaux", "marketing"},
+		{"grand", "pts_logist", "comptable"}, {"grand", "pts_cadeaux", "marketing"},
+	} {
+		k := r.id + "." + r.key
+		if n := g.Levels[k]; n > 0 {
+			g.Levels["pts."+r.typ] += n
+		}
+		delete(g.Levels, k)
+	}
+	g.salSplitPts() // (7/12 : les points primaire du salon, zone par zone)
 	// la serre et le verger n'ont plus qu'une équipe chacun : les ouvriers d'une
 	// colonne (anciennes sauvegardes) rejoignent l'équipe de la serre ou du verger
 	for i, id := range ColumnIDs {
@@ -343,6 +356,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	}
 	g.Stats = s.Stats
 	g.Order = s.Commande
+	if o := g.Order; o != nil && (o.Place() == "japon" || o.Place() == "mer" || o.Place() == "grand") {
+		g.Order = nil // (29/12 : ces restaurants ne prennent plus de commandes)
+	}
 	if s.Favoris != nil {
 		g.Fav = s.Favoris
 	}

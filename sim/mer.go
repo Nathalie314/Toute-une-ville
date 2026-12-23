@@ -108,30 +108,50 @@ func newMer(g *Game) *Place {
 	}
 	p := newWorkshop(g, spec)
 	setupResto(g, p, merCfg)
-	// les paires : le plat se construit avec l'entrée, un seul achat (deux fois le prix)
+	bundleUnlocks(g, p, merRecipes, 2, merPairCost, merPairNames, merPairHints)
+	return p
+}
+
+// bundleUnlocks : les postes d'un restaurant s'achètent par groupes de « step » (la mer : une entrée et un
+// plat ; le Grand Restaurant, 29/12 : une entrée, un plat et un dessert) ; le premier poste du groupe les
+// construit tous, chaque groupe après le précédent (rien n'est offert).
+func bundleUnlocks(g *Game, p *Place, recipes []recipe, step int, cost []float64, names, hints []string) {
 	done := func(id string) bool { u := p.unlock(id); return u != nil && u.Done }
+	index := func(id string) int {
+		for i, r := range recipes {
+			if r.id == id {
+				return i
+			}
+		}
+		return -1
+	}
 	var keep []*Unlock
 	for _, u := range p.Unlocks {
-		i := merIndex(u.ID)
+		i := index(u.ID)
 		switch {
 		case i < 0:
 			keep = append(keep, u)
-		case i%2 == 1:
+		case i%step != 0:
+			first := recipes[i-i%step].id
 			if s := p.Station(u.ID); s != nil {
-				s.Unlock = merRecipes[i-1].id
+				s.Unlock = first
 			}
-			for _, sh := range p.byItem(merRecipes[i].out) {
+			for _, sh := range p.byItem(recipes[i].out) {
 				if sh.Kind == Shelf {
-					sh.Unlock = merRecipes[i-1].id
+					sh.Unlock = first
 				}
 			}
 		default:
-			u.Cost = merPairCost[i/2]
-			u.Name, u.Hint = merPairNames[i/2], merPairHints[i/2]
-			need := merRecipes[i].needs + "," + merRecipes[i+1].needs
+			u.Cost = cost[i/step]
+			u.Name, u.Hint = names[i/step], hints[i/step]
+			var parts []string
+			for k := i; k < i+step && k < len(recipes); k++ {
+				parts = append(parts, recipes[k].needs)
+			}
+			need := strings.Join(parts, ",")
 			prev := ""
-			if i >= 2 {
-				prev = merRecipes[i-2].id
+			if i >= step {
+				prev = recipes[i-step].id
 			}
 			u.Locked = needsText(need)
 			uu := u
@@ -155,7 +175,6 @@ func newMer(g *Game) *Place {
 		}
 	}
 	p.Unlocks = keep
-	return p
 }
 
 // merIndex : le n° du poste de ce déblocage (-1 : pas un poste).
@@ -166,39 +185,6 @@ func merIndex(id string) int {
 		}
 	}
 	return -1
-}
-
-// merOrder : un habitant commande deux ou trois plats du restaurant de la mer (ceux qu'il propose).
-func (g *Game) merOrder() *Order {
-	p := g.Place("mer")
-	var its []Item
-	for k := 0; k < MerN; k++ {
-		if p.crepMade(MerDish(k)) {
-			its = append(its, MerDish(k))
-		}
-	}
-	if len(its) < 2 {
-		return nil
-	}
-	o := &Order{Who: g.orderPerson("mer"), At: "mer", Left: orderTime, Total: orderTime, Fast: 60}
-	k := 2
-	if len(its) >= 4 && g.rng.Float64() < 0.4 {
-		k = 3
-	}
-	used := map[Item]bool{}
-	value := 0.0
-	for len(o.Lines) < k {
-		it := its[g.rng.Intn(len(its))]
-		if used[it] {
-			continue
-		}
-		used[it] = true
-		n := 2 + g.rng.Intn(4)
-		o.Lines = append(o.Lines, OrderLine{It: it, N: n})
-		value += Items[it].Price * float64(n)
-	}
-	o.Reward = math.Round(value*3/10) * 10
-	return o
 }
 
 // MerShowcase : (captures) un restaurant de la mer tout équipé, la réserve pleine, des clients à table

@@ -1457,6 +1457,15 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.apron, lk.stripe = 0x2e8b57, 0xffffff
 			lk.hat, lk.hatC = 7, 0xc0392b
 		}
+	case "grand":
+		if n >= 4000 { // serveur : chemise blanche, gilet et pantalon noirs, long tablier blanc
+			lk.shirt, lk.pants = 0xffffff, 0x1a1a1a
+			lk.apron = 0xffffff
+		} else { // commis : veste blanche, pantalon pied-de-poule, toque
+			lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
+			lk.apron = 0xffffff
+			lk.hat, lk.hatC = 3, 0xffffff
+		}
 	case "mer":
 		if n >= 4000 { // serveur : marinière, pantalon et tablier bleu marine
 			lk.shirt, lk.pants, lk.mariniere = 0xffffff, 0x1f3f6a, true
@@ -2581,6 +2590,8 @@ func placeShort(id string) string {
 		return "pizzeria"
 	case "mer":
 		return "restaurant de la mer"
+	case "grand":
+		return "Grand Restaurant"
 	case "zoo":
 		return "zoo"
 	case "japon":

@@ -4086,3 +4086,47 @@ complètes), rien dès la crèmerie ; elle a choisi le pourcentage : « ok pour 
   compte pour toute la ville, +0,5 % par badge) reçoit le veilleur de nuit (g_veilleur, venu de Clairbourg : même ID,
   rien ne se perd) et 6 badges du personnage : chaussures, sac, toque au maximum ; arrosoir + sifflet + mégaphone ;
   les quatre pièces du diplômé ; « Garde-robe de légende » : tous les objets au maximum.
+
+## 29/12 — Le Grand Restaurant (38e lieu, après l'hôtel)
+Demande : « Restaurant classique. Sel et poivre à chaque table. Vin rouge. Entrée, plat, desserts. Compliqué car tout
+se fait sur place. Les chefs sont débloqués trois par trois. Grand restaurant. Vol. Incendie. Pourboire. » Puis ses
+douze plats. Discussion avant de coder : « tout se fait sur place » = la cuisine fait tout (les produits bruts arrivent
+en camion, rien de tout prêt : frites, mayonnaise, meringue, sorbet, feuilletage faits par les chefs) ; le homard avec
+des pommes vapeur ; la dorade (qui n'existe pas) remplacée par le cabillaud du port ; le nom : « Le Grand Restaurant ».
+- sim/grand.go : bâti comme le restaurant de la mer (setupResto), sans terrasse, la salle élargie (GrandDX = 2000) :
+  douze postes (deux rangées : en haut les entrées puis deux desserts, en bas les plats puis les deux autres), 36
+  palettes plus étroites, 21 tables (9 de 2 puis 12 de 4, +15 % chacune). Les postes s'achètent par trois (une entrée,
+  un plat, un dessert) : bundleUnlocks, sorti de newMer (la mer : par deux).
+- Trois services : restoCourse (creperie.go) généralise la mer : le service suivant n'arrive (MerMainDelay après) qu'une
+  fois le précédent mangé ; le chef le prépare pendant ce temps. Le test vérifie qu'aucun plat n'arrive trop tôt.
+- La desserte : sel et poivre (un de chaque par table), vin rouge (un pour deux), payés ×3 et ×6. Le poivre sert aussi
+  au foie gras : deux palettes (la réserve et « desserte_poivre ») ; les camions remplissent la moins pleine
+  (grandPallet), les commis ne se servent jamais dans un frigo de la salle (pickJob : crepFridgeSt), les serveurs
+  prennent celle de la desserte (crepFridge). Les tables : rondes, nappe blanche, sel, poivre et bougie dessinés.
+- Fournisseurs : un quai de plus à ma ferme (le premier du nord, x 4550 : FarmNDocksX0), à la ferme exotique, au port
+  (tout en haut, au-dessus du supermarché : en bas il n'y avait plus de place ; la voie de livraison monte d'autant), à
+  la boucherie, à l'huilerie, à la crèmerie, au domaine (encore au-dessus) et à la boulangerie (élargie à 3850).
+- Prix : coefficient 1,937e9 (TestPaliers) ; GrandBase 1,6e11 (+12 % par plat) : tout équipé, 1,3e11 €/s, contre
+  8e10 pour l'hôtel (TestGrand, TestHotel). Points d'école : chefs des entrées (suc), des plats (sal), des desserts (nat).
+- Incendies : les plats chauds, la friteuse, les fours de la meringue et du feuilletage. Voleurs comme à la mer.
+  Commandes des particuliers (dès trois plats), du commissariat, de la prison, de la caserne et de l'hôpital.
+- Badges : Table réservée, La carte complète, Toute la brigade, Le premier couvert, Salle comble, Frites maison, Roi du
+  homard, Mille feuilles mille couches. Dessin (grand_draw.go) : parquet en point de Hongrie, tapis rouge bordé d'or,
+  lustres, murs crème à moulures dorées, jardin à la française avec fontaine ; serveurs en noir et blanc, chefs à toque.
+
+## 29/12 — Aide : les commandes des restaurants et de la pharmacie
+Demande : « corrige l'erreur que tu as repéré dans l'aide ». L'erreur annoncée (des paragraphes de la pharmacie dans
+l'aide du restaurant de la mer) n'existait pas : mauvaise lecture de ma part. En vérifiant les commandes des
+restaurants, trois textes de l'aide (place_help.go) étaient vraiment dépassés : la crêperie (il manquait le stand du
+zoo, le commissariat, la prison, la caserne et l'hôpital), la pizzeria (le stand de pizzas du zoo et l'hôpital), la
+pharmacie (« Plus tard, l'hôpital aura besoin des remèdes » : il existe, et il prend dans les armoires une boîte de
+chaque remède qui lui manque toutes les 8 s, et la paie). en.txt suit.
+
+## 29/12 — Plus de commandes aux restaurants, sauf la crêperie et la pizzeria
+Demande : « Retire les commandes aux restaurants autres que la crêperie et la pizzeria ». Au restaurant japonais,
+à celui de la mer et au Grand Restaurant : plus de commandes de particuliers (japOrder, merOrder, grandOrder
+supprimés), ni de la cantine (le japonais), ni du commissariat, de la prison, de la caserne et de l'hôpital ; plus
+de caisse des commandes (japon.go, atelier.go). Leurs points d'école sur les commandes (logistique, cadeaux ; au
+japonais « Réclame ») disparaissent : au chargement, ceux déjà placés sont rendus (save.go), et une commande en
+cours dans l'un d'eux est annulée. La crêperie (crêpes nature) et la pizzeria gardent toutes les leurs. Aide et
+en.txt suivent.

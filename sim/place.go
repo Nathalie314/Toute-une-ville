@@ -1909,6 +1909,9 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 				k = "sal"
 			}
 		}
+		if p.ID == "grand" { // (29/12 : « suc » les entrées, « sal » les plats, « nat » les desserts)
+			k = []string{"suc", "sal", "nat"}[max(0, GrandCourse(s.Item))]
+		}
 		return 1 + 3*p.ptsF("pts_chef_"+k+"_vit"), RentSave(g.Levels[p.key("pts_chef_"+k+"_rent")])
 	case p.ID == "palais" && s.Kind == Machine && s.Item == Pectine: // (le chaudron à pectine : ses propres points)
 		return 1 + 3*p.ptsF("pts_pectine_vit"), RentSave(g.Levels[p.key("pts_pectine_rent")])

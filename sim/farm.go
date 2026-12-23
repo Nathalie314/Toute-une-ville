@@ -35,7 +35,7 @@ const (
 	FarmNLayBy   = FarmNRoadY + FarmNRoadH // haut de la voie de livraison (100 de haut), sous la route
 	FarmNDockY   = FarmNLayBy + 110        // haut des quais du nord
 	FarmDecoTop  = FarmNRoadY - 160
-	FarmNDocksX0 = 4900.0 // le premier quai du nord (x définitif, comme tous les quais)
+	FarmNDocksX0 = 4550.0 // le premier quai du nord (x définitif, comme tous les quais ; 29/12 : celui du Grand Restaurant, à gauche de celui du Palais)
 )
 
 // ColumnIDs : les colonnes de la serre puis du verger (= ID du champ et de son équipe).
@@ -277,13 +277,14 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_pizzeria", "pizzeria", 5600)     // (farine, œufs, tomates, figues)
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
 	// (19/12, demande : la ferme s'arrête après les ruches ; les quais qui dépassaient passent sur la route du nord)
-	p.northDock("quai_palais", "palais", FarmNDocksX0) // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
-	p.dock("quai_herbo", "herbo", 2470)                // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
-	p.northDock("quai_teinture", "teinturerie", 5250)  // (19/12 : le miel et la cire d'abeille de la teinturerie)
-	p.northDock("quai_parfum", "parfumerie", 5600)     // (19/12 : la cire d'abeille des bougies de la parfumerie)
-	p.northDock("quai_filature", "filature", 5950)     // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
-	p.northDock("quai_mer", "mer", 6300)               // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
-	p.dock("quai_japon", "japon", 4065)                // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
+	p.northDock("quai_palais", "palais", 4900)        // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
+	p.dock("quai_herbo", "herbo", 2470)               // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
+	p.northDock("quai_teinture", "teinturerie", 5250) // (19/12 : le miel et la cire d'abeille de la teinturerie)
+	p.northDock("quai_parfum", "parfumerie", 5600)    // (19/12 : la cire d'abeille des bougies de la parfumerie)
+	p.northDock("quai_filature", "filature", 5950)    // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
+	p.northDock("quai_mer", "mer", 6300)              // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
+	p.northDock("quai_grand", "grand", FarmNDocksX0)  // (29/12 : œufs, fruits, légumes, lait et farine du Grand Restaurant ; à gauche du premier, la ferme s'arrête après les ruches)
+	p.dock("quai_japon", "japon", 4065)               // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}
