@@ -562,5 +562,6 @@ func schoolPointUses(level int) []string {
 		"• Caserne : commandant 50 points (sans lui, la caserne ne fonctionne pas) ; chargés de prévention, chaque point placé compte.",
 		"• Prison : directeur 100 points (sans lui, la prison ne fonctionne pas) ; psychologue 200 points ; assistant social 200 points.",
 		"• Hôpital : directeur 100 points (sans lui, l'hôpital ne fonctionne pas) ; chaque médecin spécialiste, chirurgien, gynécologue ou anesthésiste 100 points.",
+		"• Bibliothèque (offerte avec ton premier point d'université) : directeur 20 points (sans lui, la bibliothèque ne fonctionne pas) ; auteurs et autrices 10, puis 20, 30… points (20 au plus). Ses livres rapportent ensuite des points d'école au guichet.",
 	}
 }

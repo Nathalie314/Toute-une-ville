@@ -4204,3 +4204,9 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
   avec un livre ouvert dès qu'un livre rangé attend l'échange au guichet (bookBadge, ui.go)  ; il se met en haut à gauche de la tuile
   (précision : « il faut les deux. ! si on peut acheter quelque chose et le livre (en haut à gauche, par exemple) ») : le « ! »
   reste en haut à droite.
+
+## 30/12 — Aide de l'école : la bibliothèque à l'université
+
+- Remarque : « L'aide ? de l'école ne parle pas, dans l'onglet université, de la bibliothèque ». Une ligne ajoutée
+  (place_help.go, schoolPointUses) : offerte avec le premier point d'université, directeur 20 points, auteurs et autrices
+  10, 20, 30… points (20 au plus), ses livres rapportent des points d'école au guichet. Traduite (en.txt).
