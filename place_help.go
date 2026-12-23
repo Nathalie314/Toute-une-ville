@@ -396,7 +396,7 @@ func placeHelp(id string) []string {
 		return []string{
 			"Le musée est offert dès le départ, comme la ferme et l'école ; il n'y a rien à y acheter. Tes badges y sont exposés, une vitrine par lieu (et une pour Clairbourg) : chaque badge gagné y devient une médaille ; un badge qui manque, un socle vide. Des visiteurs viennent les admirer.",
 			"Chaque badge fait monter les gains de son lieu de 2 %. Une vitrine complète (tous les badges du lieu) double ce bonus : la vitrine de la boulangerie, complète, rapporte +28 %. Le bonus compte aussi quand le jeu est fermé.",
-			"Les badges des lieux qui ne gagnent rien (l'école, la bibliothèque, la police, la prison, les pompiers, l'hôpital, la ferme d'élevage, l'huilerie, le musée) et ceux de Clairbourg font monter les gains de toute la ville : +0,5 % chacun, doublé aussi pour une vitrine complète.",
+			"Les badges des lieux qui ne gagnent rien (l'école, la bibliothèque, la police, la prison, les pompiers, l'hôpital, la ferme d'élevage, l'huilerie, le musée), ceux de la mairie (le veilleur, les objets du personnage) et ceux de Clairbourg font monter les gains de toute la ville : +0,5 % chacun, doublé aussi pour une vitrine complète.",
 			"Arrête-toi devant une vitrine pour voir ses badges et comment les gagner ; la case du guichet, dans le hall, montre tous les badges. De partout, la touche B ouvre la page des badges, et la touche U t'emmène au musée.",
 		}
 	case "biblio":

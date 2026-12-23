@@ -4081,3 +4081,8 @@ complètes), rien dès la crèmerie ; elle a choisi le pourcentage : « ok pour 
   pas décaler les étapes d'une partie sauvegardée en plein tutoriel ; tutoNext, tutoStep).
 - 4 badges : Visite guidée, Pièce de collection (1 vitrine complète), Commissaire d'exposition (10), Conservateur
   (200 badges).
+- Sa question : « Y a-t-il un bonus du genre "Tous les objets du perso au max" ? Ça pourrait aller dans la vitrine
+  "Mairie" ». Il n'y en avait pas : une vitrine « La mairie » (après le musée… dans MusVitrines, avant Clairbourg ; elle
+  compte pour toute la ville, +0,5 % par badge) reçoit le veilleur de nuit (g_veilleur, venu de Clairbourg : même ID,
+  rien ne se perd) et 6 badges du personnage : chaussures, sac, toque au maximum ; arrosoir + sifflet + mégaphone ;
+  les quatre pièces du diplômé ; « Garde-robe de légende » : tous les objets au maximum.

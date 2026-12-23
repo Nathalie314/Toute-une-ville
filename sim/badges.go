@@ -287,7 +287,7 @@ var Badges = []Badge{
 			}
 			return true
 		}},
-	{ID: "g_veilleur", Place: "ville", Name: "Nuits tranquilles", Desc: "Veilleur de nuit au niveau maximum.", Icon: IconMoon, Check: lvl("mairie.veilleur", 5)},
+	{ID: "g_veilleur", Place: "mairie", Name: "Nuits tranquilles", Desc: "Veilleur de nuit au niveau maximum.", Icon: IconMoon, Check: lvl("mairie.veilleur", 5)},
 	{ID: "g_sac", Place: "ville", Name: "Gros bras", Desc: "Le sac sans fond.", Icon: IconBag, Check: lvl("perso.sac", 8)},
 	// l'école
 	{ID: "e_ecole", Place: "ecole", Name: "Rentrée des classes", Desc: "Ouvrir l'école (elle est offerte !).", Icon: IconStar, Check: func(g *Game) bool { return g.Place("ecole").Owned }},
@@ -819,6 +819,37 @@ func init() {
 		Badge{ID: "prison_cent", Place: "prison", Name: "Ville plus sûre", Desc: "100 prisonniers réinsérés.", Icon: IconHeart,
 			Check: func(g *Game) bool { return g.Levels["prison.reinseres"] >= 100 }})
 	// la bibliothèque (27/12)
+	// (28/12, sa demande) la vitrine de la mairie : le veilleur de nuit, et les objets du personnage au maximum
+	gmax := func(ids ...string) func(g *Game) bool {
+		return func(g *Game) bool {
+			for _, id := range ids {
+				if gr := GearByID(id); gr == nil || g.GearLevel(id) < gr.Max() {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	allGears := func(g *Game) bool {
+		for _, gr := range Gears {
+			if g.GearLevel(gr.ID) < gr.Max() {
+				return false
+			}
+		}
+		return true
+	}
+	B(Badge{ID: "perso_chaussures", Place: "mairie", Name: "Sandales de l'éclair", Desc: "Les chaussures du personnage au niveau maximum.", Icon: IconClock,
+		Check: gmax("chaussures")},
+		Badge{ID: "perso_sac", Place: "mairie", Name: "Sac magique", Desc: "Le sac du personnage au niveau maximum.", Icon: IconBag,
+			Check: gmax("sac")},
+		Badge{ID: "perso_toque", Place: "mairie", Name: "Toque d'or", Desc: "La toque du personnage au niveau maximum.", Icon: IconCake,
+			Check: gmax("toque")},
+		Badge{ID: "perso_mains", Place: "mairie", Name: "Des mains en or", Desc: "L'arrosoir, le sifflet et le mégaphone au niveau maximum.", Icon: IconWorker,
+			Check: gmax("arrosoir", "sifflet", "megaphone")},
+		Badge{ID: "perso_diplome", Place: "mairie", Name: "Diplômé légendaire", Desc: "Les quatre pièces de l'ensemble du diplômé au niveau maximum.", Icon: IconShirt,
+			Check: gmax(Diplome...)},
+		Badge{ID: "perso_tout", Place: "mairie", Name: "Garde-robe de légende", Desc: "Tous les objets du personnage au niveau maximum.", Icon: IconStar,
+			Check: allGears})
 	// (28/12) le musée : ses vitrines
 	B(Badge{ID: "musee_visite", Place: "musee", Name: "Visite guidée", Desc: "Entrer au musée.", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Cur != nil && g.Cur.ID == "musee" }},

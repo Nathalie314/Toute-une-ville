@@ -18,6 +18,9 @@ func musTitle(id string) string {
 	if id == "ville" {
 		return "Clairbourg"
 	}
+	if id == "mairie" {
+		return "La mairie"
+	}
 	if n, ok := mapNames[id]; ok {
 		return n
 	}
@@ -96,7 +99,10 @@ func (g *game) musCase(dst *ebiten.Image, k int, id string, r sim.Rect) {
 	gs := g.sim
 	full := gs.MusFull(id)
 	col := busCols[id]
-	if id == "ville" {
+	switch id {
+	case "ville":
+		col = 0x3a8a5a
+	case "mairie":
 		col = 0x5b7fd6
 	}
 	ellipse(dst, r.C().X+8, r.Y+r.H+12, r.W*0.55, 22, rgba(0x000000, 0.2))

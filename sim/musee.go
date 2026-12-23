@@ -46,7 +46,7 @@ func musVitrines() []string {
 			out = append(out, id)
 		}
 	}
-	return append(out, "ville")
+	return append(out, "mairie", "ville") // (la mairie : le veilleur et les objets du personnage)
 }
 
 // MusRows : les rangées de vitrines.
@@ -122,7 +122,7 @@ func MusDoorX() float64 { return MusHall().C().X }
 
 // MusTown : ces badges-là comptent pour toute la ville (lieux qui ne gagnent rien, Clairbourg).
 func (g *Game) MusTown(id string) bool {
-	if id == "ville" || id == "musee" {
+	if id == "ville" || id == "musee" || id == "mairie" {
 		return true
 	}
 	p := g.Place(id)
