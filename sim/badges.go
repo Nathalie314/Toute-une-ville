@@ -724,6 +724,16 @@ func init() {
 		madeBadge("mer_moules", "mer", "Moules-frites !", "Servir 300 moules frites.", MerDish(3), 300, IconStar),
 		madeBadge("mer_pave", "mer", "Douceur marine", "Préparer un pavé de saumon rôti au miel.", MerDish(7), 1, IconStar))
 	// le Grand Restaurant (29/12 ; comme la mer : pas d'étoiles)
+	// le restaurant italien (30/12 ; comme les autres restaurants : pas d'étoiles)
+	ital := func(g *Game) *Place { return g.Place("italien") }
+	B(placeBadges("italien", "restaurant italien", "Buon appetito", "Toute la carte", "Brigade au complet", "", 0, IconStar)...)
+	B(Badge{ID: "italien_client", Place: "italien", Name: "La première assiette", Desc: "Servir une première table : restaurant italien.", Icon: IconCoin,
+		Check: func(g *Game) bool { return ital(g).Served >= 1 }},
+		Badge{ID: "italien_clients", Place: "italien", Name: "La trattoria du quartier", Desc: "Servir 1 000 clients : restaurant italien.", Icon: IconHeart,
+			Check: func(g *Game) bool { return ital(g).Served >= 1000 }},
+		madeBadge("italien_bolo", "italien", "Comme à Bologne", "Servir 500 spaghetti bolognaise.", ItalDish(0), 500, IconStar),
+		madeBadge("italien_pesto", "italien", "Le vert du basilic", "Préparer 200 fusilli au pesto.", ItalDish(6), 200, IconHeart),
+		madeBadge("italien_lasagnes", "italien", "Couche après couche", "Préparer des lasagnes bolognaises.", ItalDish(11), 1, IconStar))
 	grand := func(g *Game) *Place { return g.Place("grand") }
 	B(placeBadges("grand", "Grand Restaurant", "Table réservée", "La carte complète", "Toute la brigade", "", 0, IconStar)...)
 	B(Badge{ID: "grand_client", Place: "grand", Name: "Le premier couvert", Desc: "Servir une première table : Grand Restaurant.", Icon: IconCoin,

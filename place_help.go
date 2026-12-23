@@ -211,6 +211,13 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. L'hôpital a aussi besoin des remèdes : toutes les 8 secondes, il prend dans les armoires une boîte de chacun de ceux qui lui manquent, et il la paie. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "italien":
+		return []string{
+			"Le restaurant italien (le troisième restaurant) ne sert que des pâtes : ni entrée, ni dessert. Chaque client prend une assiette de pâtes et une bière (du domaine). Comme au restaurant de la mer : la cuisine en haut, la salle en bas, des serveurs et des commis ; pas de terrasse, mais une petite place avec sa fontaine.",
+			"Douze plats, un chef chacun, achetés un par un : spaghetti bolognaise, spaghetti carbonara, penne all'arrabbiata, macaronis au fromage gratinés, farfalle jambon-crème, rigatoni aux courgettes, fusilli au pesto, tagliatelles crème-saumon, linguine aux palourdes, raviolis sauce tomate, tortellinis crème-fromage, lasagnes bolognaises.",
+			"Les pâtes sèches arrivent de la fabrique de pâtes ; les sauces se font sur place : steak haché et jambon (boucherie), tomates, œufs, courgettes et lait (ma ferme), fromages et crème (crèmerie), poivre (ferme exotique), huile d'olive et noix (huilerie), basilic (herboristerie), saumon et palourdes (port), vin blanc et bière (domaine).",
+			"Pas de commandes. Points d'école : les chefs (vitesse, rentabilité), les commis, les serveurs, comme dans les autres restaurants. Il n'est ouvert que quand tu joues.",
+		}
 	case "grand":
 		return []string{
 			"Le Grand Restaurant est un restaurant, comme la crêperie, en bien plus grand : douze chefs, vingt et une tables. En haut la cuisine, en bas la salle (sans terrasse : le jardin est de l'autre côté du mur). Toi seul passes de l'une à l'autre.",

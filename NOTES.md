@@ -4210,3 +4210,25 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
 - Remarque : « L'aide ? de l'école ne parle pas, dans l'onglet université, de la bibliothèque ». Une ligne ajoutée
   (place_help.go, schoolPointUses) : offerte avec le premier point d'université, directeur 20 points, auteurs et autrices
   10, 20, 30… points (20 au plus), ses livres rapportent des points d'école au guichet. Traduite (en.txt).
+
+## 30/12 — Le restaurant italien
+
+- Discussion : « Je n'aime pas l'idée de mettre deux restaurants à la suite », puis « on va le mettre après le centre
+  aquatique. Pas de pain. Ca fait trop avec les pâtes. L'eau est sous-entendue partout. On va mettre de la bière » ; la carte
+  de 12 plats proposée : « La carte me va, tu peux y aller ».
+- sim/italien.go : le troisième restaurant (le japonais, la mer et le Grand Restaurant deviennent 4e, 5e, 6e), bâti comme
+  le restaurant de la mer (setupResto, sans terrasse). Chaque client prend une assiette de pâtes et une bière (frigo des
+  bières en salle, ×5 le prix du domaine). 12 chefs achetés un par un (rien n'est offert) : spaghetti bolognaise et
+  carbonara, penne all'arrabbiata, macaronis au fromage gratinés, farfalle jambon-crème, rigatoni aux courgettes, fusilli
+  au pesto, tagliatelles crème-saumon, linguine aux palourdes, raviolis sauce tomate, tortellinis crème-fromage, lasagnes
+  bolognaises. Les pâtes sèches viennent de la fabrique de pâtes, les sauces des produits bruts : 28 palettes (étroites,
+  comme au Grand Restaurant), 15 tables (6 de 2, 9 de 4). Pas de commandes (comme les restaurants depuis le 29/12).
+- Quais vers l'italien : fabrique de pâtes, boucherie, crèmerie, ferme (nord, FarmNDocksXI ; les arbres reculent), ferme
+  exotique (poivre), huilerie, herboristerie (basilic), port (saumon, palourdes), domaine (vin blanc, bière).
+- Prix : tous les lieux suivants coûtent deux fois plus (TestPaliers) ; une voiture de police de plus (10).
+- École : un seul groupe « Chefs » (vitesse, rentabilité), les commis et les serveurs comme ailleurs.
+- Badges : les 3 du lieu + « La première assiette », « La trattoria du quartier », « Comme à Bologne » (500 bolognaises),
+  « Le vert du basilic » (200 pestos), « Couche après couche » (des lasagnes).
+- Dessin (italien_draw.go) : sol en tomettes, murs ocre au liseré vert-blanc-rouge, carrelage vert d'eau en cuisine,
+  marmite et poêle de sauce à chaque poste, nappes à carreaux verts, une Vespa et un tonneau dans la salle, l'enseigne
+  TRATTORIA, et derrière le mur de droite une petite place pavée avec sa fontaine et deux citronniers. Captures : CAPITAL=1.

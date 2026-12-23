@@ -13,10 +13,11 @@ import (
 //     vérifie aussi que le lieu reste dans la norme (tout débloquer coûte au plus 3 fois le
 //     lieu suivant). S'il en sort, les nouvelles marchandises sont trop chères : baisser leurs prix.
 func TestPaliers(t *testing.T) {
-	// (30/12 : la fabrique de pâtes, après la pâtisserie : tous les lieux suivants coûtent deux fois plus, accepté)
+	// (30/12 : la fabrique de pâtes, après la pâtisserie : tous les lieux suivants coûtent deux fois plus, accepté ;
+	// puis le restaurant italien, après le centre aquatique : de même)
 	attendus := map[string]float64{
 		"cremerie": 2.857, "exotique": 0.9877, "boulangerie": 22.22, "glacier": 14.91, "port": 1.284, "elevage": 49.36,
-		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "pates": 2233, "huilerie": 933.8, "herbo": 1162, "parc": 116, "pharma": 4354, "pizzeria": 1.205e+04, "salon": 9.61e+06, "zoo": 275.8, "aqua": 342.6, "palais": 5.392e+04, "mine": 5.072e+04, "bijouterie": 2.358e+07, "japon": 4.458e+05, "fleuriste": 1.864e+06, "teinturerie": 2.646e+06, "parfumerie": 5.144e+06, "filature": 9.938e+06, "mode": 2.07e+06, "mer": 1.058e+08, "sylvi": 1.935e+08, "papeterie": 3.43e+08, "bricolage": 7.278e+08, "meubles": 1.372e+09, "hotel": 4.724e+08, "grand": 3.874e+09,
+		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "pates": 2233, "huilerie": 933.8, "herbo": 1162, "parc": 116, "pharma": 4354, "pizzeria": 1.205e+04, "salon": 9.61e+06, "zoo": 275.8, "aqua": 342.6, "italien": 1.205e+05, "palais": 1.078e+05, "mine": 1.014e+05, "bijouterie": 4.716e+07, "japon": 8.916e+05, "fleuriste": 3.728e+06, "teinturerie": 5.292e+06, "parfumerie": 1.029e+07, "filature": 1.988e+07, "mode": 4.14e+06, "mer": 2.116e+08, "sylvi": 3.87e+08, "papeterie": 6.86e+08, "bricolage": 1.456e+09, "meubles": 2.744e+09, "hotel": 9.448e+08, "grand": 7.748e+09,
 	}
 	g := NewGame()
 	for _, p := range g.Places {

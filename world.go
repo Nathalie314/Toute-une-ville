@@ -385,7 +385,7 @@ var trees = func() []tree {
 	// en haut, au-dessus de la serre, du verger et de l'étang
 	for i := 0; i < 40; i++ {
 		x, y := 80+float64(i)*170, -350-float64(i%2)*40
-		if x > sim.FarmNDocksXP-300 { // (19/12 : au-dessus des quais du nord, les arbres passent de l'autre côté de la route)
+		if x > sim.FarmNDocksXI-300 { // (19/12 : au-dessus des quais du nord, les arbres passent de l'autre côté de la route)
 			y = sim.FarmNRoadY - 70 - float64(i%2)*40
 		}
 		ts = append(ts, tree{x, y, 0.9 + 0.3*math.Mod(float64(i)*0.53, 1)})
@@ -1472,6 +1472,15 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 			lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 			lk.apron = 0xffffff
 			lk.hat, lk.hatC = 3, 0xffffff
+		}
+	case "italien":
+		if n >= 4000 { // serveur : chemise blanche, gilet vert, long tablier blanc
+			lk.shirt, lk.pants = 0xffffff, 0x2b2b2b
+			lk.apron = 0xffffff
+		} else { // commis : veste blanche, tablier rouge, calot vert
+			lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
+			lk.apron, lk.stripe = 0xc8302a, 0xffffff
+			lk.hat, lk.hatC = 7, 0x2a8a3a
 		}
 	case "mer":
 		if n >= 4000 { // serveur : marinière, pantalon et tablier bleu marine
@@ -2601,6 +2610,8 @@ func placeShort(id string) string {
 		return "pizzeria"
 	case "mer":
 		return "restaurant de la mer"
+	case "italien":
+		return "restaurant italien"
 	case "grand":
 		return "Grand Restaurant"
 	case "zoo":

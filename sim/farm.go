@@ -36,6 +36,7 @@ const (
 	FarmNDockY   = FarmNLayBy + 110        // haut des quais du nord
 	FarmDecoTop  = FarmNRoadY - 160
 	FarmNDocksXP = FarmNDocksX0 - 350 // (30/12 : celui de la fabrique de pâtes, à gauche de celui du Grand Restaurant)
+	FarmNDocksXI = FarmNDocksXP - 350 // (30/12 : celui du restaurant italien, encore à gauche)
 	FarmNDocksX0 = 4550.0             // le premier quai du nord (x définitif, comme tous les quais ; 29/12 : celui du Grand Restaurant, à gauche de celui du Palais)
 )
 
@@ -285,8 +286,9 @@ func newFarm(g *Game) *Place {
 	p.northDock("quai_filature", "filature", 5950)    // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
 	p.northDock("quai_mer", "mer", 6300)              // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
 	p.northDock("quai_grand", "grand", FarmNDocksX0)  // (29/12 : œufs, fruits, légumes, lait et farine du Grand Restaurant ; à gauche du premier, la ferme s'arrête après les ruches)
-	p.northDock("quai_pates", "pates", FarmNDocksXP)  // (30/12 : le blé du silo et les œufs de la fabrique de pâtes)
-	p.dock("quai_japon", "japon", 4065)               // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
+	p.northDock("quai_pates", "pates", FarmNDocksXP)
+	p.northDock("quai_italien", "italien", FarmNDocksXI) // (30/12 : tomates, œufs, courgettes et lait du restaurant italien)  // (30/12 : le blé du silo et les œufs de la fabrique de pâtes)
+	p.dock("quai_japon", "japon", 4065)                  // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}

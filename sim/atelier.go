@@ -101,7 +101,7 @@ var cremerieSpec = workshopSpec{
 	sign: "Vitrine", bio: "Fermier",
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
-	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand", "pates"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
+	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand", "pates", "italien"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
 	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses quais : 4150 de large pour le 8e, 13/12)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }
@@ -370,7 +370,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 // placeName : « la crèmerie », « le supermarché »…
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
-		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
+		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école", "italien": "le restaurant italien",
 		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "port": "le port", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "pates": "la fabrique de pâtes", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "meubles": "le magasin de meubles", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital", "biblio": "la bibliothèque", "hotel": "l'hôtel", "grand": "le Grand Restaurant", "musee": "le musée"}[id]
 }
 
@@ -392,6 +392,15 @@ func (g *Game) needsMet(needs string) bool {
 // needsText : ce qu'il manque, en clair.
 func needsText(needs string) string {
 	txt := map[string]string{"cremerie:beurre": "le beurre de la crèmerie", "cremerie:creme": "la crème (crèmerie)",
+		// (30/12 : le restaurant italien)
+		"pates:presse_spaghetti": "les spaghetti (fabrique de pâtes)", "pates:presse_penne": "les penne (fabrique de pâtes)",
+		"pates:presse_macaronis": "les macaronis (fabrique de pâtes)", "pates:presse_farfalle": "les farfalle (fabrique de pâtes)",
+		"pates:presse_rigatoni": "les rigatoni (fabrique de pâtes)", "pates:presse_fusilli": "les fusilli (fabrique de pâtes)",
+		"pates:presse_tagliatelles": "les tagliatelles (fabrique de pâtes)", "pates:presse_linguine": "les linguine (fabrique de pâtes)",
+		"pates:presse_raviolis": "les raviolis (fabrique de pâtes)", "pates:presse_tortellinis": "les tortellinis (fabrique de pâtes)",
+		"pates:presse_lasagnes": "les lasagnes (fabrique de pâtes)", "boucherie:jambon": "le jambon (boucherie)",
+		"herbo:basilic": "le basilic (herboristerie)", "ferme:courgette": "les courgettes (ma ferme)", "port:palourdes": "les palourdes (port)",
+		"domaine:vin_blanc": "le vin blanc (domaine)", "domaine:biere": "la bière (domaine)", "cremerie:fromage_chevre": "le fromage de chèvre (crèmerie)",
 		"exotique:chocolaterie": "la chocolaterie (ferme exotique)", "exotique:raffinerie": "la raffinerie (ferme exotique)",
 		"exotique:moulin_sucre": "le sucre en poudre (ferme exotique)",
 		"exotique:manguier":     "les mangues (ferme exotique)", "exotique:ananas": "les ananas (ferme exotique)",

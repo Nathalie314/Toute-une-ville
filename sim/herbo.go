@@ -314,9 +314,10 @@ func newHerbo(g *Game) *Place {
 	// (25/12 : plus de quai du supermarché : ses plantes ne s'y vendent plus ; la place reste vide)
 	p.dock("quai_pizzeria", "pizzeria", 2900)
 	p.dock("quai_glace", "glacier", 3200)
-	p.dock("quai_pharma", "pharma", 3500)     // (15/12 : la passiflore et la verveine de la pharmacie)
-	p.dock("quai_palais", "palais", 3800)     // (17/12 : la menthe et l'eucalyptus des chewing-gums)
-	p.dock("quai_parfum", "parfumerie", 4100) // (19/12 : l'huile essentielle de lavande de la parfumerie)
+	p.dock("quai_pharma", "pharma", 3500) // (15/12 : la passiflore et la verveine de la pharmacie)
+	p.dock("quai_palais", "palais", 3800) // (17/12 : la menthe et l'eucalyptus des chewing-gums)
+	p.dock("quai_parfum", "parfumerie", 4100)
+	p.dock("quai_italien", "italien", 4400) // (30/12 : le basilic du restaurant italien) // (19/12 : l'huile essentielle de lavande de la parfumerie)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
