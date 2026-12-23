@@ -89,7 +89,8 @@ var extension = map[string]float64{
 	// drones (un quai de plus : un drone de plus possible par frigo)
 	"elevage": 49.36 / 27.87,
 	// (19/12, la Maison de la Mode) la filature : les réserves pour la Mode (tissus, pelotes, fils : 620 000, 640 000, 660 000)
-	"filature": 5971471.7 / 4051216.9,
+	// (26/12, l'hôtel) : ses métiers à draps et à serviettes (680 000, 700 000)
+	"filature": 7351471.7 / 4051216.9,
 	// le rhum (7/12) : la réserve de canne à l'exotique (175 000), la palette de canne, le pressoir à
 	// canne et l'alambic à rhum au domaine (460 000) ; les autres prix ne bougent pas
 	// le sapotillier et la réserve de sève (12/2026) : 400 000 de plus, les autres prix ne bougent pas

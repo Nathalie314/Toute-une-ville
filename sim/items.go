@@ -373,7 +373,9 @@ const (
 	// (25/12) le magasin de meubles (meubles.go) : les bois rares du sylviculteur (teck, acajou, ébène), puis ses
 	// seize meubles
 	MeubFirst = BijFirst + 472
-	NItems    = BijFirst + 491
+	// (26/12) l'hôtel (hotel.go) : les draps et la serviette de bain, tissés à la filature
+	HotFirst = BijFirst + 491
+	NItems   = BijFirst + 493
 )
 
 type ItemInfo struct {

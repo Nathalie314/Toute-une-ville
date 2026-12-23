@@ -958,6 +958,10 @@ func (p *Place) pointKinds() []PointKind {
 		insure()
 		return ks
 	}
+	if p.Hot != nil { // (26/12 : pas d'incendie)
+		p.hotPointKinds(add)
+		return ks
+	}
 	if p.Bij != nil { // (pas d'incendie, pas de commande : ni assurance, ni réclame)
 		p.bijPointKinds(add)
 		for i := range ks {

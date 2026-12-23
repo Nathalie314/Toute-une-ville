@@ -205,6 +205,10 @@ func newSaveShots(dir, file string) *saveShots {
 			}
 			g.sim.MeubShowcase(n)
 		}
+		if v := os.Getenv("CAPHOTEL"); v != "" { // CAPHOTEL=1 : un hôtel tout équipé (2 : tout juste acheté ; 3 : trois chambres, un employé de chaque)
+			n, _ := strconv.Atoi(v)
+			g.sim.HotShowcase(n)
+		}
 		if v := os.Getenv("CAPSYL"); v != "" { // CAPSYL=1 : un sylviculteur tout équipé (2 : tout juste acheté)
 			n, _ := strconv.Atoi(v)
 			g.sim.SylShowcase(n)

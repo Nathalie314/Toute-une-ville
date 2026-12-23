@@ -210,6 +210,18 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "hotel":
+		return []string{
+			"L'hôtel : à gauche, le rez-de-chaussée (en haut le restaurant du petit-déjeuner ; au milieu la réserve et la salle de pause ; en bas l'accueil et ses quatre guichets) ; à droite, ses quatre étages de dix chambres, reliés par l'ascenseur.",
+			"Les chambres s'achètent une à une, vides. L'homme ou la femme à tout faire de l'étage va chercher les meubles à la réserve (lit, table de chevet, armoire, chaise, table, du magasin de meubles) et les monte. Sans lit, la chambre reste fermée.",
+			"Chaque meuble s'use : le lit survit à 5 clients, la table de chevet à 7, l'armoire à 3, la table à 10, la chaise à 20. Ensuite il perd un niveau, ou disparaît s'il était au niveau 1 (on le remplace). Formé dans la salle de pause (10 puis 20 points du collège, 10 puis 20 points du lycée), l'employé passe aux niveaux 2 à 5 : après chaque client, il monte un meuble de plus pour améliorer le plus bas, jusqu'à son niveau.",
+			"Le personnel de ménage (un par étage) se sert à son chariot, au milieu du couloir : les draps (obligatoires : sans eux, la chambre n'ouvre pas), la serviette de bain (de la filature), le savon à la rose (de la parfumerie), une feuille et un crayon (de la papeterie) et une truffe (du Palais des Douceurs). Il porte un objet à la fois, un de plus tous les 5 points du collège.",
+			"Le panneau de la porte : rouge, occupée ; orange, à faire (le ménage, et peut-être les meubles) ; vert, prête ; gris, fermée. Seule une chambre prête reçoit un client.",
+			"Les clients arrivent en taxi, prennent leur clé à l'accueil, montent dormir, puis descendent au petit-déjeuner : chacun veut 3 choses parmi les 19 buffets possibles (même ceux qui ne sont pas encore achetés). Il prend celles qu'il trouve, mange à une table, puis paie à l'accueil selon les niveaux des meubles de sa chambre. Sans agent d'accueil, va derrière le premier guichet.",
+			"Sur 8 (la serviette, le savon, la feuille, le crayon, la truffe et ses 3 envies) : 0 à 3, il est mécontent et la réputation baisse ; 4 à 7, elle monte ; 8, elle monte et il laisse un pourboire. Chaque étoile ouvre un étage ; à 5 étoiles, les clients se succèdent plus vite.",
+			"La camionnette de l'hôtel achète tout aux commerces de la ville (les meubles, le linge, le savon, le papier, les crayons, les truffes, le petit-déjeuner), qui sont payés. Pas d'incendie, mais des voleurs : les clients du rez-de-chaussée s'en vont sans payer.",
+			"Points d'école : au primaire, la marche et le montage des hommes et femmes à tout faire, la vitesse du ménage, l'accueil ; au collège, la charge du ménage ; au lycée, les gains.",
+		}
 	case "meubles":
 		return []string{
 			"Le magasin de meubles a trois parties. En haut, la réserve (ses palettes) et, derrière, la voie du train du bricolage ; au milieu, l'atelier (l'ébénisterie et, à droite, les bois rares) ; en bas, la salle d'exposition, ses cinq pièces (salle à manger, chambre, salon, bureau, galerie des bois rares) et sa caisse ; à droite, le quai de livraison.",

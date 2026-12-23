@@ -3996,3 +3996,39 @@ sciences 16 h, histoire 32 h, rien hors ligne (comme les autres lieux du bas), �
 - Équilibrage vérifié sur deux parties (la sienne : un élève d'université en 31 min, 6 tables → 100 points ≈ 8 h 30 ;
   son testeur : 46 s → ≈ 13 min). Sa décision : on garde. Un vrai gain en début de partie, peu d'intérêt ensuite,
   « et c'est tant mieux ». À revoir après les tests.
+
+## 26/12 — L'hôtel
+Demande : « Hôtel — Le joueur achète un agent d'accueil, des chambres, les hommes et femmes à tout faire, le personnel de
+ménage… » puis ses réponses (linge à la filature, plan A, un employé de chaque par étage, meubles du magasin de meubles jusqu'au
+niveau 5, truffe du palais, pâte à tartiner, un étage par étoile, croissant, pain au chocolat, miel, lait). « Oui, ça me va,
+tu peux commencer l'hôtel. »
+- Sur la carte après le magasin de meubles (rangée du haut, règle des paliers : coefficient 2,362e8 dans TestPaliers).
+  Pas d'incendie (absent de hotIDs), des voleurs (les clients du rez-de-chaussée s'en vont sans payer).
+- Plan : à gauche le rez-de-chaussée (restaurant du petit-déjeuner en haut, réserve et salle de pause au milieu, accueil et
+  ses quatre guichets en bas, la porte au tapis rouge) ; à droite les quatre étages côte à côte (2 × 5 chambres de part et
+  d'autre du couloir, l'ascenseur en bas, le chariot de ménage au milieu du couloir). L'ascenseur : un petit temps d'attente
+  puis on réapparaît à l'étage.
+- Achats (argent) : 40 chambres une à une, 19 buffets un à un, les agents d'accueil (4), les hommes et femmes à tout faire
+  (un par étage), le ménage (un par étage), la réserve (10 produits par palette, +5 par niveau). Formations des hommes et
+  femmes à tout faire : une case par étage dans la salle de pause, 10 puis 20 points du collège, 10 puis 20 du lycée.
+- Meubles (lit, table de chevet, armoire, chaise, table) : niveau = nombre de meubles montés dessus. Durée de vie en
+  clients : lit 5, chevet 7, armoire 3, table 10, chaise 20 ; au bout, −1 niveau (au niveau 1 : il disparaît, on le
+  remplace). L'employé apporte d'un coup tous les meubles qui manquent (un chariot) et, une fois par départ de client, un
+  meuble de plus pour monter le plus bas jusqu'à son niveau. Jamais dans une chambre prête ou occupée.
+- Ménage : draps obligatoires, puis serviette, savon, feuille, crayon, truffe ; un objet par voyage, +1 tous les 5 points
+  du collège (6 : toute la chambre). Chaque employé fait les chambres de son étage chacune son tour (au début, il revenait
+  toujours aux trois premières et les autres restaient « à faire »).
+- Panneaux : occupée (rouge), à faire (orange), prête (vert), fermée (gris, pas de lit).
+- Clients : taxi → clé à l'accueil (sans agent : le joueur derrière le premier guichet ; sinon, fâché au bout de 2 min) →
+  une chambre prête d'un étage ouvert (un par étoile) → nuit de 90 s (60 % à 5 étoiles, et des taxis deux fois plus
+  souvent) → 3 envies parmi les 19 → buffet, table → paiement : HotBase × niveau moyen des meubles (HotBase 4,5e11 : un
+  hôtel tout équipé rapporte environ deux fois le magasin de meubles tout équipé, TestHotel). Sur 8 : 0-3 la réputation
+  baisse, 4-7 elle monte, 8 elle monte et +20 % de pourboire.
+- Fournitures : pas de quais ni de drones ; la camionnette de l'hôtel achète un de chaque produit qui manque toutes les 4 s
+  aux vitrines (ou réserves) des commerces, qui sont payés (comme l'hôpital et sa pharmacie). Nouveaux produits : Draps (toile
+  de coton) et Serviette de bain (fil de coton), deux métiers de la filature, cachés tant que l'hôtel n'est pas acheté
+  (extension de la filature montée : 7 351 471,7 / 4 051 216,9).
+- Points d'école : primaire (marche, montage, vitesse du ménage, guichets), collège (charge du ménage), lycée (gains).
+- Badges : Bienvenue à l'hôtel, Toutes les chambres, Personnel au complet, Premier client, Bonne adresse, Palace, Tout
+  confort (500 meubles), Draps tout propres (1 000 chambres), Petites attentions (100 pourboires), Suite royale (une chambre
+  tout en niveau 5). Capture : CAPHOTEL=1 (2 : tout juste acheté ; 3 : trois chambres, un employé de chaque).
