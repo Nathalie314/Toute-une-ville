@@ -379,7 +379,9 @@ const (
 	GrandFirst = BijFirst + 493
 	// (30/12) la fabrique de pâtes (pates.go) : la semoule, puis ses douze pâtes
 	PatesFirst = BijFirst + 505
-	NItems     = BijFirst + 518
+	// (30/12) le restaurant italien (italien.go) : ses douze assiettes de pâtes
+	ItalFirst = BijFirst + 518
+	NItems    = BijFirst + 530
 )
 
 type ItemInfo struct {

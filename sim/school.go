@@ -1017,7 +1017,7 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres", "Les oliviers, noisetiers et noyers poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "exotique" { // (10/12, demande : les arbres à part, comme à la ferme)
-		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres fruitiers", "Les ananas, bananiers, cocotiers, manguiers, avocatiers, citronniers et orangers poussent plus vite (+1 % par point).", pctVal)
+		add("pts_arbres", "ouvrier", "Arboriculteurs", "Arbres fruitiers", "Les ananas, bananiers, cocotiers, manguiers, avocatiers, citronniers, orangers et sapotilliers poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "elevage" {
 		add("pts_soin", "ouvrier", "Soigneurs", "Animaux", "Poulailler, mare, prés, porcherie vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })

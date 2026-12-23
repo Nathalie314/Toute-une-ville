@@ -34,8 +34,8 @@ const (
 var PatesSold = []Item{Semoule, Spaghetti, Coquillettes, Penne, Macaronis, Fusilli, Farfalle, Linguine, Rigatoni, Tagliatelles, Lasagnes, Raviolis, Tortellinis}
 
 func init() {
-	if patesEnd != NItems {
-		panic("pates.go : NItems à mettre à jour (items.go)")
+	if patesEnd != ItalFirst {
+		panic("pates.go : ItalFirst à mettre à jour (items.go)")
 	}
 	names := []string{"Semoule de blé", "Spaghetti", "Coquillettes", "Penne", "Macaronis", "Fusilli", "Farfalle", "Linguine",
 		"Rigatoni", "Tagliatelles", "Lasagnes", "Raviolis", "Tortellinis"}
@@ -53,7 +53,7 @@ var patesSpec = func() workshopSpec {
 		staff:  "Pastiers", cashCost: 9000, upBase: 12000,
 		sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, gap: 240,
 		perRow: 7, shelfStep: 280,
-		docks: []string{"super"},
+		docks: []string{"super", "italien"}, // (30/12 : les pâtes sèches du restaurant italien)
 	}
 	type press struct {
 		id, name string

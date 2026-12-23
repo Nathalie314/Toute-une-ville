@@ -2,7 +2,7 @@ package sim
 
 import "math"
 
-// Le Grand Restaurant (29/12) : le cinquième restaurant, bâti comme le restaurant de la mer (setupResto :
+// Le Grand Restaurant (29/12) : le sixième restaurant (30/12 : depuis l'italien), bâti comme le restaurant de la mer (setupResto :
 // même cuisine, même salle, mêmes serveurs, pourboires, pause jeu fermé), sans terrasse, en bien plus grand :
 // douze chefs, vingt et une tables.
 //

@@ -1966,6 +1966,9 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 				k = "sal"
 			}
 		}
+		if p.ID == "italien" { // (30/12 : un seul groupe de chefs)
+			k = "sal"
+		}
 		if p.ID == "grand" { // (29/12 : « suc » les entrées, « sal » les plats, « nat » les desserts)
 			k = []string{"suc", "sal", "nat"}[max(0, GrandCourse(s.Item))]
 		}

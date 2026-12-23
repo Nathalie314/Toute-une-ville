@@ -4191,3 +4191,44 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
   pastiers en tablier vert. Captures : CAPPATES=1 (toute équipée), 2 (tout juste achetée).
 - Glacier (demande) : la palette de mûres est juste après celle des fraises, près de la machine à glace à la mûre (avant,
   tout au fond à droite : les ouvriers traversaient tout l'entrepôt).
+
+## 30/12 — Point « Arbres fruitiers » de la ferme exotique
+
+- Remarque : le texte citait les arbres « jusqu'à orangers » sans la sapotille. Le sapotillier profitait déjà du point
+  (toutes les colonnes de la ferme exotique) : seul le texte est corrigé (FR et EN).
+
+## 30/12 — Bibliothèque : un macaron « livre » sur la carte
+
+- Demande : « Le ! indique qu'on peut acheter quelque chose. Il faut un autre symbole pour dire "Il y a des livres
+  disponibles à l'échange" (ça peut être un livre) ». Sur la carte, la tuile de la bibliothèque porte une pastille bleue
+  avec un livre ouvert dès qu'un livre rangé attend l'échange au guichet (bookBadge, ui.go)  ; il se met en haut à gauche de la tuile
+  (précision : « il faut les deux. ! si on peut acheter quelque chose et le livre (en haut à gauche, par exemple) ») : le « ! »
+  reste en haut à droite.
+
+## 30/12 — Aide de l'école : la bibliothèque à l'université
+
+- Remarque : « L'aide ? de l'école ne parle pas, dans l'onglet université, de la bibliothèque ». Une ligne ajoutée
+  (place_help.go, schoolPointUses) : offerte avec le premier point d'université, directeur 20 points, auteurs et autrices
+  10, 20, 30… points (20 au plus), ses livres rapportent des points d'école au guichet. Traduite (en.txt).
+
+## 30/12 — Le restaurant italien
+
+- Discussion : « Je n'aime pas l'idée de mettre deux restaurants à la suite », puis « on va le mettre après le centre
+  aquatique. Pas de pain. Ca fait trop avec les pâtes. L'eau est sous-entendue partout. On va mettre de la bière » ; la carte
+  de 12 plats proposée : « La carte me va, tu peux y aller ».
+- sim/italien.go : le troisième restaurant (le japonais, la mer et le Grand Restaurant deviennent 4e, 5e, 6e), bâti comme
+  le restaurant de la mer (setupResto, sans terrasse). Chaque client prend une assiette de pâtes et une bière (frigo des
+  bières en salle, ×5 le prix du domaine). 12 chefs achetés un par un (rien n'est offert) : spaghetti bolognaise et
+  carbonara, penne all'arrabbiata, macaronis au fromage gratinés, farfalle jambon-crème, rigatoni aux courgettes, fusilli
+  au pesto, tagliatelles crème-saumon, linguine aux palourdes, raviolis sauce tomate, tortellinis crème-fromage, lasagnes
+  bolognaises. Les pâtes sèches viennent de la fabrique de pâtes, les sauces des produits bruts : 28 palettes (étroites,
+  comme au Grand Restaurant), 15 tables (6 de 2, 9 de 4). Pas de commandes (comme les restaurants depuis le 29/12).
+- Quais vers l'italien : fabrique de pâtes, boucherie, crèmerie, ferme (nord, FarmNDocksXI ; les arbres reculent), ferme
+  exotique (poivre), huilerie, herboristerie (basilic), port (saumon, palourdes), domaine (vin blanc, bière).
+- Prix : tous les lieux suivants coûtent deux fois plus (TestPaliers) ; une voiture de police de plus (10).
+- École : un seul groupe « Chefs » (vitesse, rentabilité), les commis et les serveurs comme ailleurs.
+- Badges : les 3 du lieu + « La première assiette », « La trattoria du quartier », « Comme à Bologne » (500 bolognaises),
+  « Le vert du basilic » (200 pestos), « Couche après couche » (des lasagnes).
+- Dessin (italien_draw.go) : sol en tomettes, murs ocre au liseré vert-blanc-rouge, carrelage vert d'eau en cuisine,
+  marmite et poêle de sauce à chaque poste, nappes à carreaux verts, une Vespa et un tonneau dans la salle, l'enseigne
+  TRATTORIA, et derrière le mur de droite une petite place pavée avec sa fontaine et deux citronniers. Captures : CAPITAL=1.

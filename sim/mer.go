@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// Le restaurant de la mer (21/12) : le quatrième restaurant, bâti comme la crêperie (setupResto :
+// Le restaurant de la mer (21/12) : le cinquième restaurant (30/12 : depuis l'italien), bâti comme la crêperie (setupResto :
 // même cuisine, même salle, mêmes serveurs, pourboires, pause jeu fermé), sans terrasse.
 //
 // Chaque client prend une entrée et un plat (pas de dessert) ; l'entrée est servie d'abord, le

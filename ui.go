@@ -503,7 +503,7 @@ type gainsView struct {
 }
 
 // gainNames : le nom d'un lieu dans le tableau des gains.
-var gainNames = map[string]string{"mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var gainNames = map[string]string{"italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "patisserie": "Pâtisserie", "pates": "Fabrique de pâtes", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
@@ -1459,6 +1459,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("salon", "Salon de coiffure", 0xd2557f),
 		g.placeTile("zoo", "Zoo", 0x7a9a2a),
 		g.placeTile("aqua", "Centre aquatique", 0x1f9fd8),
+		g.placeTile("italien", "Restaurant italien", 0x2a8a3a),
 		g.placeTile("palais", "Palais des Douceurs", 0xf49ac1),
 		g.placeTile("mine", "La mine", 0x7d6a55),
 		g.placeTile("bijouterie", "Bijouterie", 0x9b59b6),
@@ -1522,6 +1523,9 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		}
 		roundRect(dst, x+8, y+10, tw, th, 18, rgba(0x1d3a12, 0.22)) // (ombre portée)
 		g.drawTile(dst, tl, x, y, tw, th, farm)
+		if tl.id == "biblio" && g.bibBooksReady() { // (30/12, demande : des livres à échanger au guichet : un macaron livre, pas le « ! »)
+			bookBadge(dst, x+8, y+8, g.t) // (en haut à gauche ; le « ! » reste en haut à droite)
+		}
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
 			// (21/12, demande d'une testeuse : « je ne vois pas quelle action ») un clic sur le
@@ -1955,6 +1959,34 @@ func badge(dst *ebiten.Image, x, y, t float64) {
 	say(dst, "!", x, y, 24, true, 0, rgb(0xffffff))
 }
 
+// bookBadge : pastille bleue avec un livre ouvert (des livres attendent l'échange à la bibliothèque).
+func bookBadge(dst *ebiten.Image, x, y, t float64) {
+	r := 17 + 2*math.Sin(t*5)
+	circle(dst, x, y, r+3, rgb(0xffffff))
+	circle(dst, x, y, r, rgb(0x2f6fd0))
+	// le livre ouvert : deux pages et la reliure
+	polygon(dst, []V{{X: x - 12, Y: y - 7}, {X: x - 1, Y: y - 4}, {X: x - 1, Y: y + 9}, {X: x - 12, Y: y + 6}}, rgb(0xffffff))
+	polygon(dst, []V{{X: x + 12, Y: y - 7}, {X: x + 1, Y: y - 4}, {X: x + 1, Y: y + 9}, {X: x + 12, Y: y + 6}}, rgb(0xffffff))
+	for k := 0; k < 3; k++ {
+		yy := y - 2 + float64(k)*3.5
+		line(dst, x-10, yy-2, x-3, yy, 1, rgb(0x9ab8e8))
+		line(dst, x+10, yy-2, x+3, yy, 1, rgb(0x9ab8e8))
+	}
+}
+
+// bibBooksReady : des livres rangés à la bibliothèque, à échanger au guichet contre des points d'école.
+func (g *game) bibBooksReady() bool {
+	if pl := g.sim.Place("biblio"); pl == nil || !pl.Owned {
+		return false
+	}
+	for i := range sim.BibGenres {
+		if g.sim.BibStock(i) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // ---------------------------------------------------------------- remise à zéro
 
 func (g *game) drawReset(dst *ebiten.Image) {
@@ -2024,7 +2056,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {
@@ -2398,6 +2430,8 @@ func placeDesc(id string) string {
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo, au Palais des Douceurs et au restaurant de la mer."
 	case "grand":
 		txt = "Le Grand Restaurant : chaque client prend une entrée, un plat puis un dessert, servis l'un après l'autre, et chaque table reçoit du sel, du poivre et du vin rouge. Tout se fait sur place : la cuisine reçoit les produits bruts de toute la ville. Les chefs s'achètent trois par trois (une entrée, un plat, un dessert). Il n'est ouvert que quand tu joues."
+	case "italien":
+		txt = "Le restaurant italien : ni entrée, ni dessert, juste des pâtes. Chaque client prend une assiette de pâtes (douze plats, de la bolognaise aux lasagnes) et une bière. Les pâtes arrivent de la fabrique de pâtes, les sauces se font sur place avec les produits de la ville. Il n'est ouvert que quand tu joues."
 	case "mer":
 		txt = "Le restaurant de la mer : chaque client prend une entrée puis un plat (huîtres, Saint-Jacques, gambas, rillettes de sardines ; brandade, moules frites, tartare, pavé de saumon au miel), et chaque table reçoit du vin blanc, du pain et du beurre. Serveurs en salle, chefs et commis en cuisine, comme à la crêperie. Il n'est ouvert que quand tu joues."
 	case "creperie":
