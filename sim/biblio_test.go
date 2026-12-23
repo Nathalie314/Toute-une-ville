@@ -67,6 +67,17 @@ func TestBiblio(t *testing.T) {
 	if p.bibSpotOK("auteur_6") || !p.bibSpotOK("auteur_2") {
 		t.Fatal("ordre des auteurs")
 	}
+	// (29/12) le directeur n'écrit qu'à une table : la première sans auteur
+	buy("table_2")
+	buy("table_3")
+	if g.BibDirectorTable() != 2 || !g.BibWrites(1) || !g.BibWrites(2) || g.BibWrites(3) {
+		t.Fatalf("directeur à la table %d (attendu : 2), la 3 doit attendre", g.BibDirectorTable())
+	}
+	g.SetBibGenre(3, 0)
+	p.stepBiblio(600, false)
+	if g.BibProgress(3) != 0 || g.BibLeft(3) != 0 {
+		t.Fatal("table sans auteur ni directeur : le livre doit attendre")
+	}
 	pts := g.Points("ouvrier")
 	if g.BibExchange(0, -1) != 1 || g.Points("ouvrier") != pts+1000 || g.BibStock(0) != 0 {
 		t.Fatal("échange d'un conte : 1 000 points du primaire")

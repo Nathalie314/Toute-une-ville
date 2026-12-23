@@ -490,7 +490,7 @@ func newSylvi(g *Game) *Place {
 				}
 				return true
 			},
-			Locked: locked, Secret: true})
+			Locked: locked, Secret: true, Ailleurs: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

@@ -4130,3 +4130,21 @@ de caisse des commandes (japon.go, atelier.go). Leurs points d'école sur les co
 japonais « Réclame ») disparaissent : au chargement, ceux déjà placés sont rendus (save.go), et une commande en
 cours dans l'un d'eux est annulée. La crêperie (crêpes nature) et la pizzeria gardent toutes les leurs. Aide et
 en.txt suivent.
+
+## 29/12 — Bibliothèque : le directeur n'écrit qu'à une table
+Remarque : « Quand il n'y a aucun auteur à une table de la bibliothèque, on peut quand même créer un livre. C'est
+bizarre. » (le directeur écrivait seul à toutes les tables à la fois). Sa décision : le directeur à une seule table.
+- sim/biblio.go : BibDirectorTable (la première table achetée sans auteur) et BibWrites (des auteurs, ou le
+  directeur) ; aux autres tables sans auteur, le livre attend (stepBiblio, BibLeft). Rien à changer à la sauvegarde.
+- biblio_draw.go : au menu, « Le directeur, seul » ou « Personne » et « En attente : il faut un auteur à cette
+  table. » ; sur la table, « Personne n'écrit : il faut un auteur » (sans plume). Aide et en.txt suivent ; TestBiblio
+  le vérifie.
+
+## 29/12 — Badge « Tout le troupeau » (et les autres « tout débloquer »)
+Remarque : « J'ai l'impression d'avoir tout acheté à la ferme d'élevage et pourtant, je n'ai pas le badge "Tout le
+troupeau" ». Sa sauvegarde du 22/12 : il ne manquait que les trois réserves de peaux (vache, veau, mouton), cachées
+tant que la Maison de la Mode (ou la papeterie) n'est pas achetée : impossibles à voir, donc à acheter. Correction :
+Unlock.Ailleurs (place.go) marque les déblocages qui attendent un autre lieu ; tant qu'ils sont verrouillés,
+allUnlocked (badges.go) ne les compte pas. Marqués : les peaux (élevage), les surplus vers la Mode (filature), les
+réserves du fleuriste, du sylviculteur et de la teinturerie pour d'autres lieux. Vérifié sur sa sauvegarde : le
+badge vient.

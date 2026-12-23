@@ -413,7 +413,7 @@ func placeHelp(id string) []string {
 		return []string{
 			"La bibliothèque s'ouvre (offerte) avec ton premier point d'université. Rien n'y fonctionne sans son directeur : 20 points d'université (sa case est dans son bureau, en haut à gauche). Comme les autres lieux du bas, elle ne tourne que pendant que tu joues.",
 			"Achète des tables d'écriture (un livre en cours par table) et les étagères (une par genre : il faut l'étagère d'un genre pour en écrire, et les livres finis s'y rangent). Au guichet (la case du hall, ou la touche L de partout), choisis le genre du livre de chaque table ; un livre fini, le suivant du même genre commence tout de suite.",
-			"Le directeur écrit seul au temps de base : contes 4 h, romans 8 h, sciences 16 h, histoire 32 h. Les auteurs et autrices (points d'université : 10, puis 20, 30… ; 20 au plus) s'assoient 5 par table : chacun divise par deux le temps du livre de sa table (5 auteurs : 32 fois plus vite).",
+			"Le directeur écrit seul au temps de base (contes 4 h, romans 8 h, sciences 16 h, histoire 32 h), mais à une seule table : la première qui n'a pas d'auteur ; aux autres tables sans auteur, le livre attend. Les auteurs et autrices (points d'université : 10, puis 20, 30… ; 20 au plus) s'assoient 5 par table : chacun divise par deux le temps du livre de sa table (5 auteurs : 32 fois plus vite).",
 			"Au guichet, échange les livres rangés contre des points d'école : un conte vaut 1 000 points du primaire, un roman 500 du collège, un livre de sciences 200 du lycée, un livre d'histoire 100 de l'université. Tu peux garder des livres pour plus tard.",
 		}
 	case "caserne":

@@ -345,7 +345,7 @@ func newFleuriste(g *Game) *Place {
 				}
 				return false
 			},
-			Locked: locked, Secret: true})
+			Locked: locked, Secret: true, Ailleurs: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

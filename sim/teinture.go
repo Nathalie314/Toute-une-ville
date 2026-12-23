@@ -416,7 +416,7 @@ func newTeinture(g *Game) *Place {
 			Requires: func() bool {
 				return (g.Owns("filature") || g.Owns("papeterie") || (i == 2 && g.Owns("bricolage"))) && p.builtOrUnlocked(cuve)
 			},
-			Locked: []string{"Il faut la filature ou la papeterie", "Il faut la filature ou la papeterie", "Il faut la filature, la papeterie ou le magasin de bricolage"}[i], Secret: true})
+			Locked: []string{"Il faut la filature ou la papeterie", "Il faut la filature ou la papeterie", "Il faut la filature, la papeterie ou le magasin de bricolage"}[i], Secret: true, Ailleurs: true})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

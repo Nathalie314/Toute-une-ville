@@ -407,12 +407,16 @@ func madeBadge(id, place, name, desc string, it Item, n, icon int) Badge {
 		Check: func(g *Game) bool { return g.Stats.Made[Items[it].Name] >= n }}
 }
 
-// allUnlocked : le lieu est acheté et tous ses déblocages sont faits.
+// allUnlocked : le lieu est acheté et tous ses déblocages sont faits (29/12 : sauf ceux qui attendent un autre
+// lieu, encore invisibles : les réserves de peaux de la ferme d'élevage sans la Maison de la Mode, par exemple).
 func allUnlocked(p *Place) bool {
 	if p == nil || !p.Owned {
 		return false
 	}
 	for _, u := range p.Unlocks {
+		if u.Ailleurs && !u.Done && u.Requires != nil && !u.Requires() {
+			continue
+		}
 		if !u.Done {
 			return false
 		}
