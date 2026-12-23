@@ -325,7 +325,7 @@ func (g *game) input(dt float64) {
 			wy--
 		}
 		minZ := 0.6
-		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine" || g.sim.Cur.ID == "bijouterie" || g.sim.Cur.ID == "japon" || g.sim.Cur.ID == "fleuriste" || g.sim.Cur.ID == "sylvi" || g.sim.Cur.ID == "papeterie" || g.sim.Cur.ID == "bricolage" || g.sim.Cur.ID == "meubles" || g.sim.Cur.ID == "hotel" || g.sim.Cur.ID == "grand" || g.sim.Cur.ID == "italien" || g.sim.Cur.ID == "musee" || g.sim.Cur.ID == "teinturerie" || g.sim.Cur.ID == "parfumerie" || g.sim.Cur.ID == "filature" || g.sim.Cur.ID == "mode" || g.sim.Cur.ID == "pharma" || g.sim.Cur.ID == "hopital") {
+		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine" || g.sim.Cur.ID == "bijouterie" || g.sim.Cur.ID == "japon" || g.sim.Cur.ID == "fleuriste" || g.sim.Cur.ID == "sylvi" || g.sim.Cur.ID == "papeterie" || g.sim.Cur.ID == "bricolage" || g.sim.Cur.ID == "meubles" || g.sim.Cur.ID == "hotel" || g.sim.Cur.ID == "grand" || g.sim.Cur.ID == "italien" || g.sim.Cur.ID == "aeroport" || g.sim.Cur.ID == "musee" || g.sim.Cur.ID == "teinturerie" || g.sim.Cur.ID == "parfumerie" || g.sim.Cur.ID == "filature" || g.sim.Cur.ID == "mode" || g.sim.Cur.ID == "pharma" || g.sim.Cur.ID == "hopital") {
 			minZ = 0.2 // (le parc, le zoo, la bijouterie… sont immenses : on peut reculer bien plus)
 		}
 		g.zoom = math.Max(minZ, math.Min(1.9, g.zoom*math.Pow(1.1, wy)))

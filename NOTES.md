@@ -4240,3 +4240,32 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
   pour doubler quand même la récolte, la vanille pousse plus vite (12 s → 8,4 s). Elle a accepté (« Soit »).
 - « Mets le champ de canelle de la même taille » : les cannelliers ont aussi 7 rangées (21 plants), même vitesse
   qu'avant. Les nouvelles cases viennent après les anciennes : les sauvegardes gardent leurs plants.
+
+## 30/12 — L'aéroport
+
+Demande : « J'aimerais bien l'aéroport. Un lieu comme le parc aquatique qui ne demande rien. Par contre, incendie et
+voleurs. » Puis : « Drugstore fourni et super les passagers qui tentent de passer des trucs mais pas des terrorristes
+non plus. Cela doit rester un jeu bon enfant. Super les cars. »
+
+- Dernier lieu de la rangée du haut (après le Grand Restaurant). Ne demande rien aux autres lieux ; ouvert seulement
+  quand elle joue (comme le parc aquatique). Pas de commandes. EarnsMoney : oui (billets, amendes, drugstore).
+- Parcours d'un passager (sim/aeroport.go) : la navette le dépose → un des six comptoirs d'enregistrement (le billet
+  s'y paie, la valise part sur le tapis) → un des cinq portiques de sûreté → parfois le drugstore (huit rayons, une
+  caisse) → les sièges de sa porte → l'embarquement quand son avion est garé. Les avions (un par porte, 20 places, puis
+  « avion plus grand » jusqu'à 100) : en vol, atterrissage, débarquement, embarquement, décollage ; décalés, pour ne
+  pas tous partir ensemble.
+- Les passagers qui débarquent sont des touristes : si l'hôtel est ouvert, un quart d'entre eux y part en taxi
+  (Hotel.Tourists, compté au départ du taxi).
+- Sûreté « bon enfant » : 6 % des passagers tentent de passer quelque chose de drôle (une meule de fromage, un pot de
+  miel géant, quarante croissants…). C'est saisi, une bulle le montre, ils paient une amende et repartent.
+- Drugstore fourni : magazines, chewing-gums, bonbons, jouets, truffes, parfum, livres reliés, whisky ; la camionnette
+  de l'aéroport les achète aux commerces de la ville (qui sont payés), comme celle de l'hôtel.
+- Un employé par ressource (comptoir, portique, porte, caisse du drugstore) ; au premier de chaque, elle peut tenir le
+  poste elle-même. Points d'école : Enregistrement, Sûreté, Embarquement, Comptables.
+- Voleurs : les deux caisses. Incendie : une zone par porte (le kérosène).
+- Badges : Bienvenue à bord, Tout l'aéroport, Équipage au complet ; Premier décollage, Plaque tournante (500 vols),
+  Rien à déclarer ? (100 saisies), Bienvenue à Clairbourg (100 touristes à l'hôtel), Gros porteur (un avion de 100 places).
+- Gains d'un aéroport tout équipé : ≈ 2,5 × 10¹¹ €/s (deux fois le Grand Restaurant). Mesuré par TestAeroport, qui
+  sépare les gains de l'hôtel.
+- Pas fait : les pannes et les réparateurs (comme au parc aquatique) ; à proposer.
+- CAPAIR=1 (tout équipé), 2 (tout juste acheté), 3 (le premier de chaque) pour les captures.

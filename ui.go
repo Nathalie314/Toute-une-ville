@@ -291,6 +291,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.Hot != nil {
 		return g.hotelHint(p)
 	}
+	if p.Air != nil {
+		return g.aeroportHint(p)
+	}
 	if p.Pha != nil {
 		return g.pharmaHint(p)
 	}
@@ -503,7 +506,7 @@ type gainsView struct {
 }
 
 // gainNames : le nom d'un lieu dans le tableau des gains.
-var gainNames = map[string]string{"italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var gainNames = map[string]string{"aeroport": "Aéroport", "italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "patisserie": "Pâtisserie", "pates": "Fabrique de pâtes", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
@@ -1476,6 +1479,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("meubles", "Meubles", 0x7a4a2a),
 		g.placeTile("hotel", "Hôtel", 0x7a1f35),
 		g.placeTile("grand", "Grand Restaurant", 0x6a1420),
+		g.placeTile("aeroport", "Aéroport", 0x2f6fd0),
 	}
 	services := []tile{
 		g.placeTile("musee", "Musée", 0x6a4a8a),
@@ -2056,7 +2060,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {
@@ -2430,6 +2434,8 @@ func placeDesc(id string) string {
 		txt = "Le port pêche des poissons (sardines, cabillaud, thon, saumon) avec ses bateaux, et ramasse coquillages et crustacés avec ses dragues. Il ne reçoit pas de clients : ses camions livrent tout au supermarché, et une partie à la crêperie, à la pizzeria, au zoo, au Palais des Douceurs et au restaurant de la mer."
 	case "grand":
 		txt = "Le Grand Restaurant : chaque client prend une entrée, un plat puis un dessert, servis l'un après l'autre, et chaque table reçoit du sel, du poivre et du vin rouge. Tout se fait sur place : la cuisine reçoit les produits bruts de toute la ville. Les chefs s'achètent trois par trois (une entrée, un plat, un dessert). Il n'est ouvert que quand tu joues."
+	case "aeroport":
+		txt = "L'aéroport de Clairbourg : la navette amène les passagers, qui achètent leur billet au comptoir d'enregistrement, passent la sûreté (certains tentent de passer des choses amusantes : saisies, et une amende), font un tour au drugstore puis embarquent. Les avions atterrissent, débarquent des touristes (une partie va à l'hôtel), embarquent et redécollent. Il ne demande rien aux autres lieux ; il n'est ouvert que quand tu joues."
 	case "italien":
 		txt = "Le restaurant italien : ni entrée, ni dessert, juste des pâtes. Chaque client prend une assiette de pâtes (douze plats, de la bolognaise aux lasagnes) et une bière. Les pâtes arrivent de la fabrique de pâtes, les sauces se font sur place avec les produits de la ville. Il n'est ouvert que quand tu joues."
 	case "mer":

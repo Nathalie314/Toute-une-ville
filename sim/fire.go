@@ -48,6 +48,7 @@ var hotIDs = map[string][]string{
 	"mer":         {"mer_brandade", "mer_stjacques", "mer_moules", "mer_pave"},                                          // (21/12 : les plats chauds ; les huîtres, les salades, le tartare et les rillettes sont froids)
 	"grand":       {"gr_steak", "gr_cabillaud", "gr_homard", "gr_filet", "gr_meringue", "gr_millefeuille"},              // (29/12 : les plats chauds, la friteuse, les fours de la meringue et du feuilletage)
 	"italien":     {"it_bolo", "it_carbo", "it_arrabbiata", "it_macaronis", "it_saumon", "it_palourdes", "it_lasagnes"}, // (30/12 : les sauces qui mijotent, le gratin, le four des lasagnes)
+	"aeroport":    {},                                                                                                   // (30/12 : le kérosène, une zone par porte : AirHot)
 	"japon":       {},                                                                                                   // (13/12 : le cuiseur, le distilleur, les grillades : JapHot)
 	"mine":        {"fonderie_fer", "fonderie_cuivre", "fonderie_argent", "fonderie_or"},                                // (les fours ; la laverie, c'est de l'eau)
 }
@@ -61,6 +62,9 @@ func (g *Game) HotZones(id string) int {
 	}
 	if p.Jap != nil {
 		return p.JapHot()
+	}
+	if p.Air != nil {
+		return p.AirHot()
 	}
 	n := 0
 	for _, s := range p.Stations {

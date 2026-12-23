@@ -298,6 +298,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Hot != nil {
 		ds = g.hotelDrawables(dst, p, ds)
 	}
+	if p.Air != nil {
+		ds = g.aeroportDrawables(dst, p, ds)
+	}
 	if p.Pha != nil {
 		ds = g.pharmaDrawables(dst, p, ds)
 	}
@@ -603,7 +606,7 @@ func pileGrid(dst *ebiten.Image, it sim.Item, n int, r sim.Rect) {
 }
 
 func (g *game) drawZones(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
-	if p.Mine != nil || p.Bij != nil || p.Hot != nil || (p.Jap != nil && s.Kind != sim.OrderBox) {
+	if p.Mine != nil || p.Bij != nil || p.Hot != nil || p.Air != nil || (p.Jap != nil && s.Kind != sim.OrderBox) {
 		return // (la mine : personne ne dépose ni ne ramasse rien ; la bijouterie non plus)
 	}
 	pl := g.sim.Player
@@ -793,6 +796,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	}
 	if p.Bij != nil && bijOwnStation(s) {
 		return // (la bijouterie dessine ses meubles elle-même : bijouDrawables)
+	}
+	if p.Air != nil && airOwnStation(s) {
+		return // (l'aéroport dessine ses caisses : aeroportDrawables)
 	}
 	if p.Hot != nil && hotOwnStation(s) {
 		return // (l'hôtel dessine son accueil : hotelDrawables)
@@ -1312,6 +1318,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	}
 	if place == "hotel" {
 		return hotelLook(n)
+	}
+	if place == "aeroport" {
+		return aeroportLook(n)
 	}
 	if place == "pharma" {
 		return pharmaLook(n)
@@ -2630,6 +2639,8 @@ func placeShort(id string) string {
 		return "magasin de meubles"
 	case "hotel":
 		return "hôtel"
+	case "aeroport":
+		return "aéroport"
 	case "musee":
 		return "musée"
 	case "teinturerie":

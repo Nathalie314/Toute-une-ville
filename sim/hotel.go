@@ -294,6 +294,8 @@ type Hotel struct {
 	spawnT   float64
 	queue    [HotDesks][]*HotClient
 	lastRoom int
+	tourT    float64
+	Tourists int // (30/12) les touristes arrivés à l'aéroport qui viennent à l'hôtel (des taxis en plus)
 }
 
 // HotStaff : un homme ou une femme à tout faire, ou de ménage.
@@ -662,6 +664,17 @@ func (p *Place) stepHotel(dt float64, active bool) {
 		if h.spawnT <= 0 {
 			h.spawnT = p.hotSpawnEvery() * (0.7 + 0.6*p.rand())
 			p.hotSpawn()
+		}
+		h.Tourists = min(h.Tourists, 40)
+		if h.Tourists > 0 { // (les touristes de l'aéroport : un taxi de plus toutes les 2 s, s'il y a une chambre prête)
+			h.tourT -= dt
+			if h.tourT <= 0 {
+				h.tourT = 2
+				if p.hotSpawn() {
+					h.Tourists--
+					p.g.Levels["aeroport.touristes"]++
+				}
+			}
 		}
 	}
 	for _, c := range h.Clients {
@@ -1170,11 +1183,11 @@ func (p *Place) hotFreeRoom() int {
 }
 
 // hotSpawn : un taxi dépose un client (s'il y a une chambre prête).
-func (p *Place) hotSpawn() {
+func (p *Place) hotSpawn() bool {
 	h := p.Hot
 	n := p.hotFreeRoom()
 	if n < 0 {
-		return
+		return false
 	}
 	look := p.rng.Intn(1 << 20)
 	c := &HotClient{A: &Agent{Kind: WorkerAgent, Pos: V{HotDoorX, roadY}, Face: V{0, -1}, Look: look}, Woman: look%2 == 0,
@@ -1184,6 +1197,7 @@ func (p *Place) hotSpawn() {
 	c.taxi = t
 	h.Taxis = append(h.Taxis, t)
 	h.Clients = append(h.Clients, c)
+	return true
 }
 
 // hotDesk : le guichet où aller (le moins chargé de ceux qui ont un agent ; sinon le premier).
