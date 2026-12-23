@@ -2,7 +2,7 @@ package sim
 
 import "strings"
 
-// Badges : de petits trophées, juste pour le plaisir (ils ne rapportent rien).
+// Badges : de petits trophées, exposés au musée (28/12) : chacun fait monter les gains de son lieu (sim/musee.go).
 
 type Badge struct {
 	ID, Place, Name, Desc string
@@ -819,6 +819,15 @@ func init() {
 		Badge{ID: "prison_cent", Place: "prison", Name: "Ville plus sûre", Desc: "100 prisonniers réinsérés.", Icon: IconHeart,
 			Check: func(g *Game) bool { return g.Levels["prison.reinseres"] >= 100 }})
 	// la bibliothèque (27/12)
+	// (28/12) le musée : ses vitrines
+	B(Badge{ID: "musee_visite", Place: "musee", Name: "Visite guidée", Desc: "Entrer au musée.", Icon: IconStar,
+		Check: func(g *Game) bool { return g.Cur != nil && g.Cur.ID == "musee" }},
+		Badge{ID: "musee_vitrine", Place: "musee", Name: "Pièce de collection", Desc: "Compléter une vitrine du musée.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.MusFullCount() >= 1 }},
+		Badge{ID: "musee_dix", Place: "musee", Name: "Commissaire d'exposition", Desc: "Compléter 10 vitrines du musée.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.MusFullCount() >= 10 }},
+		Badge{ID: "musee_cent", Place: "musee", Name: "Conservateur", Desc: "Exposer 200 badges au musée.", Icon: IconWorker,
+			Check: func(g *Game) bool { return len(g.Badges) >= 200 }})
 	B(Badge{ID: "biblio_ouvert", Place: "biblio", Name: "Rat de bibliothèque", Desc: "Ouvrir la bibliothèque (elle s'ouvre avec le premier point d'université).", Icon: IconStar,
 		Check: func(g *Game) bool { return g.Place("biblio").Owned }},
 		Badge{ID: "biblio_directeur", Place: "biblio", Name: "Chut !", Desc: "Faire venir le directeur de la bibliothèque.", Icon: IconWorker,

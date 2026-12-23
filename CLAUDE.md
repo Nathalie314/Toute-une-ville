@@ -21,7 +21,7 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
 - Un lieu avec beaucoup de marchandises demande plus de points de mécaniciens (camions) : voulu.
 - Le jeu doit rester « aéré » : de la place entre les machines, les rayons, les zones.
 - Chaque nouveau lieu reçoit ses badges (sim/badges.go : placeBadges + 2 ou 3 badges propres à ce qu'il fabrique) et sa
-  section dans la page des badges (ui.go, sects). Elle n'y tient pas, mais des joueurs adorent.
+  section dans la page des badges (ui.go, sects) ; sa vitrine au musée vient toute seule (MapOrder). Chaque badge fait monter les gains de son lieu (sim/musee.go).
 - **Prix : la règle des paliers** (sim/prices.go). Dans chaque lieu (dès la crèmerie), tout débloquer coûte
   1,2 fois le prix du lieu suivant : on peut finir un lieu avant de passer au suivant. Le coefficient de chaque lieu
   en découle. Supermarché : les produits d'un lieu y ont des rayons qui coûtent ensemble ¼ de son prix d'achat, et

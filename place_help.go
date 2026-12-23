@@ -392,6 +392,13 @@ func placeHelp(id string) []string {
 			"La case « Vidéosurveillance » du hall ouvre le menu des capitaines : chacun surveille un lieu. Quand des voleurs y attaquent, il a une chance de les repérer (1 %, puis +1 % tous les 10 points du primaire placés dans son bureau) : ils volent quand même, mais sont arrêtés en partant.",
 			"Les voleurs arrêtés vont en garde à vue (à droite du bâtiment ; un par cellule, 10 cellules au plus) pendant 30 minutes de jeu : pendant ce temps, ils n'attaquent plus. Sans cellule libre, ils restent libres. Un par un, chacun passe dans le bureau du commissaire pour son interrogatoire (environ 2 minutes, aller et retour compris), puis revient dans sa cellule.",
 		}
+	case "musee":
+		return []string{
+			"Le musée est offert dès le départ, comme la ferme et l'école ; il n'y a rien à y acheter. Tes badges y sont exposés, une vitrine par lieu (et une pour Clairbourg) : chaque badge gagné y devient une médaille ; un badge qui manque, un socle vide. Des visiteurs viennent les admirer.",
+			"Chaque badge fait monter les gains de son lieu de 2 %. Une vitrine complète (tous les badges du lieu) double ce bonus : la vitrine de la boulangerie, complète, rapporte +28 %. Le bonus compte aussi quand le jeu est fermé.",
+			"Les badges des lieux qui ne gagnent rien (l'école, la bibliothèque, la police, la prison, les pompiers, l'hôpital, la ferme d'élevage, l'huilerie, le musée) et ceux de Clairbourg font monter les gains de toute la ville : +0,5 % chacun, doublé aussi pour une vitrine complète.",
+			"Arrête-toi devant une vitrine pour voir ses badges et comment les gagner ; la case du guichet, dans le hall, montre tous les badges. De partout, la touche B ouvre la page des badges, et la touche U t'emmène au musée.",
+		}
 	case "biblio":
 		return []string{
 			"La bibliothèque s'ouvre (offerte) avec ton premier point d'université. Rien n'y fonctionne sans son directeur : 20 points d'université (sa case est dans son bureau, en haut à gauche). Comme les autres lieux du bas, elle ne tourne que pendant que tu joues.",

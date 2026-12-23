@@ -277,6 +277,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Bib != nil {
 		ds = g.biblioDrawables(dst, p, ds)
 	}
+	if p.Mus != nil {
+		ds = g.museeDrawables(dst, p, ds)
+	}
 	if p.Hop != nil {
 		ds = g.hopitalDrawables(dst, p, ds)
 	}
@@ -2594,6 +2597,8 @@ func placeShort(id string) string {
 		return "magasin de meubles"
 	case "hotel":
 		return "hôtel"
+	case "musee":
+		return "musée"
 	case "teinturerie":
 		return "teinturerie"
 	case "parfumerie":

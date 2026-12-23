@@ -4050,3 +4050,34 @@ tu peux commencer l'hôtel. »
   - « Le lit doit être posé contre un mur et pas devant une porte » : la tête du lit contre la cloison de la salle de
     bain, dont la porte descend en bas de cette cloison ; « La table peut être dans un angle. La chaise devant la
     longueur » : la table dans l'angle du bas côté couloir, la chaise au-dessus, son dossier vers la chambre.
+
+## 28/12 — Le musée
+
+Sa demande : « Premier lieu en bas à gauche, avant même l'école. Offert dès le départ, avec la ferme et l'école. […]
+Le bouton « Badges » en haut disparaît. Les badges […] sont maintenant dans le musée. Des visiteurs (fictifs, pour
+faire joli) viennent s'y promener et regarder. Chaque badge rapporte 1 € par minute […] Une vitrine complète obtient un
+bonus de ×1000 aux gains. » J'ai calculé : 386 badges à 1 €/min, c'est 6 €/s (6 400 €/s avec toutes les vitrines
+complètes), rien dès la crèmerie ; elle a choisi le pourcentage : « ok pour le pourcentage, rien à acheter, hors ligne oui ».
+
+- sim/musee.go : le lieu (rangée du bas, MapOrder juste après la ferme ; Owned dès NewGame et forcé au chargement :
+  les vieilles sauvegardes l'ont aussi). Rien à acheter, pas de clients (sells, hasStaff, NoRep : non).
+- Le bonus : chaque badge +2 % aux gains de son lieu ; vitrine complète : bonus doublé. Les badges des lieux qui ne
+  gagnent rien (EarnsMoney faux : école, bibliothèque, police, prison, pompiers, hôpital, ferme d'élevage, huilerie,
+  musée) et ceux de Clairbourg : +0,5 % à toute la ville (doublé aussi). Il passe par earn (museeMult, en cache, recalculé
+  quand un badge arrive) : il compte aussi hors ligne. MusOff (cmd/balance -sansmusee) l'éteint pour comparer.
+- Simulation (balance -humain 3, 9 h 30 de jeu) : 1,10 M€ sans le musée, 1,53 M€ avec (+39 %) ; le supermarché
+  après 1 h 30 de jeu au lieu de 2 h. En fin de partie, un lieu tout badgé gagne environ +36 % (9 badges) et la ville
+  jusqu'à +30 % (60 badges « ville »).
+- Les vitrines (MusVitrines : l'ordre de la carte, puis Clairbourg) : 6 par rangée, 8 médailles par rangée de vitrine ;
+  un badge gagné = une médaille sur son socle, un badge manquant = un socle vide (« ? ») ; vitrine complète : cadre doré
+  et étincelles ; la plaque dit le nom, le compte et le bonus. S'arrêter sur le tapis devant une vitrine ouvre la page
+  de ses badges (avec la ligne du bonus) ; la case du guichet, tous les badges. Un nouveau lieu a sa vitrine tout seul
+  (dès qu'il a des badges et sa place dans MapOrder).
+- Des visiteurs (6, +1 tous les 10 badges, 40 au plus) entrent, regardent 3 à 6 vitrines (le plus souvent la voisine)
+  par les allées, puis s'en vont.
+- Le bouton « Badges » du haut et celui de la carte ont disparu ; elle a demandé de garder une lettre : B (M coupe le
+  son), écrite dans le hall du musée. U : aller au musée.
+- Le tutoriel : une étape « Allons voir le musée » après la page des points (tutoMusee, ajoutée en fin de liste pour ne
+  pas décaler les étapes d'une partie sauvegardée en plein tutoriel ; tutoNext, tutoStep).
+- 4 badges : Visite guidée, Pièce de collection (1 vitrine complète), Commissaire d'exposition (10), Conservateur
+  (200 badges).

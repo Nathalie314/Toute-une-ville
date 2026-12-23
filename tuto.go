@@ -34,7 +34,20 @@ const (
 	tutoVest                // le vestiaire
 	tutoWard                // la page « Personnage »
 	tutoBravo               // fin
+	tutoMusee               // (28/12) le musée, entre la page des points et le retour à la ferme
 )
+
+// tutoNext : l'étape suivante (le musée s'est glissé après la page des points ; à la fin de la liste, pour ne
+// pas décaler les étapes d'une partie sauvegardée en plein tutoriel).
+func tutoNext(n int) int {
+	switch n {
+	case tutoPoints:
+		return tutoMusee
+	case tutoMusee:
+		return tutoBack
+	}
+	return n + 1
+}
 
 // tutoLock : le début du tutoriel, sur la carte (on ne peut que cliquer sur la ferme).
 func (g *game) tutoLock() bool { return g.tuto == tutoMap && g.scene == sceneMap }
@@ -114,6 +127,8 @@ func (g *game) updateTuto(dt float64) {
 		done = g.panel == panelMairie || g.panel == panelPoints
 	case tutoPoints:
 		done = g.panel == panelNone
+	case tutoMusee:
+		done = at("musee")
 	case tutoBack:
 		done = at("ferme")
 	case tutoVest:
@@ -128,7 +143,7 @@ func (g *game) updateTuto(dt float64) {
 		return
 	}
 	if done {
-		g.setTuto(g.tuto + 1)
+		g.setTuto(tutoNext(g.tuto))
 		g.save()
 	}
 }
@@ -137,7 +152,7 @@ func (g *game) updateTuto(dt float64) {
 func (g *game) tutoText() string {
 	switch g.tuto {
 	case tutoMap:
-		return "Ici, c'est la carte de la ville, où se trouvent tous les lieux achetables. Pour l'instant, la ferme et l'école sont disponibles. Allons à la ferme."
+		return "Ici, c'est la carte de la ville, où se trouvent tous les lieux achetables. Pour l'instant, la ferme, le musée et l'école sont disponibles. Allons à la ferme."
 	case tutoHarvest:
 		return "Va récolter ton premier maïs."
 	case tutoShelf:
@@ -162,6 +177,8 @@ func (g *game) tutoText() string {
 		return "Dans quelques minutes, le professeur l'aura formé. Tu gagneras un point école. Ils servent à améliorer les lieux. Clique sur l'icône « maison »."
 	case tutoPoints:
 		return "Chaque lieu a ses propres améliorations. En haut, tu peux acheter un veilleur de nuit pour continuer à gagner de l'argent même hors ligne. Ferme cette page pour continuer."
+	case tutoMusee:
+		return "Allons voir le musée : tes badges y sont exposés, une vitrine par lieu. Chaque badge fait monter les gains de son lieu, et une vitrine complète double ce bonus. Prends l'hélicoptère (zone « Musée », ou touche U)."
 	case tutoBack:
 		if k := g.sim.FavKey("ferme"); k != "" {
 			return tr.F("Retourne à la ferme. Pour cela, tu peux soit utiliser l'hélicoptère, soit passer par la carte de la ville, soit utiliser le raccourci clavier correspondant (touche {k}).", "k", k)
@@ -184,6 +201,8 @@ func (g *game) tutoWhere() string {
 		return "ferme"
 	case g.tuto == tutoSchool, g.tuto == tutoStudent:
 		return "ecole"
+	case g.tuto == tutoMusee:
+		return "musee"
 	}
 	return ""
 }
@@ -317,7 +336,7 @@ func (g *game) drawTuto(dst *ebiten.Image) {
 	roundRect(dst, x, y+6, w, h, 24, rgba(0x000000, 0.3))
 	roundRect(dst, x, y, w, h, 24, rgba(0x2b2140, 0.94))
 	strokeRect(dst, x+3, y+3, w-6, h-6, 3, rgba(0xffd23f, 0.8))
-	say(dst, tr.F("Tutoriel · étape {n} / {m}", "n", itoa(g.tuto-tutoWelcome), "m", itoa(tutoBravo-tutoWelcome)), x+30, y+24, 17, true, -1, rgb(0xffd23f))
+	say(dst, tr.F("Tutoriel · étape {n} / {m}", "n", itoa(tutoStep(g.tuto)), "m", itoa(tutoBravo-tutoWelcome+1)), x+30, y+24, 17, true, -1, rgb(0xffd23f))
 	for i, l := range lines {
 		say(dst, l, x+30, y+36+lh/2+float64(i)*lh, size, true, -1, rgb(0xffffff))
 	}
@@ -332,4 +351,15 @@ func (g *game) drawTuto(dst *ebiten.Image) {
 		g.tuto = 0
 		g.save()
 	})
+}
+
+// tutoStep : le numéro de l'étape affiché (le musée vient après la page des points).
+func tutoStep(n int) int {
+	switch {
+	case n == tutoMusee:
+		return tutoPoints - tutoWelcome + 1
+	case n > tutoPoints:
+		return n - tutoWelcome + 1
+	}
+	return n - tutoWelcome
 }

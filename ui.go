@@ -413,7 +413,7 @@ func (g *game) hint() (string, V, bool) {
 	if p.Hop != nil {
 		return g.hopitalHint(p)
 	}
-	if p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Bib != nil {
+	if p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Bib != nil || p.Mus != nil {
 		return "", V{}, false // (au commissariat : le tutoriel, et l'aide « ? »)
 	}
 	if p.ID != "ferme" {
@@ -680,9 +680,7 @@ func (g *game) drawHUD(dst *ebiten.Image) {
 	g.soundButtons(dst, x, 24)
 	x -= 196
 	g.btn(dst, "Ville  [Tab]", x, 24, 186, 70, 0x5b7fd6, true, func() { g.goMap() })
-	x -= 186
-	g.btn(dst, "Badges  [B]", x, 24, 176, 70, 0xd4a017, true, func() { g.openPanel(panelBadges) })
-	x -= 82
+	x -= 82 // (28/12 : plus de bouton « Badges » ; ils sont au musée, et B ouvre leur page)
 	g.btn(dst, "?", x, 24, 72, 70, 0x9b6bd6, true, func() { g.openPanel(panelPlaceHelp) })
 	// raccourci : la mairie (il s'illumine quand on peut acheter)
 	x -= 90
@@ -705,6 +703,7 @@ func (g *game) drawHUD(dst *ebiten.Image) {
 	g.prisonHUD(dst)
 	g.caserneHUD(dst)
 	g.biblioHUD(dst)
+	g.museeHUD(dst)
 	g.zooHUD()
 
 	// alerte : clients en attente sans caissière
@@ -1103,6 +1102,7 @@ var keyRows = [][2]string{
 	{"Molette, + et −", "Zoomer"},
 	{"Tab", "Carte de la ville"},
 	{"1 à 9, 0", "Lieux du haut de la carte (modifiables sur la carte)"},
+	{"U", "Aller au musée"},
 	{"E ou K", "Aller à l'école"},
 	{"R ou G", "Prison : les améliorations"},
 	{"C", "Commissariat : vidéosurveillance"},
@@ -1112,7 +1112,7 @@ var keyRows = [][2]string{
 	{"J", "Historique (les 10 derniers événements)"},
 	{"V ou T", "Mairie : les points de l'école"},
 	{"P", "Personnage"},
-	{"B", "Badges"},
+	{"B", "Badges (exposés au musée)"},
 	{"$", "Le comptable : le tableau des gains"},
 	{"? ou F1", "L'aide"},
 	{"M", "Couper le son"},
@@ -1475,6 +1475,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("hotel", "Hôtel", 0x7a1f35),
 	}
 	services := []tile{
+		g.placeTile("musee", "Musée", 0x6a4a8a),
 		g.placeTile("ecole", "École", 0xf1c40f),
 		g.placeTile("biblio", "Bibliothèque", 0x8a5a34),
 		g.placeTile("commissariat", "Commissariat", 0x2b4f8a),
@@ -1622,7 +1623,6 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.save()
 	})
 	g.btn(dst, "Recommencer à zéro", 50, scr.VH-100, 330, 70, 0x8a7a6a, true, func() { g.openPanel(panelReset) })
-	g.btn(dst, "Badges", scr.VW-760, scr.VH-100, 220, 70, 0xd4a017, true, func() { g.openPanel(panelBadges) })
 	g.flagButtons(dst, scr.VW-200, 70)
 	g.btn(dst, "?", scr.VW-400, 34, 76, 70, 0x9b6bd6, true, func() { g.openPanel(panelHelp) })
 	say(dst, "Clique sur un lieu, ou vas-y avec les flèches et reste dessus.", 50, scr.VH-128, 22, true, -1, rgba(0x1e3a12, 0.85)) // (au-dessus des boutons)
@@ -1677,6 +1677,13 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 	case "hopital": // un bâtiment blanc, sa croix rouge
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, 0xf4f4f4, 0x9aa4ae)
 		drawHopCross(dst, bx, by-34, 22)
+	case "musee": // un temple à colonnes, son fronton, une médaille
+		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, 0xe8e0d0, 0x9a8a7a)
+		polygon(dst, []V{{X: bx - 112, Y: by - 80}, {X: bx, Y: by - 122}, {X: bx + 112, Y: by - 80}}, rgb(0xd8cfbf))
+		for k := 0; k < 5; k++ {
+			rect(dst, bx-86+float64(k)*40, by-70, 12, 88, rgb(0xf6f1e6))
+		}
+		medal(dst, sim.IconStar, bx, by-26, true)
 	case "biblio": // un bâtiment à colonnes, des livres dans la vitrine
 		building(dst, sim.Rect{X: bx - 100, Y: by - 84, W: 200, H: 104}, wall, shadeHex(wall, 0.6))
 		for k := 0; k < 4; k++ {
@@ -2015,7 +2022,14 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"ville", "Clairbourg"}}
+	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
+		for _, sc := range sects {
+			if sc.id == g.badgeSect {
+				sects = []sect{sc}
+			}
+		}
+	}
 	for _, sc := range sects {
 		n := 0
 		for _, b := range sim.Badges {
@@ -2023,7 +2037,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 				n++
 			}
 		}
-		total += 70 + math.Ceil(float64(n)/float64(cols))*ch
+		total += 110 + math.Ceil(float64(n)/float64(cols))*ch
 	}
 	maxS := math.Max(0, total-(vh-20))
 	// (21/12, demande d'une testeuse : la molette va trop vite) un ascenseur à droite,
@@ -2051,7 +2065,8 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 			}
 		}
 		say(sub, tr.F("{titre}  ({a}/{b})", "titre", tr.T(sc.title), "a", itoa(got), "b", itoa(len(list))), x+44, yy+36, 30, true, -1, rgb(0x8a5a33))
-		yy += 70
+		say(sub, g.musBonusText(sc.id), x+44, yy+78, 21, false, -1, rgb(0x2e7d4f))
+		yy += 110
 		for i, b := range list {
 			cx := x + 40 + float64(i%cols)*cw
 			cy := yy + float64(i/cols)*ch
@@ -2397,6 +2412,8 @@ func placeDesc(id string) string {
 		txt = "La teinturerie fait des couleurs avec des plantes, comme autrefois : garance, pastel, gaude, coquelicots, indigo, sureau, safran, et les dahlias et les iris du fleuriste. Les cuves en font des pigments, l'atelier des peintures (à l'huile de lin de l'huilerie), des encres et des aquarelles (à la gomme de ses acacias), des pastels (à la cire d'abeille de ma ferme), des boîtes et le coffret de l'artiste."
 	case "sylvi":
 		txt = "Le sylviculteur plante sa forêt : châtaigniers, hêtres, charmes, chênes et frênes. Les bûcherons abattent les arbres, rangent les troncs au parc à grumes et replantent ; à l'atelier, les fendeuses, la scie, le broyeur, la presse et la meule en font du bois de chauffage (bûches, petit bois, granulés, briquettes, charbon), vendu sur place. Avec la papeterie, une seconde forêt (peupliers, épicéas, tilleuls, cèdres) lui fournit sa pâte à papier, des bols, des jouets et des crayons."
+	case "musee":
+		txt = "Le musée expose tes badges, une vitrine par lieu. Chaque badge fait monter les gains de son lieu de 2 % ; une vitrine complète double ce bonus. Les badges des lieux qui ne gagnent rien font monter les gains de toute la ville."
 	case "hotel":
 		txt = "L'hôtel loue ses quarante chambres, sur quatre étages. Chacune a sa salle de bain. Les hommes et femmes à tout faire y montent les meubles du magasin de meubles et, une fois formés, les améliorent ; le personnel de ménage y met les draps, la serviette, le savon, une feuille, un crayon et une truffe. Les clients arrivent en taxi, dorment, prennent leur petit-déjeuner au buffet et paient selon les meubles de leur chambre. La camionnette achète tout aux commerces de la ville."
 	case "meubles":
@@ -2478,6 +2495,17 @@ func (g *game) superTile() tile {
 func (g *game) placeTile(id, name string, col uint32) tile {
 	sup := g.sim.Place(id)
 	t := tile{id: id, name: name, col: col, open: true, place: id}
+	if id == "musee" { // (offert dès le départ : les badges)
+		got := 0
+		for _, ok := range g.sim.Badges {
+			if ok {
+				got++
+			}
+		}
+		t.status = tr.F("{a} badges sur {b}", "a", itoa(got), "b", itoa(len(sim.Badges)))
+		t.fn = func() { g.goPlace(sup) }
+		return t
+	}
 	if id == "biblio" { // (offerte : elle s'ouvre avec le premier point d'université)
 		switch {
 		case !sup.Owned:
@@ -3268,4 +3296,29 @@ func (g *game) roundShortcut(dst *ebiten.Image, x, y float64, hot bool, icon fun
 		badge(dst, cx+d/2-6, cy-d/2+6, g.t)
 	}
 	g.addButton(cx-d/2, cy-d/2, d, d, fn)
+}
+
+// musBonusText : ce que rapporte la vitrine (le musée).
+func (g *game) musBonusText(id string) string {
+	p := pctStr(g.sim.MusBonus(id))
+	town, full := g.sim.MusTown(id), g.sim.MusFull(id)
+	switch {
+	case town && full:
+		return tr.F("Bonus : +{p} % aux gains de toute la ville (vitrine complète : bonus doublé !)", "p", p)
+	case town:
+		return tr.F("Bonus : +{p} % aux gains de toute la ville", "p", p)
+	case full:
+		return tr.F("Bonus : +{p} % aux gains de ce lieu (vitrine complète : bonus doublé !)", "p", p)
+	}
+	return tr.F("Bonus : +{p} % aux gains de ce lieu", "p", p)
+}
+
+// pctStr : 0,185 → « 18,5 » (une décimale, seulement si elle sert).
+func pctStr(f float64) string {
+	v := math.Round(f * 1000)
+	s := itoa(int(v) / 10)
+	if int(v)%10 != 0 {
+		s += tr.T(",") + itoa(int(v)%10)
+	}
+	return s
 }

@@ -100,6 +100,8 @@ type game struct {
 	casZoneIn  bool      // … sur une case du hall de la caserne
 	casTab     int       // menu de la caserne : 0 la prévention, 1 les camions
 	bibZoneIn  bool      // … sur la case du guichet de la bibliothèque
+	musZone    int       // (le musée) la vitrine devant laquelle on s'est arrêté (+1 ; 0 : aucune ; -1 : le guichet)
+	badgeSect  string    // la page des badges : une seule vitrine ("" : toutes)
 	zooLecIn   int       // zoo : le joueur est devant le pupitre de cet enclos (+1 ; 0 : aucun)
 	zooEnc     int       // … l'enclos dont la fenêtre est ouverte
 	zooTab     int       // … son onglet : 0 les nouvelles, 1 les animaux
@@ -312,6 +314,7 @@ func (g *game) input(dt float64) {
 	}
 	if g.scene == scenePlace {
 		if inpututil.IsKeyJustPressed(ebiten.KeyB) {
+			g.badgeSect = ""
 			g.openPanel(panelBadges)
 		}
 		// zoom : molette, ou + et - au clavier
@@ -322,7 +325,7 @@ func (g *game) input(dt float64) {
 			wy--
 		}
 		minZ := 0.6
-		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine" || g.sim.Cur.ID == "bijouterie" || g.sim.Cur.ID == "japon" || g.sim.Cur.ID == "fleuriste" || g.sim.Cur.ID == "sylvi" || g.sim.Cur.ID == "papeterie" || g.sim.Cur.ID == "bricolage" || g.sim.Cur.ID == "meubles" || g.sim.Cur.ID == "hotel" || g.sim.Cur.ID == "teinturerie" || g.sim.Cur.ID == "parfumerie" || g.sim.Cur.ID == "filature" || g.sim.Cur.ID == "mode" || g.sim.Cur.ID == "pharma" || g.sim.Cur.ID == "hopital") {
+		if g.sim.Cur != nil && (g.sim.Cur.ID == "parc" || g.sim.Cur.ID == "zoo" || g.sim.Cur.ID == "aqua" || g.sim.Cur.ID == "mine" || g.sim.Cur.ID == "bijouterie" || g.sim.Cur.ID == "japon" || g.sim.Cur.ID == "fleuriste" || g.sim.Cur.ID == "sylvi" || g.sim.Cur.ID == "papeterie" || g.sim.Cur.ID == "bricolage" || g.sim.Cur.ID == "meubles" || g.sim.Cur.ID == "hotel" || g.sim.Cur.ID == "musee" || g.sim.Cur.ID == "teinturerie" || g.sim.Cur.ID == "parfumerie" || g.sim.Cur.ID == "filature" || g.sim.Cur.ID == "mode" || g.sim.Cur.ID == "pharma" || g.sim.Cur.ID == "hopital") {
 			minZ = 0.2 // (le parc, le zoo, la bijouterie… sont immenses : on peut reculer bien plus)
 		}
 		g.zoom = math.Max(minZ, math.Min(1.9, g.zoom*math.Pow(1.1, wy)))

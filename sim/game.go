@@ -178,6 +178,8 @@ type Game struct {
 	income       []incomeRec
 	sessionStart float64 // g.T à l'ouverture du jeu (l'historique des gains part de là)
 	rng          *rand.Rand
+	musCache     map[string]float64 // (le musée) le multiplicateur des gains de chaque lieu
+	musN         int
 }
 
 // DefaultFav : les favoris au départ : les dix premiers lieux de la rangée du haut de la carte,
@@ -229,7 +231,7 @@ func NewGame() *Game {
 	g.Levels["migr.bijwagon"] = 1
 	g.Levels["migr.japtab"] = 1
 	g.Levels["migr.minetri"] = 1
-	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newHerbo(g), newParc(g), newPharma(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newJapon(g), newFleuriste(g), newTeinture(g), newParfum(g), newFilature(g), newMode(g), newMer(g), newSylvi(g), newPapeterie(g), newBrico(g), newMeubles(g), newHotel(g), newPolice(g), newPrison(g), newCaserne(g), newHopital(g), newBiblio(g)}
+	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newHerbo(g), newParc(g), newPharma(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newJapon(g), newFleuriste(g), newTeinture(g), newParfum(g), newFilature(g), newMode(g), newMer(g), newSylvi(g), newPapeterie(g), newBrico(g), newMeubles(g), newHotel(g), newPolice(g), newPrison(g), newCaserne(g), newHopital(g), newBiblio(g), newMusee(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
 		p.applyCaps()
@@ -272,7 +274,7 @@ func NewGame() *Game {
 // MapOrder : les lieux dans l'ordre de la carte de la ville (ui.go, drawMap). Il
 // fixe l'ordre des listes (points d'école…) ; les prix suivent PriceRank (la rangée
 // du haut, sans l'école). Un nouveau lieu se met ici, à sa place sur la carte.
-var MapOrder = []string{"ferme", "ecole", "biblio", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "hotel", "commissariat", "prison", "caserne", "hopital"}
+var MapOrder = []string{"ferme", "musee", "ecole", "biblio", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "hotel", "commissariat", "prison", "caserne", "hopital"}
 
 // PriceRank : le rang du lieu dans la rangée du haut de la carte (les lieux qui rapportent ou
 // produisent : 1 ma ferme, 2 le supermarché, 3 la crèmerie…) ; c'est lui qui fixe les prix.
@@ -348,7 +350,7 @@ func (g *Game) emit(e Event) {
 }
 
 func (g *Game) earn(a float64, at V, place string) {
-	a = math.Round(a)
+	a = math.Round(a * g.museeMult(place)) // (le musée : les badges font monter les gains, hors ligne aussi)
 	pre := a
 	a *= g.boostF("ventes", place) // cadeau : ventes ×2 dans ce lieu
 	if place == "mine" {

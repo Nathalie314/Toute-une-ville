@@ -381,7 +381,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if ps.Reputation >= 1 {
 			p.Rep = ps.Reputation
 		}
-		p.Owned = ps.Achete || p.ID == "ferme"
+		p.Owned = ps.Achete || p.ID == "ferme" || p.ID == "musee"
 		p.Served = ps.Servis
 		if p.Parc != nil {
 			p.Parc.StandSales = ps.Stands
