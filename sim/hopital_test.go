@@ -15,20 +15,20 @@ func TestEpidFacteur(t *testing.T) {
 		}
 	}
 	g.Step(1.0 / 30)
-	if f := g.EpidFactor(); f != 15 {
-		t.Fatalf("facteur à l'ouverture du parc : %v, attendu 15", f)
+	if f := g.EpidFactor(); f != 16 { // (30/12 : la fabrique de pâtes passe avant le parc : il est 16e)
+		t.Fatalf("facteur à l'ouverture du parc : %v, attendu 16", f)
 	}
 	if h := g.Place("hopital"); !h.Owned {
 		t.Fatal("l'hôpital s'ouvre avec le parc")
 	}
 	g.Place("pharma").Owned = true
 	g.Step(1.0 / 30)
-	if f := g.EpidFactor(); f != 16 {
-		t.Fatalf("facteur après la pharmacie : %v, attendu 16", f)
+	if f := g.EpidFactor(); f != 17 {
+		t.Fatalf("facteur après la pharmacie : %v, attendu 17", f)
 	}
 	g.epidCured()
-	if f := g.EpidFactor(); f != 15.9 {
-		t.Fatalf("facteur après un patient guéri : %v, attendu 15,9", f)
+	if f := g.EpidFactor(); f != 16.9 {
+		t.Fatalf("facteur après un patient guéri : %v, attendu 16,9", f)
 	}
 	for i := 0; i < 400; i++ {
 		g.epidCured()
@@ -64,7 +64,7 @@ func TestEpidFerme(t *testing.T) {
 func TestHopitalSoigne(t *testing.T) {
 	g := NewGame()
 	for _, id := range TopRow() {
-		if PriceRank(id) <= 15 {
+		if PriceRank(id) <= PriceRank("parc") {
 			g.Place(id).Owned = true
 		}
 	}

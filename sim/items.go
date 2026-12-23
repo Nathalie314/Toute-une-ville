@@ -377,7 +377,9 @@ const (
 	HotFirst = BijFirst + 491
 	// (29/12) le Grand Restaurant (grand.go) : ses douze plats (une entrée, un plat, un dessert : par trois)
 	GrandFirst = BijFirst + 493
-	NItems     = BijFirst + 505
+	// (30/12) la fabrique de pâtes (pates.go) : la semoule, puis ses douze pâtes
+	PatesFirst = BijFirst + 505
+	NItems     = BijFirst + 518
 )
 
 type ItemInfo struct {

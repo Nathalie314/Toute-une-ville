@@ -4169,3 +4169,25 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
   les espaces fermés du supermarché (« FERMÉ — Il faut la crèmerie ») : maintenant « Se débloquera avec la crèmerie »,
   la Poissonnerie (qui n'avait aucun texte) « … avec le port », les Boissons « … avec le domaine ou les milk-shakes de
   la crèmerie ». Les rayons d'un espace ouvert gardent « Depuis la boucherie » (le produit doit d'abord y être fait).
+
+## 30/12 — La fabrique de pâtes
+
+- Demande : « La fabrique de pâtes : du coup, on peut la mettre après la pâtisserie […] Pour la semoule, je la verrais bien
+  prendre le blé dans le silo à blé et le transformer elle-même en semoule. […] Les pâtes seraient vendues au supermarché. »
+  Puis : « Avec boutique, avec les œufs, et oui aux raviolis. […] des points spécifiques pour le moulin qui fait la semoule et
+  toutes les autres avec d'autres points "machines" » et « on met bien après la pâtisserie et tous les prix suivants changent.
+  Rien n'est offert à l'ouverture du lieu ».
+- sim/pates.go : un atelier générique (workshopSpec) de 13 machines. Le moulin à semoule (blé → 8 semoules par mouture,
+  attend le silo de la ferme) puis 12 presses : spaghetti, coquillettes, penne, macaronis, fusilli, farfalle, linguine,
+  rigatoni (semoule seule), tagliatelles et lasagnes (+ œufs), raviolis (+ œufs + steak haché de la boucherie), tortellinis
+  (+ œufs + fromage de la crèmerie). Rien n'est offert : même le moulin s'achète. Un pastier par machine.
+- Le silo à blé s'achète maintenant dès qu'on a le domaine OU la fabrique de pâtes ; son drone emporte aussi le blé à un
+  nouveau quai du nord de la ferme (FarmNDocksXP) ; la crèmerie et la boucherie ont un quai vers la fabrique.
+- Prix : placée juste après la pâtisserie, tous les lieux suivants coûtent deux fois plus (accepté) ; TestPaliers mis à jour.
+- Supermarché : un espace « Pâtes » (13 produits), avant les huiles. Commandes : parfois des pâtes (même pas encore ouvertes).
+- École : « Meuniers » (moulin : vitesse, rentabilité) et « Mécaniciens » (presses : vitesse, rentabilité).
+- Badges : les 4 du lieu + « Un kilomètre de spaghetti », « Le plat des enfants » (coquillettes), « Petits coussins farcis » (raviolis).
+- Dessin (pates_draw.go) : 13 icônes, un moulin de pierre à meules, des presses vertes-blanches-rouges à filière de bronze ;
+  pastiers en tablier vert. Captures : CAPPATES=1 (toute équipée), 2 (tout juste achetée).
+- Glacier (demande) : la palette de mûres est juste après celle des fraises, près de la machine à glace à la mûre (avant,
+  tout au fond à droite : les ouvriers traversaient tout l'entrepôt).

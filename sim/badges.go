@@ -751,6 +751,11 @@ func init() {
 		madeBadge("patisserie_mures", "patisserie", "Tarte des haies", "Faire 50 tartes aux mûres.", TarteMures, 50, IconCake),
 		madeBadge("glacier_mure", "glacier", "Langue violette", "Faire 100 glaces à la mûre.", GlaceMure, 100, IconIce),
 		madeBadge("palais_mure", "palais", "Confiture de grand-mère", "Faire 200 pots de confiture de mûres.", ConfMure, 200, IconFruit))
+	// la fabrique de pâtes (30/12)
+	B(placeBadges("pates", "fabrique de pâtes", "Al dente", "Toutes les formes", "Pastiers au complet", "Fabrique réputée", 1000, IconWheat)...)
+	B(madeBadge("pates_spaghetti", "pates", "Un kilomètre de spaghetti", "Faire 1 000 paquets de spaghetti.", Spaghetti, 1000, IconWheat),
+		madeBadge("pates_coquillettes", "pates", "Le plat des enfants", "Faire 500 paquets de coquillettes.", Coquillettes, 500, IconBag),
+		madeBadge("pates_raviolis", "pates", "Petits coussins farcis", "Faire 200 boîtes de raviolis.", Raviolis, 200, IconHeart))
 	// l'herboristerie (14/12)
 	B(placeBadges("herbo", "herboristerie", "Herboriste en herbe", "Toutes les herbes", "Herboristes au complet", "Herboristerie réputée", 1000, IconFlower)...)
 	B(madeBadge("herbo_tisanes", "herbo", "L'heure de la tisane", "Préparer 500 tisanes « Nuit calme ».", TisNuitCalme, 500, IconMoon),

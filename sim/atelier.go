@@ -101,7 +101,7 @@ var cremerieSpec = workshopSpec{
 	sign: "Vitrine", bio: "Fermier",
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
-	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
+	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand", "pates"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
 	shelfStep: 280,               // (vitrines écartées comme à la boulangerie ; le lieu s'allonge pour ses quais : 4150 de large pour le 8e, 13/12)
 	lift:      150, dockX0: 1340, // (le bâtiment monte : ses quais sous les vitrines, le premier à droite de la porte)
 }
@@ -145,7 +145,7 @@ var patisserieSpec = workshopSpec{
 // glaces : crème, œufs et le parfum (vanille, café, noix de coco, chocolat, poire et chocolat).
 var iceSpec = workshopSpec{
 	id: "glacier", name: "Le glacier", price: 80000, seed: 37, w: 3300,
-	inputs: []Item{Fraise, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille, Mure},
+	inputs: []Item{Fraise, Mure, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille}, // (30/12, demande : les mûres juste après les fraises, près de la glace à la mûre)
 	recipes: []recipe{
 		{"sorbet_fraise", "Sorbet à la fraise", SorbetFraise, []Item{Fraise}, 3, 0, "", ""},
 		{"glace_mure", "Glace à la mûre", GlaceMure, []Item{Creme, Oeuf, Mure}, 6, 15000, "Crème, œufs et mûres.", "cremerie:creme,ferme:murier"}, // (18/12)
@@ -291,7 +291,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 		}
 		p.dock(id, to, dockX(i))
 	}
-	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" { // (29/12, demande : plus de commandes au restaurant de la mer)
+	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "pates" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" { // (30/12 : la fabrique de pâtes) // (29/12, demande : plus de commandes au restaurant de la mer)
 		// caisse des commandes (boulangerie, crèmerie, glacier : la cantine de l'école ; crèmerie, pâtisserie : des particuliers)
 		cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 		cmd.Body = Rect{W - 280, 1300, 180, 60}
@@ -341,7 +341,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 		}},
 	}
 	shelvesTo100(p.ups[2]) // (les vitrines montent jusqu'à 100 produits, comme les étals de la ferme ; 10/12 : tous les ateliers)
-	scale := map[string]float64{"boulangerie": 2, "cremerie": 2.5, "glacier": 3, "boucherie": 4, "patisserie": 4}[sp.id]
+	scale := map[string]float64{"boulangerie": 2, "cremerie": 2.5, "glacier": 3, "boucherie": 4, "patisserie": 4, "pates": 4}[sp.id]
 	p.ups = append(p.ups, p.droneUpgrades(scale)...)
 	spot := func(id, label string, z Rect, needs string, done func(int) string) {
 		p.Spots = append(p.Spots, &Spot{ID: id, Label: label, Zone: z, Needs: needs, Done: done})
@@ -371,7 +371,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
 		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école",
-		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "port": "le port", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "meubles": "le magasin de meubles", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital", "biblio": "la bibliothèque", "hotel": "l'hôtel", "grand": "le Grand Restaurant", "musee": "le musée"}[id]
+		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "port": "le port", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "pates": "la fabrique de pâtes", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "meubles": "le magasin de meubles", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital", "biblio": "la bibliothèque", "hotel": "l'hôtel", "grand": "le Grand Restaurant", "musee": "le musée"}[id]
 }
 
 // needsMet : « lieu » (acheté) ou « lieu:station » (station construite), séparés par des virgules.
@@ -438,7 +438,7 @@ func needsText(needs string) string {
 		"sylvi:jouets": "les jouets en bois (sylviculteur)", "sylvi:crayons": "les crayons (sylviculteur)",
 		"sylvi:bois_oeuvre": "le bois d'œuvre (sylviculteur)", "mine:fonderie_fer": "la fonderie de fer (mine)",
 		"sylvi:teck": "les tecks (sylviculteur)", "sylvi:acajou": "les acajous (sylviculteur)", "sylvi:ebene": "les ébéniers (sylviculteur)",
-		"mine:fonderie_or": "la fonderie d'or (mine)"}
+		"mine:fonderie_or": "la fonderie d'or (mine)", "cremerie:fromage": "le fromage de vache (crèmerie)"}
 	var parts []string
 	for _, n := range strings.Split(needs, ",") {
 		t := txt[n]

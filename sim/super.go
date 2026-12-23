@@ -60,6 +60,7 @@ var SuperZones = []*SuperZone{
 	{ID: "poisson", Name: "Poissonnerie", Items: PortSold, Cols: 3, open: ownedFn("port")}, // (le port s'ouvre avant la boucherie)
 	{ID: "boucherie", Name: "Boucherie-charcuterie", Items: BoucherieSold, Cols: 6, open: ownedFn("boucherie")},
 	{ID: "patisserie", Name: "Pâtisserie", Items: PatisserieSold, Cols: 2, open: ownedFn("patisserie")},
+	{ID: "pates", Name: "Pâtes", rank: 13, Items: PatesSold, Cols: 3, open: ownedFn("pates")},       // (30/12 : la fabrique de pâtes)
 	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")}, // (les six huiles de l'huilerie, après la pâtisserie)
 	// (25/12, demande : l'espace « Herboristerie » est enlevé : elle ne l'avait pas demandé ; ce qui y était acheté est
 	// remboursé au chargement, migrateHerboSuper)
@@ -396,7 +397,7 @@ func (g *Game) produced(it Item) bool {
 			return true
 		}
 	}
-	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "huilerie", "herbo"} {
+	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "pates", "huilerie", "herbo"} {
 		p := g.Place(id)
 		if p == nil || !p.Owned {
 			continue
@@ -465,6 +466,11 @@ func whereLocked(it Item) string {
 			return "Depuis la pâtisserie"
 		}
 	}
+	for _, b := range PatesSold {
+		if b == it {
+			return "Depuis la fabrique de pâtes"
+		}
+	}
 	for _, b := range DrinksSold {
 		if b == it {
 			return "Depuis le domaine"
@@ -522,6 +528,8 @@ func (g *Game) fixRayonCosts() {
 				u.Cost = 9000 + 0.5*c
 			case "patisserie":
 				u.Cost = 10000 + 0.5*c
+			case "pates":
+				u.Cost = 10500 + 0.5*c
 			case "huilerie":
 				u.Cost = 11000 + 0.5*c
 			case "herbo":

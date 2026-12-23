@@ -16,6 +16,7 @@ func placeHelp(id string) []string {
 			"Son foin, son maïs et ses pommes de terre partent à la ferme d'élevage.",
 			"Son blé, ses pommes, ses poires et ses pommes de terre partent au domaine.",
 			"Ses pommes, ses cerises, ses fraises, sa farine de blé, son lait et ses œufs partent à la pâtisserie.",
+			"Le blé de son silo et ses œufs partent à la fabrique de pâtes (le silo s'achète dès que tu as le domaine ou la fabrique de pâtes).",
 			"Le mûrier (le 7e arbre du verger, acheté juste après le figuier) donne des mûres : elles se vendent sur son étal et partent à la crèmerie, au glacier, à la pâtisserie et au Palais des Douceurs. Quand tu as la filature, le panier de feuilles (à côté) recueille ses feuilles pour les vers à soie : il s'achète avec sa réserve, et un quai les envoie en camion.",
 			"Des habitants et le parc d'attractions lui passent des commandes.",
 			"Conseil : maximiser la production. Commencer par la vitesse des champs, puis la vitesse des animaux (pour les machines, attendre d'avoir débloqué la boulangerie). Augmenter ce que portent les ouvriers et leur vitesse. Dès le supermarché débloqué, améliorer les drones et les camions. Ne pas améliorer les gains liés à la ferme : cela ne sert à rien, ils sont minimes de toute façon.",
@@ -388,6 +389,15 @@ func placeHelp(id string) []string {
 			"La tarte à la sapotille arrive avec le sapotillier de la ferme exotique.",
 			"La tarte aux mûres arrive avec le mûrier de ma ferme.",
 			"Tous ses produits partent au supermarché.",
+			cmd,
+		}
+	case "pates":
+		return []string{
+			"La fabrique de pâtes moud le blé en semoule, puis la presse en pâtes : spaghetti, coquillettes, penne, macaronis, fusilli, farfalle, linguine, rigatoni, tagliatelles, lasagnes, raviolis et tortellinis.",
+			"Rien n'est offert : même le moulin à semoule s'achète. Il attend le silo à blé de ma ferme, d'où un drone envoie le blé au quai du camion ; chaque mouture donne 8 semoules.",
+			"Chaque presse a sa filière en bronze et fait une forme de pâtes avec la semoule. Les tagliatelles et les lasagnes demandent aussi les œufs de ma ferme ; les raviolis, des œufs et le steak haché de la boucherie ; les tortellinis, des œufs et le fromage de la crèmerie.",
+			"Un pastier par machine. Points d'école : les meuniers pour le moulin, les mécaniciens pour les presses.",
+			"La semoule et toutes les pâtes se vendent à la boutique et partent au supermarché (espace « Pâtes »).",
 			cmd,
 		}
 	case "commissariat":
