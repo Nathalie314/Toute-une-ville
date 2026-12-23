@@ -110,7 +110,7 @@ func placeHelp(id string) []string {
 			"Pas d'étoiles ici : une table contente laisse un pourboire à côté de la table (des pièces qui brillent), et toi seul peux le ramasser en passant.",
 			"La crêperie n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du glacier, du port, de la boucherie et du domaine.",
-			"Commandes : seulement des crêpes nature, pour la cantine de l'école (une par élève du primaire, deux pour les autres) et pour le stand de crêpes du parc d'attractions.",
+			"Commandes : seulement des crêpes nature, pour la cantine de l'école (une par élève du primaire, deux pour les autres), le stand de crêpes du parc d'attractions et celui du zoo, et pour le commissariat, la prison, la caserne de pompiers et l'hôpital (deux crêpes par employé, une par voleur, détenu ou patient).",
 		}
 	case "mer":
 		return []string{
@@ -137,7 +137,7 @@ func placeHelp(id string) []string {
 			"Les desserts viennent de la pâtisserie, en camion : un gâteau donne 8 parts dans son frigo.",
 			"Les ingrédients arrivent de la ferme, de la crèmerie, de la ferme exotique, du port, de la boucherie et de l'huilerie.",
 			"La pizzeria n'est ouverte que quand tu joues : en ton absence, elle ne rapporte rien, et ses clients attablés t'attendent.",
-			"Commandes : le food truck du parc d'attractions demande 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison et la caserne de pompiers commandent une pizza par personne présente, selon son rang.",
+			"Commandes : le food truck du parc d'attractions et le stand de pizzas du zoo demandent 10 pizzas de chaque sorte, même celles que tu ne fais pas encore. Le commissariat, la prison, la caserne de pompiers et l'hôpital commandent une pizza par personne présente, selon son rang.",
 			"Points d'école : primaire pour les commis, les serveurs, le pizzaïolo, les chefs, le four (cuisson) et les scooters (vitesse) ; collège pour la réclame et le bonheur des clients ; lycée pour les pourboires, les gains, les commandes et l'assurance incendie.",
 		}
 	case "zoo":
@@ -207,7 +207,7 @@ func placeHelp(id string) []string {
 			"Les plantes rares, ce sont les explorateurs qui les rapportent, depuis leur camp (à gauche). Ils s'achètent avec des points du collège : 500 le premier, 500 de plus pour chacun, 10 au plus. Un voyage dure 10 minutes ; 100 points du collège le raccourcissent de 30 secondes (1 minute au moins). Chacun rapporte la plante qui manque le plus aux paillasses achetées ; ils voyagent aussi pendant ton absence.",
 			"Les patients arrivent en voiture et font la queue à l'un des deux comptoirs. Chacun demande 1 à 5 remèdes dont il a besoin, parmi les dix, que la pharmacie les fasse ou non. Derrière un comptoir (la case verte), tu le sers : tu vas chercher ses remèdes dans les armoires, puis tu encaisses. Le pharmacien (10 points d'université) tient le premier comptoir, la pharmacienne (20 points) le second.",
 			"Une armoire vide : le patient paie ce qu'il a eu, mais repart mécontent, et la réputation baisse ; tout eu : elle monte. Il repart fâché aussi s'il attend trop dans la file. La réputation fixe le nombre de patients (2 + 2 par étoile, 12 au plus).",
-			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
+			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. L'hôpital a aussi besoin des remèdes : toutes les 8 secondes, il prend dans les armoires une boîte de chacun de ceux qui lui manquent, et il la paie. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
 	case "grand":

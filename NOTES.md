@@ -4113,3 +4113,11 @@ des pommes vapeur ; la dorade (qui n'existe pas) remplacée par le cabillaud du 
 - Badges : Table réservée, La carte complète, Toute la brigade, Le premier couvert, Salle comble, Frites maison, Roi du
   homard, Mille feuilles mille couches. Dessin (grand_draw.go) : parquet en point de Hongrie, tapis rouge bordé d'or,
   lustres, murs crème à moulures dorées, jardin à la française avec fontaine ; serveurs en noir et blanc, chefs à toque.
+
+## 29/12 — Aide : les commandes des restaurants et de la pharmacie
+Demande : « corrige l'erreur que tu as repéré dans l'aide ». L'erreur annoncée (des paragraphes de la pharmacie dans
+l'aide du restaurant de la mer) n'existait pas : mauvaise lecture de ma part. En vérifiant les commandes des
+restaurants, trois textes de l'aide (place_help.go) étaient vraiment dépassés : la crêperie (il manquait le stand du
+zoo, le commissariat, la prison, la caserne et l'hôpital), la pizzeria (le stand de pizzas du zoo et l'hôpital), la
+pharmacie (« Plus tard, l'hôpital aura besoin des remèdes » : il existe, et il prend dans les armoires une boîte de
+chaque remède qui lui manque toutes les 8 s, et la paie). en.txt suit.
