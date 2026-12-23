@@ -210,6 +210,16 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. Plus tard, l'hôpital aura besoin des remèdes : des drones et des camions les lui livreront. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "grand":
+		return []string{
+			"Le Grand Restaurant est un restaurant, comme la crêperie, en bien plus grand : douze chefs, vingt et une tables. En haut la cuisine, en bas la salle (sans terrasse : le jardin est de l'autre côté du mur). Toi seul passes de l'une à l'autre.",
+			"Chaque client commande une entrée, un plat et un dessert. Le plat n'arrive qu'une fois les entrées de la table mangées, le dessert une fois les plats mangés (le chef prépare le service suivant pendant ce temps).",
+			"Chaque table reçoit du sel et du poivre (un de chaque) et du vin rouge (une bouteille pour deux) : les serveurs les prennent à la desserte, à droite du comptoir. Le poivre de la desserte n'est pas celui de la réserve (qui sert au foie gras) : les camions remplissent le moins plein des deux.",
+			"Tout se fait sur place : la cuisine reçoit les produits bruts (rien de tout prêt). Les frites, la mayonnaise, la meringue, le sorbet, le feuilletage sont faits par les chefs, d'où des plats plus longs à préparer. Les ingrédients arrivent en camion de ma ferme, de la ferme exotique, du port, de la boucherie, de l'huilerie, de la crèmerie, du domaine et de la boulangerie.",
+			"Les chefs s'achètent trois par trois : œufs mimosa, steak frites, salade de fruits ; carpaccio de Saint-Jacques, cabillaud au riz et aux huîtres chaudes, poire Conférence au chocolat ; tartare de langoustines royales, homard et pommes vapeur, meringue et sorbet coco ; pressé de foie gras mi-cuit, filet de bœuf Aubrac au beurre noisette, mille-feuille.",
+			"Les fourneaux peuvent prendre feu (les plats chauds, la friteuse, les fours de la meringue et du feuilletage) et des voleurs peuvent venir. Une table contente laisse un pourboire, que toi seul ramasses.",
+			"Points d'école : au primaire, les commis, les serveurs, et les chefs des entrées, des plats et des desserts (vitesse, rentabilité) ; au collège, les clients, le bonheur et les cadeaux ; au lycée, les pourboires, les gains et les commandes.",
+		}
 	case "hotel":
 		return []string{
 			"L'hôtel : à gauche, le rez-de-chaussée (en haut le restaurant du petit-déjeuner ; au milieu la réserve et la salle de pause ; en bas l'accueil et ses quatre guichets) ; à droite, ses quatre étages de dix chambres (chacune avec sa salle de bain : douche, lavabo, toilettes), reliés par l'ascenseur. Les couloirs ont deux voies : on y tient sa droite et on se croise.",
@@ -489,6 +499,7 @@ func schoolPointUses(level int) []string {
 			"• Supermarché : caddies, tapis roulants.",
 			"• Crêperie, pizzeria, restaurant japonais : commis, serveurs, chefs, four, scooters, cuiseur à riz, théière.",
 			"• Restaurant de la mer : commis, serveurs, chefs des entrées, chefs des plats.",
+			"• Grand Restaurant : commis, serveurs, chefs des entrées, des plats et des desserts.",
 			"• Sylviculteur : la forêt pousse plus vite ; machines de l'atelier (vitesse, rentabilité).",
 			"• Papeterie : la tannerie et les machines de l'atelier (vitesse, rentabilité).",
 			"• Bricolage : la forge, les outils, les finitions et la scierie (vitesse, rentabilité) ; à la mine, son train (vitesse, wagons).",
@@ -509,7 +520,7 @@ func schoolPointUses(level int) []string {
 		return []string{
 			"Les points Marketing (collège) font venir les clients et les rendent heureux :",
 			"• Partout : clients fidèles (ils reviennent plus vite), panier moyen (ils achètent davantage), réclame (plus de cadeaux, plus de clients).",
-			"• Crêperie, pizzeria, restaurant de la mer, parc d'attractions : bonheur des clients.",
+			"• Crêperie, pizzeria, restaurant de la mer, Grand Restaurant, parc d'attractions : bonheur des clients.",
 			"• Restaurant japonais : patience des clients, rentabilité des chefs.",
 			"• Pharmacie : patience des patients, explorateurs (embauche et vitesse).",
 			"• Bijouterie : bijoutiers plus rapides.",
@@ -522,7 +533,7 @@ func schoolPointUses(level int) []string {
 		return []string{
 			"Les points Comptable (lycée) font gagner plus d'argent :",
 			"• Partout : comptables (chaque vente rapporte davantage), logistique (plus de temps pour les commandes), assurance incendie.",
-			"• Crêperie, pizzeria, restaurant de la mer : pourboires.",
+			"• Crêperie, pizzeria, restaurant de la mer, Grand Restaurant : pourboires.",
 			"• Salon de coiffure : pourboires, meilleurs fournisseurs, formations de coupes.",
 			"• Bijouterie : vendeurs.",
 			"• Mine : vente à la ville.",

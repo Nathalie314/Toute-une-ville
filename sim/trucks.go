@@ -33,6 +33,9 @@ func (p *Place) pallet(it Item) *Station {
 	if p.ID == "palais" {
 		return p.palaisPallet(it) // (chaque espace a ses palettes : la moins remplie d'abord)
 	}
+	if p.ID == "grand" && it == Poivre {
+		return p.grandPallet(it) // (29/12 : le poivre de la réserve et celui de la desserte)
+	}
 	for _, s := range p.byItem(it) {
 		if s.Kind == Pallet && s.Built {
 			return s

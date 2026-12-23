@@ -288,6 +288,10 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		if g.papOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.papOrder})
 		}
+	case "grand": // (29/12 : des plats du Grand Restaurant, dès qu'il en propose trois)
+		if g.grandOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.grandOrder})
+		}
 	case "mer": // (21/12 : des plats du restaurant de la mer, dès qu'il en propose deux)
 		if g.merOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.merOrder})
@@ -554,6 +558,8 @@ func placeTo(id string) string {
 		return "au restaurant japonais"
 	case "mer":
 		return "au restaurant de la mer"
+	case "grand":
+		return "au Grand Restaurant"
 	}
 	return "la ferme"
 }

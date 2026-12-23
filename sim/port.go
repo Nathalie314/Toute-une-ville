@@ -54,13 +54,13 @@ const (
 	PortH     = 3500.0
 	// les quais et la voie de livraison (17/12, demande : les piétons passent par une passerelle au-dessus
 	// de la route et de la voie ; les quais remontent, trois au-dessus de la passerelle, quatre dessous)
-	PortDockStep = 230.0                                               // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
-	PortDocksUp  = 3                                                   // quais au-dessus de la passerelle
-	PortBridgeH  = 100.0                                               // largeur de la passerelle (du nord au sud)
-	PortBayX     = PortCrieeX1 + 85                                    // le milieu de la voie de livraison (les camions s'y garent)
-	PortBayY0    = PortGateY - 130 - (PortDocksUp-1)*PortDockStep - 80 // (au-dessus du premier camion)
-	PortBayY1    = PortGateY + 130 + 5*PortDockStep + 210              // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
-	PortParkX0   = PortRoadX + PortRoadW + 110                         // le parking, sous la zone du joueur
+	PortDockStep = 230.0                                           // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
+	PortDocksUp  = 3                                               // quais au-dessus de la passerelle
+	PortBridgeH  = 100.0                                           // largeur de la passerelle (du nord au sud)
+	PortBayX     = PortCrieeX1 + 85                                // le milieu de la voie de livraison (les camions s'y garent)
+	PortBayY0    = PortGateY - 130 - PortDocksUp*PortDockStep - 80 // (au-dessus du premier camion ; 29/12 : celui du Grand Restaurant, tout en haut)
+	PortBayY1    = PortGateY + 130 + 5*PortDockStep + 210          // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
+	PortParkX0   = PortRoadX + PortRoadW + 110                     // le parking, sous la zone du joueur
 	PortParkX1   = PortParkX0 + 830
 )
 
@@ -376,12 +376,15 @@ func newPort(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais : contre la route verticale, de part et d'autre de la passerelle ; les camions se garent dans la
 	// voie de livraison (une baie entre la criée et la route, hors de la circulation)
-	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode", "bijouterie", "mer"} { // (21/12 : les poissons et coquillages du restaurant de la mer) // (19/12 : les perles de la bijouterie) // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
+	for i, to := range []string{"super", "creperie", "pizzeria", "zoo", "palais", "japon", "cremerie", "mode", "bijouterie", "mer", "grand"} { // (29/12 : sel, Saint-Jacques, cabillaud, huîtres, langoustines, homards du Grand Restaurant) // (21/12 : les poissons et coquillages du restaurant de la mer) // (19/12 : les perles de la bijouterie) // (17/12 : le sel du milk-shake caramel ; 19/12 : le sel de la tannerie de la Mode) // (le thon part aussi à la crêperie, le saumon à la pizzeria)
 		id := "quai"
 		if i > 0 {
 			id = "quai_" + to
 		}
 		y := PortDockY(i)
+		if to == "grand" { // (29/12 : en bas, plus de place ; tout en haut, au-dessus de celui du supermarché)
+			y = PortDockY(0) - PortDockStep
+		}
 		q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to}
 		q.Body = Rect{PortCrieeX1 - 180, y, 170, 56}
 		q.Zone = Rect{PortCrieeX1 - 190, y - 72, 200, 154} // (le texte au-dessus, le quai dessous)

@@ -375,7 +375,9 @@ const (
 	MeubFirst = BijFirst + 472
 	// (26/12) l'hôtel (hotel.go) : les draps et la serviette de bain, tissés à la filature
 	HotFirst = BijFirst + 491
-	NItems   = BijFirst + 493
+	// (29/12) le Grand Restaurant (grand.go) : ses douze plats (une entrée, un plat, un dessert : par trois)
+	GrandFirst = BijFirst + 493
+	NItems     = BijFirst + 505
 )
 
 type ItemInfo struct {

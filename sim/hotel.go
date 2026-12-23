@@ -42,8 +42,8 @@ const (
 )
 
 func init() {
-	if hotEnd != NItems {
-		panic("hotel.go : NItems à mettre à jour (items.go)")
+	if hotEnd != GrandFirst {
+		panic("hotel.go : GrandFirst à mettre à jour (items.go)")
 	}
 }
 
