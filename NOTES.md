@@ -4201,5 +4201,6 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
 
 - Demande : « Le ! indique qu'on peut acheter quelque chose. Il faut un autre symbole pour dire "Il y a des livres
   disponibles à l'échange" (ça peut être un livre) ». Sur la carte, la tuile de la bibliothèque porte une pastille bleue
-  avec un livre ouvert dès qu'un livre rangé attend l'échange au guichet (bookBadge, ui.go) ; si un achat est aussi
-  possible, le « ! » reste à sa place et le livre se met à sa gauche.
+  avec un livre ouvert dès qu'un livre rangé attend l'échange au guichet (bookBadge, ui.go)  ; il se met en haut à gauche de la tuile
+  (précision : « il faut les deux. ! si on peut acheter quelque chose et le livre (en haut à gauche, par exemple) ») : le « ! »
+  reste en haut à droite.

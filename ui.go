@@ -1523,11 +1523,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		roundRect(dst, x+8, y+10, tw, th, 18, rgba(0x1d3a12, 0.22)) // (ombre portée)
 		g.drawTile(dst, tl, x, y, tw, th, farm)
 		if tl.id == "biblio" && g.bibBooksReady() { // (30/12, demande : des livres à échanger au guichet : un macaron livre, pas le « ! »)
-			bx := x + tw - 8
-			if hot {
-				bx -= 48
-			}
-			bookBadge(dst, bx, y+8, g.t)
+			bookBadge(dst, x+8, y+8, g.t) // (en haut à gauche ; le « ! » reste en haut à droite)
 		}
 		if hot {
 			badge(dst, x+tw-8, y+8, g.t)
