@@ -285,7 +285,6 @@ type Unlock struct {
 	Requires func() bool // condition (ex. produit débloqué à la ferme)
 	Locked   string      // texte quand la condition manque
 	Secret   bool        // pas montré (même verrouillé) tant que la condition manque
-	Ailleurs bool        // attend un autre lieu : ne compte pas pour le badge « tout débloquer » tant qu'il est verrouillé
 }
 
 // ShowLocked : montrer ce déblocage verrouillé (avec la raison) ?

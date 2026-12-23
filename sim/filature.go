@@ -428,7 +428,7 @@ func newFilature(g *Game) *Place {
 				q := g.Place("mode")
 				return q != nil && q.Owned
 			},
-			Locked: "Il faut la Maison de la Mode", Secret: true, Ailleurs: true})
+			Locked: "Il faut la Maison de la Mode", Secret: true})
 	}
 	// (26/12) les draps et les serviettes (pour l'hôtel, et vendus à la mercerie) : à acheter tout de suite (sa demande),
 	// plus chers que tout le reste de la filature

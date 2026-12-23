@@ -252,7 +252,7 @@ func newElevage(g *Game) *Place {
 		u := &Unlock{ID: pk.id, Name: p.Station(pk.id).Name, Cost: 90000 + 10000*float64(i),
 			Zone: Rect{r.X - 5, r.Y - 120, 170, 110}, Hint: "L'abattoir donne aussi la peau : elle part en camion à la Maison de la Mode (la tannerie).",
 			Requires: func() bool { return g.Owns("mode") && p.builtOrUnlocked(pk.abattoir) },
-			Locked:   "Il faut la Maison de la Mode", Secret: true, Ailleurs: true}
+			Locked:   "Il faut la Maison de la Mode", Secret: true}
 		if pk.it == PeauVache { // (23/12 : la papeterie tanne aussi ses peaux de vache)
 			u.Hint = "L'abattoir donne aussi la peau : elle part en camion à la Maison de la Mode et à la papeterie (leurs tanneries)."
 			u.Requires = func() bool { return (g.Owns("mode") || g.Owns("papeterie")) && p.builtOrUnlocked(pk.abattoir) }

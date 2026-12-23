@@ -4140,11 +4140,9 @@ bizarre. » (le directeur écrivait seul à toutes les tables à la fois). Sa d�
   table. » ; sur la table, « Personne n'écrit : il faut un auteur » (sans plume). Aide et en.txt suivent ; TestBiblio
   le vérifie.
 
-## 29/12 — Badge « Tout le troupeau » (et les autres « tout débloquer »)
-Remarque : « J'ai l'impression d'avoir tout acheté à la ferme d'élevage et pourtant, je n'ai pas le badge "Tout le
-troupeau" ». Sa sauvegarde du 22/12 : il ne manquait que les trois réserves de peaux (vache, veau, mouton), cachées
-tant que la Maison de la Mode (ou la papeterie) n'est pas achetée : impossibles à voir, donc à acheter. Correction :
-Unlock.Ailleurs (place.go) marque les déblocages qui attendent un autre lieu ; tant qu'ils sont verrouillés,
-allUnlocked (badges.go) ne les compte pas. Marqués : les peaux (élevage), les surplus vers la Mode (filature), les
-réserves du fleuriste, du sylviculteur et de la teinturerie pour d'autres lieux. Vérifié sur sa sauvegarde : le
-badge vient.
+## 29/12 — Badge « Tout le troupeau » : on garde la règle
+Remarque : « je n'ai pas le badge "Tout le troupeau" ». Sur sa sauvegarde du 22/12, il ne manquait que les trois
+réserves de peaux (achetées, pas offertes), cachées tant que la Maison de la Mode (ou la papeterie) n'est pas achetée.
+J'avais fait que les déblocages qui attendent un autre lieu ne comptent plus ; sa décision : « Non. Le badge doit se
+débloquer quand le joueur a acheté tout ce qu'il peut (ou pourra) acheter. » Changement annulé : allUnlocked compte
+tout, même ce qui n'est pas encore visible.
