@@ -90,8 +90,9 @@ func (g *game) hotelGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 	}
 	// le long tapis de l'allée, du hall au restaurant
-	rect(dst, sim.HotAisleX-60, sim.HotRestY1, 120, sim.HotY1-sim.HotRestY1, rgb(hotBordeaux))
-	rect(dst, sim.HotAisleX-50, sim.HotRestY1, 100, sim.HotY1-sim.HotRestY1, rgb(0x8f2a42))
+	rect(dst, sim.HotAisleX-140, sim.HotRestY1, 280, sim.HotY1-sim.HotRestY1, rgb(hotBordeaux))
+	rect(dst, sim.HotAisleX-128, sim.HotRestY1, 256, sim.HotY1-sim.HotRestY1, rgb(0x8f2a42))
+	line(dst, sim.HotAisleX, sim.HotRestY1, sim.HotAisleX, sim.HotY1, 3, rgba(hotGold, 0.5)) // (deux voies)
 	// la réserve (béton) et la salle de pause (moquette)
 	rect(dst, x0+20, sim.HotResY0, 1010, sim.HotResY1-sim.HotResY0, rgb(0xb8b4ac))
 	strokeRect(dst, x0+20, sim.HotResY0, 1010, sim.HotResY1-sim.HotResY0, 6, rgb(0x6a6660))
@@ -163,7 +164,7 @@ func (g *game) hotFloorGround(dst *ebiten.Image, p *sim.Place, f int, tl, br V) 
 	rect(dst, fx+10, sim.HotY1-170, sim.HotFloorW-20, 160, rgb(0x3a5578))
 	lf := sim.HotLift(f)
 	g.hotLiftDoor(dst, lf.X, lf.Y+40, f+1)
-	g.hotCart(dst, sim.HotOfficeBody(f))
+	g.hotCart(dst, p, f, sim.HotOfficeBody(f))
 	// le nom de l'étage, et l'étoile qu'il lui faut
 	open := f < p.HotFloorsOpen()
 	lab := tr.F("Étage {n}", "n", itoa(f+1))
@@ -179,16 +180,22 @@ func (g *game) hotFloorGround(dst *ebiten.Image, p *sim.Place, f int, tl, br V) 
 }
 
 // hotCart : le chariot de ménage (le linge plié, le savon, le papier, les truffes ; un sac pour le linge sale).
-func (g *game) hotCart(dst *ebiten.Image, b sim.Rect) {
-	ellipse(dst, b.C().X+4, b.Y+b.H+6, b.W*0.55, 9, rgba(0x000000, 0.22))
+// (ce qui manque est pâle ; à côté, ce qu'il en reste)
+func (g *game) hotCart(dst *ebiten.Image, p *sim.Place, f int, b sim.Rect) {
+	ellipse(dst, b.C().X+4, b.Y+b.H+6, b.W*0.6, 9, rgba(0x000000, 0.22))
 	roundRect(dst, b.X, b.Y, b.W, b.H, 8, rgb(0xd8dce4))
 	strokeRect(dst, b.X, b.Y, b.W, b.H, 3, rgb(0x8a909a))
-	roundRect(dst, b.X+b.W-38, b.Y+8, 32, b.H-16, 8, rgb(0xa98bc9)) // (le sac du linge sale)
-	for i, it := range []sim.Item{sim.Draps, sim.Serviette, sim.SavonRose, sim.RamettePapier, sim.CrayonPapier, sim.Truffes} {
-		drawItem(dst, it, b.X+18+float64(i%3)*28, b.Y+24+float64(i/3)*40, 11)
+	roundRect(dst, b.X+8, b.Y+b.H-36, b.W-16, 30, 8, rgb(0xa98bc9)) // (le sac du linge sale)
+	for i, it := range sim.HotCartItems {
+		x, y := b.X+20+float64(i%2)*30, b.Y+18+float64(i/2)*30
+		drawItem(dst, it, x, y, 10)
+		if p.HotCart(f, it) == 0 {
+			circle(dst, x, y, 12, rgba(0xd8dce4, 0.75))
+		}
 	}
-	for _, wx := range []float64{b.X + 14, b.X + b.W - 14} {
-		circle(dst, wx, b.Y+b.H+2, 7, rgb(0x2b2b2b))
+	for _, wy := range []float64{b.Y + 10, b.Y + b.H - 10} {
+		circle(dst, b.X-3, wy, 6, rgb(0x2b2b2b))
+		circle(dst, b.X+b.W+3, wy, 6, rgb(0x2b2b2b))
 	}
 }
 
@@ -231,6 +238,9 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 	}
 	roundRect(dst, px-22, r.Y+r.H/2-110, 44, 44, 8, rgb(hotStateCol[st]))
 	say(dst, itoa(n+1), px, r.Y+r.H/2-88, 17, true, 0, rgb(0xffffff))
+	// la salle de bain (la douche, le lavabo, les toilettes ; la serviette, le savon), puis la chambre
+	g.hotBathroom(dst, p, n)
+	r = sim.HotBedroom(n)
 	// le tapis
 	mx := func(x, w float64) float64 { // (la colonne de droite : en miroir)
 		if right {
@@ -238,13 +248,14 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 		}
 		return r.X + r.W - x - w
 	}
-	roundRect(dst, mx(60, 300), r.Y+120, 300, 260, 18, rgba(hotBordeaux, 0.25))
+	roundRect(dst, mx(6, 340), r.Y+120, 340, 260, 18, rgba(hotBordeaux, 0.25))
 	// les meubles : le lit, la table de chevet, l'armoire, la table, la chaise
-	bed := sim.Rect{X: mx(70, 240), Y: r.Y + 150, W: 240, H: 200}
-	chev := sim.Rect{X: mx(70, 80), Y: r.Y + 60, W: 80, H: 70}
+	bed := sim.Rect{X: mx(6, 240), Y: r.Y + 150, W: 240, H: 200}
+	chev := sim.Rect{X: mx(6, 80), Y: r.Y + 60, W: 80, H: 70}
 	arm := sim.Rect{X: mx(330, 170), Y: r.Y + 20, W: 170, H: 70}
-	tab := sim.Rect{X: mx(330, 150), Y: r.Y + 380, W: 150, H: 80}
-	chair := sim.Rect{X: mx(250, 60), Y: r.Y + 395, W: 60, H: 60}
+	// (la table dans l'angle du bas, côté couloir ; la chaise devant sa longueur)
+	tab := sim.Rect{X: mx(r.W-156, 150), Y: r.Y + r.H - 92, W: 150, H: 86}
+	chair := sim.Rect{X: tab.C().X - 30, Y: tab.Y - 66, W: 60, H: 56}
 	lvl := func(f int) int { l, _ := p.HotFurn(n, f); return l }
 	// le lit
 	if l := lvl(sim.HfLit); l > 0 {
@@ -278,14 +289,6 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 		}
 		roundRect(dst, ox, bed.Y+22, 46, 70, 10, rgb(0xfaf6ee))
 		roundRect(dst, ox, bed.Y+bed.H-92, 46, 70, 10, rgb(0xfaf6ee))
-		if p.HotHasAmen(n, sim.HaServiette) { // (la serviette, pliée au pied du lit)
-			fx := bed.X + bed.W - 46
-			if !right {
-				fx = bed.X + 10
-			}
-			roundRect(dst, fx, bed.Y+bed.H/2-30, 36, 60, 5, rgb(0x9ad0e8))
-			line(dst, fx+4, bed.Y+bed.H/2+20, fx+32, bed.Y+bed.H/2+20, 3, rgb(0x6aa8c8))
-		}
 		hotLvlTag(dst, bed.C().X, bed.Y+bed.H+14, l)
 	} else {
 		hotEmpty(dst, bed, sim.Lit)
@@ -295,17 +298,11 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 		roundRect(dst, chev.X, chev.Y, chev.W, chev.H, 6, rgb(hotFurnCol[l]))
 		strokeRect(dst, chev.X+4, chev.Y+4, chev.W-8, chev.H-8, 2, rgb(hotFurnTrim[l]))
 		if p.HotHasAmen(n, sim.HaTruffe) {
-			drawItem(dst, sim.Truffes, chev.X+26, chev.Y+30, 13)
-		}
-		if p.HotHasAmen(n, sim.HaSavon) {
-			drawItem(dst, sim.SavonRose, chev.X+58, chev.Y+36, 11)
+			drawItem(dst, sim.Truffes, chev.C().X, chev.C().Y, 13)
 		}
 		hotLvlTag(dst, chev.C().X, chev.Y-12, l)
 	} else {
 		hotEmpty(dst, chev, sim.TableChevet)
-		if p.HotHasAmen(n, sim.HaSavon) {
-			drawItem(dst, sim.SavonRose, chev.C().X, chev.C().Y, 11)
-		}
 	}
 	// l'armoire
 	if l := lvl(sim.HfArmoire); l > 0 {
@@ -337,11 +334,7 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 	// la chaise
 	if l := lvl(sim.HfChaise); l > 0 {
 		roundRect(dst, chair.X, chair.Y, chair.W, chair.H, 8, rgb(hotFurnCol[l]))
-		bx := chair.X - 4
-		if !right {
-			bx = chair.X + chair.W - 8
-		}
-		rect(dst, bx, chair.Y-4, 12, chair.H+8, rgb(hotFurnTrim[l]))
+		rect(dst, chair.X-4, chair.Y-4, chair.W+8, 12, rgb(hotFurnTrim[l])) // (le dossier, à l'opposé de la table)
 	} else {
 		hotEmpty(dst, chair, sim.Chaise)
 	}
@@ -358,6 +351,83 @@ func (g *game) hotRoomGround(dst *ebiten.Image, p *sim.Place, n int) {
 		say(dst, "z", hx+30, bed.C().Y-40-zz*12, 18+zz*4, true, 0, rgba(0x2b3a67, 1-zz/2))
 		say(dst, "Z", hx+50, bed.C().Y-70-zz*12, 22+zz*4, true, 0, rgba(0x2b3a67, 0.8-zz/3))
 	}
+}
+
+// hotBathroom : la salle de bain d'une chambre, vue de dessus (d'après celle de la prison) : un carrelage en damier,
+// la douche (petit carrelage, caniveau, pommeau, paroi vitrée), le lavabo et son miroir, les toilettes ; la
+// serviette sur son porte-serviettes et le savon sur le lavabo, quand le ménage les a posés.
+func (g *game) hotBathroom(dst *ebiten.Image, p *sim.Place, n int) {
+	b := sim.HotBath(n)
+	in := b
+	in.X, in.Y, in.W, in.H = b.X+6, b.Y+6, b.W-12, b.H-12
+	const sq = 24.0
+	for yy := in.Y; yy < in.Y+in.H; yy += sq {
+		for xx := in.X; xx < in.X+in.W; xx += sq {
+			c := rgb(0xeef1f3)
+			if (int((xx-in.X)/sq)+int((yy-in.Y)/sq))%2 == 0 {
+				c = rgb(0xc9d3da)
+			}
+			rect(dst, xx, yy, math.Min(sq, in.X+in.W-xx), math.Min(sq, in.Y+in.H-yy), c)
+		}
+	}
+	// la douche, en haut
+	sh := 150.0
+	rect(dst, in.X, in.Y, in.W, sh, rgb(0xcfd8de))
+	for yy := in.Y; yy < in.Y+sh; yy += 10 {
+		line(dst, in.X, yy, in.X+in.W, yy, 1, rgba(0xffffff, 0.6))
+	}
+	for xx := in.X; xx < in.X+in.W; xx += 10 {
+		line(dst, xx, in.Y, xx, in.Y+sh, 1, rgba(0xffffff, 0.6))
+	}
+	rect(dst, in.C().X-40, in.Y+sh-26, 80, 8, rgb(0x8a9097))
+	for xx := in.C().X - 36; xx < in.C().X+36; xx += 6 {
+		rect(dst, xx, in.Y+sh-24, 2, 4, rgb(0x5a5f66))
+	}
+	rect(dst, in.C().X-2, in.Y+2, 4, 18, rgb(0xb0b6bc))
+	circle(dst, in.C().X, in.Y+24, 11, rgb(0xc8ced4))
+	circle(dst, in.C().X, in.Y+24, 7, rgb(0x9aa3ad))
+	rect(dst, in.X, in.Y+sh-3, in.W*0.62, 6, rgba(0xb8dcef, 0.85)) // (la paroi vitrée)
+	rect(dst, in.X, in.Y+sh-3, in.W*0.62, 2, rgba(0xffffff, 0.85))
+	// le lavabo et son miroir, au milieu, contre le mur du fond
+	wall := in.X + 4 // (le mur du fond : à gauche pour la colonne de gauche)
+	dir := 1.0
+	if sim.HotRoomCol(n) == 1 {
+		wall, dir = in.X+in.W-4, -1
+	}
+	ly := in.Y + sh + 120
+	rect(dst, math.Min(wall, wall+dir*8), ly-60, 8, 120, rgb(0xcfe6f2))  // (le miroir)
+	rect(dst, math.Min(wall, wall+dir*70), ly-48, 70, 96, rgb(0xe8e2d8)) // (le meuble du lavabo)
+	ellipse(dst, wall+dir*38, ly, 30, 38, rgb(0xffffff))
+	ellipse(dst, wall+dir*40, ly, 19, 26, rgb(0xdfe6ea))
+	circle(dst, wall+dir*40, ly, 3.5, rgb(0x9aa3ad))
+	rect(dst, math.Min(wall+dir*6, wall+dir*22), ly-4, 16, 8, rgb(0xb0b6bc))
+	if p.HotHasAmen(n, sim.HaSavon) {
+		drawItem(dst, sim.SavonRose, wall+dir*36, ly-58, 13)
+	}
+	// les toilettes, en bas, contre le mur du fond
+	ty := in.Y + in.H - 70
+	rect(dst, math.Min(wall, wall+dir*30), ty-30, 30, 60, rgb(0xf4f6f8))
+	strokeRect(dst, math.Min(wall, wall+dir*30), ty-30, 30, 60, 2, rgb(0xb8c0c8))
+	ellipse(dst, wall+dir*62, ty, 34, 26, rgb(0xf4f6f8))
+	ellipse(dst, wall+dir*64, ty, 22, 16, rgb(0xb8d4e6))
+	// le porte-serviettes, contre la cloison du bas de la douche (côté chambre), et la serviette
+	tx := in.X + in.W - 70
+	if sim.HotRoomCol(n) == 1 {
+		tx = in.X + 10
+	}
+	ry := in.Y + sh + 24
+	rect(dst, tx, ry, 60, 5, rgb(0xb0b6bc))
+	if p.HotHasAmen(n, sim.HaServiette) {
+		roundRect(dst, tx+4, ry, 52, 70, 6, rgb(0x9ad0e8))
+		line(dst, tx+8, ry+56, tx+52, ry+56, 3, rgb(0x6aa8c8))
+	}
+	// la cloison et la porte de la salle de bain (vers la chambre)
+	cx := b.X + b.W
+	if sim.HotRoomCol(n) == 1 {
+		cx = b.X
+	}
+	rect(dst, cx-4, b.Y, 8, b.H, rgb(0xf0e8dc))
+	rect(dst, cx-4, b.Y+b.H-115, 8, 90, rgb(0xe2c9a0)) // (en bas : loin du lit, qui est contre ce mur)
 }
 
 func l1(p *sim.Place, n int) bool { l, _ := p.HotFurn(n, sim.HfLit); return l > 0 }

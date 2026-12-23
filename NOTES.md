@@ -4032,3 +4032,21 @@ tu peux commencer l'hôtel. »
 - Badges : Bienvenue à l'hôtel, Toutes les chambres, Personnel au complet, Premier client, Bonne adresse, Palace, Tout
   confort (500 meubles), Draps tout propres (1 000 chambres), Petites attentions (100 pourboires), Suite royale (une chambre
   tout en niveau 5). Capture : CAPHOTEL=1 (2 : tout juste acheté ; 3 : trois chambres, un employé de chaque).
+- Ses retours, le même jour :
+  - « A la filature, ouvre tout de suite les draps et les serviettes de bain et mets-les en vente là où est vendu le
+    reste » : les deux métiers ne demandent plus l'hôtel ; leurs vitrines étaient déjà à la mercerie.
+  - Le chariot de ménage : « il faut que quelqu'un remplisse le chariot, non ? ». C'est l'homme ou la femme à tout faire
+    de l'étage : quand il n'a pas de meuble à monter, il va à la réserve et le remplit (6 de chaque : draps, serviettes,
+    savons, feuilles, crayons, truffes) ; tout de suite s'il n'y a plus de draps (sans eux, aucune chambre ne rouvre). Le
+    ménage ne se sert plus qu'au chariot.
+  - Chaque chambre a sa salle de bain (d'après celle de la prison : damier, douche à paroi vitrée, lavabo et miroir,
+    toilettes), contre le mur du fond ; la serviette y pend, le savon est sur le lavabo. Les chambres passent de 620 à
+    920 de large, les étages de 1 500 à 2 280.
+  - « Dans les couloirs, les gens doivent pouvoir se croiser sans se superposer » : couloirs de 400 (au lieu de 220) et
+    deux voies (on tient sa droite : ceux qui montent à 80 à gauche du milieu, ceux qui descendent à 80 à droite) ; de
+    même dans l'allée du rez-de-chaussée, dont le tapis s'élargit.
+  - La charge du ménage passe en points du primaire, comme ailleurs.
+  - Avec le chariot à remplir, un hôtel tout équipé rapportait moins : HotBase 5,5e11 (≈ 2 fois le magasin de meubles).
+  - « Le lit doit être posé contre un mur et pas devant une porte » : la tête du lit contre la cloison de la salle de
+    bain, dont la porte descend en bas de cette cloison ; « La table peut être dans un angle. La chaise devant la
+    longueur » : la table dans l'angle du bas côté couloir, la chaise au-dessus, son dossier vers la chambre.

@@ -430,13 +430,12 @@ func newFilature(g *Game) *Place {
 			},
 			Locked: "Il faut la Maison de la Mode", Secret: true})
 	}
-	// (26/12) les draps et les serviettes de l'hôtel : dès que l'hôtel est acheté, sans se montrer avant ; plus chers
-	// que tout le reste de la filature
+	// (26/12) les draps et les serviettes (pour l'hôtel, et vendus à la mercerie) : à acheter tout de suite (sa demande),
+	// plus chers que tout le reste de la filature
 	for k, id := range []string{"draps", "serviettes"} {
 		c := p.Station(id).Body.C()
 		p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: p.Station(id).Name, Cost: 680000 + 20000*float64(k),
-			Zone: Rect{c.X - 90, c.Y - 65, 180, 130}, Hint: "Pour l'hôtel : ses draps (de la toile de coton) et ses serviettes de bain (du fil de coton, tissé en éponge).",
-			Requires: func() bool { return g.Owns("hotel") }, Locked: "Il faut l'hôtel", Secret: true})
+			Zone: Rect{c.X - 90, c.Y - 65, 180, 130}, Hint: "Des draps (de la toile de coton) et des serviettes de bain (du fil de coton, tissé en éponge) : vendus à la mercerie, et à l'hôtel."})
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" {

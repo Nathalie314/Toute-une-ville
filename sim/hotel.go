@@ -129,12 +129,14 @@ const (
 	HotResY1   = 660.0
 	HotDeskY   = 900.0  // le comptoir de l'accueil
 	HotFloorX0 = 2600.0 // le premier étage
-	HotFloorW  = 1500.0
-	HotFloorDX = 1650.0
-	HotRoomW   = 620.0
+	HotFloorW  = 2280.0
+	HotFloorDX = 2430.0
+	HotRoomW   = 920.0 // la chambre (620) et sa salle de bain (300)
+	HotBathW   = 300.0
 	HotRoomH   = 500.0
 	HotRoomGap = 20.0
-	HotCorW    = 220.0 // le couloir d'un étage
+	HotCorW    = 400.0 // le couloir d'un étage (deux voies : on s'y croise)
+	HotLane    = 80.0  // l'écart d'une voie au milieu du couloir (ou de l'allée)
 )
 
 // HotW : la largeur de l'hôtel.
@@ -160,6 +162,24 @@ func HotRoom(n int) Rect {
 // HotRoomCol : 0 (porte à droite) ou 1 (porte à gauche).
 func HotRoomCol(n int) int { return (n % HotPerFloor) / 5 }
 
+// HotBath : la salle de bain de la chambre n (contre le mur du fond, loin du couloir).
+func HotBath(n int) Rect {
+	r := HotRoom(n)
+	if HotRoomCol(n) == 0 {
+		return Rect{r.X, r.Y, HotBathW, r.H}
+	}
+	return Rect{r.X + r.W - HotBathW, r.Y, HotBathW, r.H}
+}
+
+// HotBedroom : la chambre sans sa salle de bain.
+func HotBedroom(n int) Rect {
+	r := HotRoom(n)
+	if HotRoomCol(n) == 0 {
+		return Rect{r.X + HotBathW, r.Y, r.W - HotBathW, r.H}
+	}
+	return Rect{r.X, r.Y, r.W - HotBathW, r.H}
+}
+
 // HotDoor : la porte de la chambre (dans le couloir).
 func HotDoor(n int) V {
 	r := HotRoom(n)
@@ -171,14 +191,14 @@ func HotDoor(n int) V {
 
 // HotBedSpot : là où dort le client ; HotWorkSpot : là où l'on travaille dans la chambre.
 func HotBedSpot(n int) V {
-	r := HotRoom(n)
+	r := HotBedroom(n)
 	if HotRoomCol(n) == 0 {
-		return V{r.X + 160, r.Y + 250}
+		return V{r.X + 120, r.Y + 250}
 	}
-	return V{r.X + r.W - 160, r.Y + 250}
+	return V{r.X + r.W - 120, r.Y + 250}
 }
 func HotWorkSpot(n int) V {
-	r := HotRoom(n)
+	r := HotBedroom(n)
 	if HotRoomCol(n) == 0 {
 		return V{r.X + r.W - 150, r.Y + 250}
 	}
@@ -193,12 +213,27 @@ func HotLift(f int) V { return V{HotCorX(f), HotY1 - 110} }
 // HotLiftBody : la cabine (dessin) au rez-de-chaussée.
 func HotLiftBody() Rect { return Rect{1650, 1000, 400, 180} }
 
-// HotOffice : le chariot de ménage de l'étage f, au milieu du couloir (le linge, le savon… montés de la réserve par
-// le monte-charge) : là où le personnel de ménage se sert, et attend.
-func HotOffice(f int) V { return V{HotCorX(f), HotY0 + 30 + 2.5*(HotRoomH+HotRoomGap) + 70} }
+// HotOffice : le chariot de ménage de l'étage f, au milieu du couloir, rangé contre le mur (l'homme ou la femme à
+// tout faire de l'étage le remplit à la réserve) : là où le personnel de ménage se sert, et attend.
+func HotOffice(f int) V { return V{HotCorX(f) + HotLane + 20, HotY0 + 30 + 2.5*(HotRoomH+HotRoomGap)} }
 
-// HotOfficeBody : le chariot (dessin).
-func HotOfficeBody(f int) Rect { o := HotOffice(f); return Rect{o.X - 70, o.Y - 150, 140, 90} }
+// HotOfficeBody : le chariot (dessin), le long du mur.
+func HotOfficeBody(f int) Rect { o := HotOffice(f); return Rect{o.X + 40, o.Y - 90, 70, 150} }
+
+// HotCartMax : le chariot garde 6 de chaque (draps, serviettes, savons, feuilles, crayons, truffes).
+const HotCartMax = 6
+
+// HotCartItems : ce que porte le chariot.
+var HotCartItems = []Item{Draps, Serviette, SavonRose, RamettePapier, CrayonPapier, Truffes}
+
+// HotCart : ce qu'il reste de ce produit dans le chariot de l'étage f.
+func (p *Place) HotCart(f int, it Item) int {
+	return p.g.Levels[p.key("c"+itoa(f)+"_"+itoa(int(it)))]
+}
+func (p *Place) addCart(f int, it Item, d int) {
+	k := p.key("c" + itoa(f) + "_" + itoa(int(it)))
+	p.g.Levels[k] = max(0, p.g.Levels[k]+d)
+}
 
 // HotResPal : la palette n° k de la réserve ; HotResAt : là où l'on se sert.
 func HotResPal(k int) Rect {
@@ -271,6 +306,7 @@ type HotStaff struct {
 	T       float64
 	Room    int
 	Furn    []int // les meubles qu'il monte
+	Load    []int // (le chariot de ménage) ce qu'il y monte, dans l'ordre de HotCartItems
 	path    []hstep
 	liftT   float64
 	Working bool // (dessin) il monte un meuble, ou pose un objet
@@ -441,7 +477,7 @@ func (p *Place) HotRoomLevel(n int) float64 {
 func (p *Place) HotPrice(n int) float64 { return niceRound(HotBase * p.HotRoomLevel(n)) }
 
 // HotBase : une nuit dans une chambre aux meubles de niveau 1 (un lieu après le magasin de meubles).
-const HotBase = 4.5e11
+const HotBase = 5.5e11
 
 // HotStars : les étoiles (1 à 5).
 func (p *Place) HotStars() int { return max(1, min(5, int(math.Floor(p.Rep+1e-9)))) }
@@ -486,7 +522,7 @@ func HotFormCost(l int) (string, float64) {
 	return "comptable", 20
 }
 
-// HotCleanCap : les objets que porte le personnel de ménage (1, +1 tous les 5 points du collège ; 6 au plus :
+// HotCleanCap : les objets que porte le personnel de ménage (1, +1 tous les 5 points du primaire ; 6 au plus :
 // toute une chambre).
 func (p *Place) HotCleanCap() int { return min(1+HotAmenN, 1+p.g.Levels[p.key("pts_menage_cap")]/5) }
 
@@ -718,35 +754,43 @@ type hotLoc struct {
 func hotRoute(a, b hotLoc) []hstep {
 	var out []hstep
 	walk := func(q V) { out = append(out, hstep{P: q}) }
-	if a.F == b.F {
-		if a.F < 0 {
-			walk(V{HotAisleX, a.P.Y})
-			walk(V{HotAisleX, b.P.Y})
-		} else {
-			cx := HotCorX(a.F)
-			walk(V{cx, a.P.Y})
-			walk(V{cx, b.P.Y})
+	// (dans l'allée et les couloirs, on tient sa droite : ceux qui montent à gauche du milieu, ceux qui descendent à
+	// droite ; on se croise sans se marcher dessus)
+	lane := func(cx, y0, y1 float64) float64 {
+		if y1 < y0 {
+			return cx - HotLane
 		}
+		return cx + HotLane
+	}
+	seg := func(cx, y0, y1 float64) {
+		x := lane(cx, y0, y1)
+		walk(V{x, y0})
+		walk(V{x, y1})
+	}
+	if a.F == b.F {
+		cx := HotAisleX
+		if a.F >= 0 {
+			cx = HotCorX(a.F)
+		}
+		seg(cx, a.P.Y, b.P.Y)
 		walk(b.P)
 		return out
 	}
 	// vers l'ascenseur de son étage
 	if a.F < 0 {
-		walk(V{HotAisleX, a.P.Y})
-		walk(V{HotAisleX, HotLiftLobby.Y})
+		seg(HotAisleX, a.P.Y, HotLiftLobby.Y)
 		walk(HotLiftLobby)
 	} else {
-		walk(V{HotCorX(a.F), a.P.Y})
+		seg(HotCorX(a.F), a.P.Y, HotLift(a.F).Y)
 		walk(HotLift(a.F))
 	}
 	// l'ascenseur
 	if b.F < 0 {
 		out = append(out, hstep{P: HotLiftLobby, Jump: true})
-		walk(V{HotAisleX, HotLiftLobby.Y})
-		walk(V{HotAisleX, b.P.Y})
+		seg(HotAisleX, HotLiftLobby.Y, b.P.Y)
 	} else {
 		out = append(out, hstep{P: HotLift(b.F), Jump: true})
-		walk(V{HotCorX(b.F), b.P.Y})
+		seg(HotCorX(b.F), HotLift(b.F).Y, b.P.Y)
 	}
 	walk(b.P)
 	return out
@@ -838,6 +882,11 @@ func (p *Place) hotHandyStep(s *HotStaff, dt float64) {
 			return
 		}
 		lvl := p.HotHandyLevel(s.Floor)
+		if p.hotCartLow(s.Floor, true) { // (plus de draps dans le chariot : aucune chambre ne rouvre, c'est urgent)
+			s.State = 5
+			s.go2(hotLoc{-1, HotResAt(hotResK(Draps))})
+			return
+		}
 		for pass := 0; pass < 2; pass++ {
 			for k := 0; k < HotPerFloor; k++ {
 				n := s.Floor*HotPerFloor + k
@@ -858,10 +907,52 @@ func (p *Place) hotHandyStep(s *HotStaff, dt float64) {
 				return
 			}
 		}
+		if p.hotCartLow(s.Floor, false) { // (pas de meuble à monter : il remplit le chariot de ménage)
+			s.State = 5
+			s.go2(hotLoc{-1, HotResAt(hotResK(Draps))})
+			return
+		}
 		if len(s.path) == 0 && s.A.Pos.Dist(HotPauseSeat(s.Floor)) > 5 {
 			s.go2(hotLoc{-1, HotPauseSeat(s.Floor)})
 		}
 		hotWalk(s.A, &s.path, &s.liftT, p.hotHandyWalk(), dt)
+	case 5: // à la réserve : le linge, le savon, le papier, les crayons, les truffes pour le chariot de son étage
+		if !hotWalk(s.A, &s.path, &s.liftT, p.hotHandyWalk(), dt) {
+			return
+		}
+		s.Load = make([]int, len(HotCartItems))
+		s.A.Carry = nil
+		got := 0
+		for i, it := range HotCartItems {
+			n := min(HotCartMax-p.HotCart(s.Floor, it), p.HotStock(it))
+			if n > 0 {
+				p.addStock(it, -n)
+				s.Load[i] = n
+				got += n
+				s.A.Carry = append(s.A.Carry, it)
+			}
+		}
+		if got == 0 {
+			s.State = 0
+			return
+		}
+		s.State = 6
+		s.go2(hotLoc{s.Floor, HotOffice(s.Floor)})
+	case 6:
+		if hotWalk(s.A, &s.path, &s.liftT, p.hotHandyWalk(), dt) {
+			s.State, s.T = 7, 0
+		}
+	case 7: // il range tout dans le chariot
+		s.Working = true
+		s.T += dt
+		if s.T < HotPlaceT {
+			return
+		}
+		for i, it := range HotCartItems {
+			p.addCart(s.Floor, it, s.Load[i])
+		}
+		s.Load, s.A.Carry = nil, nil
+		s.State = 0
 	case 1: // à la réserve : il charge les meubles sur son chariot
 		if !hotWalk(s.A, &s.path, &s.liftT, p.hotHandyWalk(), dt) {
 			return
@@ -913,6 +1004,23 @@ func (p *Place) hotHandyStep(s *HotStaff, dt float64) {
 	}
 }
 
+// hotCartLow : le chariot de ménage de l'étage f a besoin d'être rempli (urgent : plus de draps), et la réserve en a.
+func (p *Place) hotCartLow(f int, urgent bool) bool {
+	for _, it := range HotCartItems {
+		c := p.HotCart(f, it)
+		if p.HotStock(it) <= 0 {
+			continue
+		}
+		if urgent && it == Draps && c == 0 {
+			return true
+		}
+		if !urgent && c <= HotCartMax/2 {
+			return true
+		}
+	}
+	return false
+}
+
 // hotResK : la palette de ce produit dans la réserve.
 func hotResK(it Item) int {
 	for k, r := range HotReserve {
@@ -925,17 +1033,18 @@ func hotResK(it Item) int {
 
 // ---------------------------------------------------------------- le ménage
 
-// hotCleanNeeds : ce qui manque dans la chambre n et qu'il y a à la réserve (les draps d'abord ; -1 : les
+// hotCleanNeeds : ce qui manque dans la chambre n et qu'il y a dans le chariot de l'étage (les draps d'abord ; -1 : les
 // draps, 0 à 4 : les attentions) ; drapsOK : les draps sont posés, ou il y en a à la réserve.
 func (p *Place) hotCleanNeeds(n int) (needs []int, drapsOK bool) {
 	b := p.hotBits(n)
+	f := n / HotPerFloor
 	drapsOK = b&hrDrap != 0
-	if b&hrDrap == 0 && p.HotStock(Draps) > 0 {
+	if b&hrDrap == 0 && p.HotCart(f, Draps) > 0 {
 		needs = append(needs, -1)
 		drapsOK = true
 	}
 	for a := 0; a < HotAmenN; a++ {
-		if b&(hrAmen0<<a) == 0 && p.HotStock(HotAmenItem[a]) > 0 {
+		if b&(hrAmen0<<a) == 0 && p.HotCart(f, HotAmenItem[a]) > 0 {
 			needs = append(needs, a)
 		}
 	}
@@ -989,7 +1098,7 @@ func (p *Place) hotCleanStep(s *HotStaff, dt float64) {
 				break
 			}
 			it := hotNeedItem(a)
-			p.addStock(it, -1)
+			p.addCart(s.Floor, it, -1)
 			s.A.Carry = append(s.A.Carry, it)
 		}
 		if len(s.A.Carry) == 0 {
@@ -1508,14 +1617,14 @@ func fmtSscan2(id string, f, l *int) (int, error) {
 }
 
 // hotPointKinds : au primaire, la marche et le montage des hommes et femmes à tout faire, la vitesse du ménage,
-// l'accueil ; au collège, la charge du ménage ; au lycée, les gains.
+// l'accueil, la charge du ménage ; au lycée, les gains.
 func (p *Place) hotPointKinds(add func(key, t, grp, name, desc string, val func(int) string)) {
 	x3 := func(n int) string { return pctVal(3 * n) }
 	add("pts_marche", "ouvrier", "À tout faire", "Vitesse de marche", "Les hommes et femmes à tout faire marchent plus vite (+1 % par point).", pctVal)
 	add("pts_montage", "ouvrier", "À tout faire", "Montage", "Ils montent les meubles plus vite (+3 % par point).", x3)
 	add("pts_menage_vit", "ouvrier", "Ménage", "Vitesse", "Le personnel de ménage marche et pose les objets plus vite (+1 % et +3 % par point).", pctVal)
 	add("pts_caisse", "ouvrier", "Accueil", "Guichets", "On donne les clés et on encaisse plus vite à l'accueil (+2 % par point).", func(n int) string { return pctVal(2 * n) })
-	add("pts_menage_cap", "marketing", "Ménage", "Charge", "Le personnel de ménage porte un objet de plus tous les 5 points (6 au plus : toute une chambre).",
+	add("pts_menage_cap", "ouvrier", "Ménage", "Charge", "Le personnel de ménage porte un objet de plus tous les 5 points (6 au plus : toute une chambre).",
 		func(n int) string { return tr.F("{n} objet(s)", "n", itoa(min(1+HotAmenN, 1+n/5))) })
 	add("pts_comptable", "comptable", "Comptables", "Gains", "Les nuits rapportent plus (+1 % par point).", pctVal)
 }
