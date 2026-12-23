@@ -843,7 +843,7 @@ func (p *Place) pointIcon(key, name string) string {
 		return "gens"
 	case has("pts_chef_", "pts_four_vit", "pts_confitures_", "pts_bonbons_", "pts_chocolats_", "pts_pates_", "pts_pectine_", "pts_chewinggum_", "pts_chicle_"):
 		return "cuisine"
-	case has("pts_mac_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_", "pts_fonte_", "pts_lave_"),
+	case has("pts_mac_", "pts_moulin_", "pts_robot_", "pts_bac_", "pts_poste_", "pts_drag_", "pts_sel_", "pts_fonte_", "pts_lave_"),
 		p.ID == "mine" && (strings.HasSuffix(key, "_for") || strings.HasSuffix(key, "_tri")):
 		return "machine"
 	case p.ID == "mine" && (strings.HasSuffix(key, "_wag") || strings.HasSuffix(key, "_cap")):
@@ -1131,6 +1131,12 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les alambics et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "pates" { // (30/12, demande : des points pour le moulin, d'autres pour toutes les presses)
+		add("pts_moulin_vit", "ouvrier", "Meuniers", "Moulin : vitesse", "Le moulin à semoule va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_moulin_rent", "ouvrier", "Meuniers", "Moulin : rentabilité", "Chaque semoule peut être gratuite : elle ne consomme alors aucun blé.", rentVal)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Presses : vitesse", "Les presses à pâtes vont plus vite (+3 % par point ; elles consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Presses : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
 	if p.ID == "domaine" {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Presses, brasserie, distilleries, pressoir vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })

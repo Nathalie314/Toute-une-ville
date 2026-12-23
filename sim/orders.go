@@ -270,7 +270,7 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 	switch id { // les particuliers : dans les lieux qui vendent et prennent des commandes
 	case "ferme":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.farmOrder})
-	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "boucherie", "palais", "herbo":
+	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "pates", "boucherie", "palais", "herbo":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
 	case "sylvi": // (22/12 : du bois pour l'hiver, dès que deux vitrines sont ouvertes)
 		if g.sylOrder() != nil {
@@ -501,6 +501,8 @@ func placeTo(id string) string {
 		return "au domaine"
 	case "patisserie":
 		return "la pâtisserie"
+	case "pates":
+		return "la fabrique de pâtes"
 	case "creperie":
 		return "la crêperie"
 	case "pizzeria":
@@ -611,6 +613,9 @@ func (g *Game) shopOrder(at string) *Order {
 	if at == "palais" && g.rng.Float64() < 0.25 {
 		// (17/12) des chewing-gums, même ceux que le palais ne fait pas encore : pour amener à les ouvrir
 		its = ChewingGums
+	}
+	if at == "pates" && g.rng.Float64() < 0.25 {
+		its = PatesSold[1:] // (30/12) toutes les pâtes, même celles qu'on ne fait pas encore : pour amener à les ouvrir
 	}
 	who := g.orderPerson(at)
 	o := &Order{Who: who, At: at, Left: orderTime, Total: orderTime, Fast: 60}

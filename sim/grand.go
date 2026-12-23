@@ -44,8 +44,8 @@ var grandNames = []string{"Œufs mimosa", "Steak frites", "Salade de fruits",
 	"Pressé de foie gras mi-cuit", "Filet de bœuf Aubrac au beurre noisette", "Mille-feuille"}
 
 func init() {
-	if GrandFirst+GrandN != NItems {
-		panic("grand.go : NItems à mettre à jour (items.go)")
+	if GrandFirst+GrandN != PatesFirst {
+		panic("grand.go : PatesFirst à mettre à jour (items.go)")
 	}
 	for k, n := range grandNames {
 		Items[GrandDish(k)] = ItemInfo{n, niceRound(GrandBase * math.Pow(1.12, float64(k)))}
