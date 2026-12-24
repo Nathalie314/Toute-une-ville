@@ -452,6 +452,16 @@ func staffFull(p *Place) bool {
 		}
 		return true
 	}
+	if p.Cirq != nil { // (au cirque : les deux caissières et un vendeur par stand)
+		for _, k := range []string{"caissiere", "caissiere_2", "vendeurs"} {
+			for _, u := range p.PlaceUpgrades() {
+				if u.Key == p.key(k) && g.Levels[u.Key] < u.Max {
+					return false
+				}
+			}
+		}
+		return true
+	}
 	if p.Pha != nil && (!p.PharServerHired(0) || !p.PharServerHired(1)) {
 		return false // (à la pharmacie : les laborantins, le pharmacien et la pharmacienne)
 	}
@@ -792,6 +802,22 @@ func init() {
 			Check: func(g *Game) bool { return g.Levels["veto.operations"] >= 200 }},
 		Badge{ID: "veto_toilettage", Place: "veto", Name: "Poils soyeux", Desc: "Toiletter 500 animaux à la clinique vétérinaire.", Icon: IconFlower,
 			Check: func(g *Game) bool { return g.Levels["veto.toilettes"] >= 500 }})
+	// le cirque (31/12)
+	B(placeBadges("cirque", "cirque", "Sous le chapiteau", "Le plus grand chapiteau", "Toute la troupe", "Cirque de renom", 1000, IconStar)...)
+	B(Badge{ID: "cirque_figures", Place: "cirque", Name: "Grands artistes", Desc: "Apprendre toutes les figures aux familles du cirque.", Icon: IconStar,
+		Check: func(g *Game) bool {
+			p := g.Place("cirque")
+			for f := range CirqFams {
+				if p.CirqFigs(f) < len(CirqFams[f].Figs) {
+					return false
+				}
+			}
+			return p.Owned
+		}},
+		Badge{ID: "cirque_seances", Place: "cirque", Name: "Le spectacle continue", Desc: "Donner 200 séances au cirque.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.Levels["cirque.seances"] >= 200 }},
+		Badge{ID: "cirque_complet", Place: "cirque", Name: "À guichets fermés", Desc: "Donner 20 séances au cirque avec tous les sièges occupés.", Icon: IconCoin,
+			Check: func(g *Game) bool { return g.Levels["cirque.complet"] >= 20 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

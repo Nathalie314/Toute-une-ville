@@ -88,8 +88,8 @@ const (
 )
 
 func init() {
-	if vetEnd != NItems {
-		panic("veto.go : NItems à mettre à jour (items.go)")
+	if vetEnd != CirqFirst {
+		panic("veto.go : CirqFirst à mettre à jour (items.go)")
 	}
 	names := []string{"Vaccin pour animaux", "Antipuces", "Vermifuge", "Pommade pour animaux", "Pansement digestif", "Antidouleur pour animaux"}
 	for k, it := range VetMeds {

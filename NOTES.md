@@ -4477,3 +4477,16 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   ferme exotique −18 %, boucherie −14 %… La sauvegarde ne connaît que les noms des quais : rien ne change pour elle.
 - TestModeCamions : les drones de l'élevage, maintenant tout près du quai de la Mode, vident les réserves de peaux ;
   le test compte aussi les peaux déjà sur le quai ou dans un drone.
+
+## 31/12 — Le cirque (en cours) et le frigo de passiflore
+
+- Le cirque (après la clinique vétérinaire, sim/cirque.go, cirque_draw.go) : sans animaux, des séances à heure fixe
+  (portes ouvertes 90 s, puis chaque famille recrutée passe en piste, puis la sortie). Huit familles recrutées en
+  argent, chacune avec son numéro de base ; quatre figures par famille, en points d'école (primaire → université,
+  15 + 5 × famille + 5 × figure). Billets + quatre stands de friandises du Palais des Douceurs. Le camion du cirque
+  achète costumes (Mode), maquillage (parfumerie) et accessoires (bricolage, cinq seulement : la règle des prix) ;
+  le maquillage sert à chaque séance, costumes et accessoires dix séances ; sans eux, le numéro rapporte moitié moins.
+  Pas d'incendie (pas de machine ; une famille recrutée ne doit pas brûler). TestCirque : ≈ 2,2 × la clinique.
+- Herboristerie (demande : « le frigo de passiflore apparaît avant que la passiflore n'ait été achetée ») : les
+  réserves de passiflore et de verveine pour la pharmacie n'apparaissent plus qu'avec leur champ.
+- Reste à faire : README, suite complète des tests, zip.

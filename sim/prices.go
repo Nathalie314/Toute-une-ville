@@ -126,6 +126,42 @@ var extension = map[string]float64{
 	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
 }
 
+// extCost : le prix (avant coefficient) de l'achat n° i sur n d'un lieu dont les achats montent de lo à hi ; les
+// added derniers, ajoutés après coup, coûtent chacun 10 % de plus que celui d'avant (les prix d'avant ne bougent
+// pas ; le lieu reste dans la norme de TestPaliers).
+func extCost(lo, hi float64, i, n, added int) float64 { return extCostStep(lo, hi, i, n, added, 1.1) }
+
+// extCostStep : de même, chaque achat ajouté coûtant step fois celui d'avant (le bricolage : 2 %, pour rester
+// dans la norme).
+func extCostStep(lo, hi float64, i, n, added int, step float64) float64 {
+	if j := i - (n - added - 1); j > 0 {
+		return niceRound(hi * math.Pow(step, float64(j)))
+	}
+	return niceRound(lo * math.Pow(hi/lo, float64(i)/float64(n-added-1)))
+}
+
+// extRatio : le budget de ces achats avec les added derniers, sur celui d'avant (extension).
+func extRatio(lo, hi float64, n, added int, step float64) float64 {
+	all, old := 0.0, 0.0
+	for i := 0; i < n; i++ {
+		c := extCostStep(lo, hi, i, n, added, step)
+		all += c
+		if i < n-added {
+			old += c
+		}
+	}
+	return all / old
+}
+
+func init() {
+	// (31/12, le cirque) la Mode : les six costumes de scène de la haute couture, plus chers que la robe de mariée ;
+	// la parfumerie : ses quatre fards ; le bricolage : ses cinq accessoires (extCost ; le bricolage était déjà au
+	// bout de sa norme : +2 % de l'un au suivant, et seulement cinq)
+	extension["mode"] = extRatio(8000, 3e6, len(modeUnlocks()), len(CirqCostumes), 1.1)
+	extension["parfumerie"] = extRatio(5000, 500000, len(parfUnlocks), len(CirqFards), 1.1)
+	extension["bricolage"] = extRatio(5000, 500000, len(bricoUnlocks), len(CirqAccs), 1.02)
+}
+
 // nextPrice : le prix du lieu qui suit sur la carte (pour le dernier : deux fois le sien).
 func nextPrice(r int) float64 { return PlacePrice(r + 1) }
 

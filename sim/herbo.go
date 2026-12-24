@@ -291,10 +291,12 @@ func newHerbo(g *Game) *Place {
 
 	// (15/12) les réserves de passiflore et de verveine pour la pharmacie : ses drones les portent au quai
 	// « → pharmacie » (aucun client ne s'y sert ; elles ne servent qu'une fois la pharmacie achetée)
+	// (31/12, demande : le « frigo » de passiflore apparaissait avant l'achat de la passiflore : chaque réserve
+	// n'apparaît qu'avec son champ)
 	for j, it := range []Item{Passiflore, Verveine} {
 		cx := HerbColX(1, 4) - 115 + 230*float64(j)
 		s := &Station{ID: "reserve_pharma_" + itoa(int(it)), Name: tr.F("Réserve : {plante} (pharmacie)", "plante", Items[it].Name), Kind: Shelf, Item: it,
-			StockMax: 30, NoSale: true, Team: "tisanes", Built: true}
+			StockMax: 30, NoSale: true, Team: "tisanes", Unlock: []string{"passiflore", "verveine"}[j]}
 		s.Body = Rect{cx - 100, shelfY, 200, shelfH}
 		s.Zone = Rect{cx - 108, shelfY - 95, 216, 92}
 		s.Spot = V{cx, shelfY + shelfH + 38}

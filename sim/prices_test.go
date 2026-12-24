@@ -17,7 +17,7 @@ func TestPaliers(t *testing.T) {
 	// puis le restaurant italien, après le centre aquatique : de même)
 	attendus := map[string]float64{
 		"cremerie": 2.857, "exotique": 0.9877, "boulangerie": 22.22, "glacier": 14.91, "port": 1.284, "elevage": 49.36,
-		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "pates": 2233, "huilerie": 933.8, "herbo": 1162, "parc": 116, "pharma": 4354, "pizzeria": 1.205e+04, "salon": 9.61e+06, "zoo": 275.8, "aqua": 342.6, "italien": 1.205e+05, "aeroport": 5.232e+10, "animalerie": 2.523e+10, "veto": 4.595e+10, "palais": 1.078e+05, "mine": 1.014e+05, "bijouterie": 4.716e+07, "japon": 8.916e+05, "fleuriste": 3.728e+06, "teinturerie": 5.292e+06, "parfumerie": 1.029e+07, "filature": 1.988e+07, "mode": 4.14e+06, "mer": 2.116e+08, "sylvi": 3.87e+08, "papeterie": 6.86e+08, "bricolage": 1.456e+09, "meubles": 2.744e+09, "hotel": 9.448e+08, "grand": 7.748e+09,
+		"boucherie": 43.15, "domaine": 90.25, "creperie": 76, "patisserie": 1506, "pates": 2233, "huilerie": 933.8, "herbo": 1162, "parc": 116, "pharma": 4354, "pizzeria": 1.205e+04, "salon": 9.61e+06, "zoo": 275.8, "aqua": 342.6, "italien": 1.205e+05, "aeroport": 5.232e+10, "animalerie": 2.523e+10, "veto": 4.595e+10, "cirque": 1.119e+11, "palais": 1.078e+05, "mine": 1.014e+05, "bijouterie": 4.716e+07, "japon": 8.916e+05, "fleuriste": 3.728e+06, "teinturerie": 5.292e+06, "parfumerie": 1.029e+07, "filature": 1.988e+07, "mode": 4.14e+06, "mer": 2.116e+08, "sylvi": 3.87e+08, "papeterie": 6.86e+08, "bricolage": 1.456e+09, "meubles": 2.744e+09, "hotel": 9.448e+08, "grand": 7.748e+09,
 	}
 	g := NewGame()
 	for _, p := range g.Places {

@@ -385,7 +385,9 @@ const (
 	AnimFirst = BijFirst + 530
 	// (31/12) la clinique vétérinaire (veto.go) : les six remèdes de son laboratoire
 	VetFirst = BijFirst + 551
-	NItems   = BijFirst + 557
+	// (31/12) le cirque (cirque.go) : les costumes (la Mode), le maquillage (la parfumerie), les accessoires (le bricolage)
+	CirqFirst = BijFirst + 557
+	NItems    = BijFirst + 572
 )
 
 type ItemInfo struct {

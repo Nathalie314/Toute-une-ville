@@ -121,6 +121,11 @@ var parfTables = []teintTable{
 	{"parf_oriental", "Parfum « Oriental »", ParfOriental, []Item{EssYlang, EssPatchouli, ExtVanille, Vodka}, 7.5},
 	{"parf_boise", "Parfum « Boisé »", ParfBoise, []Item{EssVetiver, EssIris, EssPatchouli, Vodka}, 8},
 	{"coffret_parfum", "Atelier des coffrets", CoffretParfum, []Item{ParfClairbourg, SavonRose, BougieVanille}, 9},
+	// (31/12, le cirque) le maquillage de scène des artistes : de la cire, de l'huile, des essences
+	{"fard_blanc", "Fards : blanc de clown", FardBlanc, []Item{CireAbeille, HuileOlive}, 5},
+	{"fard_rouge", "Fards : rouge", FardRouge, []Item{CireAbeille, EssRose}, 5.5},
+	{"fard_paillete", "Fards : pailletés", FardPaillete, []Item{CireAbeille, EssIris, HuileOlive}, 6},
+	{"fond_teint", "Fonds de teint de scène", FondTeint, []Item{HuileOlive, EssViolette}, 6},
 }
 
 // ParfSold : ce que vendent les vitrines, dans leur ordre (les eaux florales près de leur alambic).
@@ -129,7 +134,7 @@ var ParfSold = func() []Item {
 	for it := EdtViolette; it < parfEnd; it++ {
 		out = append(out, it)
 	}
-	return out
+	return append(out, CirqFards...) // (31/12 : le maquillage du cirque, qui se vend aussi ici)
 }()
 
 // ParfEssences : les essences, dans l'ordre des alambics.
@@ -153,7 +158,8 @@ func init() {
 		SavonRose: "Savon à la rose", EauOranger: "Eau de fleur d'oranger", EdtOranger: "Eau de toilette à la fleur d'oranger",
 		SavonOranger: "Savon à la fleur d'oranger", EdtJasmin: "Eau de toilette au jasmin", ParfClairbourg: "Parfum « Clairbourg »",
 		BougieVanille: "Bougie à la vanille", ParfSoir: "Parfum « Soir d'été »", ParfOriental: "Parfum « Oriental »", ParfBoise: "Parfum « Boisé »",
-		CoffretParfum: "Coffret parfumé"}
+		CoffretParfum: "Coffret parfumé", FardBlanc: "Fard blanc", FardRouge: "Fard rouge", FardPaillete: "Fard pailleté",
+		FondTeint: "Fond de teint de scène"}
 	for k, it := range ParfSold {
 		if it == CoffretParfum {
 			continue
@@ -161,8 +167,12 @@ func init() {
 		Items[it] = ItemInfo{names[it], niceRound(1.7e8 * math.Pow(1.12, float64(k)))}
 	}
 	pr := 0.0
-	for _, in := range parfTables[len(parfTables)-1].in {
-		pr += Items[in].Price
+	for _, t := range parfTables {
+		if t.out == CoffretParfum {
+			for _, in := range t.in {
+				pr += Items[in].Price
+			}
+		}
 	}
 	Items[CoffretParfum] = ItemInfo{names[CoffretParfum], niceRound(pr * 1.3)}
 	// les alambics chauffent : ils peuvent prendre feu
@@ -231,6 +241,8 @@ var parfUnlocks = []struct{ id, needs string }{
 	{"ylang", ""}, {"alambic_ylang", ""}, {"patchouli", ""}, {"alambic_patchouli", ""}, {"parf_oriental", ""},
 	{"vetiver", ""}, {"alambic_vetiver", ""}, {"alambic_iris", "fleuriste:res_iris"}, {"parf_boise", ""},
 	{"coffret_parfum", ""},
+	// (31/12, le cirque) le maquillage, plus cher que le coffret (extCost, extension)
+	{"fard_blanc", ""}, {"fard_rouge", ""}, {"fard_paillete", ""}, {"fond_teint", ""},
 }
 
 // parfHint : l'explication d'un déblocage.
@@ -387,7 +399,7 @@ func newParfum0(g *Game) *Place {
 				break
 			}
 		}
-		cost := niceRound(5000 * math.Pow(500000.0/5000, float64(i)/float64(len(parfUnlocks)-1)))
+		cost := extCost(5000, 500000, i, len(parfUnlocks), len(CirqFards))
 		un := &Unlock{ID: u.id, Name: name, Cost: cost, Zone: at, Hint: parfHint(u.id)}
 		if need := u.needs; need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }

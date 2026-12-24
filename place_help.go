@@ -219,6 +219,13 @@ func placeHelp(id string) []string {
 			"Au bout des vitrines, huit rayons d'accessoires qui existent déjà en ville (laisse, collier, muselière, cravache, harnais et selle de la Maison de la Mode ; bol et jouet en bois du sylviculteur) : le même camion les achète et ils se revendent ici trois fois leur prix.",
 			"Commandes des particuliers : pose ce qui est demandé dans la caisse des commandes ; parfois, pour un anniversaire, un animal et ce qui va avec. Points d'école : la vitesse et la rentabilité des machines, la tournée du camion, et ce qu'on trouve dans tous les lieux.",
 		}
+	case "cirque":
+		return []string{
+			"Le cirque (après la clinique vétérinaire) n'a pas d'animaux. Il donne des séances à heure fixe : les portes ouvrent, le public arrive en voiture, prend son billet à la billetterie et va s'asseoir dans les gradins ; puis le chapiteau ferme, et chaque famille d'artistes recrutée passe à son tour en piste. À la fin, tout le monde sort et les portes rouvrent.",
+			"Les familles d'artistes se recrutent avec de l'argent (clowns, jongleurs, équilibriste, acrobates, trapézistes, magicien et son assistante, cracheurs de feu, aériens). Chacune arrive avec son numéro de base. Ensuite, on lui apprend de nouvelles figures avec des points d'école (primaire, collège, lycée puis université), sur les cases sous sa roulotte : chaque figure rend son numéro plus long, plus beau, et le billet plus cher.",
+			"Chaque famille use un costume (Maison de la Mode) et du maquillage (parfumerie), et parfois un accessoire (bricolage). Le maquillage sert à chaque séance ; un costume ou un accessoire dure dix séances. Le camion du cirque va les acheter en ville. Une famille à qui il manque quelque chose joue quand même, mais son numéro rapporte moitié moins.",
+			"Avec de l'argent, on achète aussi les gradins (douze sièges chacun ; les six derniers une fois le chapiteau agrandi), le deuxième guichet et les quatre stands de friandises, qui vendent les douceurs du Palais des Douceurs (livrées toutes faites par le même camion) : il faut un vendeur par stand. Points d'école : la billetterie, les vendeurs, le camion, la patience du public et les gains.",
+		}
 	case "veto":
 		return []string{
 			"La clinique vétérinaire (après l'animalerie) a deux zones, chacune avec sa porte, son parking, sa salle d'attente et sa caisse : la clinique à gauche, le toilettage à droite. Chaque client sait pourquoi il vient.",
