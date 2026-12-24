@@ -2344,10 +2344,18 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.Pha != nil {
 		ty = sim.PharTop + 65 // (la pharmacie aussi : au-dessus des laboratoires)
 	}
+	tx := 420.0
+	if p.ID == "herbo" { // (31/12, demande : on voit arriver le camion du miel de ma ferme, sur la route du nord)
+		ty = sim.HerbTop + 65
+	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	stop := 260.0
 	if p.ID == "super" {
 		stop = superTruckStop(fromID) // il s'arrête derrière son espace
+	}
+	if p.ID == "herbo" {
+		stop = sim.HerbColX(1, 4) // (au-dessus de la palette du miel)
+		tx = stop - 700
 	}
 	switch {
 	case best < 3: // il arrive par la gauche
@@ -2359,7 +2367,7 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 		f := (e - 2) / 2.5
 		drawTruck(dst, stop+3600*f*f, ty, false)
 	}
-	sayOutlined(dst, "Prochaine livraison ("+strings.ToLower(from)+") : "+itoa(int(best))+" s", 420, ty, 20, -1, rgb(0xffffff), rgb(0x2b2b2b))
+	sayOutlined(dst, "Prochaine livraison ("+strings.ToLower(from)+") : "+itoa(int(best))+" s", tx, ty, 20, -1, rgb(0xffffff), rgb(0x2b2b2b))
 }
 
 // workshopGround : boulangerie et glacier (sol, réserve, vitrine).

@@ -4513,3 +4513,13 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   la presse et la savonnerie forment une paire centrée sous le champ d'argan (530 d'écart).
 - « Et adapte les prix en conséquence » : les prix de vente suivent l'ordre d'achat — savon 5 600, crème au souci
   6 200, baume 7 000, crème de nuit 7 500 (les mêmes valeurs, redistribuées).
+- Le camion du miel (demande : « le camion n'est pas visible à l'herboristerie. Il faut rajouter une route en haut ») :
+  route du nord (HerbTop -420), le camion de ma ferme s'arrête au-dessus de la palette du miel, un chemin y descend.
+- Les crèmes de nuit sous le champ de lavande (demande, « grisée au départ : nécessite huile d'argan ») : le champ de
+  lavande s'étend sur ses trois machines (dix colonnes espacées de 124) ; déblocage grisé « Nécessite l'huile d'argan »
+  tant que la presse n'est pas achetée, puis juste après la savonnerie ; presse et crèmes de nuit partagées entre
+  espaces ; coffrets entre les soucis et l'arnica ; prix de vente : savon 5 600, crème de nuit 6 200, crème au souci
+  7 000, baume 7 500. Embauches : huiles 8 (360 000 en plus), soins 8. Lieu +520 de large.
+- Quais (demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? ») : chaque
+  quai sous l'étal ou la réserve de ce qu'il emporte, l'entrée des clients laissée libre.
+- Aide : la pharmacie (réserves de passiflore et verveine), l'italien, le Palais, la parfumerie.

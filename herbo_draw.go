@@ -27,6 +27,15 @@ var herbZoneFloor = map[string]uint32{"aromates": 0xdcecc4, "tisanes": 0xeef0c8,
 
 // herboGround : les espaces (leur nom), les chemins, la boutique, la route.
 func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	// la route du nord (31/12 : le camion du miel de ma ferme y arrive) ; un chemin descend vers la palette du miel
+	ry := sim.HerbTop
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, 130, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+62, 60, 6, rgb(0xf2f2f2))
+	}
+	hx := sim.HerbColX(1, 4)
+	roundRect(dst, hx-40, ry+120, 80, 600, 30, rgb(0xe2d3ae))
+	defer g.backTruck(dst, p)
 	path := rgb(0xe2d3ae)
 	for _, z := range sim.TeamZones(p.ID) {
 		a := 0.85
@@ -70,7 +79,7 @@ func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 					field = true
 				}
 			}
-			if field {
+			if field || (i == 1 && k == 4) { // (la colonne du miel : le chemin du camion)
 				continue
 			}
 			drawHerbPots(dst, cx, 260, i*7+k)

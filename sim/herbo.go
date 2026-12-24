@@ -70,8 +70,8 @@ func init() {
 		HEEucalyptus: {"Huile essentielle d'eucalyptus", 4300}, HERomarin: {"Huile essentielle de romarin", 4700},
 		// (31/12, demande « adapte les prix en conséquence » : la savonnerie s'achète juste après la presse ; les prix
 		// montent dans l'ordre d'achat : savon, crème au souci, baume, crème de nuit)
-		HuileArgan: {"Huile d'argan", 5000}, SavonArgan: {"Savon à l'argan", 5600}, CremeSouci: {"Crème au souci", 6200},
-		BaumeArnica: {"Baume à l'arnica", 7000}, CremeNuit: {"Crème de nuit argan-lavande", 7500}, Coffret: {"Coffret bien-être", 18000},
+		HuileArgan: {"Huile d'argan", 5000}, SavonArgan: {"Savon à l'argan", 5600}, CremeNuit: {"Crème de nuit argan-lavande", 6200},
+		CremeSouci: {"Crème au souci", 7000}, BaumeArnica: {"Baume à l'arnica", 7500}, Coffret: {"Coffret bien-être", 18000},
 		GlaceMenthe: {"Glace à la menthe", 260},
 	} {
 		Items[it] = v
@@ -86,11 +86,11 @@ var HerboSold = []Item{Basilic, Menthe, Ciboulette, Estragon, Thym, Laurier, Tis
 // Géométrie de l'herboristerie : chaque culture a sa colonne (champ en haut, machine au milieu,
 // étal en bas) ; quelques colonnes n'ont qu'une machine (et un décor en haut).
 const (
-	HerbW      = 12520.0
-	HerbX0     = 620.0 // bord gauche du premier espace
-	HerbColW   = 520.0 // d'une colonne à la suivante (après la case « Stock + » de chaque machine, une allée pour passer)
-	herbZoneDX = 280.0 // l'allée entre deux espaces (l'embauche de leurs ouvriers, en haut, hors du chemin)
-	HerbTop    = -260.0
+	HerbW      = 13040.0 // (31/12 : +520, les crèmes de nuit sous la lavande)
+	HerbX0     = 620.0   // bord gauche du premier espace
+	HerbColW   = 520.0   // d'une colonne à la suivante (après la case « Stock + » de chaque machine, une allée pour passer)
+	herbZoneDX = 280.0   // l'allée entre deux espaces (l'embauche de leurs ouvriers, en haut, hors du chemin)
+	HerbTop    = -420.0  // (31/12 : -260 → -420, la route du nord où arrive le camion du miel)
 )
 
 // herbCol : une colonne d'un espace (son champ, sa machine).
@@ -131,21 +131,24 @@ var herbZoneDefs = []herbZoneDef{
 	{"huiles", "Huiles essentielles", []herbCol{
 		{field: "lavande", fieldName: "Lavande", raw: Lavande, t: 8, mach: "alambic_lavande", machNam: "Alambic à lavande", out: HELavande, in: []Item{Lavande}, mt: 4},
 		{mach: "ensacheuse", machNam: "Ensacheuse", out: SachetLavande, in: []Item{Lavande}, mt: 3},
+		// (31/12, demande : « Pour la crème de nuit, mettre la machine sous le champ de lavande (mais grisée au départ :
+		// indiqué : nécessite huile d'argan). Cela libère de la place au bout » : le champ de lavande s'étend au-dessus de
+		// ses trois machines — alambic, ensacheuse, crèmes de nuit)
+		{mach: "creme_nuit", machNam: "Crèmes de nuit", out: CremeNuit, in: []Item{HuileArgan, Lavande}, mt: 5.5},
 		{field: "eucalyptus", fieldName: "Eucalyptus", raw: Eucalyptus, t: 9, mach: "alambic_euca", machNam: "Alambic à eucalyptus", out: HEEucalyptus, in: []Item{Eucalyptus}, mt: 4.5},
 		{field: "romarin", fieldName: "Romarin", raw: Romarin, t: 9, mach: "alambic_romarin", machNam: "Alambic à romarin", out: HERomarin, in: []Item{Romarin}, mt: 4.5},
-	}, []float64{15000, 35000, 65000, 100000, 150000, 210000, 280000}},
+	}, []float64{15000, 35000, 65000, 100000, 150000, 210000, 280000, 360000}},
 	{"soins", "Soins", []herbCol{
 		// (31/12, demande : « la machine créant la crème aux soucis […] Il serait plus logique qu'elle se trouve sous
 		// le champ de soucis. De même pour celle créant le baume à l'arnica », puis « il faut centrer la machine à
 		// faire de l'huile d'argan au centre du champ d'argan » : la machine de chaque champ au milieu de son champ,
-		// l'atelier qui la suit 530 plus à droite — savonnerie, crèmes de nuit, coffrets ; l'espace s'allonge de 200)
+		// l'atelier qui la suit 530 plus à droite — savonnerie, coffrets ; les crèmes de nuit sont parties sous la lavande)
 		{field: "argan", fieldName: "Champ d'argan", raw: Argan, t: 10, mach: "presse_argan", machNam: "Presse à argan", out: HuileArgan, in: []Item{Argan}, mt: 4},
 		{mach: "savonnerie", machNam: "Savonnerie", out: SavonArgan, in: []Item{HuileArgan}, mt: 5.5},
 		{field: "souci", fieldName: "Soucis", raw: Souci, t: 8, mach: "creme_souci", machNam: "Crèmes au souci", out: CremeSouci, in: []Item{Souci, HuileArgan}, mt: 5},
-		{mach: "creme_nuit", machNam: "Crèmes de nuit", out: CremeNuit, in: []Item{HuileArgan, Lavande}, mt: 5.5},
-		{field: "arnica", fieldName: "Arnica", raw: Arnica, t: 9, mach: "baume_arnica", machNam: "Baumes à l'arnica", out: BaumeArnica, in: []Item{Arnica, HuileArgan}, mt: 5},
 		{mach: "coffret", machNam: "Atelier des coffrets", out: Coffret, in: []Item{CremeNuit, SavonArgan, HELavande}, mt: 7},
-	}, []float64{25000, 50000, 90000, 140000, 200000, 270000, 350000, 440000, 540000}},
+		{field: "arnica", fieldName: "Arnica", raw: Arnica, t: 9, mach: "baume_arnica", machNam: "Baumes à l'arnica", out: BaumeArnica, in: []Item{Arnica, HuileArgan}, mt: 5},
+	}, []float64{25000, 50000, 90000, 140000, 200000, 270000, 350000, 440000}},
 }
 
 // herbZoneX0 : le bord gauche de l'espace n° i.
@@ -166,7 +169,7 @@ var herbZones = func() []*ShopZone {
 		x0 := herbZoneX0(i)
 		x1 := x0 + float64(len(z.cols))*HerbColW - 60
 		if z.id == "soins" {
-			x1 += 200 // (l'atelier des coffrets, après le champ d'arnica)
+			x1 += HerbColW // (31/12 : ses champs gardent la largeur qu'ils avaient avec les crèmes de nuit)
 		}
 		zs = append(zs, &ShopZone{ID: z.id, Name: z.name, X0: x0, X1: x1, RestY: 970, Costs: z.costs})
 	}
@@ -184,8 +187,8 @@ var herbUnlocks = []struct {
 	{"laurier", 64000}, {"eucalyptus", 70000}, {"alambic_euca", 78000}, {"romarin", 86000}, {"alambic_romarin", 95000},
 	// (31/12, demande : « Si la savonnerie ne demande que de l'huile d'argan, pourquoi ne pas […] permettre son achat
 	// juste après ? » : elle suit la presse à argan ; chaque place de la liste garde son prix)
-	{"argan", 105000}, {"presse_argan", 115000}, {"savonnerie", 125000}, {"souci", 135000}, {"creme_souci", 145000},
-	{"arnica", 155000}, {"baume_arnica", 165000}, {"creme_nuit", 175000}, {"coffret", 190000},
+	{"argan", 105000}, {"presse_argan", 115000}, {"savonnerie", 125000}, {"creme_nuit", 135000}, {"souci", 145000},
+	{"creme_souci", 155000}, {"arnica", 165000}, {"baume_arnica", 175000}, {"coffret", 190000},
 }
 
 // herbHint : l'explication d'un déblocage.
@@ -253,7 +256,7 @@ func newHerbo(g *Game) *Place {
 				fw := 40 + 80*float64(cols)
 				fx := cx - fw/2
 				if z.id == "soins" { // (ses trois champs se partagent tout le haut de l'espace : ils sont plus grands)
-					x0, x1 := herbZoneX0(i), herbZoneX0(i)+float64(len(z.cols))*HerbColW-60
+					x0, x1 := herbZoneX0(i), herbZoneX0(i)+float64(len(z.cols)+1)*HerbColW-60
 					fw = (x1 - x0 - 40 - 2*160) / 3
 					fx = x0 + 20 + float64(nf)*(fw+160)
 					cols = int((fw - 40) / 80)
@@ -266,6 +269,13 @@ func newHerbo(g *Game) *Place {
 						cx -= 265 // (31/12, demande : la presse et la savonnerie, ensemble bien centrées sous le champ d'argan)
 					}
 				}
+				sp := 80.0                // (d'une colonne de plantes à la suivante)
+				if c.field == "lavande" { // (au-dessus de ses trois machines : dix colonnes plus espacées, centrées)
+					a, b := HerbColX(i, 0)-130, HerbColX(i, 2)+130
+					cols, sp = 10, 124
+					fw = 40 + sp*float64(cols)
+					fx = (a+b)/2 - fw/2
+				}
 				s := &Station{ID: c.field, Name: c.fieldName, Kind: Field, Item: c.raw, Time: c.t, Unlock: c.field, Team: z.id}
 				s.Body = Rect{fx, fieldY - 180, fw, fieldH + 180}
 				s.Zone = s.Body
@@ -275,7 +285,7 @@ func newHerbo(g *Game) *Place {
 						if kk%2 == 1 {
 							cc = cols - 1 - j
 						}
-						s.Slots = append(s.Slots, V{fx + 60 + float64(cc)*80, fieldY + 60 + float64(r)*90})
+						s.Slots = append(s.Slots, V{fx + 20 + sp/2 + float64(cc)*sp, fieldY + 60 + float64(r)*90})
 					}
 				}
 				s.Plants = []Plant{{P: s.Slots[0], G: 1}}
@@ -294,6 +304,9 @@ func newHerbo(g *Game) *Place {
 				m.Body = Rect{cx - 130, bldY, 260, bldH}
 				m.Zone = Rect{cx - 140, bldY + bldH + 18, 130, 90}
 				m.OutZone = Rect{cx + 10, bldY + bldH + 18, 130, 90}
+				if c.mach == "presse_argan" || c.mach == "creme_nuit" {
+					m.Shared = true // (l'huile part aux crèmes de nuit, sous la lavande ; les crèmes, aux coffrets des soins)
+				}
 				if c.mach == "presse_argan" {
 					m.Yield = 3 // (une presse pour cinq : la boutique, les crèmes, les baumes, le savon)
 				}
@@ -339,12 +352,14 @@ func newHerbo(g *Game) *Place {
 	p.Stations = append(p.Stations, trash)
 	// les quais, au bord de la route : le supermarché, la pizzeria (le basilic), le glacier (la menthe)
 	// (25/12 : plus de quai du supermarché : ses plantes ne s'y vendent plus ; la place reste vide)
-	p.dock("quai_pizzeria", "pizzeria", 2900)
-	p.dock("quai_glace", "glacier", 3200)
-	p.dock("quai_pharma", "pharma", 3500) // (15/12 : la passiflore et la verveine de la pharmacie)
-	p.dock("quai_palais", "palais", 3800) // (17/12 : la menthe et l'eucalyptus des chewing-gums)
-	p.dock("quai_parfum", "parfumerie", 4100)
-	p.dock("quai_italien", "italien", 4400) // (30/12 : le basilic du restaurant italien) // (19/12 : l'huile essentielle de lavande de la parfumerie)
+	// (31/12, demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? » : chaque
+	// quai sous l'étal (ou la réserve) de ce qu'il emporte ; l'entrée des clients, vers x = 1250, reste libre)
+	p.dock("quai_pizzeria", "pizzeria", 540)                // (le basilic)
+	p.dock("quai_italien", "italien", 800)                  // (30/12 : le basilic du restaurant italien)
+	p.dock("quai_glace", "glacier", 1400)                   // (la menthe)
+	p.dock("quai_palais", "palais", 1660)                   // (17/12 : la menthe et l'eucalyptus des chewing-gums)
+	p.dock("quai_pharma", "pharma", HerbColX(1, 4)-115)     // (15/12 : la passiflore et la verveine de la pharmacie, sous leurs réserves)
+	p.dock("quai_parfum", "parfumerie", HerbColX(2, 0)-115) // (19/12 : l'huile essentielle de lavande de la parfumerie)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
@@ -363,7 +378,12 @@ func newHerbo(g *Game) *Place {
 				break
 			}
 		}
-		p.Unlocks = append(p.Unlocks, &Unlock{ID: u.id, Name: name, Cost: u.cost, Zone: at, Hint: herbHint[u.id]})
+		ul := &Unlock{ID: u.id, Name: name, Cost: u.cost, Zone: at, Hint: herbHint[u.id]}
+		if u.id == "creme_nuit" { // (grisée sous la lavande tant qu'il n'y a pas d'huile d'argan)
+			ul.Requires = func() bool { return p.builtOrUnlocked("presse_argan") }
+			ul.Locked = "Nécessite l'huile d'argan"
+		}
+		p.Unlocks = append(p.Unlocks, ul)
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "basilic" {

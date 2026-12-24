@@ -503,10 +503,10 @@ func placeHelp(id string) []string {
 		return []string{
 			"L'herboristerie vend ses herbes et ses remèdes : une boutique avec une caisse et sa caissière, les champs derrière. Quatre espaces, chacun avec ses ouvriers : aromates, tisanes, huiles essentielles et soins.",
 			"Aromates (vendus frais) : basilic (offert avec la boutique), menthe, ciboulette, estragon, thym et laurier.",
-			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel n'est pas fait ici : il arrive en camion de ma ferme, sur sa palette.",
-			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets.",
-			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert aux crèmes au souci, aux baumes à l'arnica, aux crèmes de nuit (avec la lavande) et au savon. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
-			"Ses produits se vendent sur place (pas au supermarché). Son basilic part à la pizzeria (chaque pizza en demande), sa menthe chez le glacier (la glace à la menthe).",
+			"Tisanes : la verveine, la citronnelle, la passiflore et la camomille ne se vendent pas ; elles partent au séchoir et aux mélangeurs (tisane de verveine, verveine-citronnelle, « Nuit calme », camomille au miel). Le miel n'est pas fait ici : le camion de ma ferme l'apporte par la route du nord, sur sa palette.",
+			"Huiles essentielles : les alambics distillent la lavande, l'eucalyptus et le romarin ; l'ensacheuse met la lavande en sachets. Sous le grand champ de lavande, les crèmes de nuit (lavande et huile d'argan) attendent la presse à argan des soins.",
+			"Soins : la presse fait l'huile d'argan (trois flacons par noix), qui sert au savon, aux crèmes de nuit (avec la lavande), aux crèmes au souci et aux baumes à l'arnica. L'atelier des coffrets réunit une crème de nuit, un savon et une huile essentielle de lavande.",
+			"Ses produits se vendent sur place (pas au supermarché). Certains partent aussi en camion : le basilic à la pizzeria et au restaurant italien, la menthe chez le glacier et au Palais des Douceurs (avec l'eucalyptus), l'huile essentielle de lavande à la parfumerie, la passiflore et la verveine à la pharmacie : leurs deux réserves, près de la palette du miel, se remplissent dès que ces plantes sont achetées, et les drones les portent au quai de la pharmacie une fois la pharmacie achetée.",
 			"Les alambics chauffent : l'herboristerie peut prendre feu (voir la caserne de pompiers).",
 			cmd,
 		}
