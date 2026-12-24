@@ -42,6 +42,7 @@ type workshopSpec struct {
 	shelfStep  float64  // d'une vitrine à la suivante (0 : 190)
 	lift       float64  // le bâtiment grandit vers le haut d'autant (tout l'intérieur monte) : les quais passent sous les vitrines
 	dockX0     float64  // (avec lift) x du premier quai, à droite de la porte des clients
+	palNear    bool     // chaque palette au-dessus de la première machine qui en a besoin (moins de pas pour les ouvriers)
 }
 
 var bakerySpec = workshopSpec{
@@ -225,6 +226,9 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 	pal := math.Min(290, (W-300)/float64(len(sp.inputs))) // (resserrées s'il y en a beaucoup)
 	for i, it := range sp.inputs {
 		x := 200 + float64(i)*pal
+		if sp.palNear {
+			x = palNearX(sp, mx, it, i, pal)
+		}
 		s := &Station{ID: "palette_" + itoa(int(it)), Name: "Palette : " + Items[it].Name, Kind: Pallet, Item: it, PileMax: 40, Built: true}
 		s.Body = Rect{x, 170, 160, 90}
 		s.Zone = Rect{x - 5, 280, 170, 90}
@@ -506,4 +510,19 @@ func (p *Place) liftInterior(dy float64) {
 	for _, u := range p.Unlocks {
 		mv(&u.Zone)
 	}
+}
+
+// palNearX : (31/12, demande : à la fabrique de pâtes, « décaler vers la droite le stock d'œufs, de viande et de
+// fromage pour qu'ils soient au-dessus des machines qui en ont besoin ») la palette se pose au-dessus de la première
+// machine qui l'utilise (sans chevaucher la palette d'avant).
+func palNearX(sp workshopSpec, mx []float64, it Item, i int, pal float64) float64 {
+	x := 200 + float64(i)*pal
+	for k, r := range sp.recipes {
+		for _, in := range r.in {
+			if in == it {
+				return math.Max(x, mx[k])
+			}
+		}
+	}
+	return x
 }

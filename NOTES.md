@@ -4323,3 +4323,21 @@ devant. Il se rend devant, lit la pancarte indiquant objet non fabriqué puis s'
   le client reste 1,2 s (il lit la pancarte) puis passe à l'article suivant, sans s'impatienter et sans compter un
   « raté ». S'il ne repart avec rien du tout, c'est comme avant (il s'en va mécontent).
 - TestRayonCadenas.
+
+## 31/12 — Fabrique de pâtes : les palettes au-dessus de leurs machines
+
+Demande : « décaler vers la droite le stock d'oeuf, de viande et de fromage pour qu'ils soient au dessus des machines
+qui en ont besoin afin de limiter les mouvements des employés ».
+
+- Option `palNear` des ateliers (atelier.go, palNearX) : chaque palette se pose au-dessus de la première machine qui
+  l'utilise (sans chevaucher celle d'avant). Pâtes : le blé reste au-dessus du moulin, les œufs vont au-dessus de la
+  presse à tagliatelles, le steak haché au-dessus des raviolis, le fromage au-dessus des tortellinis.
+
+## 31/12 — Bibliothèque : on voit le directeur écrire
+
+Demande : « on ne voit toujours pas physiquement le directeur écrire un livre. Il peut l'écrire dans son bureau mais
+dans ce cas, rajouter une bulle au dessus de lui avec le livre de la couleur en question ».
+
+- biblio_draw.go (bibWritingBubble) : quand le directeur écrit seul (BibDirectorTable, table sans auteur, genre
+  choisi), une bulle de pensée au-dessus de lui à son bureau : un livre ouvert dont la couverture a la couleur du
+  genre, des lignes qui se remplissent avec l'avancement, une plume qui bouge, et une petite barre d'avancement.
