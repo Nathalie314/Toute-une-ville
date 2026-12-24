@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"sort"
 	"strings"
 )
 
@@ -42,13 +43,15 @@ type workshopSpec struct {
 	shelfStep  float64  // d'une vitrine à la suivante (0 : 190)
 	lift       float64  // le bâtiment grandit vers le haut d'autant (tout l'intérieur monte) : les quais passent sous les vitrines
 	dockX0     float64  // (avec lift) x du premier quai, à droite de la porte des clients
-	palNear    bool     // chaque palette au-dessus de la première machine qui en a besoin (moins de pas pour les ouvriers)
+	palOrder   bool     // les palettes dans l'ordre de la liste (sinon : chacune au-dessus de ses machines, palBestXs)
+	palLeft    []Item   // (lieux du début) ingrédients de base gardés à gauche, au-dessus de leur première machine
 	dockMid    bool     // les quais centrés sous la rangée des vitrines (sans toucher la porte des clients)
 }
 
 var bakerySpec = workshopSpec{
 	id: "boulangerie", name: "La boulangerie", price: 50000, seed: 31,
-	inputs: []Item{Farine, FarineMais, Oeuf, Lait, Beurre, SucrePoudre, Chocolat},
+	palLeft: []Item{Farine}, // (31/12 : la farine reste à gauche, lieu du début)
+	inputs:  []Item{Farine, FarineMais, Oeuf, Lait, Beurre, SucrePoudre, Chocolat},
 	recipes: []recipe{
 		{"four_baguette", "Tradition", Pain, []Item{Farine}, 3, 800, "Farine de blé → baguette.", ""}, // (plus offert : un incendie peut le détruire, il se rachète)
 		{"pain_mie", "Pain de mie", PainMie, []Item{Farine}, 3.5, 1500, "Farine de blé → pain de mie.", ""},
@@ -100,7 +103,7 @@ var cremerieSpec = workshopSpec{
 		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 41800, "Lait et noisettes.", "huilerie"},
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000, 40960000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
-	sign: "Vitrine", bio: "Fermier",
+	sign: "Vitrine", bio: "Fermier", palLeft: []Item{Lait}, // (31/12 : le lait reste à gauche, lieu du début)
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
 	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand", "pates", "italien"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
@@ -147,7 +150,8 @@ var patisserieSpec = workshopSpec{
 // glaces : crème, œufs et le parfum (vanille, café, noix de coco, chocolat, poire et chocolat).
 var iceSpec = workshopSpec{
 	id: "glacier", name: "Le glacier", price: 80000, seed: 37, w: 3300,
-	inputs: []Item{Fraise, Mure, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille}, // (30/12, demande : les mûres juste après les fraises, près de la glace à la mûre)
+	palLeft: []Item{Creme, Oeuf},                                                                                                 // (31/12 : la crème et les œufs restent à gauche, lieu du début)
+	inputs:  []Item{Fraise, Mure, Mangue, Ananas, Vanille, CafeMoulu, NoixCoco, Creme, Oeuf, Chocolat, Poire, Menthe, Sapotille}, // (30/12, demande : les mûres juste après les fraises, près de la glace à la mûre)
 	recipes: []recipe{
 		{"sorbet_fraise", "Sorbet à la fraise", SorbetFraise, []Item{Fraise}, 3, 0, "", ""},
 		{"glace_mure", "Glace à la mûre", GlaceMure, []Item{Creme, Oeuf, Mure}, 6, 15000, "Crème, œufs et mûres.", "cremerie:creme,ferme:murier"}, // (18/12)
@@ -227,9 +231,6 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 	pal := math.Min(290, (W-300)/float64(len(sp.inputs))) // (resserrées s'il y en a beaucoup)
 	for i, it := range sp.inputs {
 		x := 200 + float64(i)*pal
-		if sp.palNear {
-			x = palNearX(sp, mx, it, i, pal)
-		}
 		s := &Station{ID: "palette_" + itoa(int(it)), Name: "Palette : " + Items[it].Name, Kind: Pallet, Item: it, PileMax: 40, Built: true}
 		s.Body = Rect{x, 170, 160, 90}
 		s.Zone = Rect{x - 5, 280, 170, 90}
@@ -262,6 +263,9 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 		sh.Spot = V{sx + 75, sy + shelfH + 38}
 		sh.PadOff = workshopPad
 		p.Stations = append(p.Stations, sh)
+	}
+	if !sp.palOrder { // (31/12 : chaque palette au-dessus de ses machines)
+		p.alignPallets(p.palletRow(), 200, W-330-160, 220, sp.palLeft)
 	}
 	qd := 5
 	if sp.tall {
@@ -517,19 +521,255 @@ func (p *Place) liftInterior(dy float64) {
 	}
 }
 
-// palNearX : (31/12, demande : à la fabrique de pâtes, « décaler vers la droite le stock d'œufs, de viande et de
-// fromage pour qu'ils soient au-dessus des machines qui en ont besoin ») la palette se pose au-dessus de la première
-// machine qui l'utilise (sans chevaucher la palette d'avant).
-func palNearX(sp workshopSpec, mx []float64, it Item, i int, pal float64) float64 {
-	x := 200 + float64(i)*pal
-	for k, r := range sp.recipes {
-		for _, in := range r.in {
-			if in == it {
-				return math.Max(x, mx[k])
+// alignPallets : (31/12, demande : à la crèmerie, « place l'entrepôt de manière à rentabiliser au maximum les
+// mouvements des employés (par exemple : mettre à droite, au-dessus du milk-shake à la noisette, les noisettes) »,
+// puis pour tous les lieux : « j'aime ce qui est structuré, donc, centre quand tu peux, ou pile au-dessus de la
+// machine ») une palette qui ne sert qu'à une machine se pose pile au-dessus d'elle ; une palette partagée, au milieu
+// de ses machines (de son espace, s'il y en a). Les ingrédients de base des lieux du début (left : le lait de la
+// crèmerie, la farine de la boulangerie, la crème et les œufs du glacier) restent à gauche, au-dessus de la première
+// machine qui s'en sert : « ce lieu est un lieu de départ et le joueur a peu de points école à dépenser. Je veux aider
+// son démarrage ». Les palettes restent sur leur rangée, entre lo et hi (bord gauche), écartées de gap au moins.
+func (p *Place) alignPallets(pals []*Station, lo, hi, gap float64, left []Item) {
+	isLeft := map[Item]bool{}
+	for _, it := range left {
+		isLeft[it] = true
+	}
+	ideal := make([]float64, len(pals))
+	for i, s := range pals {
+		ideal[i] = s.Body.X
+		sum, n, first := 0.0, 0.0, math.Inf(1)
+		for _, m := range p.Stations {
+			if m.Kind != Machine || (s.Team != "" && m.Team != "" && m.Team != s.Team) {
+				continue
+			}
+			for _, in := range m.Inputs {
+				if in == s.Item {
+					c := m.Body.C().X
+					sum += c
+					n++
+					first = math.Min(first, c)
+				}
+			}
+		}
+		if n > 0 {
+			ideal[i] = sum/n - s.Body.W/2
+			if isLeft[s.Item] {
+				ideal[i] = first - s.Body.W/2
 			}
 		}
 	}
-	return x
+	for i, x := range spreadXs(ideal, lo, hi, gap) {
+		dx := x - pals[i].Body.X
+		pals[i].Body.X += dx
+		pals[i].Zone.X += dx
+	}
+}
+
+// midOrder : (31/12) une rangée régulière de places (palettes et machines mêlées : la rangée des cuves de la
+// teinturerie, la réserve du bricolage…) : les machines (et la palette juste avant la cuve qu'elle nourrit) gardent
+// leur ordre ; chaque palette des machines d'une autre rangée prend la place la plus proche de ces machines. La rangée reste une grille (structurée) ; rend le nouvel ordre (les indices
+// d'avant), calculé sur un lieu déjà construit q (les stations ids[k], au milieu xs[k]).
+func midOrder(q *Place, ids []string, xs []float64) []int {
+	type pal struct {
+		k     int
+		ideal float64
+	}
+	inRow := map[string]bool{}
+	for _, id := range ids {
+		inRow[id] = true
+	}
+	var ms [][]int // (les éléments fixes : une machine, avec les palettes qui la nourrissent juste avant elle)
+	var ps []pal
+	var glue []int
+	for k, id := range ids {
+		s := q.Station(id)
+		if s != nil && s.Kind == Pallet && q.feedsRow(s, inRow) { // (une palette qui nourrit une cuve de la rangée reste juste avant elle)
+			glue = append(glue, k)
+			continue
+		}
+		if s == nil || s.Kind != Pallet {
+			ms = append(ms, append(glue, k))
+			glue = nil
+			continue
+		}
+		sum, n := 0.0, 0.0
+		for _, m := range q.Stations {
+			if m.Kind != Machine {
+				continue
+			}
+			for _, in := range m.Inputs {
+				if in == s.Item {
+					sum += m.Body.C().X
+					n++
+				}
+			}
+		}
+		ideal := xs[k]
+		if n > 0 {
+			ideal = sum / n
+		}
+		ps = append(ps, pal{k, ideal})
+	}
+	sort.SliceStable(ps, func(a, b int) bool { return ps[a].ideal < ps[b].ideal })
+	ideal, anchor, w := make([]float64, len(ps)), make([]float64, len(ms)), make([]int, len(ms))
+	for i, q := range ps {
+		ideal[i] = q.ideal
+	}
+	for j, u := range ms {
+		anchor[j], w[j] = xs[u[0]], len(u)
+	}
+	var out []int
+	for _, v := range slotDP(ideal, anchor, w, func(k int) float64 { return xs[min(k, len(xs)-1)] }) {
+		if v >= 0 {
+			out = append(out, ps[v].k)
+		} else {
+			out = append(out, ms[-1-v]...)
+		}
+	}
+	return append(out, glue...) // (des palettes collées sans machine après elles : au bout, comme avant)
+}
+
+// slotDP : le meilleur rangement d'une rangée de places (au milieu x(k)) : des palettes mobiles (ideal, croissant :
+// le milieu de leurs machines) et des éléments fixes dans leur ordre (anchor : leur place d'avant ; w : leur largeur
+// en places), qui minimise la somme des écarts de chacun à son repère (ceux des éléments fixes comptent pour un
+// quart ; programmation dynamique). Rend la suite :
+// v ≥ 0 la palette v, v < 0 l'élément fixe −1−v.
+func slotDP(ideal, anchor []float64, w []int, x func(int) float64) []int {
+	const fixW = 0.25 // (un élément fixe peut glisser d'une place ou deux : c'est la palette qui compte)
+	P, F := len(ideal), len(anchor)
+	pre := make([]int, F+1)
+	for j := 0; j < F; j++ {
+		pre[j+1] = pre[j] + w[j]
+	}
+	dp := make([][]float64, P+1)
+	for i := range dp {
+		dp[i] = make([]float64, F+1)
+		for j := range dp[i] {
+			dp[i][j] = math.Inf(1)
+		}
+	}
+	dp[0][0] = 0
+	for i := 0; i <= P; i++ {
+		for j := 0; j <= F; j++ {
+			c := dp[i][j]
+			if math.IsInf(c, 1) {
+				continue
+			}
+			pos := i + pre[j]
+			if i < P {
+				dp[i+1][j] = math.Min(dp[i+1][j], c+math.Abs(x(pos)-ideal[i]))
+			}
+			if j < F {
+				dp[i][j+1] = math.Min(dp[i][j+1], c+fixW*math.Abs(x(pos)-anchor[j]))
+			}
+		}
+	}
+	var rev []int
+	i, j := P, F
+	for i > 0 || j > 0 {
+		if j > 0 {
+			pos := i + pre[j-1]
+			if c := dp[i][j-1] + fixW*math.Abs(x(pos)-anchor[j-1]); !math.IsInf(dp[i][j-1], 1) && math.Abs(c-dp[i][j]) < 1e-6 {
+				rev = append(rev, -j)
+				j--
+				continue
+			}
+		}
+		rev = append(rev, i-1)
+		i--
+	}
+	for a, b := 0, len(rev)-1; a < b; a, b = a+1, b-1 {
+		rev[a], rev[b] = rev[b], rev[a]
+	}
+	return rev
+}
+
+// feedsRow : la palette nourrit une machine de la rangée.
+func (q *Place) feedsRow(s *Station, inRow map[string]bool) bool {
+	for _, m := range q.Stations {
+		if m.Kind == Machine && inRow[m.ID] {
+			for _, in := range m.Inputs {
+				if in == s.Item {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// reorderMid : midOrder appliqué au tableau de la rangée (une fois : la disposition ne change pas d'une partie à
+// l'autre) ; build construit le lieu, id donne l'ID de la station d'une place, x le milieu de la place k.
+func reorderMid[T any](done *bool, mid []T, build func() *Place, id func(T) string, x func(int) float64) {
+	if *done {
+		return
+	}
+	*done = true
+	q := build()
+	ids, xs := make([]string, len(mid)), make([]float64, len(mid))
+	for k, c := range mid {
+		ids[k], xs[k] = id(c), x(k)
+	}
+	old := append([]T(nil), mid...)
+	for k, o := range midOrder(q, ids, xs) {
+		mid[k] = old[o]
+	}
+}
+
+// palletRow : les palettes de la réserve du haut (pas les frigos ni les dessertes de la salle).
+func (p *Place) palletRow() []*Station {
+	var out []*Station
+	y := math.Inf(1)
+	for _, s := range p.Stations {
+		if s.Kind == Pallet {
+			y = math.Min(y, s.Body.Y)
+		}
+	}
+	for _, s := range p.Stations {
+		if s.Kind == Pallet && s.Body.Y == y {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// spreadXs : des objets alignés (palettes, réserves) posés au plus près de leur place idéale ideal[i], dans l'ordre
+// de ces places, entre lo et hi, écartés de gap au moins (moins s'il en faut beaucoup) : ceux qui se gênent se
+// partagent l'écart (régression isotone, moindres carrés). Le résultat est dans l'ordre d'ideal.
+func spreadXs(ideal []float64, lo, hi, gap float64) []float64 {
+	n := len(ideal)
+	out := make([]float64, n)
+	if n == 0 {
+		return out
+	}
+	if n > 1 {
+		gap = math.Min(gap, (hi-lo)/float64(n-1))
+	}
+	ord := make([]int, n)
+	for i := range ord {
+		ord[i] = i
+	}
+	sort.SliceStable(ord, func(a, b int) bool { return ideal[ord[a]] < ideal[ord[b]] })
+	// x[k] = y[k] + k·gap, y croissant au plus près de ideal[k] − k·gap
+	type block struct{ sum, n float64 }
+	var bs []block
+	for k, i := range ord {
+		bs = append(bs, block{ideal[i] - float64(k)*gap, 1})
+		for len(bs) > 1 && bs[len(bs)-2].sum/bs[len(bs)-2].n > bs[len(bs)-1].sum/bs[len(bs)-1].n {
+			a, b := bs[len(bs)-2], bs[len(bs)-1]
+			bs = append(bs[:len(bs)-2], block{a.sum + b.sum, a.n + b.n})
+		}
+	}
+	top := hi - float64(n-1)*gap
+	k := 0
+	for _, b := range bs {
+		y := math.Max(lo, math.Min(top, b.sum/b.n))
+		for m := 0; m < int(b.n); m++ {
+			out[ord[k]] = y + float64(k)*gap
+			k++
+		}
+	}
+	return out
 }
 
 // centerDocks : les quais du lieu centrés sous ses vitrines (dockMidXs).

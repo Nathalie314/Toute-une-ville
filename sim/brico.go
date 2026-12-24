@@ -244,7 +244,16 @@ func (c *CourCar) Load() []Item {
 	return its
 }
 
+// newBrico : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de la rangée du
+// milieu à la place la plus proche des machines qui s'en servent (reorderMid).
 func newBrico(g *Game) *Place {
+	reorderMid(&bricoMidDone, bricoMid, func() *Place { return newBrico0(g) }, func(c teintSlot) string { return c.id }, BricoMidX)
+	return newBrico0(g)
+}
+
+var bricoMidDone bool
+
+func newBrico0(g *Game) *Place {
 	W := BricoW
 	p := &Place{ID: "bricolage", Name: "Le magasin de bricolage", W: W, H: 1800, Top: BricoTop,
 		g: g, rng: rand.New(rand.NewSource(569)),

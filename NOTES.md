@@ -4433,3 +4433,47 @@ il faut du savon et une serviette, qui seront livrés par camion. »
 - Badges : placeBadges (Docteur des bêtes, Toute la clinique, Clinique au complet, Clinique de confiance…) ; Bien
   soignés (500 animaux), Mains de chirurgien (200 opérations), Poils soyeux (500 toilettages).
 - Captures : CAPVET=1 (toute équipée), 2 (tout juste achetée).
+
+## 31/12 — L'huilerie : quais centrés ; la crèmerie : palettes au plus près des machines
+
+- Huilerie : « centre les quais dans le lieu ». Ses onze quais (un tous les 300) étaient du milieu des six espaces
+  jusqu'au bout à droite ; ils sont maintenant centrés sur ce milieu (x 1625 à 4855). Et « le carré coloré neutre
+  sous L'HUILERIE est bizarre » : le carré de chemin sous l'enseigne (un reste du portail des clients, alors qu'elle
+  n'en a pas) est enlevé.
+- Crèmerie : « place l'entrepôt de manière à rentabiliser au maximum les mouvements des employés (par exemple :
+  mettre à droite, au-dessus du milk-shake à la noisette, les noisettes) ». Option palBest des ateliers
+  (palBestXs) : chaque palette vise le milieu des zones de dépôt des machines qui l'utilisent (noisettes au-dessus
+  du milk-shake à la noisette, mûres au-dessus du milk-shake à la mûre, laits de chèvre et de brebis entre leurs
+  yaourts et leurs fromages) ; le lait de vache reste à gauche (« ce lieu est un lieu de départ et le joueur
+  a peu de points école à dépenser. Je veux aider son démarrage » : il est au-dessus des premières machines) ; rangées dans cet ordre, une tous les 220 au moins, écartées
+  le moins possible de leur place idéale (régression isotone). Les palettes s'étalent sur toute la largeur.
+
+## 31/12 — Tous les lieux : palettes au-dessus de leurs machines, quais au plus près des drones
+
+- Demande : « regarde tous les autres lieux pour trouver ce qui pourrait être maximisé (j'aime ce qui est
+  structuré : centre quand tu peux, ou pile au-dessus de la machine) », puis « Oui, garder à gauche » (les
+  ingrédients de base des lieux de départ restent à gauche, comme le lait de la crèmerie).
+- Ateliers (crèmerie, boulangerie, glacier, pâtisserie, pâtes) : la règle de la crèmerie devient celle de tous
+  (alignPallets, atelier.go) : chaque palette au-dessus du milieu des machines qui l'utilisent, une tous les 220
+  au moins, écartées le moins possible (régression isotone, spreadXs). Option palLeft : un ingrédient de base reste
+  au-dessus de sa première machine (lait à la crèmerie, farine à la boulangerie, crème et œufs au glacier) ;
+  palOrder garde l'ancien rangement (dans l'ordre de la liste).
+- Restaurants (crêperie, pizzeria, mer, Grand Restaurant, italien) : les palettes de la cuisine aussi (pas les
+  frigos ni les dessertes).
+- Palais des Douceurs : dans chaque espace, ses palettes au-dessus de ses machines.
+- Lieux à rangée du milieu (teinturerie, parfumerie, filature, papeterie) : les palettes changent de place dans
+  la rangée (reorderMid, midOrder) ; les cuves et les palettes qui les nourrissent gardent leur ordre et leur place
+  à peu près (programmation dynamique, slotDP). Maison de la Mode : la rangée du haut est rangée de même
+  (reorderModeSupplies ; l'atelier du cuir garde ses places). Bricolage et meubles : déjà dans le bon ordre (une
+  grille régulière, dont dépendent les arrêts du train), inchangés.
+- Écart total palette ↔ machines (avant → après) : boulangerie 5390 → 2078, glacier 10547 → 3338, pâtisserie
+  10726 → 2243, pizzeria 10252 → 2273, italien 31028 → 6459, Grand Restaurant 40697 → 12499, papeterie 11448 → 3212,
+  Palais 68252 → 50782, Mode 44717 → 19420…
+- Quais : « regarde également les quais de chargement dans tous les lieux pour rentabiliser le déplacement des
+  drones ». arrangeDocks (quais.go, appelé par NewGame) : les quais gardent leurs emplacements (les rangées restent
+  telles qu'elles ont été dessinées), mais chacun prend celui où les drones des étals qu'il sert volent le moins
+  (étal → quai → base ; méthode hongroise). À la ferme, un quai peut passer de la route du sud à celle du nord
+  (et inversement). Trajet total des drones : ferme −32 %, crèmerie −30 %, huilerie −33 %, port −25 %,
+  ferme exotique −18 %, boucherie −14 %… La sauvegarde ne connaît que les noms des quais : rien ne change pour elle.
+- TestModeCamions : les drones de l'élevage, maintenant tout près du quai de la Mode, vident les réserves de peaux ;
+  le test compte aussi les peaux déjà sur le quai ou dans un drone.

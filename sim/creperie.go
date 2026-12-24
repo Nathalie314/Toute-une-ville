@@ -406,6 +406,21 @@ func setupResto(g *Game, p *Place, cfg *restoCfg) {
 			}
 		}
 	}
+	// (31/12) chaque palette de la réserve au-dessus des postes qui s'en servent (alignPallets) ; le compost de
+	// l'italien est au bout de la rangée
+	{
+		var pals []*Station
+		for _, s := range p.Stations {
+			if s.Kind == Pallet && !p.crepFridgeSt(s) {
+				pals = append(pals, s)
+			}
+		}
+		gap := 172.0
+		if grand || ital {
+			gap = GrandPalStep
+		}
+		p.alignPallets(pals, 320, bx1-260-pals[0].Body.W, gap, nil)
+	}
 	// le comptoir : une étagère par crêpe garnie, dans le mur
 	k := 0
 	for _, s := range p.Stations {

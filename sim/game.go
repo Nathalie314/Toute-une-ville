@@ -234,6 +234,9 @@ func NewGame() *Game {
 	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newPates(g), newHerbo(g), newParc(g), newPharma(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newJapon(g), newFleuriste(g), newTeinture(g), newParfum(g), newFilature(g), newMode(g), newMer(g), newSylvi(g), newPapeterie(g), newBrico(g), newMeubles(g), newHotel(g), newGrand(g), newItalien(g), newAeroport(g), newAnimalerie(g), newVeto(g), newPolice(g), newPrison(g), newCaserne(g), newHopital(g), newBiblio(g), newMusee(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
+		p.arrangeDocks() // (les quais au plus près des étals qu'ils servent : quais.go)
+	}
+	for _, p := range g.Places {
 		p.applyCaps()
 		for _, s := range p.Stations {
 			s.place = p.ID

@@ -183,7 +183,16 @@ func papHint(id string) string {
 	return ""
 }
 
+// newPapeterie : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de la rangée du
+// milieu à la place la plus proche des machines qui s'en servent (reorderMid).
 func newPapeterie(g *Game) *Place {
+	reorderMid(&papMidDone, papMid, func() *Place { return newPapeterie0(g) }, func(c teintSlot) string { return c.id }, PapMidX)
+	return newPapeterie0(g)
+}
+
+var papMidDone bool
+
+func newPapeterie0(g *Game) *Place {
 	W := PapW
 	p := &Place{ID: "papeterie", Name: "La papeterie", W: W, H: 1800, Top: PapTop,
 		g: g, rng: rand.New(rand.NewSource(557)),

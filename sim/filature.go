@@ -265,7 +265,16 @@ func filHint(id string) string {
 	return "Une machine de l'atelier : un tisserand y fait ce produit, puis le pose dans sa vitrine."
 }
 
+// newFilature : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de la rangée du
+// milieu à la place la plus proche des machines qui s'en servent (reorderMid).
 func newFilature(g *Game) *Place {
+	reorderMid(&filMidDone, filMid, func() *Place { return newFilature0(g) }, func(c teintSlot) string { return c.id }, FilMidX)
+	return newFilature0(g)
+}
+
+var filMidDone bool
+
+func newFilature0(g *Game) *Place {
 	W := FilW
 	p := &Place{ID: "filature", Name: "La filature", W: W, H: 1800, Top: FilTop,
 		g: g, rng: rand.New(rand.NewSource(617)),

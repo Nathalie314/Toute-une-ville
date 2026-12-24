@@ -287,7 +287,16 @@ func teintHint(id string) string {
 	return "Une machine de l'atelier : un artisan y fait ce produit avec les pigments et les bases, puis le pose dans sa vitrine."
 }
 
+// newTeinture : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de la rangée du
+// milieu à la place la plus proche des machines qui s'en servent (reorderMid).
 func newTeinture(g *Game) *Place {
+	reorderMid(&teintMidDone, teintMid, func() *Place { return newTeinture0(g) }, func(c teintSlot) string { return c.id }, TeintMidX)
+	return newTeinture0(g)
+}
+
+var teintMidDone bool
+
+func newTeinture0(g *Game) *Place {
 	W := TeintW
 	p := &Place{ID: "teinturerie", Name: "La teinturerie", W: W, H: 1800, Top: TeintTop,
 		g: g, rng: rand.New(rand.NewSource(419)),

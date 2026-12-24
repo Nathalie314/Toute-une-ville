@@ -370,6 +370,15 @@ func newPalais(g *Game) *Place {
 			sh.Zone = Rect{sx - 10, sy - 95, 170, 92}
 			sh.Spot = V{sx + 75, sy + shelfH + 38}
 		}
+		// (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de l'espace au-dessus
+		// des machines qui s'en servent (alignPallets), sans sortir de l'espace ni toucher la poubelle
+		var pals []*Station
+		for _, s := range p.Stations {
+			if s.Kind == Pallet && s.Team == z.id {
+				pals = append(pals, s)
+			}
+		}
+		p.alignPallets(pals, zone.X0+40, math.Min(zone.X1-40, PalaisBX1-180)-160, 220, nil)
 	}
 	// les caisses : une rangée en bas, serrées près de l'entrée (comme au supermarché)
 	for i := 0; i < palaisRegs; i++ {

@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"sort"
 	"strings"
 
 	"ville/tr"
@@ -319,7 +320,76 @@ func modeHint(id string) string {
 	return "Une machine de l'atelier : elle fait ce produit, un employé le pose dans sa vitrine."
 }
 
+// newMode : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») les palettes de la rangée du haut
+// rangées au plus près des machines qui s'en servent (reorderModeSupplies) ; l'atelier du cuir (peaux, sel, latex et
+// leurs machines) garde son ordre.
 func newMode(g *Game) *Place {
+	if !modeSupDone {
+		modeSupDone = true
+		reorderModeSupplies(newMode0(g))
+	}
+	return newMode0(g)
+}
+
+var modeSupDone bool
+
+// reorderModeSupplies : chaque palette (hors cuir) à la place la plus proche du milieu de ses machines.
+func reorderModeSupplies(q *Place) {
+	cuir := func(it Item) int { // (sa largeur en places : la peau et sa machine)
+		switch it {
+		case PeauVache, PeauVeau, PeauMouton, Latex:
+			return 2
+		case Sel:
+			return 1
+		}
+		return 0
+	}
+	ideal := map[Item]float64{}
+	var fixed, mov []Item
+	for _, it := range ModeSupplies {
+		if cuir(it) > 0 { // (son repère : sa place d'avant)
+			ideal[it] = ModePalletX(it)
+			fixed = append(fixed, it)
+			continue
+		}
+		sum, n := 0.0, 0.0
+		for _, m := range q.Stations {
+			if m.Kind != Machine {
+				continue
+			}
+			for _, in := range m.Inputs {
+				if in == it {
+					sum += m.Body.C().X
+					n++
+				}
+			}
+		}
+		ideal[it] = ModePalletX(it)
+		if n > 0 {
+			ideal[it] = sum / n
+		}
+		mov = append(mov, it)
+	}
+	sort.SliceStable(mov, func(a, b int) bool { return ideal[mov[a]] < ideal[mov[b]] })
+	id, anchor, w := make([]float64, len(mov)), make([]float64, len(fixed)), make([]int, len(fixed))
+	for i, it := range mov {
+		id[i] = ideal[it]
+	}
+	for j, it := range fixed {
+		anchor[j], w[j] = ideal[it], cuir(it)
+	}
+	var out []Item
+	for _, v := range slotDP(id, anchor, w, ModeSlotX) {
+		if v >= 0 {
+			out = append(out, mov[v])
+		} else {
+			out = append(out, fixed[-1-v])
+		}
+	}
+	copy(ModeSupplies, out)
+}
+
+func newMode0(g *Game) *Place {
 	W := ModeW
 	p := &Place{ID: "mode", Name: "La Maison de la Mode", W: W, H: 1800, Top: ModeTop,
 		g: g, rng: rand.New(rand.NewSource(1789)),

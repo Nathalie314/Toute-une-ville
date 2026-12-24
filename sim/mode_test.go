@@ -124,7 +124,16 @@ func TestModeCamions(t *testing.T) {
 		t.Error("l'abattoir des bœufs ne donne pas de peau")
 	}
 	for _, pk := range ElevPeaux {
-		if el.Station(pk.id).Stock == 0 {
+		st, out := el.Station(pk.id), 0 // (31/12 : les drones, au plus près de leur quai, peuvent l'avoir déjà vidée)
+		for _, q := range el.Stations {
+			if q.Kind == Dock {
+				out += q.Buf[pk.it]
+			}
+		}
+		for _, d := range st.Drones {
+			out += d.N
+		}
+		if st.Stock == 0 && out == 0 {
 			t.Errorf("les éleveurs ne rangent pas la %s", Items[pk.it].Name)
 		}
 	}
