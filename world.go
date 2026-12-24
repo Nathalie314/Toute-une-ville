@@ -3035,7 +3035,8 @@ func (g *game) farmNorthRoad(dst *ebiten.Image, p *sim.Place, tl, br V) {
 }
 
 // drawNorthTruck : le camion d'un quai du nord de ma ferme : il attend dans la voie de livraison, au-dessus du
-// quai ; il arrive par la droite sur la route du nord et repart vers la gauche.
+// quai ; il arrive par la gauche sur la voie du bas de la route du nord et repart vers la droite (31/12, demande :
+// « les camions roulent à gauche au lieu d'à droite » ; avant, ils allaient de droite à gauche sur cette voie).
 func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
 	b := s.Body
 	left := g.sim.TruckLeft(s)
@@ -3043,8 +3044,6 @@ func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
 	truckFrom, truckTo = s.PlaceID(), s.To
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	e := every - left
-	truckLeft = true
-	defer func() { truckLeft = false }()
 	x0, park, lane := b.C().X, sim.FarmNLayBy+50, sim.FarmNRoadY+sim.FarmNRoadH*0.72
 	truck := func(x, y float64) {
 		scaled(x, y, 0.75, func() { drawTruck(dst, x, y, true) })
@@ -3053,7 +3052,7 @@ func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
 	at0, at1 := go1*0.6, go1*0.6+math.Min(3, every*0.2)
 	if e < go1 {
 		f := e / go1
-		truck(x0-2200*f*f, park+(lane-park)*math.Min(1, f*3))
+		truck(x0+2200*f*f, park+(lane-park)*math.Min(1, f*3))
 	}
 	switch {
 	case e >= at1:
@@ -3061,7 +3060,7 @@ func (g *game) drawNorthTruck(dst *ebiten.Image, s *sim.Station) {
 		sayOutlined(dst, "Départ dans "+itoa(int(left))+" s", x0, park-48, 16, 0, rgb(0xffffff), rgb(0x2b2b2b))
 	case e >= at0:
 		f := (e - at0) / (at1 - at0)
-		truck(x0+2200*(1-f)*(1-f), lane+(park-lane)*math.Max(0, (f-0.66)*3))
+		truck(x0-2200*(1-f)*(1-f), lane+(park-lane)*math.Max(0, (f-0.66)*3))
 	}
 }
 

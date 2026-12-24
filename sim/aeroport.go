@@ -1142,7 +1142,7 @@ func (g *Game) AirShowcase(mode int) {
 		if mode == 3 && u.ID != AirDeskID(0) && u.ID != AirScanID(0) && u.ID != AirGateID(0) && u.ID != AirShelfID(0) && u.ID != "caisse_drug" {
 			continue
 		}
-		u.Done = true
+		u.Done, u.Paid = true, u.Cost // (payé : la sauvegarde le garde)
 	}
 	for _, s := range p.Stations {
 		if s.Unlock == "" || p.unlockDone(s.Unlock) {

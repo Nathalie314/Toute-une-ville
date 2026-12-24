@@ -1,6 +1,9 @@
 package sim
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+)
 
 // L'aéroport : le dernier lieu de la rangée du haut ; rien n'est offert ; tout équipé, les avions décollent,
 // les passagers paient leur billet, passent la sûreté (quelques saisies), achètent au drugstore, et des
@@ -101,5 +104,72 @@ func TestAeroportPannes(t *testing.T) {
 	}
 	if !p.AirBroken(AirBrScan, 2) {
 		t.Fatal("sans réparateur, le portique 3 a été réparé")
+	}
+}
+
+// TestAeroportSauvegarde : on quitte, on revient une heure plus tard : l'aéroport est comme on l'a laissé (les
+// passagers à leur place, dans leurs files, les avions, la panne et son réparateur), puis il repart.
+func TestAeroportSauvegarde(t *testing.T) {
+	g := NewGame()
+	g.AirShowcase(1)
+	p := g.Place("aeroport")
+	for i := 0; i < 30*300; i++ {
+		p.step(1.0/30, true)
+	}
+	p.Air.Breaks = append(p.Air.Breaks, &AirBreak{Kind: AirBrDesk, K: 4, Fix: 120})
+	s := g.Snapshot(1000)
+	b, err := json.Marshal(struct {
+		Jeu *Save `json:"jeu"`
+	}{s})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Jeu *Save `json:"jeu"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	g2 := NewGame()
+	g2.Restore(f.Jeu, 1000+3600)
+	q := g2.Place("aeroport")
+	a, a2 := p.Air, q.Air
+	alive := 0
+	for _, c := range a.Pax {
+		if c.State != apGone {
+			alive++
+		}
+	}
+	if len(a2.Pax) != alive || alive < 50 {
+		t.Fatalf("passagers : %d avant, %d après", alive, len(a2.Pax))
+	}
+	for i, c := range a2.Pax {
+		if c.A.Pos != a.Pax[i].A.Pos || c.State != a.Pax[i].State {
+			t.Fatalf("passager %d : %v %d → %v %d", i, a.Pax[i].A.Pos, a.Pax[i].State, c.A.Pos, c.State)
+		}
+	}
+	for k := 0; k < AirDesks; k++ {
+		if len(a.deskQ[k]) != len(a2.deskQ[k]) {
+			t.Fatalf("file du comptoir %d : %d → %d", k+1, len(a.deskQ[k]), len(a2.deskQ[k]))
+		}
+	}
+	for k := 0; k < AirGates; k++ {
+		if *a.Planes[k] != *a2.Planes[k] {
+			t.Fatalf("avion %d : %+v → %+v", k+1, *a.Planes[k], *a2.Planes[k])
+		}
+	}
+	if len(a2.Breaks) != len(a.Breaks) || !q.AirBroken(AirBrDesk, 4) || len(a2.Fixers) != len(a.Fixers) {
+		t.Fatalf("pannes %d → %d, réparateurs %d → %d", len(a.Breaks), len(a2.Breaks), len(a.Fixers), len(a2.Fixers))
+	}
+	if g2.Levels["aeroport.vols"] != g.Levels["aeroport.vols"] {
+		t.Fatalf("des vols hors ligne : %d → %d", g.Levels["aeroport.vols"], g2.Levels["aeroport.vols"])
+	}
+	v0 := g2.Levels["aeroport.vols"]
+	for i := 0; i < 30*300; i++ {
+		q.step(1.0/30, true)
+	}
+	t.Logf("%d passagers retrouvés, %d vols de plus après le retour", alive, g2.Levels["aeroport.vols"]-v0)
+	if g2.Levels["aeroport.vols"]-v0 < 10 {
+		t.Fatal("l'aéroport ne repart pas après le chargement")
 	}
 }

@@ -4280,6 +4280,36 @@ Demande : « Ajouter les pannes » (comme au centre aquatique).
 - Réparateurs (5 au plus) : embauchés dans l'atelier de maintenance, en bas à droite du hall. 5 minutes par
   réparation, plus vite avec les points d'école « Réparateurs » (pts_repar, comme au centre aquatique), deux fois
   plus vite quand elle se tient à côté. Sans réparateur, la panne reste (l'aide le dit).
-- Pas de sauvegarde des pannes : l'aéroport n'est ouvert que quand elle joue.
 - Badge « Clé à molette » : 100 réparations. « Équipage au complet » demande aussi les 5 réparateurs.
 - TestAeroportPannes : 2 h, des pannes des trois sortes, des réparations, les avions partent toujours.
+
+## 31/12 — L'aéroport figé jeu fermé
+
+Demande : « L'aéroport, est-ce que c'est possible que ça soit comme le centre aquatique, le zoo, le parc
+d'attraction : rien hors ligne. On revient et c'est comme c'était quand on était parti ».
+
+- Il ne gagnait déjà rien hors ligne ; maintenant il est aussi gardé tel quel (sim/aeroport_save.go,
+  PlaceSave.Aeroport) : chaque passager (où il est, son état, sa file, son siège, sa valise, ses achats, sa saisie),
+  les avions (en vol, garés, combien à bord), la navette, les valises sur le tapis, les pannes et les réparateurs.
+  Au retour, tout reprend là où c'était (aucun vol, aucun billet de plus).
+- Une sauvegarde abîmée ne bloque personne : un passager sans sa file repart, un réparateur sans panne rentre.
+- TestAeroportSauvegarde : JSON aller-retour, une heure d'absence, même passagers aux mêmes places, mêmes files,
+  mêmes avions, même panne ; puis les avions repartent.
+- AirShowcase marque ses achats payés (sinon la sauvegarde les oubliait).
+
+## 31/12 — Route du nord de ma ferme : les camions roulent à droite
+
+Demande : « A la ferme, sur la route au nord, les camions roulent à gauche au lieu d'à droite. Change le sens de
+circulation des camions (de gauche à droite au lieu de droite à gauche). »
+
+- drawNorthTruck (world.go) : sur la voie du bas de la route du nord, le camion arrive maintenant par la gauche et
+  repart vers la droite, cabine vers la droite (avant : de droite à gauche, sur la voie de gauche). Les quais du bas
+  ne changent pas (ils roulaient déjà à droite).
+
+## 31/12 — Fabrique de pâtes : les quais près de l'entrée
+
+Demande : « à la fabrique de pâte, rapprocher les quais de camion de l'entrée. Ils n'ont rien à faire tout au bout. »
+
+- Comme à la crèmerie : le bâtiment monte de 150 (lift) et ses quais passent sous les vitrines, le premier (vers le
+  supermarché) juste à droite de la porte des clients (dockX0 1340), celui du restaurant italien juste après.
+  Avant : tout au bout à droite, après la dernière vitrine (dockNear).
