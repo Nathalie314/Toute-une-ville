@@ -34,6 +34,12 @@ func (g *game) animalerieGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	slab(dst, x1, 146, sim.AnimShopX0-x1, 900, 4, 10, 0xc9b79a)
 	roundRect(dst, x1-150, 1060, 300+sim.AnimShopX0-x1, 40, 10, rgb(animGreen))
 	say(dst, "Les animaux", x1-150+(300+sim.AnimShopX0-x1)/2, 1080, 20, true, 0, rgb(0xffffff))
+	// la porte des accessoires (31/12 : deux zones, deux portes) et son enseigne
+	dx := sim.AnimAccDoorX
+	rect(dst, dx-70, 1514, 140, 16, rgb(0xfbf4e8))
+	tw := math.Max(280, textWidth(tr.T("ACCESSOIRES"), 24, true)+40)
+	roundRect(dst, dx-tw/2, 1518, tw, 34, 8, rgb(animGreen))
+	say(dst, "ACCESSOIRES", dx, 1535, 22, true, 0, rgb(0xffffff))
 	// des empreintes de pattes sur le sol du hall
 	for k := 0; k < 14; k++ {
 		px, py := 300+float64(k)*190, 1180+12*math.Sin(float64(k))

@@ -548,6 +548,11 @@ func (p *Place) spawnCustomer() {
 			return
 		}
 	}
+	if p.Anim != nil { // (31/12) les animaux ou les accessoires : sa zone, sa porte, son parking, sa caisse
+		if shelves = p.animShelves(c, shelves); len(shelves) == 0 {
+			return
+		}
+	}
 	if p.ID == "palais" {
 		p.palaisWants(c, shelves) // (avec un caddie : une liste comme au supermarché)
 		if len(c.Wants) == 0 {
@@ -741,6 +746,9 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 			c.reg = p.pickRegister()
 			if p.ID == "mode" {
 				c.reg = p.modeRegister(c)
+			}
+			if p.Anim != nil {
+				c.reg = p.Station(animRegID(c.zone))
 			}
 			if p.ID == "super" {
 				c.reg = p.superRegister(c)

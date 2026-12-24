@@ -4385,3 +4385,21 @@ laisses) sont livrés par camion » ; après l'aéroport ; des commandes des hab
   confiance ; Ami des bêtes (500 animaux vendus), Croquette d'or (1 000 sacs de croquettes), Le roi du perchoir
   (100 arbres à chat). Incendie : le four à friandises. Pas de « Sélection génétique » (les animaux ne mangent pas).
 - Captures : CAPANIM=1 (toute équipée), 2 (tout juste achetée).
+
+## 31/12 — L'animalerie en deux zones (comme la coiffure)
+
+Demande : « séparer l'animalerie en deux zones : animalerie et accessoires. Les clients se rendent dans la zone de
+leur choix. Un animal coûte très cher et la vitesse d'arrivée d'un animal est lente (à moins de mettre des points
+marketing). Chaque zone a son propre parking et sa propre caissière. » Ses réponses : les produits de l'atelier vont
+dans la zone des accessoires ; un animal vaut environ 20 produits ; un animal toutes les 2 minutes, +2 % par point.
+- Zone 1, les animaux (le hall, porte à x 1250, caisse « caisse » à gauche) ; zone 2, les accessoires (porte à
+  x 7150, caisse « caisse_acc » entre les vitrines de l'atelier et les huit rayons, décalés à x 7400). L'animalerie
+  s'élargit à 9 800.
+- Le client choisit sa zone en arrivant (animShelves, au prorata des rayons de chaque zone), arrive devant sa porte,
+  se gare sur le parking de sa zone (ParkBlocks : un parking centré devant chaque porte, chacun avec ses deux-roues),
+  paie à sa caisse et repart par sa porte (c.zone, comme à la Maison de la Mode).
+- Deux caissières : « caissiere » (les animaux, clé gardée pour les sauvegardes) et « caissiere_acc » (nouvelle).
+- Arrivées : 120 s par enclos (AnimArriveT), +2 % de vitesse par point du collège « Arrivées des animaux »
+  (pts_arrivee) ; « Enclos plus grands » n'accélère plus, il agrandit seulement les enclos.
+- Prix : un animal = 20 fois un produit de l'atelier (AnimPetBase = 20 × AnimBase, ×1,15 d'un animal au suivant) ;
+  AnimBase recalé à 8,5e10 : environ 4e11/s dans TestAnimalerie, toujours ≈ 2× l'aéroport. TestPaliers inchangé.

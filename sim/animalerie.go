@@ -110,9 +110,9 @@ var AnimInputs = func() []Item {
 // les prix : toute équipée, l'animalerie rapporte à peu près deux fois l'aéroport (TestAnimalerie) ; +12 % d'un produit au suivant ; un animal,
 // presque trois fois le premier produit (+15 % de l'un au suivant)
 const (
-	AnimBase    = 4.5e11
-	AnimPetBase = 1.2e12
-	AnimResale  = 3.0 // les accessoires : revendus trois fois ce que le camion les paie
+	AnimBase    = 8.5e10
+	AnimPetBase = 20 * AnimBase // (31/12, demande : « un animal coûte très cher » : comme 20 produits de l'atelier)
+	AnimResale  = 3.0           // les accessoires : revendus trois fois ce que le camion les paie
 )
 
 func init() {
@@ -156,9 +156,15 @@ const (
 	AnimShelfY = shelfY + 120 // (comme les ateliers)
 	AnimShelfS = 270.0        // d'une vitrine à la suivante
 	AnimMacS   = 900.0        // d'une machine à la suivante (six par rangée)
-	AnimW      = 9300.0
+	AnimW      = 9800.0
+	// (31/12, demande : deux zones « comme la coiffure », chacune avec sa porte, son parking et sa caissière)
+	AnimAccRegX  = 6700.0 // la caisse des accessoires, entre les vitrines et les rayons
+	AnimAccDoorX = 7150.0 // la porte des accessoires
+	AnimAccX0    = 7400.0 // le premier rayon des accessoires
 	// le camion de l'animalerie : une tournée toutes les 20 s
 	AnimTruckT = 20.0
+	// un nouvel animal dans chaque enclos toutes les 2 minutes (sans points d'école)
+	AnimArriveT = 120.0
 )
 
 // AnimEncl : l'enclos n° k (trois rangées de trois).
@@ -174,11 +180,77 @@ func AnimSeller(k int) V {
 
 // AnimShelfX : le bord gauche de la vitrine n° k (les douze vitrines, puis, après un pas, les huit rayons).
 func AnimShelfX(k int) float64 {
-	x := AnimShopX0 + 60 + float64(k)*AnimShelfS
 	if k >= len(animMachines) {
-		x += 160
+		return AnimAccX0 + float64(k-len(animMachines))*AnimShelfS
 	}
-	return x
+	return AnimShopX0 + 60 + float64(k)*AnimShelfS
+}
+
+// AnimDoorX : la porte de la zone z (1 : les animaux ; 2 : les accessoires).
+func AnimDoorX(z int) float64 {
+	if z == 2 {
+		return AnimAccDoorX
+	}
+	return 1250
+}
+
+// animRegID : la caisse de la zone z.
+func animRegID(z int) string {
+	if z == 2 {
+		return "caisse_acc"
+	}
+	return "caisse"
+}
+
+// animParkBlocks : un parking devant chaque porte.
+func animParkBlocks() []ParkBlock {
+	var out []ParkBlock
+	for z := 1; z <= 2; z++ {
+		gx := AnimDoorX(z)
+		out = append(out, ParkBlock{gx - 760, gx + 760, gx})
+	}
+	return out
+}
+
+// animSetupParking : les places des deux parkings (et leur coin des deux-roues).
+func (p *Place) animSetupParking() {
+	p.H = ParkH
+	for _, b := range animParkBlocks() {
+		b0, b1 := b.Gx+60, b.Gx+250
+		for x := b.X0 + 140; x <= b.X1-130; x += 80 {
+			if math.Abs(x-b.Gx) < 80 || (x > b0 && x < b1) {
+				continue
+			}
+			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
+		}
+		for x := b0 + 20; x < b1-10; x += 32 {
+			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}, Bike: true})
+		}
+	}
+}
+
+// animShelves : (ai.go) un client choisit sa zone : les animaux (un vendeur, un animal en enclos) ou les accessoires
+// (les vitrines de l'atelier et les rayons) ; il ne garde que les rayons de cette zone.
+func (p *Place) animShelves(c *Customer, shelves []*Station) []*Station {
+	var pets, acc []*Station
+	for _, s := range shelves {
+		if IsPet(s.Item) {
+			pets = append(pets, s)
+		} else {
+			acc = append(acc, s)
+		}
+	}
+	out := acc
+	c.zone = 2
+	if len(pets) > 0 && (len(acc) == 0 || p.rand()*float64(len(pets)+len(acc)) < float64(len(pets))) {
+		out, c.zone = pets, 1
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	door := AnimDoorX(c.zone)
+	c.Pos = V{math.Max(100, math.Min(p.W-100, door+(p.rand()-0.5)*3000)), roadY + 40}
+	return out
 }
 
 // AnimMacX : le bord gauche de la machine n° k ; AnimMacY : son haut.
@@ -301,12 +373,18 @@ func newAnimalerie(g *Game) *Place {
 		sh.Spot = V{r.X + r.W/2, r.Y + r.H + 48}
 		p.Stations = append(p.Stations, sh)
 	}
-	reg := &Station{ID: "caisse", Name: "Caisse", Kind: Register, HireKey: "caissiere", QueueDown: 4}
+	reg := &Station{ID: "caisse", Name: "Caisse des animaux", Kind: Register, HireKey: "caissiere", QueueDown: 4}
 	reg.Body = Rect{180, sy, 210, shelfH}
 	reg.Spot = V{285, sy - 40}
 	reg.Zone = Rect{200, sy - 100, 170, 96}
 	reg.QueueHead = V{285, sy + shelfH + 40}
 	p.Stations = append(p.Stations, reg)
+	reg2 := &Station{ID: "caisse_acc", Name: "Caisse des accessoires", Kind: Register, HireKey: "caissiere_acc", QueueDown: 4}
+	reg2.Body = Rect{AnimAccRegX, sy, 210, shelfH}
+	reg2.Spot = V{AnimAccRegX + 105, sy - 40}
+	reg2.Zone = Rect{AnimAccRegX + 20, sy - 100, 170, 96}
+	reg2.QueueHead = V{AnimAccRegX + 105, sy + shelfH + 40}
+	p.Stations = append(p.Stations, reg2)
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
 	trash.Body = Rect{W - 250, workshopRow0 + 40, 70, 70}
 	trash.Zone = Rect{W - 270, workshopRow0, 110, 150}
@@ -383,7 +461,8 @@ func newAnimalerie(g *Game) *Place {
 		sellers = append(sellers, niceRound(2500*math.Pow(1.3, float64(i))))
 	}
 	p.ups = []*Upgrade{
-		{Key: k("caissiere"), Name: "Caissière", Max: 1, Costs: []float64{9000}, Desc: func(int) string { return "Elle encaisse à ta place." }},
+		{Key: k("caissiere"), Name: "Caissière des animaux", Max: 1, Costs: []float64{9000}, Desc: func(int) string { return "Elle encaisse à ta place." }},
+		{Key: k("caissiere_acc"), Name: "Caissière des accessoires", Max: 1, Costs: []float64{9000}, Desc: func(int) string { return "Elle encaisse à ta place." }},
 		{Key: k("ouvriers"), Name: "Ouvriers", Max: len(staff), Now: true, Costs: staff, // (un par machine)
 			Desc: func(l int) string {
 				return tr.F("Ils portent les ingrédients aux machines et garnissent les vitrines. Embauchés : {n}.", "n", itoa(l))
@@ -402,24 +481,25 @@ func newAnimalerie(g *Game) *Place {
 			return tr.F("À chaque tournée, le camion rapporte jusqu'à {n} produits de chaque sorte.", "n", itoa(AnimTruckCap(l)))
 		}},
 		{Key: k("enclos"), Name: "Enclos plus grands", Max: 6, Base: 8000, Mult: 2.2, Desc: func(l int) string {
-			return tr.F("Chaque enclos accueille {n} animaux ; ils arrivent plus vite.", "n", itoa(AnimPetMax(l)))
+			return tr.F("Chaque enclos accueille {n} animaux.", "n", itoa(AnimPetMax(l)))
 		}},
 	}
-	shelvesTo100(p.ups[3])
+	shelvesTo100(p.ups[4])
 	spot := func(id, label string, z Rect, done func(int) string) {
 		p.Spots = append(p.Spots, &Spot{ID: id, Label: label, Zone: z, Done: done})
 	}
 	spot("caissiere", "Caissière", Rect{40, 960, 145, 130}, func(int) string { return "Caissière embauchée !" })
+	spot("caissiere_acc", "Caissière", Rect{AnimAccRegX - 100, 960, 145, 130}, func(int) string { return "Caissière embauchée !" })
 	spot("etals", "Vitrines +", Rect{40, 1105, 130, 120}, func(l int) string { return "Vitrines agrandies : niveau " + itoa(l) + " !" })
 	spot("entrepot", "Entrepôt", Rect{AnimShopX0 - 120, 150, 130, 124}, func(l int) string {
 		return "Entrepôt agrandi : " + itoa(PalletMax(p.ID, l)) + " par palette !"
 	})
-	spot("ouvriers", "Ouvriers", Rect{W - 710, 1290, 130, 124}, func(l int) string { return "Nouvel employé : +1 !" })
+	spot("ouvriers", "Ouvriers", Rect{W - 420, 290, 140, 124}, func(l int) string { return "Nouvel employé : +1 !" })
 	spot("vendeurs", "Vendeurs", Rect{AnimHallX1 - 330, 1290, 130, 124}, func(l int) string { return "Nouveau vendeur : +1 !" })
 	spot("camion", "Camion +", Rect{W - 420, 150, 140, 124}, func(l int) string { return "Le camion grandit : niveau " + itoa(l) + " !" })
 	spot("enclos", "Enclos +", Rect{AnimHallX1 - 190, 1290, 130, 124}, func(l int) string { return "Enclos agrandis : niveau " + itoa(l) + " !" })
 	p.setupYard(-620)
-	p.setupParking()
+	p.animSetupParking()
 	p.spawnT = 1
 	return p
 }
@@ -430,9 +510,10 @@ func AnimTruckCap(l int) int { return 8 + 4*l }
 // AnimPetMax : les animaux d'un enclos.
 func AnimPetMax(l int) int { return 3 + 2*l }
 
-// animArriveT : le temps entre deux pensionnaires d'un enclos (12 s ; plus vite avec des enclos plus grands).
+// animArriveT : le temps entre deux pensionnaires d'un enclos : 2 minutes (31/12, demande : « la vitesse d'arrivée
+// d'un animal est lente, à moins de mettre des points marketing ») ; +2 % de vitesse par point du collège.
 func (p *Place) animArriveT() float64 {
-	return 12 / (1 + 0.25*float64(p.g.Levels[p.key("enclos")]))
+	return AnimArriveT / (1 + 2*p.ptsF("pts_arrivee"))
 }
 
 // AnimSellerOf : le vendeur de l'enclos k est-il là ? (les vendeurs prennent les enclos achetés, dans l'ordre)

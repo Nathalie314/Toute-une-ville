@@ -19,11 +19,23 @@ func drawParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		return // (le supermarché a son propre parking ; le port aussi, le long de sa route verticale ; la bijouterie aussi, à double voie)
 	}
 	const roadY = sim.RoadY
-	x0, x1, gx := p.ParkX()
 	// trottoir tout du long
 	rect(dst, tl.X-10, roadY+162, br.X-tl.X+20, sim.ParkTop-roadY-162, rgb(0xc9c3b8))
 	for x := math.Floor((tl.X-100)/60) * 60; x < br.X+100; x += 60 {
 		line(dst, x, roadY+162, x, sim.ParkTop, 1.5, rgba(0xa8a296, 0.6))
+	}
+	for _, b := range p.ParkBlocks() { // (l'animalerie : un parking devant chacune de ses deux portes)
+		drawParkBlock(dst, p, b)
+	}
+}
+
+// drawParkBlock : un parking (son passage piéton, ses entrées, ses places, son coin des deux-roues).
+func drawParkBlock(dst *ebiten.Image, p *sim.Place, b sim.ParkBlock) {
+	const roadY = sim.RoadY
+	x0, x1, gx := b.X0, b.X1, b.Gx
+	entry, exit := x0+60, x1-60
+	if len(p.ParkBlocks()) == 1 {
+		entry, exit = p.ParkEntry(), p.ParkExit()
 	}
 	// passage piéton (sans les pointillés de la route)
 	rect(dst, gx-76, roadY+4, 152, 142, rgb(0x6b6f74))
@@ -34,24 +46,22 @@ func drawParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	roundRect(dst, x0-12, sim.ParkTop-12, x1-x0+24, sim.ParkBot-sim.ParkTop+24, 18, rgb(0x9a9a92))
 	roundRect(dst, x0, sim.ParkTop, x1-x0, sim.ParkBot-sim.ParkTop, 12, rgb(0x5f6368))
 	// entrées (bateau sur le trottoir) et flèches de sens unique
-	for i, ex := range []float64{p.ParkEntry(), p.ParkExit()} {
+	for i, ex := range []float64{entry, exit} {
 		rect(dst, ex-50, roadY+150, 100, sim.ParkTop-roadY-150+2, rgb(0x5f6368))
 		ay := sim.ParkAisle
-		dir := 1.0
 		if i == 1 {
-			ay = sim.ParkTop + 40
-			dir = -1 // sortie : la flèche monte vers la route
+			ay = sim.ParkTop + 40 // sortie : la flèche monte vers la route
 			polygon(dst, []V{{X: ex, Y: ay - 22}, {X: ex - 14, Y: ay}, {X: ex + 14, Y: ay}}, rgba(0xffffff, 0.85))
 			rect(dst, ex-4, ay, 8, 22, rgba(0xffffff, 0.85))
 			continue
 		}
-		_ = dir
 		polygon(dst, []V{{X: ex + 26, Y: ay}, {X: ex + 6, Y: ay - 13}, {X: ex + 6, Y: ay + 13}}, rgba(0xffffff, 0.85))
 		rect(dst, ex-20, ay-4, 26, 8, rgba(0xffffff, 0.85))
 	}
 	// places
+	in := func(s *sim.PSpot) bool { return s.Pos.X >= x0 && s.Pos.X <= x1 }
 	for _, s := range p.Parks[:p.ParksBought()] {
-		if s.Bike {
+		if s.Bike || !in(s) {
 			continue
 		}
 		top := s.Pos.Y - 55
@@ -65,7 +75,7 @@ func drawParking(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	// coin des deux-roues : un arceau par place
 	bx0, bx1 := 1e9, -1e9
 	for _, s := range p.Parks {
-		if s.Bike {
+		if s.Bike && in(s) {
 			bx0, bx1 = math.Min(bx0, s.Pos.X), math.Max(bx1, s.Pos.X)
 		}
 	}

@@ -1086,7 +1086,7 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		circle(dst, b.C().X+18, b.Y+b.H-46, 4, rgb(0xffd23f))
 	case "accueil":
 		g.drawSchoolDesk(dst, b)
-	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12": // (les 12 caisses du supermarché)
+	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12", "caisse_acc": // (les 12 caisses du supermarché ; la 2e de l'animalerie)
 		if p.ID == "palais" {
 			drawPalaisRegister(dst, b)
 			break
@@ -2201,7 +2201,7 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 
 func spotIcon(dst *ebiten.Image, id string, x, y float64) {
 	switch id {
-	case "caissiere":
+	case "caissiere", "caissiere_acc":
 		lk := staffLook(staffPlace, sim.CashierAgent, 0)
 		scaled(x, y, 0.42, func() { drawPerson(dst, V{X: x, Y: y + 46}, V{Y: 1}, 0, false, lk, nil) })
 	case "ouvriers":
