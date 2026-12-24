@@ -67,3 +67,39 @@ func TestAeroport(t *testing.T) {
 		}
 	}
 }
+
+// TestAeroportPannes : des comptoirs, portiques et passerelles tombent en panne ; les réparateurs les réparent et les
+// avions continuent de partir. Sans réparateur, une panne reste.
+func TestAeroportPannes(t *testing.T) {
+	g := NewGame()
+	g.AirShowcase(1)
+	p := g.Place("aeroport")
+	n, seen := 0, map[int]bool{}
+	for i := 0; i < 30*3600*2; i++ {
+		if len(p.Air.Breaks) > n {
+			seen[p.Air.Breaks[len(p.Air.Breaks)-1].Kind] = true
+		}
+		n = len(p.Air.Breaks)
+		for _, b := range p.Air.Breaks {
+			if b.Kind == AirBrDesk && len(p.Air.deskQ[b.K]) > 0 && p.airPickDesk() != b.K {
+				t.Fatalf("comptoir %d en panne, et une file devant", b.K+1)
+			}
+		}
+		p.step(1.0/30, true)
+	}
+	rep, vols := g.Levels["aeroport.reparations"], g.Levels["aeroport.vols"]
+	t.Logf("2 h : %d réparations (sortes %v), %d vols, %d pannes en cours", rep, seen, vols, len(p.Air.Breaks))
+	if rep < 5 || vols < 200 || len(seen) < 2 {
+		t.Fatalf("réparations %d, vols %d, sortes %v", rep, vols, seen)
+	}
+	// sans réparateur
+	g.Levels[p.key("reparateurs")] = 0
+	p.Air.Fixers = nil
+	p.Air.Breaks = []*AirBreak{{Kind: AirBrScan, K: 2}}
+	for i := 0; i < 30*600; i++ {
+		p.step(1.0/30, true)
+	}
+	if !p.AirBroken(AirBrScan, 2) {
+		t.Fatal("sans réparateur, le portique 3 a été réparé")
+	}
+}

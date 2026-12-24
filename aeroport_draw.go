@@ -141,6 +141,20 @@ func (g *game) aeroportGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		wx = gx + 70
 	}
 	rect(dst, wx, sim.AirSecY-14, x1-wx, 28, rgb(0xcfc7ba))
+	// l'atelier de maintenance (les réparateurs)
+	fr := sim.AirFixRoom()
+	rect(dst, fr.X, fr.Y, fr.W, fr.H, rgb(0xb4b0a8))
+	for x := fr.X; x < fr.X+fr.W; x += 60 {
+		line(dst, x, fr.Y, x, fr.Y+fr.H, 1, rgba(0x7a766e, 0.35))
+	}
+	rect(dst, fr.X, fr.Y-12, fr.W, 24, rgb(0xcfc7ba))
+	rect(dst, fr.X-12, fr.Y-12, 24, sim.AirFixDoor().Y-60-fr.Y+12, rgb(0xcfc7ba))
+	rect(dst, fr.X-12, sim.AirFixDoor().Y+60, 24, fr.Y+fr.H-sim.AirFixDoor().Y-60, rgb(0xcfc7ba))
+	roundRect(dst, fr.X+fr.W-100, fr.Y+280, 80, 140, 8, rgb(0x6a5a48)) // (l'établi et ses outils)
+	for i := 0; i < 2; i++ {
+		rect(dst, fr.X+fr.W-88, fr.Y+310+float64(i)*55, 56, 10, rgb(0x9a9aa4))
+	}
+	airPanel(dst, fr.C().X, fr.Y+40, "Maintenance", 0xd07a1a)
 	// les panneaux
 	airPanel(dst, (sim.AirDeskX(0)+sim.AirDeskX(2))/2, sim.AirDeskY-230, "Enregistrement", airNavy)
 	airPanel(dst, (sim.AirDeskX(3)+sim.AirDeskX(5))/2, sim.AirDeskY-230, "Enregistrement", airNavy)
@@ -292,6 +306,17 @@ func (g *game) aeroportDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable)
 		if it := c.Shown(); it >= 0 {
 			add(ag.Pos.X, ag.Pos.Y+2000, func() { airCaught(dst, ag.Pos, it) })
 		}
+	}
+	// les pannes et les réparateurs
+	for _, b := range a.Breaks {
+		b := b
+		at := sim.AirFixPos(b.Kind, b.K)
+		add(at.X, at.Y+1500, func() { airBrokenDraw(dst, at, p.AirFixF(b.Kind, b.K), t) })
+	}
+	for _, f := range p.AirFixers() {
+		f := f
+		helped := p.AirFixerHelped(f)
+		add(f.Pos.X, f.Pos.Y, func() { drawFixer(dst, f, helped, t) })
 	}
 	// la navette, la camionnette
 	if a.Bus.State > 0 {
@@ -475,8 +500,33 @@ func airVan(dst *ebiten.Image, at V) {
 }
 
 // aeroportHint : les premiers conseils.
+// airBrokenDraw : une panne : de la fumée, un panneau « En panne », la barre de la réparation.
+func airBrokenDraw(dst *ebiten.Image, at V, f, t float64) {
+	for i := 0; i < 3; i++ {
+		ph := math.Mod(t*0.7+float64(i)/3, 1)
+		circle(dst, at.X-40+float64(i)*20, at.Y-60-ph*90, 12+ph*16, rgba(0x6a6a6a, 0.5*(1-ph)))
+	}
+	s := tr.T("En panne")
+	w := textWidth(s, 18, true) + 30
+	roundRect(dst, at.X-w/2, at.Y-150, w, 36, 8, rgb(0xd23a3a))
+	say(dst, s, at.X, at.Y-132, 18, true, 0, rgb(0xffffff))
+	if f > 0 {
+		rect(dst, at.X-60, at.Y-106, 120, 12, rgba(0x000000, 0.45))
+		rect(dst, at.X-60, at.Y-106, 120*f, 12, rgb(0x3aa655))
+	}
+}
+
 func (g *game) aeroportHint(p *sim.Place) (string, V, bool) {
 	pl := g.sim.Player
+	for _, b := range p.Air.Breaks {
+		name := sim.AirBreakName(b.Kind, b.K)
+		if len(p.AirFixers()) == 0 {
+			return tr.F("« {zone} » est en panne : embauche un réparateur dans l'atelier de maintenance.", "zone", name), sim.AirFixSpotRect().C(), true
+		}
+		if b.Fixer != nil && b.Fixer.Working && !p.AirFixerHelped(b.Fixer) {
+			return tr.F("« {zone} » est en panne : tiens-toi à côté du réparateur, il ira deux fois plus vite.", "zone", name), b.Fixer.Pos, true
+		}
+	}
 	for _, id := range []string{sim.AirDeskID(0), sim.AirScanID(0), sim.AirGateID(0)} {
 		for _, u := range p.Unlocks {
 			if u.ID == id && !u.Done {

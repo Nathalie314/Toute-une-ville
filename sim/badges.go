@@ -435,7 +435,7 @@ func staffFull(p *Place) bool {
 		return p.JapCashierHired()
 	}
 	if p.Air != nil { // (à l'aéroport : les agents de chaque comptoir, portique, porte, et la vendeuse)
-		for _, k := range []string{"agents_enreg", "agents_surete", "agents_embarq", "vendeuse"} {
+		for _, k := range []string{"agents_enreg", "agents_surete", "agents_embarq", "vendeuse", "reparateurs"} {
 			for _, u := range p.PlaceUpgrades() {
 				if u.Key == p.key(k) && g.Levels[u.Key] < u.Max {
 					return false
@@ -772,7 +772,9 @@ func init() {
 					}
 				}
 				return false
-			}})
+			}},
+		Badge{ID: "aeroport_repar", Place: "aeroport", Name: "Clé à molette", Desc: "Réparer 100 pannes à l'aéroport.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

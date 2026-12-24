@@ -217,6 +217,7 @@ func placeHelp(id string) []string {
 			"À acheter : six comptoirs, cinq portiques, six portes (chacune avec son avion), huit rayons et la caisse du drugstore. Un employé par comptoir, portique et porte ; au premier de chaque, tu peux remplacer l'employé (derrière le comptoir, à côté du portique). Un avion plus grand (à côté de chaque porte) : de 20 à 100 places.",
 			"À la sûreté, certains passagers tentent de passer quelque chose d'amusant (une meule de fromage, un pot de miel géant…) : c'est saisi, ils paient une amende et repartent. Le drugstore vend des produits de la ville (magazines, chewing-gums, bonbons, jouets, chocolats, parfum, livres, whisky) : la camionnette de l'aéroport les achète aux commerces, qui sont payés.",
 			"Chaque avion atterrit, débarque ses passagers (des touristes : si l'hôtel est ouvert, une partie y va en taxi), embarque les siens, puis redécolle. Les voleurs (les caisses) et l'incendie (le kérosène des avions) : oui. Pas de commandes. Il n'est ouvert que quand tu joues.",
+			"Un comptoir, un portique ou une passerelle qui sert peut tomber en panne : il ne marche plus jusqu'à sa réparation (la file part vers un autre ; une passerelle en panne arrête l'embarquement). Un réparateur (embauché dans l'atelier de maintenance, en bas à droite du hall, 5 au plus) part le réparer : 5 minutes, deux fois moins si tu te tiens à côté de lui. Sans réparateur, la panne reste.",
 		}
 	case "italien":
 		return []string{

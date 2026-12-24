@@ -81,7 +81,7 @@ func PlaceStaff(p *Place) int {
 		_ = h
 	}
 	if p.Air != nil {
-		for _, k := range []string{"agents_enreg", "agents_surete", "agents_embarq", "vendeuse"} {
+		for _, k := range []string{"agents_enreg", "agents_surete", "agents_embarq", "vendeuse", "reparateurs"} {
 			n += p.g.Levels[p.key(k)]
 		}
 	}

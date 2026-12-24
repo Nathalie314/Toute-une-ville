@@ -131,6 +131,8 @@ type Airport struct {
 	seat   [AirGates][AirSeats]*AirPax
 	Desk   [AirDesks]float64 // (dessin) un comptoir travaille : sa valise part sur le tapis
 	Belt   []AirBag          // les valises sur le tapis
+	Breaks []*AirBreak       // les pannes en cours (aeroport_fix.go)
+	Fixers []*AqFixer        // les réparateurs
 }
 
 // AirBag : une valise sur le tapis des bagages (X : où elle en est).
@@ -360,6 +362,9 @@ func newAeroport(g *Game) *Place {
 			Desc: func(l int) string { return tr.F("Il fait embarquer les passagers de la porte {n}.", "n", itoa(l+1)) }},
 		{Key: k("vendeuse"), Name: "Vendeuse du drugstore", Max: 1, Costs: []float64{9000},
 			Desc: func(l int) string { return "Elle tient la caisse du drugstore." }},
+		{Key: k("reparateurs"), Name: "Réparateur", Max: AirFixMax, Base: 10000, Mult: 1.8, Desc: func(l int) string {
+			return "Quand un comptoir, un portique ou une passerelle tombe en panne, il part le réparer."
+		}},
 		{Key: k("reserve"), Name: "Rayons plus grands", Max: 8, Base: 12000, Mult: 1.7, Desc: func(l int) string {
 			return tr.F("Chaque rayon du drugstore garde {n} produits.", "n", itoa(AirStockMin+5*l))
 		}},
@@ -384,6 +389,8 @@ func newAeroport(g *Game) *Place {
 			Done: func(l int) string { return tr.F("Porte {n} : agent d'embarquement embauché !", "n", itoa(l)) }},
 		&Spot{ID: "vendeuse", Label: "Vendeuse", Zone: Rect{AirShopX + 30, AirY0 + 820, 160, 120},
 			Done: func(l int) string { return "Vendeuse du drugstore embauchée !" }},
+		&Spot{ID: "reparateurs", Label: "Réparateur +1", Zone: AirFixSpotRect(),
+			Done: func(int) string { return "Nouveau réparateur !" }},
 		&Spot{ID: "reserve", Label: "Rayons +", Zone: Rect{AirShopX + 440, AirY0 + 820, 150, 120},
 			Done: func(l int) string { return tr.F("Rayons agrandis : {n} produits !", "n", itoa(AirStockMin+5*l)) }})
 	for n := 0; n < AirGates; n++ {
@@ -420,6 +427,8 @@ func (p *Place) airSpotVisible(sp *Spot) bool {
 		return p.AirHasReg()
 	case "reserve":
 		return p.AirHasShelf(0)
+	case "reparateurs":
+		return p.AirOpen()
 	}
 	for n := 0; n < AirGates; n++ {
 		if sp.ID == "avion_"+itoa(n+1) {
@@ -436,6 +445,7 @@ func (p *Place) stepAeroport(dt float64, active bool) {
 	stop := p.robbed()
 	if !stop {
 		p.airSupply(dt)
+		p.airStepFix(dt)
 	}
 	p.airBus(dt, stop)
 	for k := 0; k < AirGates; k++ {
@@ -784,7 +794,7 @@ func airQueue(c *AirPax, i int, at func(int) V, head V, dt float64) bool {
 func (p *Place) airPickDesk() int {
 	best, bl := 0, 1<<30
 	for k := 0; k < AirDesks; k++ {
-		if !p.AirHasDesk(k) || (k > 0 && !p.AirDeskHired(k)) {
+		if !p.AirHasDesk(k) || (k > 0 && !p.AirDeskHired(k)) || p.AirBroken(AirBrDesk, k) {
 			continue
 		}
 		if l := len(p.Air.deskQ[k]); l < bl {
@@ -797,7 +807,7 @@ func (p *Place) airPickDesk() int {
 func (p *Place) airPickScan() int {
 	best, bl := 0, 1<<30
 	for k := 0; k < AirScans; k++ {
-		if !p.AirHasScan(k) || (k > 0 && !p.AirScanHired(k)) {
+		if !p.AirHasScan(k) || (k > 0 && !p.AirScanHired(k)) || p.AirBroken(AirBrScan, k) {
 			continue
 		}
 		if l := len(p.Air.scanQ[k]); l < bl {
@@ -817,7 +827,7 @@ func (p *Place) airPickGate() int {
 	}
 	best, bf := -1, 2.0
 	for k := 0; k < AirGates; k++ {
-		if !p.AirHasGate(k) || (k > 0 && !p.AirGateHired(k)) {
+		if !p.AirHasGate(k) || (k > 0 && !p.AirGateHired(k)) || p.AirBroken(AirBrGate, k) {
 			continue
 		}
 		pl := p.Air.Planes[k]
@@ -905,7 +915,7 @@ func (p *Place) airPaxStep(c *AirPax, dt float64, stop bool) {
 			return
 		}
 		c.A.Face = V{0, -1}
-		if stop || !p.AirDeskStaffed(k) {
+		if stop || !p.AirDeskStaffed(k) || p.AirBroken(AirBrDesk, k) {
 			return
 		}
 		gate := p.airPickGate()
@@ -942,7 +952,7 @@ func (p *Place) airPaxStep(c *AirPax, dt float64, stop bool) {
 			return
 		}
 		c.A.Face = V{0, -1}
-		if stop || !p.AirScanStaffed(k) {
+		if stop || !p.AirScanStaffed(k) || p.AirBroken(AirBrScan, k) {
 			return
 		}
 		c.T += dt * (1 + 2*p.ptsF("pts_surete"))
@@ -1059,7 +1069,7 @@ func (p *Place) airPaxStep(c *AirPax, dt float64, stop bool) {
 			return
 		}
 		c.A.Face = V{0, -1}
-		if stop || !p.AirGateStaffed(k) {
+		if stop || !p.AirGateStaffed(k) || p.AirBroken(AirBrGate, k) {
 			return
 		}
 		c.T += dt * (1 + p.ptsF("pts_embarq"))
@@ -1148,6 +1158,7 @@ func (g *Game) AirShowcase(mode int) {
 	for _, it := range AirShop {
 		p.airAddStock(it, p.AirStockMax())
 	}
+	p.Air.Breaks = append(p.Air.Breaks, &AirBreak{Kind: AirBrScan, K: 1, Fix: 60}) // (pour les captures : une panne en cours)
 }
 
 // airPointKinds : les points d'école de l'aéroport.
@@ -1156,5 +1167,6 @@ func (p *Place) airPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_caisse", "ouvrier", "Enregistrement", "Comptoirs", "On enregistre les passagers et on encaisse plus vite au drugstore (+2 % par point).", x2)
 	add("pts_surete", "ouvrier", "Sûreté", "Portiques", "Les passagers passent les portiques plus vite (+2 % par point).", x2)
 	add("pts_embarq", "ouvrier", "Embarquement", "Escales", "On embarque plus vite, et les avions reviennent plus tôt (+1 % par point).", pctVal)
+	add("pts_repar", "ouvrier", "Réparateurs", "Réparations", "Les réparateurs réparent les pannes plus vite (+1 % par point).", pctVal)
 	add("pts_comptable", "comptable", "Comptables", "Gains", "Les billets rapportent plus (+1 % par point).", pctVal)
 }

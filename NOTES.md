@@ -4267,5 +4267,19 @@ non plus. Cela doit rester un jeu bon enfant. Super les cars. »
   Rien à déclarer ? (100 saisies), Bienvenue à Clairbourg (100 touristes à l'hôtel), Gros porteur (un avion de 100 places).
 - Gains d'un aéroport tout équipé : ≈ 2,5 × 10¹¹ €/s (deux fois le Grand Restaurant). Mesuré par TestAeroport, qui
   sépare les gains de l'hôtel.
-- Pas fait : les pannes et les réparateurs (comme au parc aquatique) ; à proposer.
 - CAPAIR=1 (tout équipé), 2 (tout juste acheté), 3 (le premier de chaque) pour les captures.
+
+## 31/12 — L'aéroport : les pannes
+
+Demande : « Ajouter les pannes » (comme au centre aquatique).
+
+- sim/aeroport_fix.go : un comptoir (avec une file), un portique (avec une file) ou une passerelle (pendant
+  l'embarquement) peut tomber en panne, en moyenne toutes les 40 minutes chacun. Un comptoir ou un portique en panne
+  ne sert plus et sa file part vers un autre qui marche (s'il y en a un) ; une passerelle en panne arrête
+  l'embarquement de sa porte (l'avion attend). On ne le choisit plus tant qu'il est en panne.
+- Réparateurs (5 au plus) : embauchés dans l'atelier de maintenance, en bas à droite du hall. 5 minutes par
+  réparation, plus vite avec les points d'école « Réparateurs » (pts_repar, comme au centre aquatique), deux fois
+  plus vite quand elle se tient à côté. Sans réparateur, la panne reste (l'aide le dit).
+- Pas de sauvegarde des pannes : l'aéroport n'est ouvert que quand elle joue.
+- Badge « Clé à molette » : 100 réparations. « Équipage au complet » demande aussi les 5 réparateurs.
+- TestAeroportPannes : 2 h, des pannes des trois sortes, des réparations, les avions partent toujours.

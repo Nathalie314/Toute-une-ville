@@ -2435,7 +2435,7 @@ func placeDesc(id string) string {
 	case "grand":
 		txt = "Le Grand Restaurant : chaque client prend une entrée, un plat puis un dessert, servis l'un après l'autre, et chaque table reçoit du sel, du poivre et du vin rouge. Tout se fait sur place : la cuisine reçoit les produits bruts de toute la ville. Les chefs s'achètent trois par trois (une entrée, un plat, un dessert). Il n'est ouvert que quand tu joues."
 	case "aeroport":
-		txt = "L'aéroport de Clairbourg : la navette amène les passagers, qui achètent leur billet au comptoir d'enregistrement, passent la sûreté (certains tentent de passer des choses amusantes : saisies, et une amende), font un tour au drugstore puis embarquent. Les avions atterrissent, débarquent des touristes (une partie va à l'hôtel), embarquent et redécollent. Il ne demande rien aux autres lieux ; il n'est ouvert que quand tu joues."
+		txt = "L'aéroport de Clairbourg : la navette amène les passagers, qui achètent leur billet au comptoir d'enregistrement, passent la sûreté (certains tentent de passer des choses amusantes : saisies, et une amende), font un tour au drugstore puis embarquent. Les avions atterrissent, débarquent des touristes (une partie va à l'hôtel), embarquent et redécollent. Des pannes, aussi : les réparateurs s'en chargent. Il ne demande rien aux autres lieux ; il n'est ouvert que quand tu joues."
 	case "italien":
 		txt = "Le restaurant italien : ni entrée, ni dessert, juste des pâtes. Chaque client prend une assiette de pâtes (douze plats, de la bolognaise aux lasagnes) et une bière. Les pâtes arrivent de la fabrique de pâtes, les sauces se font sur place avec les produits de la ville. Il n'est ouvert que quand tu joues."
 	case "mer":
