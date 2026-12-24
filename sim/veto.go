@@ -664,7 +664,7 @@ func (p *Place) vetSpotVisible(sp *Spot) bool {
 	case "etals", "entrepot":
 		return macs > 0
 	case "camion":
-		return macs > 0 || p.vetBuiltCount("toiletteuses") > 0
+		return false // (31/12 : tout arrive par les quais des fournisseurs ; le camion de la clinique ne sert plus)
 	}
 	return l < p.vetBuiltCount(sp.ID)
 }
@@ -757,8 +757,8 @@ func (p *Place) vetTruck(dt float64) {
 		if !s.Built || s.Kind != Pallet {
 			continue
 		}
-		if sup := p.g.AirSupplier(s.Item); sup == "herbo" || sup == "pharma" || sup == "ferme" {
-			continue // (31/12, demande : de l'herboristerie, de la pharmacie et de ma ferme, par drones, quai et camion, comme partout)
+		if sup := p.g.AirSupplier(s.Item); sup == "herbo" || sup == "pharma" || sup == "ferme" || sup == "filature" {
+			continue // (31/12, demande : de l'herboristerie, de la pharmacie, de ma ferme et de la filature, par drones, quai et camion, comme partout)
 		}
 		for n := 0; n < capa && s.Pile < s.PileMax; n++ {
 			if !p.airBuy(s.Item) {
@@ -1167,7 +1167,7 @@ func (p *Place) vetPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_soin_vit", "ouvrier", "Soins des animaux", "Soins : vitesse", "Les consultations, les examens, les opérations et le toilettage vont plus vite (+3 % par point).", x3)
 	add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les machines du laboratoire font les remèdes plus vite (+3 % par point).", x3)
 	add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
-	add("pts_livr_vit", "ouvrier", "Mécaniciens", "Camion : vitesse", "Le camion de la clinique fait sa tournée en ville plus vite (+3 % par point).", x3)
+	add("pts_livr_vit", "ouvrier", "Mécaniciens", "Livraisons : vitesse", "Les camions des fournisseurs livrent la clinique plus souvent (+3 % par point).", x3)
 	add("pts_ent_vit", "ouvrier", "Entraînement", "Vitesse de marche", "Les ouvriers du laboratoire marchent plus vite (+1 % par point).", pctVal)
 	add("pts_caisse", "ouvrier", "Caisses", "Encaissement", "La secrétaire et la caissière encaissent plus vite (+2 % par point).", func(n int) string { return pctVal(2 * n) })
 	add("pts_patience", "marketing", "Clients", "Patience", "Les clients attendent plus longtemps leur tour (+1 % par point).", pctVal)

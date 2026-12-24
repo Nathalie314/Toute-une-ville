@@ -293,7 +293,13 @@ func (g *Game) stepTrucks(dt float64) {
 				continue // (des voleurs : plus aucun camion ne bouge, au départ comme à l'arrivée)
 			}
 			key := dock.ID + "@" + dock.place
-			g.TruckT[key] += dt * g.boostF("garage", "") // (cadeau du garagiste)
+			rate := g.boostF("garage", "") // (cadeau du garagiste)
+			if dock.To == "veto" {         // (31/12 : les points « Livraisons : vitesse » de la clinique, qui n'a plus son camion)
+				if v := g.Place("veto"); v != nil {
+					rate *= 1 + 3*v.ptsF("pts_livr_vit")
+				}
+			}
+			g.TruckT[key] += dt * rate
 			if g.TruckT[key] < every {
 				continue
 			}
@@ -321,6 +327,9 @@ func (g *Game) stepTrucks(dt float64) {
 			if moved > 0 {
 				g.Stats.Delivered += moved * mult
 				g.emit(Event{Kind: EvTruck, Amount: float64(moved), Text: to.ID})
+				if to.Vet != nil {
+					to.Vet.Truck = 6 // (31/12 : on voit le camion décharger à la clinique, comme avant)
+				}
 			}
 		}
 	}

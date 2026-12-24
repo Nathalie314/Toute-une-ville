@@ -4543,3 +4543,7 @@ il faut du savon et une serviette, qui seront livrés par camion. »
 - Commandes (proposition : « quand une commande arrive, si on clique dessus, on est téléporté au lieu
   correspondant ») : la case de la commande, sous l'argent, est un bouton (éclairé sous la souris, petite flèche) qui
   emmène au lieu de la commande.
+- Clinique vétérinaire, fin (« On ne peut pas mettre un drone et un camion ? ») : les serviettes aussi, par le drone
+  de leur vitrine à la filature et un quai juste dessous. Le camion de la clinique n'achète plus rien : sa case
+  « Camion + » disparaît ; ses points « Camion : vitesse » deviennent « Livraisons : vitesse » (les camions des
+  fournisseurs livrent la clinique plus souvent, +3 % par point) ; son camion se montre à chaque livraison.
