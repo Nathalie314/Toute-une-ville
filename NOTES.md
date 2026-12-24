@@ -4536,3 +4536,10 @@ il faut du savon et une serviette, qui seront livrés par camion. »
 - Carte de la ville (demande : « retire la forêt au sud de manière à pouvoir grossir les lieux ») : le nombre de
   colonnes est choisi pour les plus grandes tuiles possibles jusqu'aux boutons du bas (10 colonnes au lieu de 14
   aujourd'hui) ; plus aucun arbre sous les tuiles.
+- Clinique vétérinaire, suite (« Oui pour les deux ») : la pharmacie a des drones (armoires de Givrex, Cimalgine,
+  Ambrazol — les seules qu'un quai emportera ; bases en bas de la boutique, sous les comptoirs) et un quai
+  « → clinique vétérinaire » à droite de l'entrée ; ma ferme, un quai nord (miel, cire). Le camion de la clinique
+  n'achète plus que les serviettes de la filature. La pharmacie reçoit les points d'école des drones (Mécaniciens).
+- Commandes (proposition : « quand une commande arrive, si on clique dessus, on est téléporté au lieu
+  correspondant ») : la case de la commande, sous l'argent, est un bouton (éclairé sous la souris, petite flèche) qui
+  emmène au lieu de la commande.

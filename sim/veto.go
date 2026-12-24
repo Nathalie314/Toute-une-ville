@@ -757,8 +757,8 @@ func (p *Place) vetTruck(dt float64) {
 		if !s.Built || s.Kind != Pallet {
 			continue
 		}
-		if p.g.AirSupplier(s.Item) == "herbo" {
-			continue // (31/12, demande : de l'herboristerie, par drones, quai et camion, comme partout)
+		if sup := p.g.AirSupplier(s.Item); sup == "herbo" || sup == "pharma" || sup == "ferme" {
+			continue // (31/12, demande : de l'herboristerie, de la pharmacie et de ma ferme, par drones, quai et camion, comme partout)
 		}
 		for n := 0; n < capa && s.Pile < s.PileMax; n++ {
 			if !p.airBuy(s.Item) {
