@@ -219,6 +219,14 @@ func placeHelp(id string) []string {
 			"Au bout des vitrines, huit rayons d'accessoires qui existent déjà en ville (laisse, collier, muselière, cravache, harnais et selle de la Maison de la Mode ; bol et jouet en bois du sylviculteur) : le même camion les achète et ils se revendent ici trois fois leur prix.",
 			"Commandes des particuliers : pose ce qui est demandé dans la caisse des commandes ; parfois, pour un anniversaire, un animal et ce qui va avec. Points d'école : la vitesse et la rentabilité des machines, la tournée du camion, et ce qu'on trouve dans tous les lieux.",
 		}
+	case "veto":
+		return []string{
+			"La clinique vétérinaire (après l'animalerie) a deux zones, chacune avec sa porte, son parking, sa salle d'attente et sa caisse : la clinique à gauche, le toilettage à droite. Chaque client sait pourquoi il vient.",
+			"La clinique : quatorze salles, achetées une par une (six consultations, deux radios, deux échographies, deux blocs opératoires, deux chenils de réveil), un employé par salle. Tu peux aussi te tenir à sa place, à droite dans la salle. Chaque animal a un mal et suit son parcours : un vaccin, des puces, des vers ou une maladie de peau, juste une consultation ; un mal au ventre passe aussi à l'échographie ; une patte cassée ou un objet avalé passent à la radio, au bloc puis au chenil ; les dents, au bloc puis au chenil. Une salle que tu n'as pas encore est sautée (et pas payée).",
+			"Le laboratoire fait six remèdes (vaccin, antipuces, vermifuge, pommade, pansement digestif, antidouleur), un ouvrier par machine, avec des produits de l'herboristerie, de la pharmacie et de ma ferme : le camion de la clinique va les acheter en ville toutes les 20 secondes. Les ouvriers rangent les remèdes dans les armoires de l'accueil ; chaque client repart avec le sien et le paie à la secrétaire, avec ses soins.",
+			"Le toilettage : douze postes (trois bains, trois séchages, trois tontes, trois coupes de griffes), une toiletteuse par poste. Chaque client choisit 1 à 3 soins. Un bain prend un savon de l'herboristerie, un séchage une serviette de la filature : le camion les apporte aussi.",
+			"Un client qui attend trop longtemps son tour (ou la caisse) repart fâché. Points d'école : la vitesse des soins, des machines et de l'encaissement, la tournée du camion, la patience des clients et les gains.",
+		}
 	case "aeroport":
 		return []string{
 			"L'aéroport (le dernier lieu de la rangée du haut) ne demande rien aux autres lieux. La navette dépose les passagers devant la porte ; chacun achète son billet à un comptoir d'enregistrement et y laisse sa valise, passe un portique de sûreté, fait parfois un tour au drugstore, puis attend son avion près de sa porte.",

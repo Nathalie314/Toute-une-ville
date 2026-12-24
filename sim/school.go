@@ -1005,6 +1005,11 @@ func (p *Place) pointKinds() []PointKind {
 		p.pharPointKinds(add)
 		return ks
 	}
+	if p.Vet != nil { // (31/12 : la marmite des pommades peut prendre feu)
+		p.vetPointKinds(add)
+		insure()
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()

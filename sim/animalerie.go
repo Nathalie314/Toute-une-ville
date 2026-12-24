@@ -116,8 +116,8 @@ const (
 )
 
 func init() {
-	if animEnd != NItems {
-		panic("animalerie.go : NItems à mettre à jour (items.go)")
+	if animEnd != VetFirst {
+		panic("animalerie.go : VetFirst à mettre à jour (items.go)")
 	}
 	names := []string{"Croquettes pour chien", "Croquettes pour chat", "Pâtée pour chat", "Friandises pour chien",
 		"Graines pour oiseaux", "Granulés pour lapin", "Nourriture pour poissons", "Litière pour chat", "Balle pour chien",

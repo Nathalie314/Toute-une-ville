@@ -383,7 +383,9 @@ const (
 	ItalFirst = BijFirst + 518
 	// (31/12) l'animalerie (animalerie.go) : ses douze produits, puis ses neuf animaux
 	AnimFirst = BijFirst + 530
-	NItems    = BijFirst + 551
+	// (31/12) la clinique vétérinaire (veto.go) : les six remèdes de son laboratoire
+	VetFirst = BijFirst + 551
+	NItems   = BijFirst + 557
 )
 
 type ItemInfo struct {

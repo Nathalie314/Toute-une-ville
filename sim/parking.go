@@ -85,6 +85,9 @@ func (p *Place) ParkBlocks() []ParkBlock {
 	if p.Anim != nil {
 		return animParkBlocks()
 	}
+	if p.Vet != nil {
+		return vetParkBlocks()
+	}
 	x0, x1, gx := p.ParkX()
 	return []ParkBlock{{x0, x1, gx}}
 }
@@ -102,11 +105,14 @@ func (p *Place) parkBlockOf(s *PSpot) ParkBlock {
 
 // parkGate : la porte en face de ce parking.
 func (p *Place) parkGate(b ParkBlock) V {
-	if p.Anim != nil {
+	if p.multiPark() {
 		return V{b.Gx, roadY + 40}
 	}
 	return p.Gate
 }
+
+// multiPark : un parking devant chaque porte (l'animalerie, la clinique vétérinaire).
+func (p *Place) multiPark() bool { return p.Anim != nil || p.Vet != nil }
 
 // ParkEntry, ParkExit : les deux entrées (sens unique, de gauche à droite).
 func (p *Place) ParkEntry() float64 { x0, _, _ := p.ParkX(); return x0 + 60 }
@@ -166,7 +172,7 @@ func (p *Place) arriveBy(c *Customer) bool {
 	v := &Vehicle{Kind: kind, Look: c.Look, Rider: true, spot: s, cust: c}
 	v.speed = []float64{300, 190, 320, 170}[kind]
 	entry := p.ParkEntry()
-	if p.Anim != nil {
+	if p.multiPark() {
 		entry = p.parkBlockOf(s).X0 + 60 // (l'animalerie : le parking de sa zone)
 	}
 	if p.portRoad() {
@@ -201,7 +207,7 @@ func (p *Place) walkFromCar(s *PSpot) []V {
 	}
 	_, _, gx := p.ParkX()
 	gate := p.Gate
-	if p.Anim != nil {
+	if p.multiPark() {
 		b := p.parkBlockOf(s)
 		gx, gate = b.Gx, p.parkGate(b)
 	}
@@ -214,7 +220,7 @@ func (p *Place) walkToCar(s *PSpot) []V {
 	}
 	_, _, gx := p.ParkX()
 	gate := p.Gate
-	if p.Anim != nil {
+	if p.multiPark() {
 		b := p.parkBlockOf(s)
 		gx, gate = b.Gx, p.parkGate(b)
 	}
@@ -266,7 +272,7 @@ func (p *Place) depart(v *Vehicle) {
 	}
 	v.State, v.Rider = 2, true
 	exit := p.ParkExit()
-	if p.Anim != nil {
+	if p.multiPark() {
 		exit = p.parkBlockOf(v.spot).X1 - 60
 	}
 	v.path = []V{{v.spot.Pos.X, ParkAisle}, {exit, ParkAisle}}
@@ -324,6 +330,9 @@ func (p *Place) stepVehicles(dt float64) {
 	if p.Anim != nil {
 		xs = []float64{AnimDoorX(1), AnimDoorX(2)}
 	}
+	if p.Vet != nil {
+		xs = []float64{VetDoor1, VetDoor2}
+	}
 	busy := map[float64]bool{}
 	onCross := func(q V) bool {
 		for _, x := range xs {
@@ -366,6 +375,13 @@ func (p *Place) stepVehicles(dt float64) {
 	}
 	if p.Jap != nil {
 		for _, c := range p.Jap.Clients {
+			if c.Visible() && onCross(c.Pos) {
+				crossing = true
+			}
+		}
+	}
+	if p.Vet != nil {
+		for _, c := range p.Vet.Clients {
 			if c.Visible() && onCross(c.Pos) {
 				crossing = true
 			}

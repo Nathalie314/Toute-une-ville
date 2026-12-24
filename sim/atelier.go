@@ -379,7 +379,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 // placeName : « la crèmerie », « le supermarché »…
 func placeName(id string) string {
 	return map[string]string{"ferme": "la ferme", "super": "le supermarché", "boulangerie": "la boulangerie",
-		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école", "italien": "le restaurant italien", "aeroport": "l'aéroport", "animalerie": "l'animalerie",
+		"cremerie": "la crèmerie", "glacier": "le glacier", "ecole": "l'école", "italien": "le restaurant italien", "aeroport": "l'aéroport", "animalerie": "l'animalerie", "veto": "la clinique vétérinaire",
 		"elevage": "la ferme d'élevage", "boucherie": "la boucherie-charcuterie", "exotique": "la ferme exotique", "port": "le port", "domaine": "le domaine", "creperie": "la crêperie", "patisserie": "la pâtisserie", "pates": "la fabrique de pâtes", "herbo": "l'herboristerie", "pharma": "la pharmacie", "parc": "le parc d'attractions", "huilerie": "l'huilerie", "pizzeria": "la pizzeria", "salon": "le salon de coiffure", "zoo": "le zoo", "aqua": "le centre aquatique", "palais": "le Palais des Douceurs", "mine": "la mine", "bijouterie": "la bijouterie", "japon": "le restaurant japonais", "fleuriste": "le fleuriste", "teinturerie": "la teinturerie", "parfumerie": "la parfumerie", "filature": "la filature", "mode": "la Maison de la Mode", "mer": "le restaurant de la mer", "sylvi": "le sylviculteur", "papeterie": "la papeterie", "bricolage": "le magasin de bricolage", "meubles": "le magasin de meubles", "commissariat": "le commissariat", "prison": "la prison", "caserne": "la caserne de pompiers", "hopital": "l'hôpital", "biblio": "la bibliothèque", "hotel": "l'hôtel", "grand": "le Grand Restaurant", "musee": "le musée"}[id]
 }
 

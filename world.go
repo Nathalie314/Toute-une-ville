@@ -304,6 +304,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Anim != nil {
 		ds = g.animalerieDrawables(dst, p, ds)
 	}
+	if p.Vet != nil {
+		ds = g.vetDrawables(dst, p, ds)
+	}
 	if p.Pha != nil {
 		ds = g.pharmaDrawables(dst, p, ds)
 	}
@@ -1086,7 +1089,7 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		circle(dst, b.C().X+18, b.Y+b.H-46, 4, rgb(0xffd23f))
 	case "accueil":
 		g.drawSchoolDesk(dst, b)
-	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12", "caisse_acc": // (les 12 caisses du supermarché ; la 2e de l'animalerie)
+	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12", "caisse_acc", "caisse_toil": // (les 12 caisses du supermarché ; la 2e de l'animalerie)
 		if p.ID == "palais" {
 			drawPalaisRegister(dst, b)
 			break
@@ -1422,6 +1425,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "animalerie": // (31/12) polo vert, tablier orange
 		lk.shirt, lk.pants = animGreen, 0x3a4a3a
 		lk.apron = animOrange
+	case "veto": // (31/12) blouse blanche du laboratoire
+		lk.shirt, lk.pants = 0xffffff, 0x2f6a8a
+		lk.badge = true
 	case "pates": // (30/12) blouse blanche, tablier vert, charlotte
 		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 		lk.apron, lk.stripe = 0x2a7a3a, 0xc8302a
@@ -2413,7 +2419,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "animalerie": "ANIMALERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "animalerie": "ANIMALERIE", "veto": "CLINIQUE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2656,6 +2662,8 @@ func placeShort(id string) string {
 		return "aéroport"
 	case "animalerie":
 		return "animalerie"
+	case "veto":
+		return "clinique vétérinaire"
 	case "musee":
 		return "musée"
 	case "teinturerie":
