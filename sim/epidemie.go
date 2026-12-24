@@ -85,6 +85,11 @@ func PlaceStaff(p *Place) int {
 			n += p.g.Levels[p.key(k)]
 		}
 	}
+	if p.Vet != nil {
+		for _, k := range []string{"veterinaires", "radiologues", "echographistes", "chirurgiens", "soigneurs", "toiletteuses", "secretaire", "caissiere_toil"} {
+			n += p.g.Levels[p.key(k)]
+		}
+	}
 	if ph := p.Pha; ph != nil {
 		for _, s := range ph.Servers {
 			if s != nil {
@@ -197,6 +202,9 @@ func PlaceCustomers(p *Place) int {
 	}
 	if p.Pha != nil {
 		n += len(p.Pha.Patients)
+	}
+	if p.Vet != nil {
+		n += len(p.Vet.Clients)
 	}
 	if p.Jap != nil {
 		n += len(p.Jap.Clients)

@@ -784,6 +784,14 @@ func init() {
 				return g.Stats.Made[Items[CroqChien].Name]+g.Stats.Made[Items[CroqChat].Name] >= 1000
 			}},
 		madeBadge("animalerie_arbre", "animalerie", "Le roi du perchoir", "Faire 100 arbres à chat.", ArbreChat, 100, IconStar))
+	// la clinique vétérinaire (31/12)
+	B(placeBadges("veto", "clinique vétérinaire", "Docteur des bêtes", "Toute la clinique", "Clinique au complet", "Clinique de confiance", 1000, IconHeart)...)
+	B(Badge{ID: "veto_soins", Place: "veto", Name: "Bien soignés", Desc: "Soigner 500 animaux à la clinique vétérinaire (tout leur parcours, et leur remède).", Icon: IconHeart,
+		Check: func(g *Game) bool { return g.Levels["veto.soignes"] >= 500 }},
+		Badge{ID: "veto_bloc", Place: "veto", Name: "Mains de chirurgien", Desc: "Faire 200 opérations au bloc de la clinique vétérinaire.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["veto.operations"] >= 200 }},
+		Badge{ID: "veto_toilettage", Place: "veto", Name: "Poils soyeux", Desc: "Toiletter 500 animaux à la clinique vétérinaire.", Icon: IconFlower,
+			Check: func(g *Game) bool { return g.Levels["veto.toilettes"] >= 500 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

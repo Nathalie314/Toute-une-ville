@@ -4403,3 +4403,33 @@ dans la zone des accessoires ; un animal vaut environ 20 produits ; un animal to
   (pts_arrivee) ; « Enclos plus grands » n'accélère plus, il agrandit seulement les enclos.
 - Prix : un animal = 20 fois un produit de l'atelier (AnimPetBase = 20 × AnimBase, ×1,15 d'un animal au suivant) ;
   AnimBase recalé à 8,5e10 : environ 4e11/s dans TestAnimalerie, toujours ≈ 2× l'aéroport. TestPaliers inchangé.
+
+## 31/12 — La clinique vétérinaire (sim/veto.go, veto_draw.go)
+
+Ses choix : un commerce de la rangée du haut, après l'animalerie ; des animaux de compagnie ; consultation et
+vaccins, radio/échographie/bloc, toilettage, remèdes ; des clients au hasard, en continu ; « un parcours selon le
+mal » ; le toilettage dans une zone à part ; les remèdes faits sur place ; pas de commandes. Et : « Pour toiletter,
+il faut du savon et une serviette, qui seront livrés par camion. »
+- Deux zones (comme l'animalerie) : la clinique (porte à x 1250, accueil « caisse », secrétaire) et le toilettage
+  (porte à x 6900, « caisse_toil », caissière du toilettage), chacune avec son parking (vetParkBlocks), sa salle
+  d'attente (chaises) et sa caisse. Les clients génériques sont coupés ; les siens (VetClient) sont pas à pas dans
+  stepVeto, comme les patients de la pharmacie.
+- Clinique : 14 salles en haut (consultation ×6, radio ×2, échographie ×2, bloc ×2, chenil de réveil ×2, 3 cages),
+  un employé par salle (vétérinaires, manipulateurs radio, échographistes, chirurgiens, soigneurs) ; le joueur peut
+  aussi tenir une salle. Les maux : vaccin, puces, vers, maladie de peau → consultation ; mal au ventre → + écho ;
+  patte cassée, objet avalé → + radio, bloc, chenil ; dents → bloc, chenil. Une salle pas encore achetée est sautée
+  (et pas payée). Chaque client repart avec son remède (armoires de l'accueil) et paie à la secrétaire.
+- Laboratoire : six remèdes (VetFirst, en fin de liste des marchandises) : vaccin (Givrex), antipuces (huiles de
+  lavande et d'eucalyptus), vermifuge (thym + miel), pommade (crème au souci + cire), pansement digestif (Ambrazol +
+  camomille), antidouleur (Cimalgine + baume à l'arnica). Le camion (20 s, comme l'animalerie : airBuy) achète
+  ingrédients, savons (herboristerie) et serviettes (filature).
+- Toilettage : 12 postes (bain, séchage, tonte, griffes ×3), une toiletteuse par poste ; 1 à 3 soins par client
+  (chiots, chatons, lapins nains) ; le bain prend un savon, le séchage une serviette (sinon le soin est sauté).
+- 32 achats à l'unité (salles, postes, machines), patience 240 s, points d'école : soins, machines, camion, marche,
+  encaissement, patience, fidélité, comptable. Pas de « Sélection génétique » (on n'y nourrit pas les animaux).
+  Incendie : la marmite des pommades.
+- Prix : toute équipée ≈ 7 × 10¹¹ /s (TestVeto), environ deux fois l'animalerie ; coefficient des paliers
+  4,595 × 10¹⁰ (TestPaliers).
+- Badges : placeBadges (Docteur des bêtes, Toute la clinique, Clinique au complet, Clinique de confiance…) ; Bien
+  soignés (500 animaux), Mains de chirurgien (200 opérations), Poils soyeux (500 toilettages).
+- Captures : CAPVET=1 (toute équipée), 2 (tout juste achetée).

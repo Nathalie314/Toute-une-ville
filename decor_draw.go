@@ -344,6 +344,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.aeroportGround(dst, p, tl, br)
 	case "animalerie":
 		g.animalerieGround(dst, p, tl, br)
+	case "veto":
+		g.vetGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":
