@@ -142,6 +142,9 @@ func drawHerbPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64) bool {
 	}
 	ellipse(dst, x, y+4, 18*math.Max(0.4, gr), 6, rgba(0x000000, 0.18))
 	h := 10 + 34*gr
+	if herbPlantNew(dst, it, x, y, gr, sway, h) {
+		return true
+	}
 	leaf := rgb(cropCol[it])
 	switch it {
 	case sim.Menthe, sim.Basilic:
@@ -442,6 +445,9 @@ func drawItemHerbo(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 
 // herbIcon : un brin de l'herbe (ou sa fleur), pour les étals et les mains des ouvriers.
 func herbIcon(dst *ebiten.Image, it sim.Item, x, y, r float64) {
+	if herbIconNew(dst, it, x, y, r) {
+		return
+	}
 	c := rgb(cropCol[it])
 	switch it {
 	case sim.Camomille, sim.Souci, sim.Arnica, sim.Passiflore:

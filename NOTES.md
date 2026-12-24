@@ -4496,3 +4496,20 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   « cirque.tarif_<sorte> » ; une figure vaut 1 h (clowns) à 3 h (aériens) de ces revenus, jamais moins que l'ancien
   prix (15 à 65). Pas de points hors ligne (école, bibliothèque) : rien à compter pour les absences. Son testeur
   (35 lieux) : clowns 22 700 primaire / 474 université, aériens 68 200 / 1 420.
+
+## 31/12 — Herboristerie : les plantes redessinées, les soins rangés sous leurs champs
+
+- Elle a envoyé une image par plante (laurier, thym, estragon, ciboulette, menthe, basilic, verveine, citronnelle,
+  passiflore — « les pétales sont un peu trop ronds » —, camomille — « les pétales semblent plus pointus » —,
+  eucalyptus) : herbo_leaves.go redessine ces onze plantes, l'icône (étals, mains des ouvriers) et la plante dans son
+  champ, avec de vraies feuilles (herbLeaf : base, pointe, nervure, contour) ; les autres gardent leur dessin.
+- Soins (demande : « L'emplacement de la machine créant la crème aux soucis n'a rien de logique. Il serait plus logique
+  qu'elle se trouve sous le champ de soucis. De même pour celle créant le baume à l'arnica », puis « il faut centrer la
+  machine à faire de l'huile d'argan au centre du champ d'argan ») : la machine de chaque champ au milieu de son champ,
+  l'atelier qui la suit 530 plus à droite (savonnerie, crèmes de nuit, coffrets) ; l'espace s'allonge de 200.
+- La savonnerie (que de l'huile d'argan) s'achète juste après la presse à argan (demande : « pourquoi ne pas la mettre
+  à côté de l'huile d'argan permettre son achat juste après ? ») : herbUnlocks réordonné, chaque place garde son prix.
+- Puis « Mets le pressoir à huile et la savonnerie sous le champ d'argan, bien centrés et achetables dans cet ordre » :
+  la presse et la savonnerie forment une paire centrée sous le champ d'argan (530 d'écart).
+- « Et adapte les prix en conséquence » : les prix de vente suivent l'ordre d'achat — savon 5 600, crème au souci
+  6 200, baume 7 000, crème de nuit 7 500 (les mêmes valeurs, redistribuées).
