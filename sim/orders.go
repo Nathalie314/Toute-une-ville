@@ -553,6 +553,8 @@ func placeTo(id string) string {
 		return "au Grand Restaurant"
 	case "italien":
 		return "au restaurant italien"
+	case "aeroport":
+		return "à l'aéroport"
 	}
 	return "la ferme"
 }

@@ -211,6 +211,14 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. L'hôpital a aussi besoin des remèdes : toutes les 8 secondes, il prend dans les armoires une boîte de chacun de ceux qui lui manquent, et il la paie. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "aeroport":
+		return []string{
+			"L'aéroport (le dernier lieu de la rangée du haut) ne demande rien aux autres lieux. La navette dépose les passagers devant la porte ; chacun achète son billet à un comptoir d'enregistrement et y laisse sa valise, passe un portique de sûreté, fait parfois un tour au drugstore, puis attend son avion près de sa porte.",
+			"À acheter : six comptoirs, cinq portiques, six portes (chacune avec son avion), huit rayons et la caisse du drugstore. Un employé par comptoir, portique et porte ; au premier de chaque, tu peux remplacer l'employé (derrière le comptoir, à côté du portique). Un avion plus grand (à côté de chaque porte) : de 20 à 100 places.",
+			"À la sûreté, certains passagers tentent de passer quelque chose d'amusant (une meule de fromage, un pot de miel géant…) : c'est saisi, ils paient une amende et repartent. Le drugstore vend des produits de la ville (magazines, chewing-gums, bonbons, jouets, chocolats, parfum, livres, whisky) : la camionnette de l'aéroport les achète aux commerces, qui sont payés.",
+			"Chaque avion atterrit, débarque ses passagers (des touristes : si l'hôtel est ouvert, une partie y va en taxi), embarque les siens, puis redécolle. Les voleurs (les caisses) et l'incendie (le kérosène des avions) : oui. Pas de commandes. Il n'est ouvert que quand tu joues : jeu fermé, tout s'arrête, et à ton retour tout est comme tu l'as laissé.",
+			"Un comptoir, un portique ou une passerelle qui sert peut tomber en panne : il ne marche plus jusqu'à sa réparation (la file part vers un autre ; une passerelle en panne arrête l'embarquement). Un réparateur (embauché dans l'atelier de maintenance, en bas à droite du hall, 5 au plus) part le réparer : 5 minutes, deux fois moins si tu te tiens à côté de lui. Sans réparateur, la panne reste.",
+		}
 	case "italien":
 		return []string{
 			"Le restaurant italien (le troisième restaurant) ne sert que des pâtes : ni entrée, ni dessert. Chaque client prend une assiette de pâtes et une bière (du domaine). Comme au restaurant de la mer : la cuisine en haut, la salle en bas, des serveurs et des commis ; pas de terrasse, mais une petite place avec sa fontaine.",

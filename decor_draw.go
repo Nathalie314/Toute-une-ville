@@ -340,6 +340,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.meubGround(dst, p, tl, br)
 	case "hotel":
 		g.hotelGround(dst, p, tl, br)
+	case "aeroport":
+		g.aeroportGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":

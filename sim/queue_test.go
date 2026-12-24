@@ -20,3 +20,35 @@ func TestQueueOrder(t *testing.T) {
 		t.Fatalf("ordre de passage : b=%d c=%d", b.slot, c.slot)
 	}
 }
+
+// Au supermarché, devant un rayon au cadenas (plus personne ne fabrique le produit), le client lit la pancarte
+// et passe à la suite sans attendre ; devant un rayon simplement vide, il attend.
+func TestRayonCadenas(t *testing.T) {
+	g := NewGame()
+	sp := g.Place("super")
+	sp.Owned = true
+	var s *Station
+	for _, st := range sp.Stations {
+		if st.Kind == Shelf && len(st.ID) > 6 && st.ID[:6] == "rayon_" && st.Item != Ble {
+			if from, _, _ := g.rayonSource(st.Item); from == nil {
+				s = st
+				break
+			}
+		}
+	}
+	if s == nil {
+		t.Skip("aucun rayon sans fabricant")
+	}
+	s.Built, s.Stock = true, 0
+	c := &Customer{State: cShop, Wants: []Want{{It: s.Item, N: 2}, {It: s.Item, N: 1}}, Pos: s.Spot}
+	sp.Customers = []*Customer{c}
+	for i := 0; i < 30*3 && c.idx == 0; i++ {
+		sp.customerStep(c, 1.0/30)
+	}
+	if c.idx == 0 {
+		t.Fatalf("il attend devant le rayon au cadenas (%.1f s)", c.Wait)
+	}
+	if !g.rayonLocked(s) {
+		t.Fatal("rayon pas au cadenas")
+	}
+}

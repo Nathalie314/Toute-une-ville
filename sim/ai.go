@@ -781,6 +781,14 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 					c.Mood = 0
 				}
 			}
+		} else if p.ID == "super" && w.Got < w.N && p.g.rayonLocked(s) {
+			// (31/12, demande : un rayon au cadenas — plus personne ne fabrique ce produit — : le client lit la
+			// pancarte, puis passe à la suite ; aucune raison qu'il attende)
+			c.Wait += dt
+			if c.Wait > 1.2 {
+				p.unbook(s, w.Booked-w.Got)
+				w.N = w.Got
+			}
 		} else {
 			c.Wait += dt
 			if c.Wait > 7*pat {

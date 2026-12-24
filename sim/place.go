@@ -437,6 +437,7 @@ type Place struct {
 	Bij            *Bijou     // la bijouterie : zones, bijoutiers, vendeurs, clients
 	Jap            *Japon     // le restaurant japonais : chefs, tapis roulant, clients
 	Hot            *Hotel     // (26/12) l'hôtel : chambres, personnel, clients
+	Air            *Airport   // (30/12) l'aéroport : passagers, avions, drugstore
 	Tap            *Tapis     // (19/12) la teinturerie, la parfumerie : le tapis roulant de l'atelier
 	Pha            *Pharma    // la pharmacie : patients, pharmaciens, explorateurs
 	Hop            *Hopital   // l'hôpital : patients, infirmiers, salles
@@ -596,6 +597,10 @@ func (p *Place) step(dt float64, active bool) {
 	}
 	if p.Hot != nil {
 		p.stepHotel(dt, active)
+		return
+	}
+	if p.Air != nil {
+		p.stepAeroport(dt, active)
 		return
 	}
 	if p.Salon != nil {
@@ -809,7 +814,7 @@ func (p *Place) step(dt float64, active bool) {
 // NoRep : pas de réputation ici (pas de clients : la ferme d'élevage ; un restaurant,
 // où la jauge de bonheur décide des pourboires : la crêperie ; le zoo, où elle ne servait à rien).
 func (p *Place) NoRep() bool {
-	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.Mine != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Hop != nil || p.Bib != nil || p.Mus != nil
+	return p.Crep != nil || p.Salon != nil || p.Bij != nil || p.Zoo != nil || p.Mine != nil || p.ID == "elevage" || p.ID == "huilerie" || p.Pol != nil || p.Pris != nil || p.Cas != nil || p.Hop != nil || p.Bib != nil || p.Mus != nil || p.Air != nil
 }
 
 // ShopMaxCust : dans un petit magasin, 10 clients au plus en même temps
@@ -1280,7 +1285,7 @@ func (p *Place) interact(a *Agent, dt float64) {
 
 // Visible : on ne montre que les deux prochains déblocages.
 func (p *Place) Visible(u *Unlock) bool {
-	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil || p.Jap != nil || p.Hot != nil {
+	if p.ID == "super" || p.ID == "ecole" || p.ID == "parc" || p.Crep != nil || p.Salon != nil || p.Aq != nil || p.Zoo != nil || p.Mine != nil || p.Bij != nil || p.Jap != nil || p.Hot != nil || p.Air != nil {
 		return !u.Done && (u.Requires == nil || u.Requires())
 	}
 	if p.ID == "boucherie" {
@@ -1680,6 +1685,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	}
 	if p.Hot != nil {
 		return p.hotSpotVisible(sp)
+	}
+	if p.Air != nil {
+		return p.airSpotVisible(sp)
 	}
 	if p.Pha != nil {
 		return p.phaSpotVisible(sp)

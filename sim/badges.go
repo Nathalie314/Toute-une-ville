@@ -434,6 +434,16 @@ func staffFull(p *Place) bool {
 		}
 		return p.JapCashierHired()
 	}
+	if p.Air != nil { // (à l'aéroport : les agents de chaque comptoir, portique, porte, et la vendeuse)
+		for _, k := range []string{"agents_enreg", "agents_surete", "agents_embarq", "vendeuse", "reparateurs"} {
+			for _, u := range p.PlaceUpgrades() {
+				if u.Key == p.key(k) && g.Levels[u.Key] < u.Max {
+					return false
+				}
+			}
+		}
+		return true
+	}
 	if p.Hot != nil { // (à l'hôtel : les agents d'accueil, les hommes et femmes à tout faire, le ménage)
 		for _, k := range []string{"accueil", "bricoleurs", "menage"} {
 			if g.Levels[p.key(k)] < HotFloors {
@@ -743,6 +753,28 @@ func init() {
 		madeBadge("grand_frites", "grand", "Frites maison", "Servir 300 steaks frites.", GrandDish(1), 300, IconStar),
 		madeBadge("grand_homard", "grand", "Roi du homard", "Préparer 200 homards et pommes vapeur.", GrandDish(7), 200, IconHeart),
 		madeBadge("grand_millefeuille", "grand", "Mille feuilles, mille couches", "Préparer un mille-feuille.", GrandDish(11), 1, IconStar))
+	// l'aéroport (30/12)
+	air := func(g *Game) *Place { return g.Place("aeroport") }
+	B(placeBadges("aeroport", "aéroport", "Bienvenue à bord", "Tout l'aéroport", "Équipage au complet", "", 0, IconStar)...)
+	B(Badge{ID: "aeroport_vol", Place: "aeroport", Name: "Premier décollage", Desc: "Faire décoller un premier avion.", Icon: IconTruck,
+		Check: func(g *Game) bool { return g.Levels["aeroport.vols"] >= 1 }},
+		Badge{ID: "aeroport_vols", Place: "aeroport", Name: "Plaque tournante", Desc: "Faire décoller 500 avions.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["aeroport.vols"] >= 500 }},
+		Badge{ID: "aeroport_saisies", Place: "aeroport", Name: "Rien à déclarer ?", Desc: "Saisir 100 objets aux portiques de sûreté.", Icon: IconHeart,
+			Check: func(g *Game) bool { return g.Levels["aeroport.saisies"] >= 100 }},
+		Badge{ID: "aeroport_touristes", Place: "aeroport", Name: "Bienvenue à Clairbourg", Desc: "Envoyer 100 touristes de l'aéroport à l'hôtel.", Icon: IconCoin,
+			Check: func(g *Game) bool { return g.Levels["aeroport.touristes"] >= 100 }},
+		Badge{ID: "aeroport_gros", Place: "aeroport", Name: "Gros porteur", Desc: "Avoir un avion de 100 places.", Icon: IconWorker,
+			Check: func(g *Game) bool {
+				for k := 0; k < AirGates; k++ {
+					if air(g).AirCap(k) >= 100 {
+						return true
+					}
+				}
+				return false
+			}},
+		Badge{ID: "aeroport_repar", Place: "aeroport", Name: "Clé à molette", Desc: "Réparer 100 pannes à l'aéroport.", Icon: IconWorker,
+			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }})
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

@@ -4232,3 +4232,94 @@ au chocolat lui disant qu'il faut d'abord ouvrir la ferme exotique ».
 - Dessin (italien_draw.go) : sol en tomettes, murs ocre au liseré vert-blanc-rouge, carrelage vert d'eau en cuisine,
   marmite et poêle de sauce à chaque poste, nappes à carreaux verts, une Vespa et un tonneau dans la salle, l'enseigne
   TRATTORIA, et derrière le mur de droite une petite place pavée avec sa fontaine et deux citronniers. Captures : CAPITAL=1.
+
+## 30/12 — Ferme exotique : vanille et cannelle agrandies
+
+- Demande : « doubler (vers le haut) la taille du champ de vanille. Même avec des points école, on en manque tout le
+  temps ». Au-dessus, les quais de la rivière : seulement deux rangées de plus (7 rangées, 21 plants au lieu de 15) ;
+  pour doubler quand même la récolte, la vanille pousse plus vite (12 s → 8,4 s). Elle a accepté (« Soit »).
+- « Mets le champ de canelle de la même taille » : les cannelliers ont aussi 7 rangées (21 plants), même vitesse
+  qu'avant. Les nouvelles cases viennent après les anciennes : les sauvegardes gardent leurs plants.
+
+## 30/12 — L'aéroport
+
+Demande : « J'aimerais bien l'aéroport. Un lieu comme le parc aquatique qui ne demande rien. Par contre, incendie et
+voleurs. » Puis : « Drugstore fourni et super les passagers qui tentent de passer des trucs mais pas des terrorristes
+non plus. Cela doit rester un jeu bon enfant. Super les cars. »
+
+- Dernier lieu de la rangée du haut (après le Grand Restaurant). Ne demande rien aux autres lieux ; ouvert seulement
+  quand elle joue (comme le parc aquatique). Pas de commandes. EarnsMoney : oui (billets, amendes, drugstore).
+- Parcours d'un passager (sim/aeroport.go) : la navette le dépose → un des six comptoirs d'enregistrement (le billet
+  s'y paie, la valise part sur le tapis) → un des cinq portiques de sûreté → parfois le drugstore (huit rayons, une
+  caisse) → les sièges de sa porte → l'embarquement quand son avion est garé. Les avions (un par porte, 20 places, puis
+  « avion plus grand » jusqu'à 100) : en vol, atterrissage, débarquement, embarquement, décollage ; décalés, pour ne
+  pas tous partir ensemble.
+- Les passagers qui débarquent sont des touristes : si l'hôtel est ouvert, un quart d'entre eux y part en taxi
+  (Hotel.Tourists, compté au départ du taxi).
+- Sûreté « bon enfant » : 6 % des passagers tentent de passer quelque chose de drôle (une meule de fromage, un pot de
+  miel géant, quarante croissants…). C'est saisi, une bulle le montre, ils paient une amende et repartent.
+- Drugstore fourni : magazines, chewing-gums, bonbons, jouets, truffes, parfum, livres reliés, whisky ; la camionnette
+  de l'aéroport les achète aux commerces de la ville (qui sont payés), comme celle de l'hôtel.
+- Un employé par ressource (comptoir, portique, porte, caisse du drugstore) ; au premier de chaque, elle peut tenir le
+  poste elle-même. Points d'école : Enregistrement, Sûreté, Embarquement, Comptables.
+- Voleurs : les deux caisses. Incendie : une zone par porte (le kérosène).
+- Badges : Bienvenue à bord, Tout l'aéroport, Équipage au complet ; Premier décollage, Plaque tournante (500 vols),
+  Rien à déclarer ? (100 saisies), Bienvenue à Clairbourg (100 touristes à l'hôtel), Gros porteur (un avion de 100 places).
+- Gains d'un aéroport tout équipé : ≈ 2,5 × 10¹¹ €/s (deux fois le Grand Restaurant). Mesuré par TestAeroport, qui
+  sépare les gains de l'hôtel.
+- CAPAIR=1 (tout équipé), 2 (tout juste acheté), 3 (le premier de chaque) pour les captures.
+
+## 31/12 — L'aéroport : les pannes
+
+Demande : « Ajouter les pannes » (comme au centre aquatique).
+
+- sim/aeroport_fix.go : un comptoir (avec une file), un portique (avec une file) ou une passerelle (pendant
+  l'embarquement) peut tomber en panne, en moyenne toutes les 40 minutes chacun. Un comptoir ou un portique en panne
+  ne sert plus et sa file part vers un autre qui marche (s'il y en a un) ; une passerelle en panne arrête
+  l'embarquement de sa porte (l'avion attend). On ne le choisit plus tant qu'il est en panne.
+- Réparateurs (5 au plus) : embauchés dans l'atelier de maintenance, en bas à droite du hall. 5 minutes par
+  réparation, plus vite avec les points d'école « Réparateurs » (pts_repar, comme au centre aquatique), deux fois
+  plus vite quand elle se tient à côté. Sans réparateur, la panne reste (l'aide le dit).
+- Badge « Clé à molette » : 100 réparations. « Équipage au complet » demande aussi les 5 réparateurs.
+- TestAeroportPannes : 2 h, des pannes des trois sortes, des réparations, les avions partent toujours.
+
+## 31/12 — L'aéroport figé jeu fermé
+
+Demande : « L'aéroport, est-ce que c'est possible que ça soit comme le centre aquatique, le zoo, le parc
+d'attraction : rien hors ligne. On revient et c'est comme c'était quand on était parti ».
+
+- Il ne gagnait déjà rien hors ligne ; maintenant il est aussi gardé tel quel (sim/aeroport_save.go,
+  PlaceSave.Aeroport) : chaque passager (où il est, son état, sa file, son siège, sa valise, ses achats, sa saisie),
+  les avions (en vol, garés, combien à bord), la navette, les valises sur le tapis, les pannes et les réparateurs.
+  Au retour, tout reprend là où c'était (aucun vol, aucun billet de plus).
+- Une sauvegarde abîmée ne bloque personne : un passager sans sa file repart, un réparateur sans panne rentre.
+- TestAeroportSauvegarde : JSON aller-retour, une heure d'absence, même passagers aux mêmes places, mêmes files,
+  mêmes avions, même panne ; puis les avions repartent.
+- AirShowcase marque ses achats payés (sinon la sauvegarde les oubliait).
+
+## 31/12 — Route du nord de ma ferme : les camions roulent à droite
+
+Demande : « A la ferme, sur la route au nord, les camions roulent à gauche au lieu d'à droite. Change le sens de
+circulation des camions (de gauche à droite au lieu de droite à gauche). »
+
+- drawNorthTruck (world.go) : sur la voie du bas de la route du nord, le camion arrive maintenant par la gauche et
+  repart vers la droite, cabine vers la droite (avant : de droite à gauche, sur la voie de gauche). Les quais du bas
+  ne changent pas (ils roulaient déjà à droite).
+
+## 31/12 — Fabrique de pâtes : les quais près de l'entrée
+
+Demande : « à la fabrique de pâte, rapprocher les quais de camion de l'entrée. Ils n'ont rien à faire tout au bout. »
+
+- Comme à la crèmerie : le bâtiment monte de 150 (lift) et ses quais passent sous les vitrines, le premier (vers le
+  supermarché) juste à droite de la porte des clients (dockX0 1340), celui du restaurant italien juste après.
+  Avant : tout au bout à droite, après la dernière vitrine (dockNear).
+
+## 31/12 — Supermarché : pas d'attente devant un rayon au cadenas
+
+Demande : « au supermarché, quand un étal a un cadenas dessus (objet qui n'est plus fabriqué), le client n'attend pas
+devant. Il se rend devant, lit la pancarte indiquant objet non fabriqué puis s'en va. Aucune raison qu'il attende. »
+
+- ai.go (cShop) : devant un rayon vide dont plus aucun lieu acheté ne fabrique le produit (rayonLocked, rayons.go),
+  le client reste 1,2 s (il lit la pancarte) puis passe à l'article suivant, sans s'impatienter et sans compter un
+  « raté ». S'il ne repart avec rien du tout, c'est comme avant (il s'en va mécontent).
+- TestRayonCadenas.

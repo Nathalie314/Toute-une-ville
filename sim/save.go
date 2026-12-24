@@ -49,6 +49,7 @@ type PlaceSave struct {
 	Visiteurs  []ParcVisitorSave  `json:",omitempty"` // parc : les visiteurs entrés (en pause)
 	Zoo        *ZooSave           `json:",omitempty"` // zoo : les animaux, les auges (en pause)
 	Aqua       *AqSave            `json:",omitempty"` // centre aquatique : les pannes en cours
+	Aeroport   *AirSave           `json:",omitempty"` // (31/12) aéroport : les passagers, les avions, les pannes (figés)
 	Livraisons []*MeubOrder       `json:",omitempty"` // (25/12) magasin de meubles : les meubles payés, pas encore livrés
 }
 
@@ -96,6 +97,9 @@ func (g *Game) Snapshot(unix int64) *Save {
 		}
 		if p.Aq != nil && p.Owned {
 			ps.Aqua = p.aqSave()
+		}
+		if p.Air != nil && p.Owned {
+			ps.Aeroport = p.airSave()
 		}
 		if p.Zoo != nil && p.Owned {
 			ps.Zoo = p.zooSave()
@@ -519,6 +523,9 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		if p.Aq != nil && s.Places[p.ID] != nil && p.Owned {
 			p.aqRestore(s.Places[p.ID].Aqua)
 		}
+		if p.Air != nil && s.Places[p.ID] != nil && p.Owned {
+			p.airRestore(s.Places[p.ID].Aeroport)
+		}
 		if p.Meub != nil && s.Places[p.ID] != nil {
 			p.meubRestore(s.Places[p.ID].Livraisons)
 		}
@@ -548,7 +555,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 		// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
 		fid, nf := 0.0, 0
 		for _, p := range g.Places {
-			if p.Owned && p.sells() && p.Crep == nil && p.Jap == nil && p.Hot == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil && p.Aq == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
+			if p.Owned && p.sells() && p.Crep == nil && p.Jap == nil && p.Hot == nil && p.Air == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil && p.Aq == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
 				fid += p.ptsF("pts_fidele")
 				nf++
 			}
