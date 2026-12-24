@@ -4489,4 +4489,10 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   Pas d'incendie (pas de machine ; une famille recrutée ne doit pas brûler). TestCirque : ≈ 2,2 × la clinique.
 - Herboristerie (demande : « le frigo de passiflore apparaît avant que la passiflore n'ait été achetée ») : les
   réserves de passiflore et de verveine pour la pharmacie n'apparaissent plus qu'avec leur champ.
-- Reste à faire : README, suite complète des tests, zip.
+- Prix des figures (demande : « Tes prix (en point école) sont beaucoup trop faibles », puis « Est-ce possible
+  d'adapter les tarifs au joueur ? Les tarifs sont fixés au moment de l'achat du cirque et dépendent de ses revenus en
+  points école », « de 1 h à 3 h ») : à l'achat, cirqPrice calcule ce que l'école (tables × 3600 / durée de formation)
+  et la bibliothèque (ses tables, leurs genres) rapportent en une heure, par sorte, et le garde dans
+  « cirque.tarif_<sorte> » ; une figure vaut 1 h (clowns) à 3 h (aériens) de ces revenus, jamais moins que l'ancien
+  prix (15 à 65). Pas de points hors ligne (école, bibliothèque) : rien à compter pour les absences. Son testeur
+  (35 lieux) : clowns 22 700 primaire / 474 université, aériens 68 200 / 1 420.

@@ -168,6 +168,7 @@ type Cirque struct {
 	Truck   float64 // (dessin) le camion décharge
 	Sold    [4]float64
 	groups  map[*Vehicle]int
+	priced  bool // les prix des figures sont posés (cirqPrice)
 }
 
 // états d'un spectateur
@@ -442,9 +443,57 @@ func cirqFamHint(f int) string {
 // CirqFigID : l'amélioration de la figure j de la famille f.
 func CirqFigID(f, j int) string { return "fig_" + CirqFams[f].ID + "_" + itoa(j+1) }
 
-// CirqFigPts : le prix d'une figure, en points d'école : primaire, collège, lycée, université.
+// CirqFigPts : le prix d'une figure, en points d'école : primaire, collège, lycée, université (le prix plancher,
+// avant que le cirque ne soit acheté : cirqPrice).
 func CirqFigPts(f, j int) (string, float64) {
-	return []string{"ouvrier", "marketing", "comptable", "formation"}[j], float64(15 + 5*f + 5*j)
+	return PointTypes[j], float64(15 + 5*f + 5*j)
+}
+
+// LES PRIX DES FIGURES S'ADAPTENT À LA JOUEUSE (31/12, demande : « Est-ce possible d'adapter les tarifs au joueur ?
+// Les tarifs sont fixés au moment de l'achat du cirque et dépendent de ses revenus en points école », puis « de 1 h
+// à 3 h »). À l'achat, on calcule ce que l'école (ses tables, la durée de ses formations) et la bibliothèque (ses
+// tables, leurs genres) rapportent en une heure de jeu, pour chaque sorte de points, et on le garde dans la
+// sauvegarde (« cirque.tarif_<sorte> ») : une figure des clowns vaut 1 h de ces revenus, une des aériens 3 h (2/7
+// d'heure de plus par famille). Jamais moins que le prix plancher (CirqFigPts). Améliorer l'école après ne change rien.
+
+// CirqFigHours : les heures de revenus que vaut une figure de la famille f.
+func CirqFigHours(f int) float64 { return 1 + 2*float64(f)/float64(len(CirqFams)-1) }
+
+// cirqSchoolRates : les points d'école que l'école et la bibliothèque rapportent en une heure de jeu, par sorte.
+func (g *Game) cirqSchoolRates() map[string]float64 {
+	out := g.cirqBibRates()
+	if e := g.Place("ecole"); e != nil && e.Owned {
+		for l, t := range PointTypes {
+			if ft := g.FormationTime(l); ft > 0 {
+				out[t] += float64(e.seatsOf(l)) * 3600 / ft
+			}
+		}
+	}
+	return out
+}
+
+// cirqPrice : fixe (une fois, à l'achat) les revenus de référence, puis le prix de chaque figure.
+func (p *Place) cirqPrice() {
+	g := p.g
+	if g.Levels["cirque.tarif_fixe"] == 0 {
+		r := g.cirqSchoolRates()
+		for _, t := range PointTypes {
+			g.Levels["cirque.tarif_"+t] = max(1, int(math.Round(r[t])))
+		}
+		g.Levels["cirque.tarif_fixe"] = 1
+	}
+	for f := range CirqFams {
+		for j := range CirqFams[f].Figs {
+			u := p.upgrade(p.key(CirqFigID(f, j)))
+			if u == nil {
+				continue
+			}
+			t, floor := CirqFigPts(f, j)
+			c := float64(g.Levels["cirque.tarif_"+t]) * CirqFigHours(f)
+			u.Costs = []float64{math.Max(floor, niceRound(c))}
+		}
+	}
+	p.Cirq.priced = true
 }
 
 // CirqFigSlot : la case de la figure j, sous la roulotte de la famille f.
@@ -675,6 +724,9 @@ func (p *Place) stepCirque(dt float64, active bool) {
 	c := p.Cirq
 	if !p.Owned {
 		return
+	}
+	if !c.priced {
+		p.cirqPrice() // (les prix des figures, à l'achat ; au chargement, relus)
 	}
 	stop := p.robbed() || p.Burning()
 	if stop {
@@ -1332,4 +1384,27 @@ func (g *Game) CirqShowcase(n int) {
 	for i := 0; i < 30*secs; i++ {
 		p.step(1.0/30, false)
 	}
+}
+
+// cirqBibRates : les points d'école que la bibliothèque écrit en une heure, par sorte (ses tables, leurs genres).
+func (g *Game) cirqBibRates() map[string]float64 {
+	out := map[string]float64{}
+	for n := 1; n <= BibTableN; n++ {
+		i := g.BibGenreAt(n)
+		if i < 0 || !g.BibWrites(n) || !g.BibHasShelf(i) {
+			continue
+		}
+		out[BibGenres[i].Pts] += 3600 / BibTime(i, g.BibTableAuthors(n)) * float64(BibGenres[i].Gain)
+	}
+	return out
+}
+
+// upgrade : l'amélioration de cette clé (nil : aucune).
+func (p *Place) upgrade(key string) *Upgrade {
+	for _, u := range p.ups {
+		if u.Key == key {
+			return u
+		}
+	}
+	return nil
 }
