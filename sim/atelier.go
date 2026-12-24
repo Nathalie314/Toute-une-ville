@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"math/rand"
+	"sort"
 	"strings"
 )
 
@@ -43,6 +44,7 @@ type workshopSpec struct {
 	lift       float64  // le bâtiment grandit vers le haut d'autant (tout l'intérieur monte) : les quais passent sous les vitrines
 	dockX0     float64  // (avec lift) x du premier quai, à droite de la porte des clients
 	palNear    bool     // chaque palette au-dessus de la première machine qui en a besoin (moins de pas pour les ouvriers)
+	palBest    bool     // chaque palette au plus près de toutes les machines qui en ont besoin (palBestXs)
 	dockMid    bool     // les quais centrés sous la rangée des vitrines (sans toucher la porte des clients)
 }
 
@@ -100,7 +102,7 @@ var cremerieSpec = workshopSpec{
 		{"ms_noisette", "Milk-shakes à la noisette", MSNoisette, []Item{Lait, Noisette}, 4, 41800, "Lait et noisettes.", "huilerie"},
 	},
 	staff: "Crémiers", cashCost: 4500, staffCosts: []float64{6000, 15000, 38000, 90000, 220000, 500000, 1100000, 2400000, 5000000, 10000000, 20000000, 40000000, 80000000, 160000000, 320000000, 640000000, 1280000000, 2560000000, 5120000000, 10240000000, 20480000000, 40960000000}, upBase: 7000, // (17/12 : un crémier par machine, milk-shakes compris)
-	sign: "Vitrine", bio: "Fermier",
+	sign: "Vitrine", bio: "Fermier", palBest: true, // (31/12 : chaque palette au plus près de ses machines)
 	w: 4150, perRow: 11, // (17/12 : 11 par rangée, deux rangées avec les milk-shakes)
 	// (15/12 : ces quais avaient glissé dans le commentaire ci-dessus → plus aucune livraison de la crèmerie)
 	docks: []string{"super", "boulangerie", "glacier", "patisserie", "creperie", "pizzeria", "palais", "japon", "mer", "grand", "pates", "italien"}, shift2: true, tall: true, dockNear: true, // (29/12 : le beurre du Grand Restaurant)
@@ -225,10 +227,17 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 
 	// réserve
 	pal := math.Min(290, (W-300)/float64(len(sp.inputs))) // (resserrées s'il y en a beaucoup)
+	var best map[Item]float64
+	if sp.palBest {
+		best = palBestXs(sp, mx, W)
+	}
 	for i, it := range sp.inputs {
 		x := 200 + float64(i)*pal
 		if sp.palNear {
 			x = palNearX(sp, mx, it, i, pal)
+		}
+		if bx, ok := best[it]; ok {
+			x = bx
 		}
 		s := &Station{ID: "palette_" + itoa(int(it)), Name: "Palette : " + Items[it].Name, Kind: Pallet, Item: it, PileMax: 40, Built: true}
 		s.Body = Rect{x, 170, 160, 90}
@@ -530,6 +539,62 @@ func palNearX(sp workshopSpec, mx []float64, it Item, i int, pal float64) float6
 		}
 	}
 	return x
+}
+
+// palBestXs : (31/12, demande : à la crèmerie, « place l'entrepôt de manière à rentabiliser au maximum les
+// mouvements des employés (par exemple : mettre à droite, au-dessus du milk-shake à la noisette, les noisettes) »)
+// chaque palette vise le milieu des machines qui l'utilisent (les noisettes au-dessus de leur seul milk-shake, le
+// premier ingrédient, le lait, reste à gauche, au-dessus des premières machines) ; on les range dans cet ordre, une tous les palGap au moins, en les écartant le moins
+// possible de leur place idéale (régression isotone : les palettes qui se gênent se partagent l'écart).
+func palBestXs(sp workshopSpec, mx []float64, W float64) map[Item]float64 {
+	const palW, palGap = 160.0, 220.0
+	type pl struct {
+		it    Item
+		ideal float64
+	}
+	var ps []pl
+	for i, it := range sp.inputs {
+		sum, n := 0.0, 0.0
+		for k, r := range sp.recipes {
+			for _, in := range r.in {
+				if in == it {
+					sum += mx[k] + (machineW(r)-120)/2 // (le milieu de sa zone de dépôt)
+					n++
+				}
+			}
+		}
+		ideal := 200 + float64(i)*palGap
+		if n > 0 {
+			ideal = sum/n - palW/2
+		}
+		if i == 0 { // (31/12, demande : « le lait reste à gauche » : la crèmerie est un lieu de départ, le joueur a
+			ideal = 0 // peu de points d'école ; ses premières machines, à gauche, ont leur lait tout près)
+		}
+		ps = append(ps, pl{it, ideal})
+	}
+	sort.SliceStable(ps, func(a, b int) bool { return ps[a].ideal < ps[b].ideal })
+	// x[i] = y[i] + i·palGap, y croissant au plus près de ideal[i] − i·palGap (moindres carrés)
+	type block struct{ sum, n float64 }
+	var bs []block
+	for i, q := range ps {
+		bs = append(bs, block{q.ideal - float64(i)*palGap, 1})
+		for len(bs) > 1 && bs[len(bs)-2].sum/bs[len(bs)-2].n > bs[len(bs)-1].sum/bs[len(bs)-1].n {
+			a, b := bs[len(bs)-2], bs[len(bs)-1]
+			bs = append(bs[:len(bs)-2], block{a.sum + b.sum, a.n + b.n})
+		}
+	}
+	out := map[Item]float64{}
+	i := 0
+	lo := 200.0                                      // (l'entrepôt est à gauche, à x 45)
+	hi := W - 330 - palW - float64(len(ps)-1)*palGap // (rien contre le mur de droite)
+	for _, b := range bs {
+		y := math.Max(lo, math.Min(hi, b.sum/b.n))
+		for k := 0; k < int(b.n); k++ {
+			out[ps[i].it] = y + float64(i)*palGap
+			i++
+		}
+	}
+	return out
 }
 
 // centerDocks : les quais du lieu centrés sous ses vitrines (dockMidXs).

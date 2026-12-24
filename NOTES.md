@@ -4433,3 +4433,17 @@ il faut du savon et une serviette, qui seront livrés par camion. »
 - Badges : placeBadges (Docteur des bêtes, Toute la clinique, Clinique au complet, Clinique de confiance…) ; Bien
   soignés (500 animaux), Mains de chirurgien (200 opérations), Poils soyeux (500 toilettages).
 - Captures : CAPVET=1 (toute équipée), 2 (tout juste achetée).
+
+## 31/12 — L'huilerie : quais centrés ; la crèmerie : palettes au plus près des machines
+
+- Huilerie : « centre les quais dans le lieu ». Ses onze quais (un tous les 300) étaient du milieu des six espaces
+  jusqu'au bout à droite ; ils sont maintenant centrés sur ce milieu (x 1625 à 4855). Et « le carré coloré neutre
+  sous L'HUILERIE est bizarre » : le carré de chemin sous l'enseigne (un reste du portail des clients, alors qu'elle
+  n'en a pas) est enlevé.
+- Crèmerie : « place l'entrepôt de manière à rentabiliser au maximum les mouvements des employés (par exemple :
+  mettre à droite, au-dessus du milk-shake à la noisette, les noisettes) ». Option palBest des ateliers
+  (palBestXs) : chaque palette vise le milieu des zones de dépôt des machines qui l'utilisent (noisettes au-dessus
+  du milk-shake à la noisette, mûres au-dessus du milk-shake à la mûre, laits de chèvre et de brebis entre leurs
+  yaourts et leurs fromages) ; le lait de vache reste à gauche (« ce lieu est un lieu de départ et le joueur
+  a peu de points école à dépenser. Je veux aider son démarrage » : il est au-dessus des premières machines) ; rangées dans cet ordre, une tous les 220 au moins, écartées
+  le moins possible de leur place idéale (régression isotone). Les palettes s'étalent sur toute la largeur.

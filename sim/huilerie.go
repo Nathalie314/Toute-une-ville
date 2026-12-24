@@ -162,20 +162,20 @@ func newHuilerie(g *Game) *Place {
 	trash.Body = Rect{W - 250, shelfY - 10, 84, 76}
 	trash.Zone = Rect{W - 270, shelfY - 100, 124, 180}
 	p.Stations = append(p.Stations, trash)
-	// les quais (au bord de la route), de part et d'autre du milieu du lieu : le supermarché, et la
-	// pizzeria (pas encore là : son quai reste invisible)
+	// les quais (au bord de la route), un tous les 300, centrés sur le milieu des six espaces (31/12, demande :
+	// « centre les quais dans le lieu » ; avant : du milieu jusqu'au bout à droite)
 	mid := HuilZoneX0 + (float64(len(HuilCultures)-1)*HuilZoneDX+HuilZoneW)/2
-	p.dock("quai", "super", mid-265)
-	p.dock("quai_pizzeria", "pizzeria", mid+35)
-	p.dock("quai_palais", "palais", mid+335)        // (noisettes, noix, huile de tournesol du Palais des Douceurs)
-	p.dock("quai_cremerie", "cremerie", mid+635)    // (17/12 : les noisettes du milk-shake)
-	p.dock("quai_teinture", "teinturerie", mid+935) // (19/12 : l'huile de lin et le brou de noix de la teinturerie)
-	p.dock("quai_parfum", "parfumerie", mid+1235)   // (19/12 : l'huile d'olive des savons de la parfumerie)
-	p.dock("quai_mer", "mer", mid+1535)             // (21/12 : les huiles d'olive et de tournesol du restaurant de la mer)
-	p.dock("quai_bricolage", "bricolage", mid+1835) // (24/12 : l'huile de lin et le brou de noix de la lasure et de la peinture)
-	p.dock("quai_meubles", "meubles", mid+2135)     // (25/12 : l'huile de lin qui vernit les meubles)
-	p.dock("quai_grand", "grand", mid+2435)
-	p.dock("quai_italien", "italien", mid+2735) // (30/12 : l'huile d'olive et les noix du restaurant italien)         // (29/12 : les huiles et les olives du Grand Restaurant)
+	p.dock("quai", "super", mid-1615)
+	p.dock("quai_pizzeria", "pizzeria", mid-1315)
+	p.dock("quai_palais", "palais", mid-1015)       // (noisettes, noix, huile de tournesol du Palais des Douceurs)
+	p.dock("quai_cremerie", "cremerie", mid-715)    // (17/12 : les noisettes du milk-shake)
+	p.dock("quai_teinture", "teinturerie", mid-415) // (19/12 : l'huile de lin et le brou de noix de la teinturerie)
+	p.dock("quai_parfum", "parfumerie", mid-115)    // (19/12 : l'huile d'olive des savons de la parfumerie)
+	p.dock("quai_mer", "mer", mid+185)              // (21/12 : les huiles d'olive et de tournesol du restaurant de la mer)
+	p.dock("quai_bricolage", "bricolage", mid+485)  // (24/12 : l'huile de lin et le brou de noix de la lasure et de la peinture)
+	p.dock("quai_meubles", "meubles", mid+785)      // (25/12 : l'huile de lin qui vernit les meubles)
+	p.dock("quai_grand", "grand", mid+1085)
+	p.dock("quai_italien", "italien", mid+1385) // (30/12 : l'huile d'olive et les noix du restaurant italien)         // (29/12 : les huiles et les olives du Grand Restaurant)
 
 	// --- déblocages, dans l'ordre (rien n'est offert)
 	unlock := func(id, name string, cost float64, hint string) {
