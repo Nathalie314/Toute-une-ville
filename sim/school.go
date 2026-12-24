@@ -1111,6 +1111,12 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_livr_cap", "ouvrier", "Mécaniciens", "Livraisons : charge", "Un camion emporte un meuble de plus tous les 2 points (4 au départ).",
 			func(n int) string { return itoa(4+n/2) + " meuble(s)" })
 	}
+	if p.ID == "animalerie" { // (31/12 : l'atelier ; le camion qui achète en ville)
+		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les machines de l'atelier (croquettes, pâtée, cages, paniers…) vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+		add("pts_livr_vit", "ouvrier", "Mécaniciens", "Camion : vitesse", "Le camion de l'animalerie fait sa tournée en ville plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
+		add("pts_arrivee", "marketing", "Réclame", "Arrivées des animaux", "De nouveaux animaux arrivent plus vite dans les enclos (+2 % par point ; un toutes les 2 minutes au départ).", func(n int) string { return pctVal(2 * n) })
+	}
 	if p.ID == "fleuriste" { // (18/12 : les tables de composition)
 		add("pts_mac_vit", "ouvrier", "Fleuristes", "Tables : vitesse", "Les tables de composition vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Fleuristes", "Tables : rentabilité", "Chaque bouquet peut être gratuit : il ne consomme alors aucune fleur.", rentVal)

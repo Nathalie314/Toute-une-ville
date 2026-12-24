@@ -4323,3 +4323,83 @@ devant. Il se rend devant, lit la pancarte indiquant objet non fabriqué puis s'
   le client reste 1,2 s (il lit la pancarte) puis passe à l'article suivant, sans s'impatienter et sans compter un
   « raté ». S'il ne repart avec rien du tout, c'est comme avant (il s'en va mécontent).
 - TestRayonCadenas.
+
+## 31/12 — Fabrique de pâtes : les palettes au-dessus de leurs machines
+
+Demande : « décaler vers la droite le stock d'oeuf, de viande et de fromage pour qu'ils soient au dessus des machines
+qui en ont besoin afin de limiter les mouvements des employés ».
+
+- Option `palNear` des ateliers (atelier.go, palNearX) : chaque palette se pose au-dessus de la première machine qui
+  l'utilise (sans chevaucher celle d'avant). Pâtes : le blé reste au-dessus du moulin, les œufs vont au-dessus de la
+  presse à tagliatelles, le steak haché au-dessus des raviolis, le fromage au-dessus des tortellinis.
+
+## 31/12 — Bibliothèque : on voit le directeur écrire
+
+Demande : « on ne voit toujours pas physiquement le directeur écrire un livre. Il peut l'écrire dans son bureau mais
+dans ce cas, rajouter une bulle au dessus de lui avec le livre de la couleur en question ».
+
+- biblio_draw.go (bibWritingBubble) : quand le directeur écrit seul (BibDirectorTable, table sans auteur, genre
+  choisi), une bulle de pensée au-dessus de lui à son bureau : un livre ouvert dont la couverture a la couleur du
+  genre, des lignes qui se remplissent avec l'avancement, une plume qui bouge, et une petite barre d'avancement.
+
+## 31/12 — Les quais des ateliers centrés sous les vitrines
+
+Demande : « à la patisserie, rapprocher les quais de livraison de l'entrée afin de les centrer à peu près sous les
+étals, afin d'équilibrer les déplacements des drones. Vérifie les autres lieux. »
+
+- Option `dockMid` des ateliers (atelier.go, centerDocks / dockMidXs) : les quais, un tous les 300, centrés sous la
+  rangée des vitrines ; un quai qui toucherait la porte des clients (x = 1250) passe à sa droite, aucun ne va sous
+  la file de la caisse.
+- Appliquée à la pâtisserie, au glacier et à la boulangerie (avant : tous les quais après la dernière vitrine), à la
+  boucherie (avant : ceux du supermarché et de la crêperie au milieu, les cinq autres au bout à droite) et à la
+  fabrique de pâtes (ses deux quais, rapprochés de l'entrée hier, sont maintenant au milieu de ses vitrines).
+- Vérifiés sans changement : la crèmerie (ses douze quais sont déjà centrés), la ferme exotique, la ferme d'élevage
+  et l'huilerie (à peu près centrés) ; le fleuriste, la teinturerie, la filature (et l'herboristerie) : leurs drones
+  ne portent que les réserves destinées aux autres lieux, et leurs quais sont juste sous ces réserves.
+
+## 31/12 — L'animalerie (après l'aéroport)
+
+Demande : « J'aimerais bien l'animalerie ». Ses réponses : « Des accessoires et des animaux, mais qui ne sont ni
+nourris, ni reproduits (ce ne sont pas des éleveurs. Juste des vendeurs). Les animaux apparaissent "par miracle" » ;
+« Ceux qui n'existent pas sont produits sur place. Ceux qui existent (comme les selles de cheval, les colliers et les
+laisses) sont livrés par camion » ; après l'aéroport ; des commandes des habitants ; « Très bien pour l'animalerie ».
+
+- sim/animalerie.go, animalerie_draw.go. Trois parties :
+  - à gauche, le hall des animaux : neuf enclos (poisson rouge, hamster, cochon d'Inde, lapin nain, perruche, canari,
+    tortue, chaton, chiot : aquarium, cages, parcs, volière, terrarium), achetés un par un ; un pensionnaire arrive
+    tout seul toutes les 12 s (plus vite avec « Enclos plus grands », qui en accueillent aussi plus) ; un vendeur par
+    enclos (les vendeurs prennent les enclos achetés, dans l'ordre) attrape l'animal (2 s) et le tend au client ; sans
+    vendeur, l'enclos ne vend rien (NoSale) ; un client n'emporte qu'un animal de chaque sorte ;
+  - à droite, l'atelier : douze machines (croquettes chien et chat, pâtée, friandises, graines, granulés, paillettes,
+    litière, balles, cages, paniers, arbres à chat), un ouvrier par machine ; leurs palettes au-dessus de la colonne
+    de la première machine qui s'en sert (comme à la fabrique de pâtes) ;
+  - au bout des vitrines, huit rayons d'accessoires qui existent déjà (laisse, collier, muselière, cravache, harnais,
+    selle de la Maison de la Mode ; bol et jouet en bois du sylviculteur), revendus trois fois leur prix.
+- Le camion de l'animalerie (toutes les 20 s, « Camion plus grand », point « Camion : vitesse ») achète en ville
+  les ingrédients et les accessoires, comme le drugstore de l'aéroport (airBuy) : le fournisseur est payé.
+- Prix : toute équipée, elle rapporte à peu près deux fois l'aéroport (TestAnimalerie : ≈ 4 × 10¹¹ /s) ;
+  coefficient des paliers 2,523 × 10¹⁰ (TestPaliers).
+- Commandes : des habitants ; une fois sur trois, « un papa pour l'anniversaire de sa fille » : un animal et ce qui
+  va avec (un chiot, son panier et ses croquettes…).
+- Badges : Bonjour les bêtes, Toute l'animalerie, Vendeurs au complet, Premier client, Bonne adresse, Animalerie de
+  confiance ; Ami des bêtes (500 animaux vendus), Croquette d'or (1 000 sacs de croquettes), Le roi du perchoir
+  (100 arbres à chat). Incendie : le four à friandises. Pas de « Sélection génétique » (les animaux ne mangent pas).
+- Captures : CAPANIM=1 (toute équipée), 2 (tout juste achetée).
+
+## 31/12 — L'animalerie en deux zones (comme la coiffure)
+
+Demande : « séparer l'animalerie en deux zones : animalerie et accessoires. Les clients se rendent dans la zone de
+leur choix. Un animal coûte très cher et la vitesse d'arrivée d'un animal est lente (à moins de mettre des points
+marketing). Chaque zone a son propre parking et sa propre caissière. » Ses réponses : les produits de l'atelier vont
+dans la zone des accessoires ; un animal vaut environ 20 produits ; un animal toutes les 2 minutes, +2 % par point.
+- Zone 1, les animaux (le hall, porte à x 1250, caisse « caisse » à gauche) ; zone 2, les accessoires (porte à
+  x 7150, caisse « caisse_acc » entre les vitrines de l'atelier et les huit rayons, décalés à x 7400). L'animalerie
+  s'élargit à 9 800.
+- Le client choisit sa zone en arrivant (animShelves, au prorata des rayons de chaque zone), arrive devant sa porte,
+  se gare sur le parking de sa zone (ParkBlocks : un parking centré devant chaque porte, chacun avec ses deux-roues),
+  paie à sa caisse et repart par sa porte (c.zone, comme à la Maison de la Mode).
+- Deux caissières : « caissiere » (les animaux, clé gardée pour les sauvegardes) et « caissiere_acc » (nouvelle).
+- Arrivées : 120 s par enclos (AnimArriveT), +2 % de vitesse par point du collège « Arrivées des animaux »
+  (pts_arrivee) ; « Enclos plus grands » n'accélère plus, il agrandit seulement les enclos.
+- Prix : un animal = 20 fois un produit de l'atelier (AnimPetBase = 20 × AnimBase, ×1,15 d'un animal au suivant) ;
+  AnimBase recalé à 8,5e10 : environ 4e11/s dans TestAnimalerie, toujours ≈ 2× l'aéroport. TestPaliers inchangé.

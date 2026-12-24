@@ -128,6 +128,13 @@ func (g *game) biblioDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			o.sitter = &lk
 		}
 		drawOffice(dst, o)
+		// (31/12, demande : « on ne voit toujours pas physiquement le directeur écrire un livre » : une bulle
+		// au-dessus de lui, le livre de la couleur de son genre, la plume qui écrit et l'avancement)
+		if n := gs.BibDirectorTable(); n > 0 {
+			if i := gs.BibGenreAt(n); i >= 0 {
+				bibWritingBubble(dst, dx+70, dy-70, sim.BibGenres[i].Col, gs.BibProgress(n), t)
+			}
+		}
 	})
 	// le guichet : un comptoir, des tampons, une pile de livres
 	h := sim.BibHall()
@@ -363,4 +370,34 @@ func (g *game) drawBiblioPanel(dst *ebiten.Image) {
 			}
 		})
 	}
+}
+
+// bibWritingBubble : une bulle de pensée, un livre ouvert de la couleur du genre, une plume qui écrit, et
+// l'avancement du livre.
+func bibWritingBubble(dst *ebiten.Image, bx, by float64, col uint32, prog, t float64) {
+	circle(dst, bx-44, by+56, 7, rgba(0xffffff, 0.97))
+	circle(dst, bx-30, by+40, 11, rgba(0xffffff, 0.97))
+	roundRect(dst, bx-62, by-50, 124, 92, 30, rgba(0xffffff, 0.97))
+	// le livre ouvert : la couverture de la couleur du genre, deux pages
+	roundRect(dst, bx-44, by-30, 88, 52, 6, rgb(col))
+	roundRect(dst, bx-40, by-34, 39, 50, 4, rgb(0xfffaf0))
+	roundRect(dst, bx+1, by-34, 39, 50, 4, rgb(0xfffaf0))
+	rect(dst, bx-1, by-34, 2, 52, rgb(col))
+	// des lignes déjà écrites (de plus en plus avec l'avancement)
+	lines := 1 + int(prog*9.99)
+	for k := 0; k < 10 && k < lines; k++ {
+		x0 := bx - 35
+		if k >= 5 {
+			x0 = bx + 6
+		}
+		rect(dst, x0, by-27+float64(k%5)*8, 28, 2, rgba(0x4a3a2a, 0.75))
+	}
+	// la plume qui écrit
+	px := bx + 18 + 6*math.Sin(t*5)
+	py := by - 6 + 2*math.Sin(t*9)
+	quill := []V{{px, py}, {px + 6, py - 10}, {px + 22, py - 34}, {px + 14, py - 34}, {px + 2, py - 12}}
+	polygon(dst, quill, rgb(0x3a3a4a))
+	// l'avancement
+	roundRect(dst, bx-44, by+28, 88, 7, 3, rgba(0x000000, 0.18))
+	roundRect(dst, bx-44, by+28, 88*math.Max(0.04, math.Min(1, prog)), 7, 3, rgb(col))
 }

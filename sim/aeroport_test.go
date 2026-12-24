@@ -15,8 +15,8 @@ func TestAeroport(t *testing.T) {
 		t.Fatal("pas d'aéroport")
 	}
 	top := TopRow()
-	if top[len(top)-1] != "aeroport" {
-		t.Fatal("l'aéroport n'est pas le dernier lieu de la rangée du haut")
+	if top[len(top)-2] != "aeroport" || top[len(top)-1] != "animalerie" { // (31/12 : l'animalerie vient après)
+		t.Fatal("l'aéroport n'est pas l'avant-dernier lieu de la rangée du haut, avant l'animalerie")
 	}
 	if !p.EarnsMoney() {
 		t.Fatal("l'aéroport doit apparaître au tableau des gains")

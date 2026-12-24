@@ -31,8 +31,8 @@ var italNames = []string{"Spaghetti bolognaise", "Spaghetti carbonara", "Penne a
 	"Linguine aux palourdes", "Raviolis sauce tomate", "Tortellinis crème-fromage", "Lasagnes bolognaises"}
 
 func init() {
-	if ItalFirst+ItalN != NItems {
-		panic("italien.go : NItems à mettre à jour (items.go)")
+	if ItalFirst+ItalN != AnimFirst {
+		panic("italien.go : AnimFirst à mettre à jour (items.go)")
 	}
 	for k, n := range italNames {
 		Items[ItalDish(k)] = ItemInfo{n, niceRound(ItalBase * math.Pow(1.12, float64(k)))}

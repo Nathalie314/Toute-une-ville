@@ -548,6 +548,11 @@ func (p *Place) spawnCustomer() {
 			return
 		}
 	}
+	if p.Anim != nil { // (31/12) les animaux ou les accessoires : sa zone, sa porte, son parking, sa caisse
+		if shelves = p.animShelves(c, shelves); len(shelves) == 0 {
+			return
+		}
+	}
 	if p.ID == "palais" {
 		p.palaisWants(c, shelves) // (avec un caddie : une liste comme au supermarché)
 		if len(c.Wants) == 0 {
@@ -598,6 +603,9 @@ func (p *Place) spawnCustomer() {
 				c.Wants[i], c.Wants[j] = c.Wants[j], c.Wants[i]
 			}
 		}
+	}
+	if p.Anim != nil {
+		p.animSpawned(c) // (un animal à la fois)
 	}
 	c.path = []V{p.custGate(c).Add(V{(p.rand() - 0.5) * 60, 0}), p.custInside(c).Add(V{(p.rand() - 0.5) * 80, 0})}
 	if p.ID == "palais" {
@@ -739,6 +747,9 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 			if p.ID == "mode" {
 				c.reg = p.modeRegister(c)
 			}
+			if p.Anim != nil {
+				c.reg = p.Station(animRegID(c.zone))
+			}
 			if p.ID == "super" {
 				c.reg = p.superRegister(c)
 			}
@@ -765,9 +776,14 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 		// (on ne fait pas attendre quelqu'un devant un rayon plein : s'il reste des
 		// articles, il se sert, même s'ils étaient réservés par d'autres, qui
 		// attendront à leur tour le magasinier)
-		if s.Stock > 0 {
+		if p.Anim != nil && p.animTake(c, s, dt) {
+			// (31/12 : l'animalerie ; le vendeur attrape l'animal)
+		} else if s.Stock > 0 {
 			if c.tick <= 0 {
 				s.Stock--
+				if p.Anim != nil {
+					p.animSold(w.It)
+				}
 				if p.OnlyStocked && mine && s.booked > 0 {
 					s.booked--
 				}
@@ -851,7 +867,7 @@ func (p *Place) customerStep(c *Customer, dt float64) {
 				// paiement
 				total := 0.0
 				for _, w := range c.Wants {
-					total += Items[w.It].Price * float64(w.Got)
+					total += Items[w.It].Price * float64(w.Got) * p.animResale(w.It)
 				}
 				total *= p.g.priceMult(p) * p.SellMult
 				if p.Meub != nil { // (25/12 : les meubles : l'argent arrive avec le camion de livraison)

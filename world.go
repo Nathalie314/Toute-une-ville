@@ -301,6 +301,9 @@ func (g *game) drawWorld(dst *ebiten.Image, p *sim.Place) {
 	if p.Air != nil {
 		ds = g.aeroportDrawables(dst, p, ds)
 	}
+	if p.Anim != nil {
+		ds = g.animalerieDrawables(dst, p, ds)
+	}
 	if p.Pha != nil {
 		ds = g.pharmaDrawables(dst, p, ds)
 	}
@@ -797,6 +800,9 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 	if p.Bij != nil && bijOwnStation(s) {
 		return // (la bijouterie dessine ses meubles elle-même : bijouDrawables)
 	}
+	if p.Anim != nil && animOwnStation(s) {
+		return // (l'animalerie dessine ses enclos : animalerieDrawables)
+	}
 	if p.Air != nil && airOwnStation(s) {
 		return // (l'aéroport dessine ses caisses : aeroportDrawables)
 	}
@@ -1080,7 +1086,7 @@ func (g *game) drawStation(dst *ebiten.Image, p *sim.Place, s *sim.Station) {
 		circle(dst, b.C().X+18, b.Y+b.H-46, 4, rgb(0xffd23f))
 	case "accueil":
 		g.drawSchoolDesk(dst, b)
-	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12": // (les 12 caisses du supermarché)
+	case "caisse", "caisse2", "caisse3", "caisse4", "caisse5", "caisse6", "caisse7", "caisse8", "caisse9", "caisse10", "caisse11", "caisse12", "caisse_acc": // (les 12 caisses du supermarché ; la 2e de l'animalerie)
 		if p.ID == "palais" {
 			drawPalaisRegister(dst, b)
 			break
@@ -1384,6 +1390,8 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		case "pates":
 			lk.shirt, lk.apron = 0x2a7a3a, 0xffffff
 			lk.hat = 6
+		case "animalerie":
+			lk.shirt, lk.apron = animGreen, animOrange
 		case "palais":
 			lk.shirt, lk.apron = 0xf49ac1, 0xffffff
 			lk.hat = 6
@@ -1411,6 +1419,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "exotique": // chemise à fleurs, chapeau de paille
 		lk.shirt, lk.pants = 0x1fa37a, 0xe9d7a8
 		lk.hat, lk.hatC = 2, 0xe8c86a
+	case "animalerie": // (31/12) polo vert, tablier orange
+		lk.shirt, lk.pants = animGreen, 0x3a4a3a
+		lk.apron = animOrange
 	case "pates": // (30/12) blouse blanche, tablier vert, charlotte
 		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 		lk.apron, lk.stripe = 0x2a7a3a, 0xc8302a
@@ -2190,7 +2201,7 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 
 func spotIcon(dst *ebiten.Image, id string, x, y float64) {
 	switch id {
-	case "caissiere":
+	case "caissiere", "caissiere_acc":
 		lk := staffLook(staffPlace, sim.CashierAgent, 0)
 		scaled(x, y, 0.42, func() { drawPerson(dst, V{X: x, Y: y + 46}, V{Y: 1}, 0, false, lk, nil) })
 	case "ouvriers":
@@ -2351,6 +2362,8 @@ func (g *game) workshopGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		floor, tile, title, sc = 0xfff5f8, 0xf9dbe6, "PÂTISSERIE", 0xe0567f
 	case "pates":
 		floor, tile, title, sc = 0xfffaf0, 0xf3e6c4, "FABRIQUE DE PÂTES", 0x2a7a3a
+	case "animalerie":
+		floor, tile, title, sc = 0xfbf4e8, 0xf0e2c8, "ANIMALERIE", animOrange
 	}
 	L := p.Lift // (crèmerie : le bâtiment monte plus haut, son intérieur aussi)
 	rect(dst, tl.X-10, 10-L, br.X-tl.X+20, 100, rgb(0x6b6f74))
@@ -2400,7 +2413,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "animalerie": "ANIMALERIE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2641,6 +2654,8 @@ func placeShort(id string) string {
 		return "hôtel"
 	case "aeroport":
 		return "aéroport"
+	case "animalerie":
+		return "animalerie"
 	case "musee":
 		return "musée"
 	case "teinturerie":

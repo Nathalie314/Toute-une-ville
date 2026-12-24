@@ -77,6 +77,37 @@ func (p *Place) ParkX() (x0, x1, gate float64) {
 	return c - h, c + h, p.Gate.X
 }
 
+// ParkBlock : un parking, centré sur une porte (l'animalerie en a deux : un devant chaque zone).
+type ParkBlock struct{ X0, X1, Gx float64 }
+
+// ParkBlocks : les parkings du lieu (un seul, sauf à l'animalerie).
+func (p *Place) ParkBlocks() []ParkBlock {
+	if p.Anim != nil {
+		return animParkBlocks()
+	}
+	x0, x1, gx := p.ParkX()
+	return []ParkBlock{{x0, x1, gx}}
+}
+
+// parkBlockOf : le parking de cette place.
+func (p *Place) parkBlockOf(s *PSpot) ParkBlock {
+	bs := p.ParkBlocks()
+	for _, b := range bs {
+		if s.Pos.X >= b.X0 && s.Pos.X <= b.X1 {
+			return b
+		}
+	}
+	return bs[0]
+}
+
+// parkGate : la porte en face de ce parking.
+func (p *Place) parkGate(b ParkBlock) V {
+	if p.Anim != nil {
+		return V{b.Gx, roadY + 40}
+	}
+	return p.Gate
+}
+
 // ParkEntry, ParkExit : les deux entrées (sens unique, de gauche à droite).
 func (p *Place) ParkEntry() float64 { x0, _, _ := p.ParkX(); return x0 + 60 }
 func (p *Place) ParkExit() float64  { _, x1, _ := p.ParkX(); return x1 - 60 }
@@ -123,7 +154,7 @@ func (p *Place) arriveBy(c *Customer) bool {
 	}
 	var free []*PSpot
 	for _, s := range p.Parks[:p.ParksBought()] { // (crêperie, palais : seulement les places achetées)
-		if !s.used && s.Bike == (kind != VCar) {
+		if !s.used && s.Bike == (kind != VCar) && (p.Anim == nil || c.zone == 0 || p.parkBlockOf(s).Gx == AnimDoorX(c.zone)) {
 			free = append(free, s)
 		}
 	}
@@ -135,6 +166,9 @@ func (p *Place) arriveBy(c *Customer) bool {
 	v := &Vehicle{Kind: kind, Look: c.Look, Rider: true, spot: s, cust: c}
 	v.speed = []float64{300, 190, 320, 170}[kind]
 	entry := p.ParkEntry()
+	if p.Anim != nil {
+		entry = p.parkBlockOf(s).X0 + 60 // (l'animalerie : le parking de sa zone)
+	}
 	if p.portRoad() {
 		p.portArrive(v, s)
 	} else if p.rng.Intn(2) == 0 {
@@ -166,7 +200,12 @@ func (p *Place) walkFromCar(s *PSpot) []V {
 		return p.portWalkFromCar(s)
 	}
 	_, _, gx := p.ParkX()
-	return []V{{s.Pos.X, ParkAisle - 30}, {gx, ParkAisle - 30}, {gx, ParkTop - 20}, p.Gate}
+	gate := p.Gate
+	if p.Anim != nil {
+		b := p.parkBlockOf(s)
+		gx, gate = b.Gx, p.parkGate(b)
+	}
+	return []V{{s.Pos.X, ParkAisle - 30}, {gx, ParkAisle - 30}, {gx, ParkTop - 20}, gate}
 }
 
 func (p *Place) walkToCar(s *PSpot) []V {
@@ -174,7 +213,12 @@ func (p *Place) walkToCar(s *PSpot) []V {
 		return p.portWalkToCar(s)
 	}
 	_, _, gx := p.ParkX()
-	return []V{p.Gate, {gx, ParkTop - 20}, {gx, ParkAisle - 30}, {s.Pos.X, ParkAisle - 30}, s.Pos}
+	gate := p.Gate
+	if p.Anim != nil {
+		b := p.parkBlockOf(s)
+		gx, gate = b.Gx, p.parkGate(b)
+	}
+	return []V{gate, {gx, ParkTop - 20}, {gx, ParkAisle - 30}, {s.Pos.X, ParkAisle - 30}, s.Pos}
 }
 
 // InCar : le client est encore dans son véhicule (on ne le dessine pas).
@@ -187,13 +231,13 @@ func (p *Place) leaveByCar(c *Customer) {
 		return
 	}
 	last := c.path[len(c.path)-1]
-	if last != p.SpawnL && last != p.SpawnR {
+	if last != p.SpawnL && last != p.SpawnR && (p.Anim == nil || c.zone == 0) {
 		return
 	}
 	// on garde le début du chemin jusqu'au portail
 	var keep []V
 	for _, q := range c.path[:len(c.path)-1] {
-		if q == p.Gate {
+		if q == p.custGate(c) {
 			break
 		}
 		keep = append(keep, q)
@@ -222,6 +266,9 @@ func (p *Place) depart(v *Vehicle) {
 	}
 	v.State, v.Rider = 2, true
 	exit := p.ParkExit()
+	if p.Anim != nil {
+		exit = p.parkBlockOf(v.spot).X1 - 60
+	}
 	v.path = []V{{v.spot.Pos.X, ParkAisle}, {exit, ParkAisle}}
 	if p.rng.Intn(2) == 0 {
 		v.path = append(v.path, V{exit, laneE}, V{p.W + 300, laneE})
@@ -273,6 +320,9 @@ func (p *Place) stepVehicles(dt float64) {
 	}
 	if p.Jap != nil {
 		xs = []float64{JapDoorX}
+	}
+	if p.Anim != nil {
+		xs = []float64{AnimDoorX(1), AnimDoorX(2)}
 	}
 	busy := map[float64]bool{}
 	onCross := func(q V) bool {

@@ -616,6 +616,9 @@ func (p *Place) modeShelves(c *Customer, shelves []*Station) []*Station {
 
 // custGate, custInside : la porte (l'entrée) par où passe ce client (la Mode : celle de sa maison).
 func (p *Place) custGate(c *Customer) V {
+	if c.zone > 0 && p.Anim != nil {
+		return V{AnimDoorX(c.zone), roadY + 40} // (l'animalerie : la porte de sa zone)
+	}
 	if c.zone > 0 {
 		return V{ModeDoorX(c.zone - 1), roadY + 40}
 	}
@@ -623,6 +626,9 @@ func (p *Place) custGate(c *Customer) V {
 }
 
 func (p *Place) custInside(c *Customer) V {
+	if c.zone > 0 && p.Anim != nil {
+		return V{AnimDoorX(c.zone), 1390}
+	}
 	if c.zone > 0 {
 		return V{ModeDoorX(c.zone - 1), 1390}
 	}
@@ -632,7 +638,11 @@ func (p *Place) custInside(c *Customer) V {
 // custEnd : le bout de la route où il repart (la Mode : pas loin de sa maison).
 func (p *Place) custEnd(c *Customer) V {
 	if c.zone > 0 {
-		x := ModeDoorX(c.zone-1) + 1500
+		door := ModeDoorX(c.zone - 1)
+		if p.Anim != nil {
+			door = AnimDoorX(c.zone)
+		}
+		x := door + 1500
 		if p.rng.Intn(2) == 0 {
 			x -= 3000
 		}
