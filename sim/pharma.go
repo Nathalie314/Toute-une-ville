@@ -4,6 +4,7 @@ import (
 	"math"
 	"math/rand"
 	"sort"
+	"strings"
 
 	"ville/tr"
 )
@@ -281,6 +282,7 @@ func newPharma(g *Game) *Place {
 		a.Body = Rect{ax - 120, PharArmY, 240, 80}
 		a.Zone = Rect{ax - 115, 625, 230, 75} // (remplie par derrière, depuis le laboratoire)
 		a.Spot = V{ax, PharTakeY}
+		a.Pad = Rect{ax - 60, 1300, 120, 104} // (31/12 : la base de son drone, en bas de la boutique, sous les comptoirs)
 		p.Stations = append(p.Stations, a)
 	}
 	for i := 0; i < 2; i++ {
@@ -365,6 +367,17 @@ func newPharma(g *Game) *Place {
 		p.Spots = append(p.Spots, &Spot{ID: teamKey(team), Label: "Laborantin", Team: team, Zone: Rect{pb.X + pb.W + 30, pb.Y - 15, 140, 124},
 			Done: func(int) string { return "Laborantin formé !" }})
 	}
+	// (31/12, demande : les remèdes de la clinique vétérinaire — Givrex, Cimalgine, Ambrazol — partent comme partout :
+	// un drone par armoire, le quai entre la boutique et la route, à droite de l'entrée)
+	p.dock("quai_veto", "veto", PharDoorX+400)
+	p.ups = append(p.ups, p.droneUpgrades(2)...)
+	for _, st := range p.Stations {
+		if st.Kind == Shelf {
+			it := st.Item
+			p.Spots = append(p.Spots, &Spot{ID: droneKey(it), Label: "Drone", Shelf: st, Zone: st.DronePad(),
+				Done: func(int) string { return "Drone acheté pour l'armoire « " + Items[it].Name + " » !" }})
+		}
+	}
 	p.setupYard(-620)
 	p.setupParking()
 	return p
@@ -397,6 +410,9 @@ func (p *Place) phaSpotVisible(sp *Spot) bool {
 	}
 	if sp.ID == "explo_vit" {
 		return p.g.Levels[p.key("explorateurs")] > 0
+	}
+	if sp.Shelf != nil { // (le drone d'une armoire : si la clinique vétérinaire peut un jour prendre ce remède)
+		return p.g.Levels[u.Key] > 0 || (sp.Shelf.Built && p.dockEver(sp.Shelf))
 	}
 	return true
 }
@@ -965,8 +981,13 @@ func (g *Game) PharShowcase(mode int) {
 		}
 	}
 	for _, u := range p.ups {
-		if u.Key != p.key("etals") {
+		if u.Key != p.key("etals") && !strings.HasPrefix(u.Key, p.key("drone_")) {
 			g.Levels[u.Key] = u.Max
+		}
+	}
+	for _, sp := range p.Spots { // (les drones : seulement ceux des remèdes de la clinique vétérinaire)
+		if sp.Shelf != nil && p.dockEver(sp.Shelf) {
+			g.Levels[p.key(sp.ID)] = 1
 		}
 	}
 	g.Levels[p.key("explo_vit")] = 10

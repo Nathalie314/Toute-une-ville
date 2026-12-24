@@ -1010,6 +1010,10 @@ func (p *Place) pointKinds() []PointKind {
 		insure()
 		return ks
 	}
+	if p.Cirq != nil { // (31/12 : pas d'incendie au cirque)
+		p.cirqPointKinds(add)
+		return ks
+	}
 	if p.Crep != nil {
 		p.crepPointKinds(add)
 		insure()

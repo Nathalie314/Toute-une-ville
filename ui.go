@@ -300,6 +300,9 @@ func (g *game) hint() (string, V, bool) {
 	if p.Vet != nil {
 		return g.vetHint(p)
 	}
+	if p.Cirq != nil {
+		return g.cirqHint(p)
+	}
 	if p.Pha != nil {
 		return g.pharmaHint(p)
 	}
@@ -512,7 +515,7 @@ type gainsView struct {
 }
 
 // gainNames : le nom d'un lieu dans le tableau des gains.
-var gainNames = map[string]string{"aeroport": "Aéroport", "animalerie": "Animalerie", "veto": "Clinique vétérinaire", "italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
+var gainNames = map[string]string{"aeroport": "Aéroport", "animalerie": "Animalerie", "veto": "Clinique vétérinaire", "cirque": "Cirque", "italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
 	"domaine": "Le domaine", "patisserie": "Pâtisserie", "pates": "Fabrique de pâtes", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
@@ -1488,6 +1491,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("aeroport", "Aéroport", 0x2f6fd0),
 		g.placeTile("animalerie", "Animalerie", 0xe0803a),
 		g.placeTile("veto", "Clinique vétérinaire", 0x2f8ab0),
+		g.placeTile("cirque", "Le cirque", 0xc8302a),
 	}
 	services := []tile{
 		g.placeTile("musee", "Musée", 0x6a4a8a),
@@ -1498,11 +1502,20 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
 		g.placeTile("hopital", "Hôpital", 0xe74c3c),
 	}
-	cols := max(7, (len(tiles)+2)/3) // trois rangées en haut (plus de colonnes s'il le faut), puis la rangée à part
 	gap := 26.0
 	sep := 70.0
 	split := 44.0 // l'espace entre les deux parties de la carte
-	tw := math.Min(300, (scr.VW-200-sep-float64(cols-1)*gap)/float64(cols+1))
+	// (31/12, demande : « retire la forêt au sud de manière à pouvoir grossir les lieux » : autant de colonnes qu'il
+	// faut pour les plus grandes tuiles possibles, dans la largeur comme dans la hauteur, jusqu'aux boutons du bas)
+	cols, tw := 7, 0.0
+	for c := 7; c <= len(tiles); c++ {
+		r := float64((len(tiles)+c-1)/c + 1) // (+ la rangée à part)
+		w := (scr.VW - 200 - sep - float64(c-1)*gap) / float64(c+1)
+		h := (scr.VH - 150 - 190 - split - (r-1)*gap) / r * 300 / 236
+		if s := math.Min(300, math.Min(w, h)); s > tw+0.5 {
+			cols, tw = c, s
+		}
+	}
 	th := tw * 236 / 300
 	rows := (len(tiles) + cols - 1) / cols
 	gw := tw + sep + float64(cols)*tw + float64(cols-1)*gap
@@ -2068,7 +2081,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"animalerie", "L'animalerie"}, {"veto", "La clinique vétérinaire"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"animalerie", "L'animalerie"}, {"veto", "La clinique vétérinaire"}, {"cirque", "Le cirque"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {
@@ -2446,6 +2459,8 @@ func placeDesc(id string) string {
 		txt = "L'animalerie : à gauche, le hall des animaux (poissons rouges, hamsters, lapins, oiseaux, tortues, chatons, chiots). Ils ne sont ni nourris ni élevés : de nouveaux pensionnaires arrivent tout seuls dans chaque enclos, et il faut un vendeur par enclos pour les vendre. À droite, l'atelier fabrique croquettes, pâtée, graines, litière, cages, paniers et arbres à chat avec les produits de la ville, que le camion de l'animalerie va acheter. Au bout, les rayons des accessoires (laisses, colliers, selles, bols en bois…), achetés en ville par le même camion et revendus trois fois leur prix."
 	case "veto":
 		txt = "La clinique vétérinaire : deux zones, chacune avec sa porte, son parking et sa caisse. Dans la clinique, chaque animal a un mal et suit son parcours : consultation, parfois radio, échographie, bloc opératoire et chenil de réveil ; il repart avec un remède fait au laboratoire, avec des produits de la ville que le camion va acheter. Au toilettage : bain (au savon de l'herboristerie), séchage (avec une serviette de la filature), tonte et coupe des griffes. Il faut un employé par salle et par poste."
+	case "cirque":
+		txt = "Le cirque : sous le chapiteau, des séances à heure fixe. Le public prend son billet à la billetterie, passe parfois aux stands de friandises (du Palais des Douceurs), puis s'assoit ; le chapiteau ferme et chaque famille d'artistes recrutée passe à son tour en piste. Les familles se recrutent avec de l'argent et arrivent avec leur numéro de base ; on leur apprend de nouvelles figures avec des points d'école. Le camion du cirque achète les costumes (Maison de la Mode), le maquillage (parfumerie) et les accessoires (bricolage) : sans eux, le numéro rapporte moitié moins."
 	case "aeroport":
 		txt = "L'aéroport de Clairbourg : la navette amène les passagers, qui achètent leur billet au comptoir d'enregistrement, passent la sûreté (certains tentent de passer des choses amusantes : saisies, et une amende), font un tour au drugstore puis embarquent. Les avions atterrissent, débarquent des touristes (une partie va à l'hôtel), embarquent et redécollent. Des pannes, aussi : les réparateurs s'en chargent. Il ne demande rien aux autres lieux ; il n'est ouvert que quand tu joues."
 	case "italien":

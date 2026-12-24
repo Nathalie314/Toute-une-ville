@@ -27,6 +27,15 @@ var herbZoneFloor = map[string]uint32{"aromates": 0xdcecc4, "tisanes": 0xeef0c8,
 
 // herboGround : les espaces (leur nom), les chemins, la boutique, la route.
 func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
+	// la route du nord (31/12 : le camion du miel de ma ferme y arrive) ; un chemin descend vers la palette du miel
+	ry := sim.HerbTop
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, 130, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+62, 60, 6, rgb(0xf2f2f2))
+	}
+	hx := sim.HerbColX(1, 4)
+	roundRect(dst, hx-40, ry+120, 80, 600, 30, rgb(0xe2d3ae))
+	defer g.backTruck(dst, p)
 	path := rgb(0xe2d3ae)
 	for _, z := range sim.TeamZones(p.ID) {
 		a := 0.85
@@ -70,7 +79,7 @@ func (g *game) herboGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 					field = true
 				}
 			}
-			if field {
+			if field || (i == 1 && k == 4) { // (la colonne du miel : le chemin du camion)
 				continue
 			}
 			drawHerbPots(dst, cx, 260, i*7+k)
@@ -142,6 +151,9 @@ func drawHerbPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64) bool {
 	}
 	ellipse(dst, x, y+4, 18*math.Max(0.4, gr), 6, rgba(0x000000, 0.18))
 	h := 10 + 34*gr
+	if herbPlantNew(dst, it, x, y, gr, sway, h) {
+		return true
+	}
 	leaf := rgb(cropCol[it])
 	switch it {
 	case sim.Menthe, sim.Basilic:
@@ -442,6 +454,9 @@ func drawItemHerbo(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 
 // herbIcon : un brin de l'herbe (ou sa fleur), pour les étals et les mains des ouvriers.
 func herbIcon(dst *ebiten.Image, it sim.Item, x, y, r float64) {
+	if herbIconNew(dst, it, x, y, r) {
+		return
+	}
 	c := rgb(cropCol[it])
 	switch it {
 	case sim.Camomille, sim.Souci, sim.Arnica, sim.Passiflore:

@@ -110,6 +110,10 @@ var ModeMaisons = []ModeMaison{
 		{"manteau_h", "Manteau homme", []Item{DrapLaine, FilSoie, LingotCuivre}, 7, 1}, {"manteau_f", "Manteau femme", []Item{DrapLaine, FilSoie, LingotArgent}, 7, 1},
 		{"costume", "Costume trois-pièces", []Item{DrapLaine, Soie, LingotArgent}, 8, 1}, {"robe_soiree", "Robe de soirée", []Item{SoieTeinte, FilSoie, Perle}, 9, 1},
 		{"robe_mariee", "Robe de mariée", []Item{Soie, FilSoie, Perle}, 10, 1},
+		// (31/12, le cirque) les costumes de scène, après la robe de mariée (leurs objets : CirqFirst…, ModeProdItem)
+		{"cost_clown", "Costume de clown", []Item{ToileCoton, PeloteRouge}, 6, 1}, {"cost_arlequin", "Costume d'arlequin", []Item{ToileCoton, SoieTeinte}, 6.5, 1},
+		{"justaucorps", "Justaucorps", []Item{ToileLin, FilSoie}, 6.5, 1}, {"justau_paillettes", "Justaucorps à paillettes", []Item{SoieTeinte, LingotArgent}, 7.5, 1},
+		{"habit_magicien", "Habit de magicien", []Item{DrapLaine, Soie}, 8, 1}, {"tenue_feu", "Tenue de cracheur de feu", []Item{Cuir, ToileChanvre}, 8, 1},
 	}},
 }
 
@@ -170,11 +174,22 @@ func ModeEndX(m int) float64  { return ModeColsX(m) + float64(ModeCols(m))*ModeC
 // ModeW : la largeur du lieu.
 var ModeW = ModeEndX(len(ModeMaisons)-1) + 700
 
+// modeSlotW : (31/12) la rangée du haut garde la largeur d'avant les costumes de scène (l'atelier du cuir et les
+// palettes ne s'écartent pas : les tanneurs auraient plus loin à marcher).
+var modeSlotW = ModeW - float64((len(ModeMaisons[3].Prods)+1)/2-(modeCoutureN+1)/2)*ModeColW
+
 // ModeDoorX : la porte de la maison m.
 func ModeDoorX(m int) float64 { return ModeHallX(m) + 560 }
 
+// modeCoutureN : les produits de la haute couture d'avant le cirque (ensuite, les costumes de scène, dont les objets
+// sont au bout de la liste : CirqCostumes).
+const modeCoutureN = 7
+
 // ModeProdItem : le produit n° k de la maison m.
 func ModeProdItem(m, k int) Item {
+	if m == 3 && k >= modeCoutureN {
+		return CirqCostumes[k-modeCoutureN]
+	}
 	it := ModeProdFirst
 	for i := 0; i < m; i++ {
 		it += Item(len(ModeMaisons[i].Prods))
@@ -184,8 +199,15 @@ func ModeProdItem(m, k int) Item {
 
 // ModeMaisonOf : la maison d'un produit (-1 : ce n'en est pas un).
 func ModeMaisonOf(it Item) int {
+	if it >= CostClown && it <= TenueFeu {
+		return 3
+	}
 	for m := range ModeMaisons {
-		if it >= ModeProdItem(m, 0) && it < ModeProdItem(m, len(ModeMaisons[m].Prods)) {
+		n := len(ModeMaisons[m].Prods)
+		if m == 3 {
+			n = modeCoutureN // (les costumes de scène : plus haut)
+		}
+		if it >= ModeProdItem(m, 0) && it < ModeProdItem(m, 0)+Item(n) {
 			return m
 		}
 	}
@@ -231,8 +253,15 @@ var modeZones = func() []*ShopZone {
 	}
 	zs := []*ShopZone{{ID: "cuir", Name: "Atelier du cuir", X0: ModeX0, X1: ModeW - 300, RestY: -120, Costs: costs(len(modeCuir), 9000, 60000)}}
 	for m, md := range ModeMaisons {
-		zs = append(zs, &ShopZone{ID: md.ID, Name: md.Short, X0: ModeColsX(m), X1: ModeEndX(m), RestY: 975,
-			Costs: costs(len(md.Prods), 8000*math.Pow(2, float64(m)), 900000*math.Pow(2, float64(m)))})
+		n := len(md.Prods)
+		if m == 3 {
+			n = modeCoutureN // (31/12 : les modélistes des costumes de scène continuent la suite, sans toucher aux prix d'avant)
+		}
+		c := costs(n, 8000*math.Pow(2, float64(m)), 900000*math.Pow(2, float64(m)))
+		for len(c) < len(md.Prods) {
+			c = append(c, math.Round(c[len(c)-1]*c[len(c)-1]/c[len(c)-2]/100)*100)
+		}
+		zs = append(zs, &ShopZone{ID: md.ID, Name: md.Short, X0: ModeColsX(m), X1: ModeEndX(m), RestY: 975, Costs: c})
 	}
 	return zs
 }()
@@ -242,7 +271,7 @@ func init() {
 	for _, md := range ModeMaisons {
 		n += len(md.Prods)
 	}
-	if n != modeNProds || ModeProdFirst+modeNProds != Perle {
+	if n != modeNProds+len(CirqCostumes) || ModeProdFirst+modeNProds != Perle {
 		panic("mode.go : modeNProds ou NItems à mettre à jour (items.go)")
 	}
 	for i, nm := range []string{"Peau de vache", "Peau de veau", "Peau de mouton", "Latex", "Cuir", "Cuir de veau", "Peau lainée", "Semelles en caoutchouc"} {
@@ -497,7 +526,7 @@ func newMode0(g *Game) *Place {
 				break
 			}
 		}
-		cost := niceRound(8000 * math.Pow(3e6/8000, float64(i)/float64(len(ids)-1)))
+		cost := extCost(8000, 3e6, i, len(ids), len(CirqCostumes)) // (31/12 : les costumes de scène continuent la suite)
 		un := &Unlock{ID: id, Name: name, Cost: cost, Zone: at, Hint: modeHint(id)}
 		if need := modeNeeds(modeInputs(id)); need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }
@@ -570,7 +599,7 @@ func modeSlots() []Item {
 // ModeSlotX : le milieu de la place n° i de la rangée du haut.
 func ModeSlotX(i int) float64 {
 	n := len(modeSlots())
-	return ModeX0 + (float64(i)+0.5)*(ModeW-300-ModeX0)/float64(n)
+	return ModeX0 + (float64(i)+0.5)*(modeSlotW-300-ModeX0)/float64(n)
 }
 
 // ModePalletX : le milieu de la palette de ce produit.
@@ -927,7 +956,12 @@ func ModeProdOf(it Item) *ModeProd {
 	if m < 0 {
 		return nil
 	}
-	return &ModeMaisons[m].Prods[int(it-ModeProdItem(m, 0))]
+	for k := range ModeMaisons[m].Prods {
+		if ModeProdItem(m, k) == it {
+			return &ModeMaisons[m].Prods[k]
+		}
+	}
+	return nil
 }
 
 // ModeDefileOn : (dessin) un défilé est-il en cours ?

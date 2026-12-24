@@ -439,6 +439,7 @@ type Place struct {
 	Hot            *Hotel     // (26/12) l'hôtel : chambres, personnel, clients
 	Air            *Airport   // (30/12) l'aéroport : passagers, avions, drugstore
 	Vet            *Veto      // (31/12) la clinique vétérinaire : clients et animaux, salles, toilettage
+	Cirq           *Cirque    // (31/12) le cirque : séances, familles d'artistes, stands
 	Tap            *Tapis     // (19/12) la teinturerie, la parfumerie : le tapis roulant de l'atelier
 	Pha            *Pharma    // la pharmacie : patients, pharmaciens, explorateurs
 	Hop            *Hopital   // l'hôpital : patients, infirmiers, salles
@@ -627,6 +628,9 @@ func (p *Place) step(dt float64, active bool) {
 	if p.Vet != nil {
 		defer p.stepVeto(dt, active) // (31/12 : le laboratoire comme un atelier, puis les clients et leurs animaux)
 	}
+	if p.Cirq != nil {
+		defer p.stepCirque(dt, active) // (31/12 : les séances, les spectateurs, le camion)
+	}
 	// une caissière sans client s'ennuie (elle sifflote : dessin)
 	// (un incendie : elle fuit au vestiaire, comme les autres employés ; devant des voleurs, elle
 	// reste et lève les bras)
@@ -781,7 +785,7 @@ func (p *Place) step(dt float64, active bool) {
 				p.superSpawn()
 			}
 		}
-	} else if p.spawnT <= 0 && p.Crep == nil && p.Pha == nil && p.Vet == nil {
+	} else if p.spawnT <= 0 && p.Crep == nil && p.Pha == nil && p.Vet == nil && p.Cirq == nil {
 		p.spawnT = p.spawnInterval() * (0.6 + 0.8*p.rng.Float64())
 		n := 0
 		for _, s := range p.Stations {
@@ -1703,6 +1707,9 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 	if p.Vet != nil {
 		return p.vetSpotVisible(sp)
 	}
+	if p.Cirq != nil {
+		return p.cirqSpotVisible(sp)
+	}
 	if p.Crep != nil {
 		l := p.g.Levels[p.key(sp.ID)]
 		switch sp.ID {
@@ -1719,7 +1726,7 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 		}
 	}
 	if sp.Shelf != nil {
-		return p.g.Levels[p.key(sp.ID)] > 0 || sp.Shelf.Built // (18/12 : le drone, dès l'étal construit)
+		return p.g.Levels[p.key(sp.ID)] > 0 || (sp.Shelf.Built && p.dockEver(sp.Shelf)) // (18/12 : le drone, dès l'étal construit ; 31/12 : si un quai pourra emporter son produit)
 	}
 	if sp.Team != "" && p.ID == "super" {
 		z := superZone(sp.Team)

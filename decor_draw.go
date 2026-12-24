@@ -346,6 +346,8 @@ func (g *game) drawGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		g.animalerieGround(dst, p, tl, br)
 	case "veto":
 		g.vetGround(dst, p, tl, br)
+	case "cirque":
+		g.cirqGround(dst, p, tl, br)
 	case "teinturerie":
 		g.teintGround(dst, p, tl, br)
 	case "parfumerie":
@@ -582,6 +584,9 @@ func mapTrees(dst *ebiten.Image, bx, by, bw, bh float64) {
 		z := 0.38 + 0.2*hash2(i, 3, 77)
 		if x > bx-40*z && x < bx+bw+40*z && y > by && y < by+bh+90*z {
 			continue // sur les tuiles
+		}
+		if y > by+bh { // (31/12, demande : plus de forêt au sud, les lieux ont pris sa place)
+			continue
 		}
 		if y < 200 && (math.Abs(x-scr.VW/2) < 420 || x < 520 || x > scr.VW-460) || y > scr.VH-170 {
 			continue // le titre, les boutons

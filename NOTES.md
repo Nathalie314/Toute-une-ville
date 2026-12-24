@@ -4477,3 +4477,73 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   ferme exotique −18 %, boucherie −14 %… La sauvegarde ne connaît que les noms des quais : rien ne change pour elle.
 - TestModeCamions : les drones de l'élevage, maintenant tout près du quai de la Mode, vident les réserves de peaux ;
   le test compte aussi les peaux déjà sur le quai ou dans un drone.
+
+## 31/12 — Le cirque (en cours) et le frigo de passiflore
+
+- Le cirque (après la clinique vétérinaire, sim/cirque.go, cirque_draw.go) : sans animaux, des séances à heure fixe
+  (portes ouvertes 90 s, puis chaque famille recrutée passe en piste, puis la sortie). Huit familles recrutées en
+  argent, chacune avec son numéro de base ; quatre figures par famille, en points d'école (primaire → université,
+  15 + 5 × famille + 5 × figure). Billets + quatre stands de friandises du Palais des Douceurs. Le camion du cirque
+  achète costumes (Mode), maquillage (parfumerie) et accessoires (bricolage, cinq seulement : la règle des prix) ;
+  le maquillage sert à chaque séance, costumes et accessoires dix séances ; sans eux, le numéro rapporte moitié moins.
+  Pas d'incendie (pas de machine ; une famille recrutée ne doit pas brûler). TestCirque : ≈ 2,2 × la clinique.
+- Herboristerie (demande : « le frigo de passiflore apparaît avant que la passiflore n'ait été achetée ») : les
+  réserves de passiflore et de verveine pour la pharmacie n'apparaissent plus qu'avec leur champ.
+- Prix des figures (demande : « Tes prix (en point école) sont beaucoup trop faibles », puis « Est-ce possible
+  d'adapter les tarifs au joueur ? Les tarifs sont fixés au moment de l'achat du cirque et dépendent de ses revenus en
+  points école », « de 1 h à 3 h ») : à l'achat, cirqPrice calcule ce que l'école (tables × 3600 / durée de formation)
+  et la bibliothèque (ses tables, leurs genres) rapportent en une heure, par sorte, et le garde dans
+  « cirque.tarif_<sorte> » ; une figure vaut 1 h (clowns) à 3 h (aériens) de ces revenus, jamais moins que l'ancien
+  prix (15 à 65). Pas de points hors ligne (école, bibliothèque) : rien à compter pour les absences. Son testeur
+  (35 lieux) : clowns 22 700 primaire / 474 université, aériens 68 200 / 1 420.
+
+## 31/12 — Herboristerie : les plantes redessinées, les soins rangés sous leurs champs
+
+- Elle a envoyé une image par plante (laurier, thym, estragon, ciboulette, menthe, basilic, verveine, citronnelle,
+  passiflore — « les pétales sont un peu trop ronds » —, camomille — « les pétales semblent plus pointus » —,
+  eucalyptus) : herbo_leaves.go redessine ces onze plantes, l'icône (étals, mains des ouvriers) et la plante dans son
+  champ, avec de vraies feuilles (herbLeaf : base, pointe, nervure, contour) ; les autres gardent leur dessin.
+- Soins (demande : « L'emplacement de la machine créant la crème aux soucis n'a rien de logique. Il serait plus logique
+  qu'elle se trouve sous le champ de soucis. De même pour celle créant le baume à l'arnica », puis « il faut centrer la
+  machine à faire de l'huile d'argan au centre du champ d'argan ») : la machine de chaque champ au milieu de son champ,
+  l'atelier qui la suit 530 plus à droite (savonnerie, crèmes de nuit, coffrets) ; l'espace s'allonge de 200.
+- La savonnerie (que de l'huile d'argan) s'achète juste après la presse à argan (demande : « pourquoi ne pas la mettre
+  à côté de l'huile d'argan permettre son achat juste après ? ») : herbUnlocks réordonné, chaque place garde son prix.
+- Puis « Mets le pressoir à huile et la savonnerie sous le champ d'argan, bien centrés et achetables dans cet ordre » :
+  la presse et la savonnerie forment une paire centrée sous le champ d'argan (530 d'écart).
+- « Et adapte les prix en conséquence » : les prix de vente suivent l'ordre d'achat — savon 5 600, crème au souci
+  6 200, baume 7 000, crème de nuit 7 500 (les mêmes valeurs, redistribuées).
+- Le camion du miel (demande : « le camion n'est pas visible à l'herboristerie. Il faut rajouter une route en haut ») :
+  route du nord (HerbTop -420), le camion de ma ferme s'arrête au-dessus de la palette du miel, un chemin y descend.
+- Les crèmes de nuit sous le champ de lavande (demande, « grisée au départ : nécessite huile d'argan ») : le champ de
+  lavande s'étend sur ses trois machines (dix colonnes espacées de 124) ; déblocage grisé « Nécessite l'huile d'argan »
+  tant que la presse n'est pas achetée, puis juste après la savonnerie ; presse et crèmes de nuit partagées entre
+  espaces ; coffrets entre les soucis et l'arnica ; prix de vente : savon 5 600, crème de nuit 6 200, crème au souci
+  7 000, baume 7 500. Embauches : huiles 8 (360 000 en plus), soins 8. Lieu +520 de large.
+- Quais (demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? ») : chaque
+  quai sous l'étal ou la réserve de ce qu'il emporte, l'entrée des clients laissée libre.
+- Aide : la pharmacie (réserves de passiflore et verveine), l'italien, le Palais, la parfumerie.
+- Drones de l'herboristerie (demande : « Pourquoi tous les étals ont-ils un drone associé si la marchandise qu'il
+  contient n'ira jamais nulle part ? ») : la base de drone n'est proposée que si un quai du lieu pourra un jour emporter
+  le produit (dockEver : une palette pour lui dans le lieu servi, acheté ou non, ou un rayon au supermarché). À
+  l'herboristerie, il reste basilic, menthe, huile essentielle de lavande, passiflore et verveine. Un drone déjà acheté
+  reste. Les lieux sans quai ne changent pas. (La clinique vétérinaire achète avec son propre camion : pas de drone.)
+- Clinique vétérinaire (demande : « C'est dommage que les produits ne soient pas amenés à la clinique par la voie
+  classique (drone et camion) ») : quai « quai_veto » de l'herboristerie, entre les huiles et les soins ; troisième
+  réserve (camomille, pour la clinique) à côté de celles de la pharmacie ; le camion de la clinique n'achète plus ce
+  qui vient de l'herboristerie (il achète toujours à la pharmacie et à ma ferme). L'herboristerie ne touche plus le
+  prix de vente de ces produits (comme pour tous les quais).
+- Carte de la ville (demande : « retire la forêt au sud de manière à pouvoir grossir les lieux ») : le nombre de
+  colonnes est choisi pour les plus grandes tuiles possibles jusqu'aux boutons du bas (10 colonnes au lieu de 14
+  aujourd'hui) ; plus aucun arbre sous les tuiles.
+- Clinique vétérinaire, suite (« Oui pour les deux ») : la pharmacie a des drones (armoires de Givrex, Cimalgine,
+  Ambrazol — les seules qu'un quai emportera ; bases en bas de la boutique, sous les comptoirs) et un quai
+  « → clinique vétérinaire » à droite de l'entrée ; ma ferme, un quai nord (miel, cire). Le camion de la clinique
+  n'achète plus que les serviettes de la filature. La pharmacie reçoit les points d'école des drones (Mécaniciens).
+- Commandes (proposition : « quand une commande arrive, si on clique dessus, on est téléporté au lieu
+  correspondant ») : la case de la commande, sous l'argent, est un bouton (éclairé sous la souris, petite flèche) qui
+  emmène au lieu de la commande.
+- Clinique vétérinaire, fin (« On ne peut pas mettre un drone et un camion ? ») : les serviettes aussi, par le drone
+  de leur vitrine à la filature et un quai juste dessous. Le camion de la clinique n'achète plus rien : sa case
+  « Camion + » disparaît ; ses points « Camion : vitesse » deviennent « Livraisons : vitesse » (les camions des
+  fournisseurs livrent la clinique plus souvent, +3 % par point) ; son camion se montre à chaque livraison.

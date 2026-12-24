@@ -387,6 +387,13 @@ func (p *Place) stepVehicles(dt float64) {
 			}
 		}
 	}
+	if p.Cirq != nil {
+		for _, c := range p.Cirq.Specs {
+			if c.Visible() && onCross(c.Pos) {
+				crossing = true
+			}
+		}
+	}
 	if p.Salon != nil {
 		for _, sz := range p.Salon.Zones {
 			for _, c := range sz.Clients {

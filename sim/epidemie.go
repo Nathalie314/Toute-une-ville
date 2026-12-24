@@ -90,6 +90,11 @@ func PlaceStaff(p *Place) int {
 			n += p.g.Levels[p.key(k)]
 		}
 	}
+	if p.Cirq != nil {
+		for _, k := range []string{"caissiere", "caissiere_2", "vendeurs"} {
+			n += p.g.Levels[p.key(k)]
+		}
+	}
 	if ph := p.Pha; ph != nil {
 		for _, s := range ph.Servers {
 			if s != nil {
@@ -205,6 +210,9 @@ func PlaceCustomers(p *Place) int {
 	}
 	if p.Vet != nil {
 		n += len(p.Vet.Clients)
+	}
+	if p.Cirq != nil {
+		n += len(p.Cirq.Specs)
 	}
 	if p.Jap != nil {
 		n += len(p.Jap.Clients)

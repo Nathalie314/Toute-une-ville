@@ -74,7 +74,14 @@ func (g *game) drawOrderHUD(dst *ebiten.Image, x, y float64) {
 			w = math.Max(w, textWidth(tr.F("Réussite : {quoi}", "quoi", o.GiftText()), 15, true)+70)
 			h = 104
 		}
-		roundRect(dst, x, y, w, h, 16, rgba(0x2b2140, 0.75))
+		// (31/12, proposition : « quand une commande arrive, si on clique dessus, on est téléporté au lieu
+		// correspondant » : toute la case est un bouton ; elle s'éclaire sous la souris)
+		bg := rgba(0x2b2140, 0.75)
+		if g.hover(x, y, w, h) {
+			bg = rgba(0x4a3a70, 0.9)
+		}
+		roundRect(dst, x, y, w, h, 16, bg)
+		g.addButton(x, y, w, h, func() { g.busGo(at) })
 		if o.Gift != "" {
 			drawGift(dst, x+24, y+86, 9)
 			sayFit(dst, tr.F("Réussite : {quoi}", "quoi", o.GiftText()), x+40, y+87, 15, true, -1, w-50, rgb(0xffe066))
@@ -83,7 +90,8 @@ func (g *game) drawOrderHUD(dst *ebiten.Image, x, y float64) {
 		ts := itoa(m) + ":" + map[bool]string{true: "0", false: ""}[sec < 10] + itoa(sec)
 		pc := busCols[at]
 		roundRect(dst, x+10, y+6, w-20, 24, 8, rgb(pc))
-		sayFit(dst, "Commande à livrer : "+busNames[at], x+w/2, y+18, 15, true, 0, w-36, rgb(0xffffff))
+		sayFit(dst, "Commande à livrer : "+busNames[at], x+w/2-8, y+18, 15, true, 0, w-56, rgb(0xffffff))
+		polygon(dst, []V{{X: x + w - 30, Y: y + 11}, {X: x + w - 18, Y: y + 18}, {X: x + w - 30, Y: y + 25}}, rgb(0xffffff)) // (on y va)
 		for i, l := range o.Lines {
 			lx := x + 26 + float64(i)*lineW
 			drawOrderLine(dst, l, lx, y+51, 11)

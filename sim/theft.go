@@ -278,6 +278,9 @@ func (p *Place) theftFlee() {
 	if p.Vet != nil {
 		p.vetFlee()
 	}
+	if p.Cirq != nil {
+		p.cirqFlee()
+	}
 	if pc := p.Parc; pc != nil {
 		for _, r := range pc.Rides {
 			r.Queue, r.Riders, r.State, r.Prog = nil, nil, 0, 0

@@ -65,6 +65,12 @@ var bricoTables = []bricoTable{
 	{"hache", "Outils : haches", Hache, []Item{LingotFer, BoisFrene}, 6, false},
 	{"lasure", "Finitions : lasure", Lasure, []Item{HuileLin, BrouNoix}, 5, false},
 	{"peinture", "Finitions : peinture", PeintureMaison, []Item{HuileLin, PigJaune}, 5.5, false},
+	// (31/12, le cirque) les accessoires des artistes, après les finitions
+	{"massues", "Accessoires : massues", Massues, []Item{BoisHetre, PigJaune}, 5, false},
+	{"monocycle", "Accessoires : monocycles", Monocycle, []Item{LingotFer, BoisFrene}, 5.5, false},
+	{"trapeze", "Accessoires : barres de trapèze", BarreTrapeze, []Item{LingotFer, BoisHetre}, 6, false},
+	{"boite_magique", "Accessoires : boîtes magiques", BoiteMagique, []Item{BoisChene, BrouNoix}, 6, false},
+	{"torches", "Accessoires : torches", Torches, []Item{BoisFrene, HuileLin}, 6.5, false},
 	{"planches", "Scierie : planches", PlanchePin, []Item{BoisPin}, 4, true},
 	{"tasseaux", "Scierie : tasseaux", Tasseau, []Item{BoisPin}, 4, true},
 	{"lames", "Scierie : lames de terrasse", LameTerrasse, []Item{BoisChataignier}, 4.5, true},
@@ -78,6 +84,8 @@ var bricoUnlocks = []struct{ id, needs string }{
 	{"marteau", ""}, {"lames", ""}, {"tournevis", ""}, {"boulons", ""}, {"piquets", ""}, {"scie", ""},
 	{"lasure", "huilerie:presse_lin,huilerie:stock_brou"}, {"pelle", ""}, {"linteaux", ""},
 	{"peinture", "teinturerie:res_jaune"}, {"hache", ""},
+	// (31/12, le cirque) les accessoires, plus chers que la hache (extCost, extension)
+	{"massues", ""}, {"monocycle", ""}, {"trapeze", ""}, {"boite_magique", ""}, {"torches", ""},
 }
 
 // BricoSold : ce que vend le bricolage (vitrines et racks), dans l'ordre des achats.
@@ -116,7 +124,8 @@ func init() {
 	names := map[Item]string{PlanchePin: "Planche de pin", Tasseau: "Tasseau", LameTerrasse: "Lame de terrasse",
 		PiquetCloture: "Piquet de clôture", Linteau: "Linteau en chêne", Clous: "Clous", Vis: "Vis", Boulons: "Boulons",
 		Marteau: "Marteau", Tournevis: "Tournevis", ScieOutil: "Scie", Pelle: "Pelle", Hache: "Hache", Lasure: "Lasure",
-		PeintureMaison: "Peinture pour la maison"}
+		PeintureMaison: "Peinture pour la maison", Massues: "Massues", Monocycle: "Monocycle", BarreTrapeze: "Barre de trapèze",
+		BoiteMagique: "Boîte magique", Torches: "Torches"}
 	for k, it := range BricoSold {
 		Items[it] = ItemInfo{names[it], niceRound(BricoBase * math.Pow(1.12, float64(k)))}
 	}
@@ -329,7 +338,7 @@ func newBrico0(g *Game) *Place {
 				break
 			}
 		}
-		cost := niceRound(5000 * math.Pow(500000.0/5000, float64(i)/float64(len(bricoUnlocks)-1)))
+		cost := extCostStep(5000, 500000, i, len(bricoUnlocks), len(CirqAccs), 1.02)
 		un := &Unlock{ID: u.id, Name: name, Cost: cost, Zone: at, Hint: bricoHint(u.id)}
 		if need := u.needs; need != "" {
 			un.Requires = func() bool { return g.needsMet(need) }

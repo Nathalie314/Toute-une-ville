@@ -380,6 +380,11 @@ func newFilature0(g *Game) *Place {
 	}
 	p.dock("quai_mode", "mode", FilResX(len(ModeFromFil)/2)-115)
 	p.dock("quai_meubles", "meubles", FilResX(len(ModeFromFil)/2)+185) // (25/12 : la toile de lin des fauteuils, des lits et des canapés)
+	// (31/12, demande : « On ne peut pas mettre un drone et un camion ? » : les serviettes de la clinique vétérinaire
+	// partent comme partout, par le drone de leur vitrine et ce quai, juste dessous)
+	if v := p.Station("etal_" + itoa(int(Serviette))); v != nil {
+		p.dock("quai_veto", "veto", v.Body.X+v.Body.W/2-115)
+	}
 	// la laine sert à six machines de l'atelier (et se vend en pelotes) : une tonte en donne beaucoup, le rouet
 	// en fait plusieurs pelotes
 	p.Station("bergerie").Yield = 4

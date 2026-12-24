@@ -42,7 +42,7 @@ func (s *Station) DronePad() Rect {
 
 // hasDrones : lieux où les vitrines ont des drones.
 func (p *Place) hasDrones() bool {
-	return p.ID == "ferme" || p.ID == "exotique" || p.ID == "boulangerie" || p.ID == "cremerie" || p.ID == "glacier" || p.ID == "elevage" || p.ID == "boucherie" || p.ID == "port" || p.ID == "domaine" || p.ID == "patisserie" || p.ID == "pates" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "filature" || p.ID == "sylvi"
+	return p.ID == "ferme" || p.ID == "exotique" || p.ID == "boulangerie" || p.ID == "cremerie" || p.ID == "glacier" || p.ID == "elevage" || p.ID == "boucherie" || p.ID == "port" || p.ID == "domaine" || p.ID == "patisserie" || p.ID == "pates" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "filature" || p.ID == "sylvi" || p.ID == "pharma" // (31/12 : la pharmacie, pour la clinique vétérinaire)
 }
 
 // droneDest : un camion part-il de ce lieu ? (ferme : vers un lieu acheté ;
@@ -88,11 +88,41 @@ func (g *Game) droneBuyable(key string) bool {
 				if l := g.Levels[key]; l > 0 {
 					return l < p.DroneMax(s)
 				}
-				return s.Built
+				return s.Built && p.dockEver(s)
 			}
 		}
 	}
 	return true
+}
+
+// dockEver : un quai de ce lieu pourra-t-il un jour emporter le produit de cet étal (lieu acheté ou non) ?
+// (31/12, demande : « Pourquoi tous les étals ont-ils un drone associé si la marchandise qu'il contient n'ira
+// jamais nulle part ? » : sans quai possible, pas de base de drone)
+func (p *Place) dockEver(s *Station) bool {
+	docks := false
+	for _, q := range p.Stations {
+		if q.Kind != Dock {
+			continue
+		}
+		docks = true
+		to := p.g.Place(q.To)
+		if to == nil {
+			continue
+		}
+		for _, r := range to.Stations { // (une palette pour ce produit, même pas encore achetée)
+			if r.Kind == Pallet && r.Item == s.Item {
+				return true
+			}
+		}
+		if to.ID == "super" {
+			for _, u := range to.Unlocks {
+				if u.ID == "r_"+itoa(int(s.Item)) {
+					return true
+				}
+			}
+		}
+	}
+	return !docks // (un lieu sans quai : la question ne se pose pas)
 }
 
 // DroneMax : drones qu'on peut avoir maintenant pour cet étal, dans tous les
@@ -324,7 +354,7 @@ func (p *Place) dockServes(q *Station, s *Station) bool {
 }
 
 // dronePrice : prix d'un drone, le même pour tous les étals d'un lieu.
-var dronePrice = map[string]float64{"ferme": 800, "boulangerie": 2500, "cremerie": 3200, "glacier": 4000, "elevage": 5000, "boucherie": 6000, "exotique": 2500, "port": 5000, "domaine": 6000, "patisserie": 7000, "pates": 7000, "huilerie": 7000, "herbo": 7000, "fleuriste": 9000, "teinturerie": 10000, "filature": 12000, "sylvi": 14000}
+var dronePrice = map[string]float64{"ferme": 800, "boulangerie": 2500, "cremerie": 3200, "glacier": 4000, "elevage": 5000, "boucherie": 6000, "exotique": 2500, "port": 5000, "domaine": 6000, "patisserie": 7000, "pates": 7000, "huilerie": 7000, "herbo": 7000, "fleuriste": 9000, "teinturerie": 10000, "filature": 12000, "sylvi": 14000, "pharma": 9000}
 
 // StorePad : base (prévue) du drone d'une réserve, sous sa zone de dépôt.
 func (s *Station) StorePad() Rect {

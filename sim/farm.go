@@ -284,6 +284,7 @@ func newFarm(g *Game) *Place {
 	p.northDock("quai_teinture", "teinturerie", 5250) // (19/12 : le miel et la cire d'abeille de la teinturerie)
 	p.northDock("quai_parfum", "parfumerie", 5600)    // (19/12 : la cire d'abeille des bougies de la parfumerie)
 	p.northDock("quai_filature", "filature", 5950)    // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)
+	p.northDock("quai_veto", "veto", 6650)            // (31/12 : le miel et la cire d'abeille de la clinique vétérinaire)
 	p.northDock("quai_mer", "mer", 6300)              // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
 	p.northDock("quai_grand", "grand", FarmNDocksX0)  // (29/12 : œufs, fruits, légumes, lait et farine du Grand Restaurant ; à gauche du premier, la ferme s'arrête après les ruches)
 	p.northDock("quai_pates", "pates", FarmNDocksXP)
