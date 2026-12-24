@@ -775,6 +775,15 @@ func init() {
 			}},
 		Badge{ID: "aeroport_repar", Place: "aeroport", Name: "Clé à molette", Desc: "Réparer 100 pannes à l'aéroport.", Icon: IconWorker,
 			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }})
+	// l'animalerie (31/12)
+	B(placeBadges("animalerie", "animalerie", "Bonjour les bêtes", "Toute l'animalerie", "Vendeurs au complet", "Animalerie de confiance", 1000, IconHeart)...)
+	B(Badge{ID: "animalerie_amis", Place: "animalerie", Name: "Ami des bêtes", Desc: "Vendre 500 animaux à l'animalerie.", Icon: IconHeart,
+		Check: func(g *Game) bool { return g.Levels["animalerie.vendus"] >= 500 }},
+		Badge{ID: "animalerie_croquettes", Place: "animalerie", Name: "Croquette d'or", Desc: "Faire 1 000 sacs de croquettes (pour chien et pour chat).", Icon: IconStar,
+			Check: func(g *Game) bool {
+				return g.Stats.Made[Items[CroqChien].Name]+g.Stats.Made[Items[CroqChat].Name] >= 1000
+			}},
+		madeBadge("animalerie_arbre", "animalerie", "Le roi du perchoir", "Faire 100 arbres à chat.", ArbreChat, 100, IconStar))
 	// la pharmacie (15/12)
 	B(placeBadges("pharma", "pharmacie", "Docteur ès plantes", "Toutes les paillasses", "Officine au complet", "Pharmacie de confiance", 1000, IconHeart)...)
 	B(madeBadge("pharma_serenix", "pharma", "Sommeil paisible", "Fabriquer 500 boîtes de Sérénix.", Serenix, 500, IconMoon),

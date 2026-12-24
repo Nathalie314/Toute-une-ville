@@ -4356,3 +4356,32 @@ Demande : « à la patisserie, rapprocher les quais de livraison de l'entrée af
 - Vérifiés sans changement : la crèmerie (ses douze quais sont déjà centrés), la ferme exotique, la ferme d'élevage
   et l'huilerie (à peu près centrés) ; le fleuriste, la teinturerie, la filature (et l'herboristerie) : leurs drones
   ne portent que les réserves destinées aux autres lieux, et leurs quais sont juste sous ces réserves.
+
+## 31/12 — L'animalerie (après l'aéroport)
+
+Demande : « J'aimerais bien l'animalerie ». Ses réponses : « Des accessoires et des animaux, mais qui ne sont ni
+nourris, ni reproduits (ce ne sont pas des éleveurs. Juste des vendeurs). Les animaux apparaissent "par miracle" » ;
+« Ceux qui n'existent pas sont produits sur place. Ceux qui existent (comme les selles de cheval, les colliers et les
+laisses) sont livrés par camion » ; après l'aéroport ; des commandes des habitants ; « Très bien pour l'animalerie ».
+
+- sim/animalerie.go, animalerie_draw.go. Trois parties :
+  - à gauche, le hall des animaux : neuf enclos (poisson rouge, hamster, cochon d'Inde, lapin nain, perruche, canari,
+    tortue, chaton, chiot : aquarium, cages, parcs, volière, terrarium), achetés un par un ; un pensionnaire arrive
+    tout seul toutes les 12 s (plus vite avec « Enclos plus grands », qui en accueillent aussi plus) ; un vendeur par
+    enclos (les vendeurs prennent les enclos achetés, dans l'ordre) attrape l'animal (2 s) et le tend au client ; sans
+    vendeur, l'enclos ne vend rien (NoSale) ; un client n'emporte qu'un animal de chaque sorte ;
+  - à droite, l'atelier : douze machines (croquettes chien et chat, pâtée, friandises, graines, granulés, paillettes,
+    litière, balles, cages, paniers, arbres à chat), un ouvrier par machine ; leurs palettes au-dessus de la colonne
+    de la première machine qui s'en sert (comme à la fabrique de pâtes) ;
+  - au bout des vitrines, huit rayons d'accessoires qui existent déjà (laisse, collier, muselière, cravache, harnais,
+    selle de la Maison de la Mode ; bol et jouet en bois du sylviculteur), revendus trois fois leur prix.
+- Le camion de l'animalerie (toutes les 20 s, « Camion plus grand », point « Camion : vitesse ») achète en ville
+  les ingrédients et les accessoires, comme le drugstore de l'aéroport (airBuy) : le fournisseur est payé.
+- Prix : toute équipée, elle rapporte à peu près deux fois l'aéroport (TestAnimalerie : ≈ 4 × 10¹¹ /s) ;
+  coefficient des paliers 2,523 × 10¹⁰ (TestPaliers).
+- Commandes : des habitants ; une fois sur trois, « un papa pour l'anniversaire de sa fille » : un animal et ce qui
+  va avec (un chiot, son panier et ses croquettes…).
+- Badges : Bonjour les bêtes, Toute l'animalerie, Vendeurs au complet, Premier client, Bonne adresse, Animalerie de
+  confiance ; Ami des bêtes (500 animaux vendus), Croquette d'or (1 000 sacs de croquettes), Le roi du perchoir
+  (100 arbres à chat). Incendie : le four à friandises. Pas de « Sélection génétique » (les animaux ne mangent pas).
+- Captures : CAPANIM=1 (toute équipée), 2 (tout juste achetée).

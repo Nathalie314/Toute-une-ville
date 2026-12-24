@@ -211,6 +211,14 @@ func placeHelp(id string) []string {
 			"Commandes des particuliers : pose les remèdes demandés dans la caisse des commandes. L'hôpital a aussi besoin des remèdes : toutes les 8 secondes, il prend dans les armoires une boîte de chacun de ceux qui lui manquent, et il la paie. Pas d'incendie, mais des voleurs : ils vident les deux comptoirs et raflent les boîtes des armoires ; une voiture de police qui patrouille à la pharmacie les en empêche.",
 			"Points d'école : au primaire, la vitesse et la rentabilité des paillasses, la marche, les mains et le service aux comptoirs ; au collège, la patience des patients, les absences et les cadeaux ; au lycée, les gains et les commandes.",
 		}
+	case "animalerie":
+		return []string{
+			"L'animalerie (après l'aéroport) a trois parties. À gauche, le hall des animaux : neuf enclos (poissons rouges, hamsters, cochons d'Inde, lapins nains, perruches, canaris, tortues, chatons, chiots), achetés un par un. Les animaux ne sont ni nourris ni élevés : de nouveaux pensionnaires y arrivent tout seuls (plus vite avec des enclos plus grands).",
+			"Il faut un vendeur par enclos : il attrape l'animal et le tend au client dans sa boîte. Sans vendeur, l'enclos ne vend rien. Un client n'emporte qu'un animal de chaque sorte.",
+			"À droite, l'atelier : douze machines (croquettes, pâtée, friandises, graines, granulés, paillettes, litière, balles, cages, paniers, arbres à chat), un ouvrier par machine, et leurs vitrines. Leurs ingrédients viennent des autres lieux (boucherie, port, ma ferme, huilerie, sylviculteur, ferme exotique, mine, filature) : le camion de l'animalerie va les acheter en ville toutes les 20 secondes.",
+			"Au bout des vitrines, huit rayons d'accessoires qui existent déjà en ville (laisse, collier, muselière, cravache, harnais et selle de la Maison de la Mode ; bol et jouet en bois du sylviculteur) : le même camion les achète et ils se revendent ici trois fois leur prix.",
+			"Commandes des particuliers : pose ce qui est demandé dans la caisse des commandes ; parfois, pour un anniversaire, un animal et ce qui va avec. Points d'école : la vitesse et la rentabilité des machines, la tournée du camion, et ce qu'on trouve dans tous les lieux.",
+		}
 	case "aeroport":
 		return []string{
 			"L'aéroport (le dernier lieu de la rangée du haut) ne demande rien aux autres lieux. La navette dépose les passagers devant la porte ; chacun achète son billet à un comptoir d'enregistrement et y laisse sa valise, passe un portique de sûreté, fait parfois un tour au drugstore, puis attend son avion près de sa porte.",

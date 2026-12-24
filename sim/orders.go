@@ -272,6 +272,10 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.farmOrder})
 	case "boulangerie", "cremerie", "glacier", "exotique", "port", "domaine", "patisserie", "pates", "boucherie", "palais", "herbo":
 		gs = append(gs, eventGroup{poids: poidsGroupe, gen: func() *Order { return g.shopOrder(id) }})
+	case "animalerie": // (31/12 : des croquettes, un accessoire ; ou un animal pour un anniversaire)
+		if g.animOrder() != nil {
+			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.animOrder})
+		}
 	case "sylvi": // (22/12 : du bois pour l'hiver, dès que deux vitrines sont ouvertes)
 		if g.sylOrder() != nil {
 			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.sylOrder})
@@ -555,6 +559,8 @@ func placeTo(id string) string {
 		return "au restaurant italien"
 	case "aeroport":
 		return "à l'aéroport"
+	case "animalerie":
+		return "à l'animalerie"
 	}
 	return "la ferme"
 }
