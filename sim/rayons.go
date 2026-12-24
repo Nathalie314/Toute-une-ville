@@ -45,6 +45,15 @@ func (g *Game) rayonSource(it Item) (*Place, *Station, *Station) {
 	return nil, nil, nil
 }
 
+// rayonLocked : un rayon vide au cadenas (plus aucun lieu acheté ne fabrique son produit).
+func (g *Game) rayonLocked(s *Station) bool {
+	if s.Stock > 0 || !strings.HasPrefix(s.ID, "rayon_") {
+		return false
+	}
+	from, _, _ := g.rayonSource(s.Item)
+	return from == nil
+}
+
 // rayonNow : ce qui bloque ce rayon en ce moment.
 func (g *Game) rayonNow(sp *Place, s *Station) Block {
 	if !rayonLow(s) {

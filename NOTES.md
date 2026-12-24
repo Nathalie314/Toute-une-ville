@@ -4313,3 +4313,13 @@ Demande : « à la fabrique de pâte, rapprocher les quais de camion de l'entré
 - Comme à la crèmerie : le bâtiment monte de 150 (lift) et ses quais passent sous les vitrines, le premier (vers le
   supermarché) juste à droite de la porte des clients (dockX0 1340), celui du restaurant italien juste après.
   Avant : tout au bout à droite, après la dernière vitrine (dockNear).
+
+## 31/12 — Supermarché : pas d'attente devant un rayon au cadenas
+
+Demande : « au supermarché, quand un étal a un cadenas dessus (objet qui n'est plus fabriqué), le client n'attend pas
+devant. Il se rend devant, lit la pancarte indiquant objet non fabriqué puis s'en va. Aucune raison qu'il attende. »
+
+- ai.go (cShop) : devant un rayon vide dont plus aucun lieu acheté ne fabrique le produit (rayonLocked, rayons.go),
+  le client reste 1,2 s (il lit la pancarte) puis passe à l'article suivant, sans s'impatienter et sans compter un
+  « raté ». S'il ne repart avec rien du tout, c'est comme avant (il s'en va mécontent).
+- TestRayonCadenas.
