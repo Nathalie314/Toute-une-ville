@@ -4523,3 +4523,8 @@ il faut du savon et une serviette, qui seront livrés par camion. »
 - Quais (demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? ») : chaque
   quai sous l'étal ou la réserve de ce qu'il emporte, l'entrée des clients laissée libre.
 - Aide : la pharmacie (réserves de passiflore et verveine), l'italien, le Palais, la parfumerie.
+- Drones de l'herboristerie (demande : « Pourquoi tous les étals ont-ils un drone associé si la marchandise qu'il
+  contient n'ira jamais nulle part ? ») : la base de drone n'est proposée que si un quai du lieu pourra un jour emporter
+  le produit (dockEver : une palette pour lui dans le lieu servi, acheté ou non, ou un rayon au supermarché). À
+  l'herboristerie, il reste basilic, menthe, huile essentielle de lavande, passiflore et verveine. Un drone déjà acheté
+  reste. Les lieux sans quai ne changent pas. (La clinique vétérinaire achète avec son propre camion : pas de drone.)

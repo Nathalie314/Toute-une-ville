@@ -19,6 +19,9 @@ func TestDronesToujoursAchetables(t *testing.T) {
 				continue
 			}
 			s.Built = true
+			if !p.dockEver(s) {
+				continue // (31/12 : un produit qu'aucun quai n'emportera jamais n'a pas de drone)
+			}
 			key := p.key(droneKey(s.Item))
 			n++
 			if !g.droneBuyable(key) {

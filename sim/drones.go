@@ -88,11 +88,41 @@ func (g *Game) droneBuyable(key string) bool {
 				if l := g.Levels[key]; l > 0 {
 					return l < p.DroneMax(s)
 				}
-				return s.Built
+				return s.Built && p.dockEver(s)
 			}
 		}
 	}
 	return true
+}
+
+// dockEver : un quai de ce lieu pourra-t-il un jour emporter le produit de cet étal (lieu acheté ou non) ?
+// (31/12, demande : « Pourquoi tous les étals ont-ils un drone associé si la marchandise qu'il contient n'ira
+// jamais nulle part ? » : sans quai possible, pas de base de drone)
+func (p *Place) dockEver(s *Station) bool {
+	docks := false
+	for _, q := range p.Stations {
+		if q.Kind != Dock {
+			continue
+		}
+		docks = true
+		to := p.g.Place(q.To)
+		if to == nil {
+			continue
+		}
+		for _, r := range to.Stations { // (une palette pour ce produit, même pas encore achetée)
+			if r.Kind == Pallet && r.Item == s.Item {
+				return true
+			}
+		}
+		if to.ID == "super" {
+			for _, u := range to.Unlocks {
+				if u.ID == "r_"+itoa(int(s.Item)) {
+					return true
+				}
+			}
+		}
+	}
+	return !docks // (un lieu sans quai : la question ne se pose pas)
 }
 
 // DroneMax : drones qu'on peut avoir maintenant pour cet étal, dans tous les

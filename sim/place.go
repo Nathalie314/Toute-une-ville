@@ -1726,7 +1726,7 @@ func (p *Place) SpotVisible(sp *Spot) bool {
 		}
 	}
 	if sp.Shelf != nil {
-		return p.g.Levels[p.key(sp.ID)] > 0 || sp.Shelf.Built // (18/12 : le drone, dès l'étal construit)
+		return p.g.Levels[p.key(sp.ID)] > 0 || (sp.Shelf.Built && p.dockEver(sp.Shelf)) // (18/12 : le drone, dès l'étal construit ; 31/12 : si un quai pourra emporter son produit)
 	}
 	if sp.Team != "" && p.ID == "super" {
 		z := superZone(sp.Team)
