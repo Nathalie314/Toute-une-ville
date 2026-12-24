@@ -1502,11 +1502,20 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("caserne", "Caserne de pompiers", 0xd62d20),
 		g.placeTile("hopital", "Hôpital", 0xe74c3c),
 	}
-	cols := max(7, (len(tiles)+2)/3) // trois rangées en haut (plus de colonnes s'il le faut), puis la rangée à part
 	gap := 26.0
 	sep := 70.0
 	split := 44.0 // l'espace entre les deux parties de la carte
-	tw := math.Min(300, (scr.VW-200-sep-float64(cols-1)*gap)/float64(cols+1))
+	// (31/12, demande : « retire la forêt au sud de manière à pouvoir grossir les lieux » : autant de colonnes qu'il
+	// faut pour les plus grandes tuiles possibles, dans la largeur comme dans la hauteur, jusqu'aux boutons du bas)
+	cols, tw := 7, 0.0
+	for c := 7; c <= len(tiles); c++ {
+		r := float64((len(tiles)+c-1)/c + 1) // (+ la rangée à part)
+		w := (scr.VW - 200 - sep - float64(c-1)*gap) / float64(c+1)
+		h := (scr.VH - 150 - 190 - split - (r-1)*gap) / r * 300 / 236
+		if s := math.Min(300, math.Min(w, h)); s > tw+0.5 {
+			cols, tw = c, s
+		}
+	}
 	th := tw * 236 / 300
 	rows := (len(tiles) + cols - 1) / cols
 	gw := tw + sep + float64(cols)*tw + float64(cols-1)*gap

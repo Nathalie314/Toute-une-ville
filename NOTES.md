@@ -4528,3 +4528,11 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   le produit (dockEver : une palette pour lui dans le lieu servi, acheté ou non, ou un rayon au supermarché). À
   l'herboristerie, il reste basilic, menthe, huile essentielle de lavande, passiflore et verveine. Un drone déjà acheté
   reste. Les lieux sans quai ne changent pas. (La clinique vétérinaire achète avec son propre camion : pas de drone.)
+- Clinique vétérinaire (demande : « C'est dommage que les produits ne soient pas amenés à la clinique par la voie
+  classique (drone et camion) ») : quai « quai_veto » de l'herboristerie, entre les huiles et les soins ; troisième
+  réserve (camomille, pour la clinique) à côté de celles de la pharmacie ; le camion de la clinique n'achète plus ce
+  qui vient de l'herboristerie (il achète toujours à la pharmacie et à ma ferme). L'herboristerie ne touche plus le
+  prix de vente de ces produits (comme pour tous les quais).
+- Carte de la ville (demande : « retire la forêt au sud de manière à pouvoir grossir les lieux ») : le nombre de
+  colonnes est choisi pour les plus grandes tuiles possibles jusqu'aux boutons du bas (10 colonnes au lieu de 14
+  aujourd'hui) ; plus aucun arbre sous les tuiles.

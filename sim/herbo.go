@@ -331,12 +331,18 @@ func newHerbo(g *Game) *Place {
 	// « → pharmacie » (aucun client ne s'y sert ; elles ne servent qu'une fois la pharmacie achetée)
 	// (31/12, demande : le « frigo » de passiflore apparaissait avant l'achat de la passiflore : chaque réserve
 	// n'apparaît qu'avec son champ)
-	for j, it := range []Item{Passiflore, Verveine} {
-		cx := HerbColX(1, 4) - 115 + 230*float64(j)
-		s := &Station{ID: "reserve_pharma_" + itoa(int(it)), Name: tr.F("Réserve : {plante} (pharmacie)", "plante", Items[it].Name), Kind: Shelf, Item: it,
-			StockMax: 30, NoSale: true, Team: "tisanes", Unlock: []string{"passiflore", "verveine"}[j]}
-		s.Body = Rect{cx - 100, shelfY, 200, shelfH}
-		s.Zone = Rect{cx - 108, shelfY - 95, 216, 92}
+	// (31/12, demande : « C'est dommage que les produits ne soient pas amenés à la clinique par la voie classique
+	// (drone et camion) » : une troisième réserve, la camomille de la clinique vétérinaire)
+	for j, it := range []Item{Passiflore, Verveine, Camomille} {
+		cx := HerbColX(1, 4) - 200 + 200*float64(j)
+		id, name := "reserve_pharma_"+itoa(int(it)), tr.F("Réserve : {plante} (pharmacie)", "plante", Items[it].Name)
+		if it == Camomille {
+			id, name = "reserve_veto_"+itoa(int(it)), tr.F("Réserve : {plante} (clinique vétérinaire)", "plante", Items[it].Name)
+		}
+		s := &Station{ID: id, Name: name, Kind: Shelf, Item: it,
+			StockMax: 30, NoSale: true, Team: "tisanes", Unlock: []string{"passiflore", "verveine", "camomille"}[j]}
+		s.Body = Rect{cx - 88, shelfY, 176, shelfH}
+		s.Zone = Rect{cx - 94, shelfY - 95, 188, 92}
 		s.Spot = V{cx, shelfY + shelfH + 38}
 		p.Stations = append(p.Stations, s)
 	}
@@ -358,8 +364,11 @@ func newHerbo(g *Game) *Place {
 	p.dock("quai_italien", "italien", 800)                  // (30/12 : le basilic du restaurant italien)
 	p.dock("quai_glace", "glacier", 1400)                   // (la menthe)
 	p.dock("quai_palais", "palais", 1660)                   // (17/12 : la menthe et l'eucalyptus des chewing-gums)
-	p.dock("quai_pharma", "pharma", HerbColX(1, 4)-115)     // (15/12 : la passiflore et la verveine de la pharmacie, sous leurs réserves)
+	p.dock("quai_pharma", "pharma", HerbColX(1, 4)-215)     // (15/12 : la passiflore et la verveine de la pharmacie, sous leurs réserves)
 	p.dock("quai_parfum", "parfumerie", HerbColX(2, 0)-115) // (19/12 : l'huile essentielle de lavande de la parfumerie)
+	// (31/12 : la clinique vétérinaire — thym, camomille, huiles de lavande et d'eucalyptus, savon, crème au souci,
+	// baume à l'arnica — entre les huiles et les soins, au milieu de ce qu'il emporte)
+	p.dock("quai_veto", "veto", herbZoneX0(3)-herbZoneDX/2-115)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
 
