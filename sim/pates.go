@@ -52,7 +52,7 @@ var patesSpec = func() workshopSpec {
 		inputs: []Item{Ble, Oeuf, SteakHache, Fromage},
 		staff:  "Pastiers", cashCost: 9000, upBase: 12000,
 		sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, gap: 240,
-		lift: 150, dockX0: 1340, // (31/12, demande : « rapprocher les quais de camion de l'entrée » : comme à la crèmerie, sous les vitrines)
+		lift: 150, dockMid: true, // (31/12, demande : « rapprocher les quais de camion de l'entrée » ; puis centrés sous les vitrines)
 		perRow: 7, shelfStep: 280, palNear: true, // (31/12 : œufs, viande, fromage au-dessus de leurs machines)
 		docks: []string{"super", "italien"}, // (30/12 : les pâtes sèches du restaurant italien)
 	}

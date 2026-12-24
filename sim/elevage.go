@@ -370,21 +370,14 @@ var boucherieSpec = workshopSpec{
 		{"pate", "Pâtés", Pate, []Item{Porc}, 6, 100000, "Avec le porc de la ferme d'élevage.", "elevage:abattoir_porc"},
 	},
 	staff: "Bouchers", cashCost: 8000, staffCosts: []float64{1}, upBase: 11000,
-	sign: "Vitrine réfrigérée", bio: "Viande d'ici", w: 5700, perRow: 8, tall: true, docks: []string{"super", "creperie", "pizzeria", "japon", "grand", "pates", "italien"}, // (30/12 : le steak haché des raviolis de la fabrique de pâtes) ; (29/12 : steak haché, filet, foie gras du Grand Restaurant)
+	sign: "Vitrine réfrigérée", bio: "Viande d'ici", w: 5700, perRow: 8, tall: true, dockMid: true, docks: []string{"super", "creperie", "pizzeria", "japon", "grand", "pates", "italien"}, // (30/12 : le steak haché des raviolis de la fabrique de pâtes) ; (29/12 : steak haché, filet, foie gras du Grand Restaurant)
 }
 
 func newBoucherie(g *Game) *Place {
 	p := newWorkshop(g, boucherieSpec)
 	p.SpawnBase = 11 // les clients sont rares (mais achètent cher)
-	// le quai du supermarché au milieu de la boutique (les drones des vitrines y vont de partout
-	// moins loin) ; celui de la crêperie juste à côté, à droite
-	for i, id := range []string{"quai", "quai_creperie"} {
-		if q := p.Station(id); q != nil {
-			x := p.W/2 - 115 + float64(i)*300
-			q.Body = Rect{x, 1585, 230, 50}
-			q.Zone = Rect{x - 10, 1470, 250, 110}
-		}
-	}
+	// (31/12 : tous les quais centrés sous les vitrines, dockMid ; avant : celui du supermarché et celui de la
+	// crêperie au milieu, les autres au bout)
 	// machines et vitrines : chaque espace dans ses colonnes
 	sy := float64(workshopShY)
 	for _, r := range boucherieSpec.recipes {
@@ -465,6 +458,7 @@ func newBoucherie(g *Game) *Place {
 	}
 	p.Spots = spots
 	p.teamSpots("Boucher")
+	p.centerDocks() // (31/12 : sous les vitrines, à leur place définitive)
 	return p
 }
 

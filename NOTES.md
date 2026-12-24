@@ -4341,3 +4341,18 @@ dans ce cas, rajouter une bulle au dessus de lui avec le livre de la couleur en 
 - biblio_draw.go (bibWritingBubble) : quand le directeur écrit seul (BibDirectorTable, table sans auteur, genre
   choisi), une bulle de pensée au-dessus de lui à son bureau : un livre ouvert dont la couverture a la couleur du
   genre, des lignes qui se remplissent avec l'avancement, une plume qui bouge, et une petite barre d'avancement.
+
+## 31/12 — Les quais des ateliers centrés sous les vitrines
+
+Demande : « à la patisserie, rapprocher les quais de livraison de l'entrée afin de les centrer à peu près sous les
+étals, afin d'équilibrer les déplacements des drones. Vérifie les autres lieux. »
+
+- Option `dockMid` des ateliers (atelier.go, centerDocks / dockMidXs) : les quais, un tous les 300, centrés sous la
+  rangée des vitrines ; un quai qui toucherait la porte des clients (x = 1250) passe à sa droite, aucun ne va sous
+  la file de la caisse.
+- Appliquée à la pâtisserie, au glacier et à la boulangerie (avant : tous les quais après la dernière vitrine), à la
+  boucherie (avant : ceux du supermarché et de la crêperie au milieu, les cinq autres au bout à droite) et à la
+  fabrique de pâtes (ses deux quais, rapprochés de l'entrée hier, sont maintenant au milieu de ses vitrines).
+- Vérifiés sans changement : la crèmerie (ses douze quais sont déjà centrés), la ferme exotique, la ferme d'élevage
+  et l'huilerie (à peu près centrés) ; le fleuriste, la teinturerie, la filature (et l'herboristerie) : leurs drones
+  ne portent que les réserves destinées aux autres lieux, et leurs quais sont juste sous ces réserves.

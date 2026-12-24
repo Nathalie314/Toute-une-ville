@@ -43,6 +43,7 @@ type workshopSpec struct {
 	lift       float64  // le bâtiment grandit vers le haut d'autant (tout l'intérieur monte) : les quais passent sous les vitrines
 	dockX0     float64  // (avec lift) x du premier quai, à droite de la porte des clients
 	palNear    bool     // chaque palette au-dessus de la première machine qui en a besoin (moins de pas pour les ouvriers)
+	dockMid    bool     // les quais centrés sous la rangée des vitrines (sans toucher la porte des clients)
 }
 
 var bakerySpec = workshopSpec{
@@ -58,7 +59,7 @@ var bakerySpec = workshopSpec{
 		{"pains_choco", "Pains au chocolat / chocolatines", PainChoco, []Item{Farine, Oeuf, Beurre, Chocolat}, 6, 60000, "Farine, œufs, beurre et chocolat.", "cremerie:beurre,exotique:chocolaterie"},
 	},
 	staff: "Boulangers", cashCost: 3000, staffCosts: []float64{4000, 10000, 25000, 60000, 150000, 350000, 800000}, upBase: 5000, // (un boulanger par machine)
-	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, // (quai juste à droite des pains au chocolat)
+	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockMid: true, // (31/12 : les quais centrés sous les vitrines ; avant : juste à droite des pains au chocolat)
 	docks:     []string{"super", "zoo", "mer", "grand"}, // (les pains et viennoiseries des stands du zoo ; 21/12 : les baguettes du restaurant de la mer ; 29/12 : la brioche du Grand Restaurant)
 	w:         3850,                                     // (29/12 : la boulangerie s'allonge pour le quai du Grand Restaurant)
 	shelfStep: 280,                                      // (vitrines écartées : un lieu aéré)
@@ -137,7 +138,7 @@ var patisserieSpec = workshopSpec{
 		{"tarte_mures", "Tartes aux mûres", TarteMures, []Item{Mure, Farine, Beurre, SucrePoudre}, 7, 97800, "Mûres, farine, beurre et sucre.", "ferme:murier,exotique:moulin_sucre,cremerie:beurre"},                                // (18/12)
 	},
 	staff: "Pâtissiers", cashCost: 9000, staffCosts: []float64{10000, 25000, 60000, 150000, 350000, 800000, 1800000, 4000000, 9000000, 19000000, 40000000}, upBase: 12000, // (un par machine)
-	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockNear: true, gap: 260,
+	sign: "Vitrine", bio: "Fait maison", shift2: true, tall: true, dockMid: true, gap: 260, // (31/12, demande : les quais centrés sous les vitrines)
 	perRow: 6, shelfStep: 280, // (deux rangées de 6 avec la tarte aux mûres, 18/12 ; vitrines écartées, un lieu aéré)
 	docks: []string{"super", "pizzeria"}, // (les desserts de la pizzeria : 1 gâteau = 8 parts)
 }
@@ -162,7 +163,7 @@ var iceSpec = workshopSpec{
 	},
 	staff: "Serveurs", cashCost: 6000, staffCosts: []float64{8000, 20000, 50000, 120000, 300000, 700000, 1500000, 3200000, 6800000, 14000000, 29000000}, upBase: 9000, // (un par fabrique)
 	sign: "Parasols", bio: "Recettes maison", shift2: true, tall: true, perRow: 6, // (14/12 : cinq fabriques par rangée avec la glace à la menthe ; six avec la glace à la mûre, 18/12)
-	gap: 320, dockNear: true, docks: []string{"super", "creperie"}, // (fabriques larges : on circule bien entre elles ; la glace vanille part aussi à la crêperie)
+	gap: 320, dockMid: true, docks: []string{"super", "creperie"}, // (31/12 : quais centrés sous les vitrines) // (fabriques larges : on circule bien entre elles ; la glace vanille part aussi à la crêperie)
 	shelfStep: 280, // (vitrines écartées comme à la crèmerie)
 }
 
@@ -286,6 +287,7 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 	if sp.dockX0 > 0 {
 		dockX = func(i int) float64 { return sp.dockX0 + float64(i)*350 }
 	}
+
 	p.Stations = append(p.Stations, trash)
 	// quais : un par destination (le premier vers le supermarché)
 	for i, to := range sp.docks {
@@ -294,6 +296,9 @@ func newWorkshop(g *Game, sp workshopSpec) *Place {
 			id = "quai_" + to
 		}
 		p.dock(id, to, dockX(i))
+	}
+	if sp.dockMid {
+		p.centerDocks()
 	}
 	if sp.id == "boulangerie" || sp.id == "cremerie" || sp.id == "patisserie" || sp.id == "pates" || sp.id == "glacier" || sp.id == "creperie" || sp.id == "boucherie" || sp.id == "pizzeria" { // (30/12 : la fabrique de pâtes) // (29/12, demande : plus de commandes au restaurant de la mer)
 		// caisse des commandes (boulangerie, crèmerie, glacier : la cantine de l'école ; crèmerie, pâtisserie : des particuliers)
@@ -525,4 +530,40 @@ func palNearX(sp workshopSpec, mx []float64, it Item, i int, pal float64) float6
 		}
 	}
 	return x
+}
+
+// centerDocks : les quais du lieu centrés sous ses vitrines (dockMidXs).
+func (p *Place) centerDocks() {
+	x0, x1 := math.Inf(1), math.Inf(-1)
+	var ds []*Station
+	for _, s := range p.Stations {
+		switch s.Kind {
+		case Shelf:
+			x0, x1 = math.Min(x0, s.Body.X), math.Max(x1, s.Body.X+s.Body.W)
+		case Dock:
+			ds = append(ds, s)
+		}
+	}
+	for i, x := range dockMidXs(x0, x1, len(ds)) {
+		ds[i].Body = Rect{x, 1585, 230, 50}
+		ds[i].Zone = Rect{x - 10, 1470, 250, 110}
+	}
+}
+
+// dockMidXs : (31/12, demande : « rapprocher les quais de livraison de l'entrée afin de les centrer à peu près sous
+// les étals, afin d'équilibrer les déplacements des drones ») les bords gauches de n quais (un tous les 300) centrés
+// sous les vitrines [x0, x1] ; ceux qui toucheraient la porte des clients (x = 1250) passent à sa droite, et aucun
+// ne va sous la file de la caisse.
+func dockMidXs(x0, x1 float64, n int) []float64 {
+	const step, w = 300.0, 230.0
+	x := math.Max(480, (x0+x1)/2-(float64(n-1)*step+w)/2)
+	var out []float64
+	for i := 0; i < n; i++ {
+		if x+w+10 > 1150 && x-10 < 1350 {
+			x = 1360
+		}
+		out = append(out, x)
+		x += step
+	}
+	return out
 }
