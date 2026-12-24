@@ -165,10 +165,12 @@ func MeubRoomX(r int) (x0, x1 float64) {
 }
 
 // meubMid : les palettes de la réserve, de gauche à droite (et ce qui les ouvre).
-var meubMid = []struct {
+type meubSlot struct {
 	it     Item
 	unlock string
-}{
+}
+
+var meubMid = []meubSlot{
 	{BoisHetre, "chaise"}, {BoisChene, "table"}, {HuileLin, "buffet"}, {LingotFer, "chevet"}, {BoisFrene, "chevet"},
 	{ToileLin, "fauteuil"}, {BoisPin, "etagere"}, {BoisChataignier, "bureau"}, {LingotCuivre, "bureau"},
 	{Teck, "table_teck"}, {Acajou, "commode_acajou"}, {LingotOr, "commode_acajou"}, {Ebene, "cabinet_ebene"},
@@ -256,7 +258,16 @@ func (t *MeubTruck) LoadItems() []Item {
 	return its
 }
 
+// newMeubles : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») les palettes de la réserve
+// rangées dans l'ordre des machines qui s'en servent (reorderMid) ; le train décharge toujours devant la sienne.
 func newMeubles(g *Game) *Place {
+	reorderMid(&meubMidDone, meubMid, func() *Place { return newMeubles0(g) }, func(c meubSlot) string { return "pal_" + itoa(int(c.it)) }, MeubMidX)
+	return newMeubles0(g)
+}
+
+var meubMidDone bool
+
+func newMeubles0(g *Game) *Place {
 	W := MeubW
 	p := &Place{ID: "meubles", Name: "Le magasin de meubles", W: W, H: 1800, Top: MeubTop,
 		g: g, rng: rand.New(rand.NewSource(587)),

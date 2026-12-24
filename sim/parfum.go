@@ -266,7 +266,16 @@ func parfHint(id string) string {
 	return "Une machine de l'atelier : un parfumeur y fait ce produit avec les essences et les bases (vodka, cire, huile d'olive), puis le pose dans sa vitrine."
 }
 
+// newParfum : (31/12, « centre quand tu peux, ou pile au-dessus de la machine ») chaque palette de la rangée du
+// milieu à la place la plus proche des machines qui s'en servent (reorderMid).
 func newParfum(g *Game) *Place {
+	reorderMid(&parfMidDone, parfMid, func() *Place { return newParfum0(g) }, func(c teintSlot) string { return c.id }, ParfMidX)
+	return newParfum0(g)
+}
+
+var parfMidDone bool
+
+func newParfum0(g *Game) *Place {
 	W := ParfW
 	p := &Place{ID: "parfumerie", Name: "La parfumerie", W: W, H: 1800, Top: ParfTop,
 		g: g, rng: rand.New(rand.NewSource(523)),
