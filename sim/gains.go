@@ -73,43 +73,43 @@ var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "z
 
 // gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
 var gainK = map[string]float64{
-	"ferme":       1.151,
-	"cremerie":    2e-05,
-	"exotique":    6.986e-05,
-	"boulangerie": 2e-05,
-	"glacier":     2e-05,
-	"port":        0.1908,
-	"boucherie":   0.6122,
-	"domaine":     0.5476,
-	"creperie":    2.152,
-	"patisserie":  0.764,
-	"pates":       0.485,
-	"huilerie":    18.19,
-	"herbo":       24.38,
-	"sauciere":    0.5648,
+	"ferme":       5.232,
+	"cremerie":    0.00029,
+	"exotique":    0.000393,
+	"boulangerie": 0.0002267,
+	"glacier":     0.00064,
+	"port":        2.504,
+	"boucherie":   18.37,
+	"domaine":     31.94,
+	"creperie":    2869,
+	"patisserie":  207.4,
+	"pates":       766.3,
+	"huilerie":    113.7,
+	"herbo":       2194,
+	"sauciere":    700.4,
 	"parc":        203,
-	"pharma":      4.484,
+	"pharma":      2.974e+04,
 	"pizzeria":    77.58,
 	"salon":       11.9,
 	"zoo":         11.87,
 	"aqua":        2.49,
-	"italien":     13.38,
-	"palais":      3.006,
+	"italien":     2.944e+06,
+	"palais":      9.447e+05,
 	"mine":        30.48,
 	"bijouterie":  2.388,
 	"japon":       15.12,
-	"fleuriste":   10.15,
-	"teinturerie": 2.402,
-	"parfumerie":  4.052,
-	"filature":    4.214,
-	"mode":        0.01964,
-	"mer":         3.636,
-	"sylvi":       3.478,
-	"papeterie":   3.268,
-	"bricolage":   1.992,
-	"meubles":     3.082,
+	"fleuriste":   6.338e+07,
+	"teinturerie": 939.9,
+	"parfumerie":  1.722e+08,
+	"filature":    5.708e+08,
+	"mode":        2.457e+06,
+	"mer":         3.937e+09,
+	"sylvi":       7.208e+09,
+	"papeterie":   1.248e+10,
+	"bricolage":   1.175e+10,
+	"meubles":     5.88e+10,
 	"hotel":       15.37,
-	"grand":       4.212,
+	"grand":       1.283e+11,
 	"aeroport":    5.868,
 	"animalerie":  6.058,
 	"veto":        6.66,
@@ -180,7 +180,12 @@ type gainProd struct {
 	start bool // marchandise du départ
 	in    []Item
 	yield float64
+	t     float64 // temps de fabrication d'une unité (secondes au niveau 1) : la valeur d'une marchandise du départ
 }
+
+// portFishT : (25/12) les poissons n'ont pas de station : un bateau revient la soute pleine dans le même temps
+// pour tous ; leur temps de fabrication est celui d'un champ moyen.
+const portFishT = 10
 
 // applyGainRule : les coefficients des lieux de service, puis les prix de vente des marchandises.
 func (g *Game) applyGainRule() {
@@ -212,10 +217,11 @@ func (g *Game) applyGainRule() {
 				if prods[it] != nil || g.SourceOf(it) != p.ID {
 					continue
 				}
-				gp := &gainProd{place: p, idx: -1, start: true, yield: 1}
+				gp := &gainProd{place: p, idx: -1, start: true, yield: 1, t: s.Time}
 				if s.Kind == Machine {
 					gp.in = s.Inputs
 					gp.yield = float64(max(1, s.Yield))
+					gp.t = s.Time / gp.yield
 				}
 				if u := p.unlock(s.Unlock); s.Unlock != "" && u != nil {
 					gp.idx = idx[u.ID]
@@ -228,7 +234,7 @@ func (g *Game) applyGainRule() {
 		if p.ID == "port" { // (les poissons : pêchés par les bateaux, sans station)
 			for _, it := range PortFish {
 				if prods[it] == nil {
-					prods[it] = &gainProd{place: p, idx: -1, start: true, yield: 1}
+					prods[it] = &gainProd{place: p, idx: -1, start: true, yield: 1, t: portFishT}
 					order = append(order, it)
 				}
 			}
@@ -262,11 +268,10 @@ func (g *Game) applyGainRule() {
 		changed := false
 		for _, it := range order {
 			gp := prods[it]
-			v := handPrices[it] * gainK[gp.place.ID]
+			v := gp.t * gainK[gp.place.ID] // (25/12, demande : plus aucun prix écrit à la main ; une marchandise vaut
+			// son temps de fabrication × le coefficient de son lieu)
 			if !gp.start {
-				v = 0 // (une marchandise qui arrive plus tard : seulement ses ingrédients et celles d'avant ; son prix écrit à
-				// la main, pensé pour un autre moment du jeu, ne compte pas : le pin du sylviculteur, prévu pour le bricolage,
-				// aurait valu un milliard de fois le hêtre)
+				v = 0 // (une marchandise qui arrive plus tard : seulement ses ingrédients et celles d'avant)
 			}
 			if len(gp.in) > 0 {
 				sum := 0.0
@@ -284,7 +289,7 @@ func (g *Game) applyGainRule() {
 				}
 				v = math.Max(v, 1.1*m)
 			}
-			if handPrices[it] > 0 {
+			if v > 0 {
 				v = math.Max(v, 1) // (au moins 1 € : l'argent se compte en euros entiers)
 			}
 			v = roundPrice(v)
