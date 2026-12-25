@@ -4547,3 +4547,28 @@ il faut du savon et une serviette, qui seront livrés par camion. »
   de leur vitrine à la filature et un quai juste dessous. Le camion de la clinique n'achète plus rien : sa case
   « Camion + » disparaît ; ses points « Camion : vitesse » deviennent « Livraisons : vitesse » (les camions des
   fournisseurs livrent la clinique plus souvent, +3 % par point) ; son camion se montre à chaque livraison.
+
+## 25/12 — La règle des gains (sim/gains.go)
+
+Demande : « Faire en sorte que les prix (les coûts et les gains) soient tous basés sur une formule et plus sur des
+prix fixés un peu aléatoire… pouvoir facilement rajouter ou déplacer des lieux… proposer un mode facile (tous les
+gains x 10) ou difficile (tous les prix x 10)… il faut le moins possible d'exception. » Puis « Oui, crèmerie à
+500 000 € et sans le supermarché » et « seule l'huilerie est obligée de se baser sur le supermarché ».
+
+- Échelle : tout × 20 (pas de centimes) : ma ferme fictive 125 000 €, supermarché 250 000 €, crèmerie 500 000 €,
+  × 2 par lieu. Les prix écrits à la main de l'école, du supermarché, de la caserne, de la prison et de la
+  bibliothèque suivent la même échelle (handScale).
+- Chaque lieu regagne son prix en 1 h (ma ferme, par le blé et le maïs), 2 h (crèmerie), +1 h par lieu, 15 h au
+  plus ; mesuré (TestMesureGains, MESURE=1) avec ses marchandises du départ, tous leurs employés, vitrines et drones,
+  sans points d'école, commandes ni événements, et ses seules ventes (le supermarché pour l'huilerie seulement).
+- Prix de vente : une marchandise du départ vaut son temps de fabrication × le coefficient de son lieu (gainK, mesuré
+  automatiquement tour après tour) ; une marchandise qui arrive plus tard vaut ses ingrédients × 1,5 (+10 % par
+  ingrédient au-delà de deux) et au moins 10 % de plus que le dernier produit vendu du lieu ; une matière première
+  tardive qui ne se vend pas (latex, bois, cire…) garde son temps × le coefficient. Lieux de service : tout ce qu'ils
+  encaissent × leur coefficient (SellMult). Prix des machines : selon ce qu'elles rapportent (2,4 × le prix du lieu).
+- Les ouvriers (priorités) et les clients (« produit cher ») jugent les prix par rapport au prix de leur lieu
+  (priceRef) : un mode facile ou difficile ne changera pas leurs choix.
+- Restent hors formule : le coût des champs, animaux et cases des lieux du bas (écrits à la main, mis à l'échelle),
+  le temps d'un poisson (portFishT = 10 s), le supermarché et la ferme d'élevage (à part).
+- Lieux plus rapides que prévu parce que leurs ingrédients (de ma ferme) les rendent déjà chers : crèmerie, boulangerie,
+  glacier ; la Maison de la Mode (bloquée par ses ingrédients à environ 7 h au lieu de 15).
