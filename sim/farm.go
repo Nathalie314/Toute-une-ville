@@ -118,7 +118,7 @@ func newFarm(g *Game) *Place {
 	//   fleurs → ruches
 	// (4.1 : plus de viande ; la canne, le cacao et le café iront à la ferme exotique)
 	fx := func(i int) float64 { return 140 + float64(i)*470 }
-	field("mais", "Champ de maïs", Mais, fx(0), 5.5, "", 20, 10) // au-dessus de ses 2 bâtiments (5,5 s : un début de partie plus rapide ; avant 7)
+	field("mais", "Champ de maïs", Mais, fx(0), 4.5, "", 20, 10) // au-dessus de ses 2 bâtiments (4,5 s : plus vite que le blé, qui vient après ; avant 7 puis 5,5)
 	field("ble", "Champ de blé", Ble, fx(2), 5, "ble", 400, 22)  // au-dessus de ses 4 bâtiments
 	// colonnes de la serre et du verger : une case au départ, les autres
 	// s'achètent une à une vers le haut (jusqu'à ColumnMax)

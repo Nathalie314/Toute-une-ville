@@ -4573,3 +4573,9 @@ gains x 10) ou difficile (tous les prix x 10)… il faut le moins possible d'exc
 - 21 tours de mesure. Lieux plus rapides que prévu parce que leurs ingrédients les rendent déjà chers (baisser le
   coefficient n'y change rien) : crèmerie 1 h (2 h prévues), boulangerie 2 h 30 (4 h), glacier 3 h (5 h), Maison de
   la Mode 9 h (15 h), papeterie 11 h (15 h). Tous les autres à 5 % près (teinturerie 17 h).
+
+## 25/12 (suite) — Le maïs pousse plus vite que le blé
+
+Question : « Le maïs vient en premier. Pourquoi pousse-t-il moins vite que le blé ? » (5,5 s contre 5 : un hasard,
+visible maintenant que le prix suit le temps de fabrication). Réponse : « Le maïs pousse plus vite, en 4,5 secondes ».
+Coefficient de ma ferme re-mesuré (5,4 → 6,24) : elle se rembourse toujours en 1 h ; maïs 28 €, blé 31 €.

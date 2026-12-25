@@ -83,7 +83,7 @@ var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "z
 
 // gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
 var gainK = map[string]float64{
-	"ferme":       5.399,
+	"ferme":       6.238,
 	"cremerie":    3.239e-07,
 	"exotique":    8.236,
 	"boulangerie": 1.789e-06,
