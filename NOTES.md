@@ -4570,5 +4570,6 @@ gains x 10) ou difficile (tous les prix x 10)… il faut le moins possible d'exc
   (priceRef) : un mode facile ou difficile ne changera pas leurs choix.
 - Restent hors formule : le coût des champs, animaux et cases des lieux du bas (écrits à la main, mis à l'échelle),
   le temps d'un poisson (portFishT = 10 s), le supermarché et la ferme d'élevage (à part).
-- Lieux plus rapides que prévu parce que leurs ingrédients (de ma ferme) les rendent déjà chers : crèmerie, boulangerie,
-  glacier ; la Maison de la Mode (bloquée par ses ingrédients à environ 7 h au lieu de 15).
+- 21 tours de mesure. Lieux plus rapides que prévu parce que leurs ingrédients les rendent déjà chers (baisser le
+  coefficient n'y change rien) : crèmerie 1 h (2 h prévues), boulangerie 2 h 30 (4 h), glacier 3 h (5 h), Maison de
+  la Mode 9 h (15 h), papeterie 11 h (15 h). Tous les autres à 5 % près (teinturerie 17 h).
