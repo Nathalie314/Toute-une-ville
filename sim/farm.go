@@ -288,6 +288,7 @@ func newFarm(g *Game) *Place {
 	p.northDock("quai_mer", "mer", 6300)              // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
 	p.northDock("quai_grand", "grand", FarmNDocksX0)  // (29/12 : œufs, fruits, légumes, lait et farine du Grand Restaurant ; à gauche du premier, la ferme s'arrête après les ruches)
 	p.northDock("quai_pates", "pates", FarmNDocksXP)
+	p.northDock("quai_sauciere", "sauciere", FarmNDocksXI-350) // (25/12 : œufs, tomates et miel de la Saucière)
 	p.northDock("quai_italien", "italien", FarmNDocksXI) // (30/12 : tomates, œufs, courgettes et lait du restaurant italien)  // (30/12 : le blé du silo et les œufs de la fabrique de pâtes)
 	p.dock("quai_japon", "japon", 4065)                  // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
