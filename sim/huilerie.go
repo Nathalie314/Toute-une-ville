@@ -176,7 +176,7 @@ func newHuilerie(g *Game) *Place {
 	p.dock("quai_meubles", "meubles", mid+785)      // (25/12 : l'huile de lin qui vernit les meubles)
 	p.dock("quai_grand", "grand", mid+1085)
 	p.dock("quai_sauciere", "sauciere", mid-1915) // (25/12 : les huiles de tournesol et d'olive de la Saucière)
-	p.dock("quai_italien", "italien", mid+1385) // (30/12 : l'huile d'olive et les noix du restaurant italien)         // (29/12 : les huiles et les olives du Grand Restaurant)
+	p.dock("quai_italien", "italien", mid+1385)   // (30/12 : l'huile d'olive et les noix du restaurant italien)         // (29/12 : les huiles et les olives du Grand Restaurant)
 
 	// --- déblocages, dans l'ordre (rien n'est offert)
 	unlock := func(id, name string, cost float64, hint string) {
