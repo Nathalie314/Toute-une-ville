@@ -2026,6 +2026,26 @@ func (g *game) drawReset(dst *ebiten.Image) {
 	g.btn(dst, "Oui, tout effacer", x+w-430, y+h-180, 360, 76, 0xd9534f, true, func() { g.resetGame() })
 }
 
+// drawRebalance : (25/12, demande) une seule fois, aux joueurs déjà avancés : le jeu a été rééquilibré (la règle
+// des gains) ; on conseille de recommencer, sans rien imposer (la sauvegarde n'est jamais remise à zéro d'office).
+func (g *game) drawRebalance(dst *ebiten.Image) {
+	w, h := 1000.0, 560.0
+	x, y := g.panelFrame(dst, "Le jeu a beaucoup changé", w, h)
+	for i, l := range wrap("De nombreuses modifications ont été effectuées, qui changent considérablement la manière de jouer, de gagner des points d'école, les coûts et les gains. Nous te conseillons de recommencer ta partie à zéro pour tester le jeu dans les meilleures conditions.", 28, w-120, false) {
+		say(dst, l, x+w/2, y+60+float64(i)*40, 28, false, 0, rgb(0x5a4a3a))
+	}
+	say(dst, "Libre à toi : ta partie peut aussi continuer telle quelle.", x+w/2, y+290, 26, false, 0, rgb(0x7a6a5a))
+	next := func() {
+		if g.welcome.secs > 120 {
+			g.openPanel(panelWelcome)
+		} else {
+			g.closePanel()
+		}
+	}
+	g.btn(dst, "Continuer ma partie", x+70, y+h-180, 400, 76, 0x2fa86b, true, next)
+	g.btn(dst, "Recommencer à zéro", x+w-470, y+h-180, 400, 76, 0xd9534f, true, func() { g.openPanel(panelReset) })
+}
+
 func (g *game) resetGame() {
 	g.sim = sim.NewGame()
 	g.parts = nil

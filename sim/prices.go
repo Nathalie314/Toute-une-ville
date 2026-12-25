@@ -22,9 +22,9 @@ import (
 // (produits plus chers) : chaque lieu doit à peu près doubler les revenus.
 
 const (
-	scaleFrom   = 4      // premier rang dont les prix suivent la courbe (la ferme exotique)
-	priceFrom   = 500000 // prix d'achat du lieu de rang scaleFrom
-	scaleFactor = 2.0    // d'un lieu au suivant
+	scaleFrom   = 4     // premier rang dont les prix suivent la courbe (la ferme exotique)
+	priceFrom   = 50000 // prix d'achat du lieu de rang scaleFrom (25/12, la règle des gains : 500 000 avant ; tout ÷ 10, et la crèmerie entre dans la courbe)
+	scaleFactor = 2.0   // d'un lieu au suivant
 	// refContent : le prix total du contenu de la crèmerie (lieu de rang scaleFrom-1) quand la
 	// courbe a été équilibrée. Il est figé : ajouter quelque chose à la crèmerie (ses vitrines à
 	// 100 produits avaient multiplié ce total par 85, et tous les prix à partir de la ferme
@@ -271,7 +271,9 @@ func (g *Game) applyMapPrices() {
 			continue
 		}
 		if r >= scaleFrom {
-			p.Price = PlacePrice(r) // (la crèmerie garde son prix d'achat)
+			p.Price = PlacePrice(r)
+		} else {
+			p.Price = PlacePrice(scaleFrom) / scaleFactor // (25/12 : la crèmerie suit la courbe, 25 000 ; elle gardait ses 22 000 d'avant la règle)
 		}
 		for _, u := range p.Unlocks {
 			u.Cost = niceRound(u.Cost * p.Scale)

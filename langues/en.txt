@@ -6195,3 +6195,9 @@ Certaines sauces en utilisent d'autres : la mayonnaise et le ketchup servent aus
 Un saucier par machine et un pour le champ. Points d'école : les agronomes pour le champ, les sauciers pour les machines. = One sauce chef per machine and one for the field. School points: agronomists for the field, sauce chefs for the machines.
 Le vinaigre et toutes les sauces se vendent à la boutique et partent au supermarché (espace « Sauces »). = Vinegar and all the sauces sell in the shop and go to the supermarket ("Sauces" section).
 La Saucière : du vinaigre (avec le vin blanc du domaine), de la moutarde (son champ pousse derrière le bâtiment) et douze sauces, avec les produits de ma ferme, de l'huilerie, de la crèmerie, de la ferme exotique, de l'herboristerie et du domaine. Tout se vend à la boutique et au supermarché (espace « Sauces »). = The Sauce House: vinegar (from the estate's white wine), mustard (its field grows behind the building) and twelve sauces, made with goods from my farm, the oil mill, the dairy, the exotic farm, the herbalist and the estate. Everything sells in the shop and at the supermarket ("Sauces" section).
+
+# (25/12) la règle des gains : la fenêtre unique pour les parties avancées
+Le jeu a beaucoup changé = The game has changed a lot
+De nombreuses modifications ont été effectuées, qui changent considérablement la manière de jouer, de gagner des points d'école, les coûts et les gains. Nous te conseillons de recommencer ta partie à zéro pour tester le jeu dans les meilleures conditions. = Many changes have been made that considerably change the way you play, earn school points, costs and earnings. We recommend restarting your game from scratch to test the game in the best conditions.
+Libre à toi : ta partie peut aussi continuer telle quelle. = It's up to you: your game can also continue as it is.
+Continuer ma partie = Continue my game

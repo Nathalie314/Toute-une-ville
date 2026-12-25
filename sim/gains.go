@@ -1,0 +1,373 @@
+package sim
+
+import (
+	"math"
+	"strings"
+)
+
+// LA RÈGLE DES GAINS (25/12, demande : « Il faut rendre les gains cohérents… Il faut réaliser une modification
+// générale. ») Jusque-là, les prix d'achat suivaient la courbe (× 2 par lieu) mais les prix de vente, fixés à la
+// main, ne bougeaient jamais : à force d'insérer des lieux, certains se remboursaient en 2 minutes, d'autres en
+// 1 500 heures. Maintenant :
+//
+//  1. Chaque lieu (sauf ma ferme, le supermarché et la ferme d'élevage, à part) doit regagner son prix d'achat
+//     en gainHours(lieu) : 2 h la crèmerie, 3 h la ferme exotique… +1 h par lieu, 15 h au plus. On le mesure
+//     avec ses seules marchandises « du départ » (celles qu'on peut faire avant le lieu suivant : startUnlock),
+//     leurs employés et leurs drones, sans points d'école, badges, cadeaux, commandes ni pourboires.
+//  2. Les lieux qui vendent leurs propres marchandises : tous leurs prix de vente sont multipliés par un même
+//     coefficient (gainK), mais un produit vaut toujours au moins ses ingrédients + 50 % (+ 10 % par ingrédient
+//     au-delà de deux) ; les marchandises qui arrivent plus tard (qui demandent un lieu suivant) valent en plus
+//     au moins 10 % de plus que le dernier produit débloqué avant elles dans le lieu. Un produit n'a qu'un prix :
+//     au supermarché, c'est le même.
+//  3. Les lieux de service (billets, coupes, chambres, plats sans produit propre… : gainServ) : tout ce qu'ils
+//     encaissent est multiplié par leur coefficient (Place.SellMult), mesuré le lieu complet.
+//
+// Les coefficients se mesurent (go test ./sim -run TestMesureGains, avec MESURE=1 : voir gains_mesure_test.go) ;
+// un nouveau lieu doit avoir le sien (TestRegleGains le vérifie).
+
+// gainHours : en combien d'heures un lieu doit regagner son prix d'achat.
+func gainHours(id string) float64 {
+	n := 0
+	for _, m := range TopRow() {
+		if gainApart[m] {
+			continue
+		}
+		n++
+		if m == id {
+			break
+		}
+	}
+	return math.Min(15, float64(n+1))
+}
+
+// gainApart : hors de la règle (ma ferme et le supermarché : début rapide ; la ferme d'élevage ne vend rien, sa
+// viande fait gagner la boucherie).
+var gainApart = map[string]bool{"ferme": true, "super": true, "elevage": true}
+
+// gainServ : les lieux dont on multiplie tout ce qu'ils encaissent (leurs gains ne viennent pas de leurs propres
+// marchandises : billets, soins, coupes, chambres, bijoux et plats faits sur place…).
+var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "zoo": true, "aqua": true, "mine": true,
+	"bijouterie": true, "japon": true, "hotel": true, "aeroport": true, "animalerie": true, "veto": true, "cirque": true}
+
+// gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
+var gainK = map[string]float64{
+	"cremerie":    0.02305,
+	"exotique":    0.02486,
+	"boulangerie": 0.1301,
+	"glacier":     0.04141,
+	"port":        0.03041,
+	"boucherie":   0.1056,
+	"domaine":     0.1426,
+	"creperie":    0.1023,
+	"patisserie":  0.1554,
+	"pates":       0.06012,
+	"huilerie":    0.5706,
+	"herbo":       1.92,
+	"sauciere":    0.3065,
+	"parc":        10.15,
+	"pharma":      0.224,
+	"pizzeria":    3.879,
+	"salon":       0.5951,
+	"zoo":         0.5541,
+	"aqua":        0.1245,
+	"italien":     0.7335,
+	"palais":      0.1534,
+	"mine":        1.524,
+	"bijouterie":  0.1194,
+	"japon":       0.7561,
+	"fleuriste":   0.9155,
+	"teinturerie": 0.4089,
+	"parfumerie":  0.198,
+	"filature":    0.2951,
+	"mode":        0.1375,
+	"mer":         0.185,
+	"sylvi":       0.4422,
+	"papeterie":   0.1415,
+	"bricolage":   0.1115,
+	"meubles":     0.1516,
+	"hotel":       1,
+	"grand":       0.218,
+	"aeroport":    0.2934,
+	"animalerie":  0.3029,
+	"veto":        0.333,
+	"cirque":      0.4825,
+}
+
+// handPrices : les prix de vente écrits à la main (items.go…), avant la règle ; chaque nouvelle partie repart
+// d'eux (les prix sont partagés entre les parties : Items).
+var handPrices []float64
+
+func resetHandPrices() {
+	if handPrices == nil {
+		handPrices = make([]float64, NItems)
+		for i := range handPrices {
+			handPrices[i] = Items[i].Price
+		}
+		return
+	}
+	for i := range handPrices {
+		Items[i].Price = handPrices[i]
+	}
+}
+
+// HandPrice : le prix d'un produit avant la règle des gains.
+func HandPrice(it Item) float64 { return handPrices[it] }
+
+// startUnlock : ce déblocage est-il possible avant le lieu suivant (rang r) ? Rien de ce qu'il demande (Need,
+// Avec, ingrédients de sa machine) ne vient d'un lieu plus loin sur la carte.
+func (g *Game) startUnlock(p *Place, u *Unlock, r int) bool {
+	far := func(id string) bool { return PriceRank(id) > r }
+	if u.Need != "" {
+		for _, n := range strings.Split(u.Need, ",") {
+			if id, _, _ := strings.Cut(n, ":"); far(id) {
+				return false
+			}
+		}
+	}
+	if len(u.Avec) > 0 {
+		ok := false
+		for _, id := range u.Avec {
+			if !far(id) {
+				ok = true
+			}
+		}
+		if !ok {
+			return false
+		}
+	}
+	for _, s := range p.Stations {
+		if s.Unlock == u.ID && s.Kind == Machine {
+			for _, in := range s.Inputs {
+				if src := g.SourceOf(in); src != "" && src != p.ID && far(src) {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
+// gainProd : un produit d'un lieu soumis à la règle.
+type gainProd struct {
+	place *Place
+	idx   int  // rang de son déblocage dans le lieu (-1 : aucun)
+	start bool // marchandise du départ
+	in    []Item
+	yield float64
+}
+
+// applyGainRule : les coefficients des lieux de service, puis les prix de vente des marchandises.
+func (g *Game) applyGainRule() {
+	for _, p := range g.Places {
+		if gainServ[p.ID] && gainK[p.ID] > 0 {
+			p.SellMult = gainK[p.ID]
+		}
+	}
+	prods := map[Item]*gainProd{}
+	var order []Item
+	for _, p := range g.Places {
+		if gainApart[p.ID] || gainServ[p.ID] || gainK[p.ID] <= 0 {
+			continue
+		}
+		r := PriceRank(p.ID)
+		idx := map[string]int{}
+		for i, u := range p.Unlocks {
+			idx[u.ID] = i
+		}
+		for _, s := range p.Stations {
+			if s.Kind != Machine && s.Kind != Field && s.Kind != Animal || passThrough(s) {
+				continue
+			}
+			outs := []Item{s.Item}
+			if s.Two {
+				outs = append(outs, s.Item2)
+			}
+			for _, it := range outs {
+				if prods[it] != nil || g.SourceOf(it) != p.ID {
+					continue
+				}
+				gp := &gainProd{place: p, idx: -1, start: true, yield: 1}
+				if s.Kind == Machine {
+					gp.in = s.Inputs
+					gp.yield = float64(max(1, s.Yield))
+				}
+				if u := p.unlock(s.Unlock); s.Unlock != "" && u != nil {
+					gp.idx = idx[u.ID]
+					gp.start = g.startUnlock(p, u, r)
+				}
+				prods[it] = gp
+				order = append(order, it)
+			}
+		}
+		if p.ID == "port" { // (les poissons : pêchés par les bateaux, sans station)
+			for _, it := range PortFish {
+				if prods[it] == nil {
+					prods[it] = &gainProd{place: p, idx: -1, start: true, yield: 1}
+					order = append(order, it)
+				}
+			}
+		}
+	}
+	eff := func(it Item) float64 { // le prix encaissé (un produit d'un lieu de service : × son coefficient)
+		if q := g.Place(g.SourceOf(it)); q != nil && gainServ[q.ID] {
+			return Items[it].Price * q.SellMult
+		}
+		return Items[it].Price
+	}
+	for _, it := range order {
+		Items[it].Price = 0
+	}
+	for pass := 0; pass < 50; pass++ {
+		changed := false
+		for _, it := range order {
+			gp := prods[it]
+			v := handPrices[it] * gainK[gp.place.ID]
+			if len(gp.in) > 0 {
+				sum := 0.0
+				for _, x := range gp.in {
+					sum += eff(x)
+				}
+				v = math.Max(v, ingredientMult(len(gp.in))*sum/gp.yield)
+			}
+			if !gp.start {
+				m := 0.0
+				for _, it2 := range order {
+					if q := prods[it2]; it2 != it && q.place == gp.place && (q.start || q.idx < gp.idx) {
+						m = math.Max(m, Items[it2].Price)
+					}
+				}
+				v = math.Max(v, 1.1*m)
+			}
+			if handPrices[it] > 0 {
+				v = math.Max(v, 1) // (au moins 1 € : l'argent se compte en euros entiers)
+			}
+			v = roundPrice(v)
+			if v > Items[it].Price {
+				Items[it].Price = v
+				changed = true
+			}
+		}
+		if !changed {
+			break
+		}
+	}
+}
+
+// ingredientMult : un produit vaut au moins ses ingrédients × ce supplément de difficulté (+ 50 %, + 10 % par
+// ingrédient au-delà de deux).
+func ingredientMult(n int) float64 { return 1.5 * (1 + 0.1*float64(max(0, n-2))) }
+
+// roundPrice : un prix de vente arrondi à 3 chiffres (0,0234 → 0,0234 ; 51 234 → 51 200).
+func roundPrice(v float64) float64 {
+	if v <= 0 {
+		return 0
+	}
+	e := math.Pow(10, math.Floor(math.Log10(v))-2)
+	return math.Round(v/e) * e
+}
+
+// NeedsRebalanceNotice : (25/12) la fenêtre « Le jeu a beaucoup changé », une seule fois, pour une partie déjà
+// avancée (la ferme exotique ou un lieu plus loin acheté). Elle est notée vue aussitôt.
+func (g *Game) NeedsRebalanceNotice() bool {
+	if g.Levels["migr.equilibrage"] > 0 {
+		return false
+	}
+	g.Levels["migr.equilibrage"] = 1
+	for _, p := range g.Places {
+		if p.Owned && PriceRank(p.ID) >= scaleFrom {
+			return true
+		}
+	}
+	return false
+}
+
+// applyMachineRule : (25/12, demande : « J'aimerais que le prix de la machine soit lié à ce qu'elle rapporte. »)
+// Dans un lieu qui vend ses marchandises, le budget de ses machines (inchangé : la règle des paliers, 2,4 fois le
+// prix du lieu, plus ses extensions) est réparti selon ce que chacune rapporte : les clients se partagent entre
+// les produits, chacun se vend à peu près autant ; une machine rapporte donc selon le prix de son produit (moins
+// celui des produits du lieu qu'elle consomme : ils sont comptés à leur machine). Compter sa vitesse ne marchait
+// pas : une machine rapide (la vinaigrerie, 4 par cycle) fabrique bien plus que ce que les clients achètent.
+// Ce qu'on paie pour faire tourner une machine (elle-même, son employé, qui coûte la moitié d'elle, le premier
+// drone de son étal et sa part de la caissière) est proportionnel à ce qu'elle rapporte : toutes se remboursent
+// dans le même temps. Les autres déblocages (champs, réserves, quais…) gardent leur prix.
+func (g *Game) applyMachineRule() {
+	for _, p := range g.Places {
+		if gainApart[p.ID] || gainServ[p.ID] || gainK[p.ID] <= 0 {
+			continue
+		}
+		type mach struct {
+			u     *Unlock
+			gain  float64
+			drone float64
+		}
+		var ms []mach
+		budget := 0.0
+		for _, u := range p.Unlocks {
+			if u.Cost <= 0 {
+				continue
+			}
+			m := mach{u: u}
+			for _, s := range p.Stations {
+				if s.Unlock != u.ID || s.Kind != Machine {
+					continue
+				}
+				v := Items[s.Item].Price
+				for _, in := range s.Inputs {
+					if g.SourceOf(in) == p.ID {
+						v -= Items[in].Price / float64(max(1, s.Yield))
+					}
+				}
+				m.gain += math.Max(0, v)
+				if d := p.upgrade(p.key(droneKey(s.Item))); d != nil && d.Max > 0 {
+					m.drone = d.Cost(0)
+				}
+			}
+			if m.gain > 0 {
+				ms = append(ms, m)
+				budget += u.Cost
+			}
+		}
+		if len(ms) < 2 {
+			continue
+		}
+		cash := 0.0
+		if c := p.upgrade(p.key("caissiere")); c != nil && c.Max > 0 {
+			cash = c.Cost(0) / float64(len(ms))
+		}
+		floor := budget / float64(len(ms)) / 20
+		cost := func(d float64, m mach) float64 { return math.Max(floor, (d*m.gain-m.drone-cash)/1.5) }
+		lo, hi := 0.0, 1.0
+		total := func(d float64) float64 {
+			s := 0.0
+			for _, m := range ms {
+				s += cost(d, m)
+			}
+			return s
+		}
+		for total(hi) < budget {
+			hi *= 2
+		}
+		for i := 0; i < 100; i++ {
+			mid := (lo + hi) / 2
+			if total(mid) < budget {
+				lo = mid
+			} else {
+				hi = mid
+			}
+		}
+		for _, m := range ms {
+			m.u.Cost = niceRound(cost(hi, m))
+		}
+		p.capStaff()
+	}
+}
+
+// passThrough : une station qui rend ce qu'on lui apporte (une réserve pour un autre lieu…) : elle ne fabrique rien.
+func passThrough(s *Station) bool {
+	for _, in := range s.Inputs {
+		if in == s.Item {
+			return true
+		}
+	}
+	return false
+}

@@ -119,4 +119,7 @@ func (g *game) load() {
 		g.welcome.amount, g.welcome.secs = amount, secs
 		g.openPanel(panelWelcome)
 	}
+	if g.sim.NeedsRebalanceNotice() { // (25/12, la règle des gains : une seule fois, avant le « Bon retour »)
+		g.openPanel(panelRebalance)
+	}
 }
