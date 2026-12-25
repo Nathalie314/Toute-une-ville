@@ -143,7 +143,7 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 	}
 	g.Cur = p
 	start := 0.0
-	got := 0.0
+	got, viaSuper := 0.0, 0.0
 	for i := 0; i < 30*60*20; i++ {
 		g.orderT = 1e9
 		for _, q := range owned {
@@ -170,14 +170,19 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 				if os.Getenv("MESURE_DBG") != "" && x.a > 0 {
 					dbgBy[x.place] += x.a
 				}
-				if x.place == id || x.place == "super" && id != "hotel" {
-					got += x.a
+				if x.place == id { // (25/12 : seulement ce que gagne le lieu lui-même ; le supermarché a ses propres
+					got += x.a // achats, ses rayons et ses magasiniers)
+				} else if x.place == "super" {
+					viaSuper += x.a
 				}
 			}
 		}
 	}
 	if os.Getenv("MESURE_DBG") != "" {
 		fmt.Println(id, dbgBy)
+	}
+	if got == 0 { // (un lieu qui ne vend rien lui-même, comme l'huilerie : ce que ses produits rapportent au supermarché)
+		got = viaSuper
 	}
 	return got / (g.T - start), nb, nt
 }

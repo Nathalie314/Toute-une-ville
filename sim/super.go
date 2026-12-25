@@ -690,7 +690,7 @@ func (g *Game) superPrices() {
 			for l, it := range order {
 				if l < len(u.Costs) {
 					if id, pr := g.superSource(it); pr > 0 {
-						u.Costs[l] = round(superMagas * pr / float64(n[id]))
+						u.Costs[l] = round(superMagas * pr / float64(n[id]) / sup.scale1()) // (son coefficient s'y ajoute : handScale)
 					}
 				}
 			}

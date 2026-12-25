@@ -15,10 +15,11 @@ import (
 func TestPaliers(t *testing.T) {
 	// (30/12 : la fabrique de pâtes, après la pâtisserie : tous les lieux suivants coûtent deux fois plus, accepté ;
 	// puis le restaurant italien, après le centre aquatique : de même ; 25/12 : la Saucière, après l'herboristerie : de même ;
-	// 25/12, la règle des gains : la courbe commence à 50 000 au lieu de 500 000, tous les coefficients ÷ 10)
+	// 25/12, la règle des gains : la courbe commence à 1 000 000 au lieu de 500 000, tous les coefficients × 2 ;
+	// 50 000 puis 1 000 000 le même jour)
 	attendus := map[string]float64{
-		"cremerie": 0.2857, "exotique": 0.09877, "boulangerie": 2.222, "glacier": 1.491, "port": 0.1284, "elevage": 4.936,
-		"boucherie": 4.315, "domaine": 9.025, "creperie": 7.6, "patisserie": 150.6, "pates": 223.3, "huilerie": 93.38, "herbo": 116.2, "sauciere": 1120, "parc": 23.2, "pharma": 870.8, "pizzeria": 2410, "salon": 1.922e+06, "zoo": 55.16, "aqua": 68.52, "italien": 2.41e+04, "aeroport": 1.046e+10, "animalerie": 5.046e+09, "veto": 9.19e+09, "cirque": 2.238e+10, "palais": 2.156e+04, "mine": 2.028e+04, "bijouterie": 9.432e+06, "japon": 1.783e+05, "fleuriste": 7.456e+05, "teinturerie": 1.058e+06, "parfumerie": 2.058e+06, "filature": 3.976e+06, "mode": 8.28e+05, "mer": 4.232e+07, "sylvi": 7.74e+07, "papeterie": 1.372e+08, "bricolage": 2.912e+08, "meubles": 5.488e+08, "hotel": 1.89e+08, "grand": 1.55e+09,
+		"cremerie": 5.714, "exotique": 1.975, "boulangerie": 44.44, "glacier": 29.82, "port": 2.568, "elevage": 98.72,
+		"boucherie": 86.3, "domaine": 180.5, "creperie": 152, "patisserie": 3012, "pates": 4466, "huilerie": 1868, "herbo": 2324, "sauciere": 2.24e+04, "parc": 464, "pharma": 1.742e+04, "pizzeria": 4.82e+04, "salon": 3.844e+07, "zoo": 1103, "aqua": 1370, "italien": 4.82e+05, "aeroport": 2.092e+11, "animalerie": 1.009e+11, "veto": 1.838e+11, "cirque": 4.476e+11, "palais": 4.312e+05, "mine": 4.056e+05, "bijouterie": 1.886e+08, "japon": 3.566e+06, "fleuriste": 1.491e+07, "teinturerie": 2.116e+07, "parfumerie": 4.116e+07, "filature": 7.952e+07, "mode": 1.656e+07, "mer": 8.464e+08, "sylvi": 1.548e+09, "papeterie": 2.744e+09, "bricolage": 5.824e+09, "meubles": 1.098e+10, "hotel": 3.78e+09, "grand": 3.1e+10,
 	}
 	g := NewGame()
 	for _, p := range g.Places {
@@ -68,7 +69,7 @@ func TestSuperPaliers(t *testing.T) {
 			}
 			for l, it := range g.superOrder(z.Items) { // (le k-ième magasinier : le k-ième produit rencontré)
 				if l < len(u.Costs) {
-					mag[g.SourceOf(it)] += u.Costs[l]
+					mag[g.SourceOf(it)] += u.Costs[l] * sup.scale1() // (le coefficient du supermarché s'y ajoute : handScale)
 				}
 			}
 		}

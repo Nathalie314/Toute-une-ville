@@ -22,15 +22,31 @@ import (
 // (produits plus chers) : chaque lieu doit à peu près doubler les revenus.
 
 const (
-	scaleFrom   = 4     // premier rang dont les prix suivent la courbe (la ferme exotique)
-	priceFrom   = 50000 // prix d'achat du lieu de rang scaleFrom (25/12, la règle des gains : 500 000 avant ; tout ÷ 10, et la crèmerie entre dans la courbe)
-	scaleFactor = 2.0   // d'un lieu au suivant
+	scaleFrom   = 4       // premier rang dont les prix suivent la courbe (la ferme exotique)
+	priceFrom   = 1000000 // prix d'achat du lieu de rang scaleFrom (25/12, la règle des gains : la crèmerie à 500 000 € et ma ferme, fictivement, à 125 000 € ; l'argent n'a pas d'unité : assez grand pour que les produits les moins chers vaillent une dizaine d'euros, sans centimes)
+	scaleFactor = 2.0     // d'un lieu au suivant
 	// refContent : le prix total du contenu de la crèmerie (lieu de rang scaleFrom-1) quand la
 	// courbe a été équilibrée. Il est figé : ajouter quelque chose à la crèmerie (ses vitrines à
 	// 100 produits avaient multiplié ce total par 85, et tous les prix à partir de la ferme
 	// exotique avec lui) ne doit plus changer les prix des autres lieux.
 	refContent = 15881319.0
+	// oldCurve : le prix de la ferme exotique quand les prix écrits à la main de la caserne, de la prison et
+	// de la bibliothèque l'ont été ; ils suivent la courbe d'aujourd'hui (× priceFrom / oldCurve).
+	oldCurve = 500000.0
+	// startRef : le prix de la crèmerie quand ceux de l'école et du supermarché l'ont été.
+	startRef = 22000.0
 )
+
+// handScale : (25/12) coefficient des prix écrits à la main des lieux hors de la règle des paliers (0 : aucun).
+func handScale(id string) float64 {
+	switch id {
+	case "ecole", "super":
+		return PlacePrice(scaleFrom) / scaleFactor / startRef
+	case "caserne", "prison", "biblio":
+		return priceFrom / oldCurve
+	}
+	return 0
+}
 
 // PlacePrice : prix d'achat d'un lieu de ce rang (0 : on garde son prix).
 func PlacePrice(rank int) float64 {
@@ -273,6 +289,22 @@ func (g *Game) applyMapPrices() {
 					s.scale = p.Scale
 				}
 				p.capStaff()
+			}
+			continue
+		}
+		if k := handScale(p.ID); k > 0 { // (25/12 : les prix écrits à la main suivent la courbe)
+			p.Scale = k
+			for _, u := range p.Unlocks {
+				u.Cost = niceRound(u.Cost * k)
+			}
+			for _, s := range p.Stations {
+				s.scale = k
+			}
+			if p.ID == "super" { // (comme ma ferme : la moitié de la crèmerie… qui en vaut, elle, la moitié de la
+				// ferme exotique)
+				p.Price = PlacePrice(scaleFrom) / 4
+			} else {
+				p.Price = niceRound(p.Price * k)
 			}
 			continue
 		}
