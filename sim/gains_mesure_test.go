@@ -16,7 +16,7 @@ import (
 // Chaque lieu est mesuré seul (avec le supermarché, pour ce qu'il y vend) : ses marchandises du départ
 // (startUnlock), leurs employés, drones et étals au maximum, les palettes toujours pleines, sans points
 // d'école, commandes ni événements ; 20 minutes de jeu, les 10 dernières comptées. Les lieux de service
-// (gainServ) : le lieu complet. L'hôtel : avec le magasin de meubles et l'aéroport, qui le fournissent.
+// (gainServ) : le lieu complet. L'hôtel : sa réserve et ses buffets toujours pleins, avec l'aéroport.
 // Le coefficient proposé (k) se recopie dans gainK ; refaire la mesure ensuite (les planchers des ingrédients
 // font que ce n'est pas exactement proportionnel).
 func TestMesureGains(t *testing.T) {
@@ -68,7 +68,7 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 	r := PriceRank(id)
 	owned := []*Place{p, g.Place("super")}
 	if id == "hotel" {
-		owned = append(owned, g.Place("meubles"), g.Place("aeroport"), g.Place("sylvi"))
+		owned = append(owned, g.Place("aeroport"))
 	}
 	for _, s := range g.farm().Stations {
 		if s.Kind == Dock || s.Kind == Shelf {
@@ -114,8 +114,22 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 		}
 		q.syncStaff()
 	}
-	for _, s := range g.Place("super").Stations { // (au supermarché, seulement les produits de ce lieu)
-		if s.Kind == Shelf && g.SourceOf(s.Item) != id {
+	made := map[Item]bool{} // (au supermarché, seulement ce que ce lieu fabrique dans cette mesure : ses rayons
+	for _, s := range p.Stations { // ont du stock au départ, il ne faut pas compter la vente de produits qu'il ne fait pas)
+		if s.Built && (s.Kind == Machine || s.Kind == Field || s.Kind == Animal) {
+			made[s.Item] = true
+			if s.Two {
+				made[s.Item2] = true
+			}
+		}
+	}
+	if id == "port" {
+		for _, it := range PortFish {
+			made[it] = true
+		}
+	}
+	for _, s := range g.Place("super").Stations {
+		if s.Kind == Shelf && !made[s.Item] {
 			s.Built = false
 		}
 	}
@@ -128,6 +142,13 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 			for _, s := range q.Stations {
 				if s.Kind == Pallet {
 					s.Pile = s.PileMax
+				}
+			}
+		}
+		if p.Hot != nil { // (l'hôtel : sa réserve et ses buffets toujours pleins, comme les palettes des autres)
+			for _, it := range append(append([]Item{}, HotReserve...), HotBreakfast...) {
+				for k := 0; k < 50 && p.HotStock(it) < p.HotStockMax(); k++ {
+					p.addStock(it, 1)
 				}
 			}
 		}

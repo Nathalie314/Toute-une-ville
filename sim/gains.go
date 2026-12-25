@@ -16,8 +16,8 @@ import (
 //     leurs employés et leurs drones, sans points d'école, badges, cadeaux, commandes ni pourboires.
 //  2. Les lieux qui vendent leurs propres marchandises : tous leurs prix de vente sont multipliés par un même
 //     coefficient (gainK), mais un produit vaut toujours au moins ses ingrédients + 50 % (+ 10 % par ingrédient
-//     au-delà de deux) ; les marchandises qui arrivent plus tard (qui demandent un lieu suivant) valent en plus
-//     au moins 10 % de plus que le dernier produit débloqué avant elles dans le lieu. Un produit n'a qu'un prix :
+//     au-delà de deux) ; les marchandises qui arrivent plus tard (qui demandent un lieu suivant) valent leurs
+//     ingrédients + ce supplément, et au moins 10 % de plus que le dernier produit vendu débloqué avant elles dans le lieu. Un produit n'a qu'un prix :
 //     au supermarché, c'est le même.
 //  3. Les lieux de service (billets, coupes, chambres, plats sans produit propre… : gainServ) : tout ce qu'ils
 //     encaissent est multiplié par leur coefficient (Place.SellMult), mesuré le lieu complet.
@@ -51,42 +51,42 @@ var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "z
 
 // gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
 var gainK = map[string]float64{
-	"cremerie":    0.02305,
-	"exotique":    0.02486,
-	"boulangerie": 0.1301,
-	"glacier":     0.04141,
-	"port":        0.03041,
-	"boucherie":   0.1056,
-	"domaine":     0.1426,
-	"creperie":    0.1023,
-	"patisserie":  0.1554,
-	"pates":       0.06012,
-	"huilerie":    0.5706,
-	"herbo":       1.92,
-	"sauciere":    0.3065,
+	"cremerie":    1.386e-07,
+	"exotique":    0.0009504,
+	"boulangerie": 7.955e-05,
+	"glacier":     1.162e-05,
+	"port":        0.009634,
+	"boucherie":   0.05354,
+	"domaine":     0.01536,
+	"creperie":    0.1123,
+	"patisserie":  0.0193,
+	"pates":       0.02482,
+	"huilerie":    0.9096,
+	"herbo":       2.015,
+	"sauciere":    0.07799,
 	"parc":        10.15,
-	"pharma":      0.224,
+	"pharma":      0.2242,
 	"pizzeria":    3.879,
 	"salon":       0.5951,
-	"zoo":         0.5541,
+	"zoo":         0.5622,
 	"aqua":        0.1245,
-	"italien":     0.7335,
-	"palais":      0.1534,
+	"italien":     0.7336,
+	"palais":      0.1509,
 	"mine":        1.524,
 	"bijouterie":  0.1194,
 	"japon":       0.7561,
-	"fleuriste":   0.9155,
-	"teinturerie": 0.4089,
-	"parfumerie":  0.198,
-	"filature":    0.2951,
-	"mode":        0.1375,
-	"mer":         0.185,
+	"fleuriste":   0.9406,
+	"teinturerie": 0.3405,
+	"parfumerie":  0.1451,
+	"filature":    0.2889,
+	"mode":        0.01785,
+	"mer":         0.1684,
 	"sylvi":       0.4422,
-	"papeterie":   0.1415,
-	"bricolage":   0.1115,
-	"meubles":     0.1516,
-	"hotel":       1,
-	"grand":       0.218,
+	"papeterie":   0.0009349,
+	"bricolage":   0.0006616,
+	"meubles":     0.01885,
+	"hotel":       0.7685,
+	"grand":       0.2106,
 	"aeroport":    0.2934,
 	"animalerie":  0.3029,
 	"veto":        0.333,
@@ -208,6 +208,21 @@ func (g *Game) applyGainRule() {
 			}
 		}
 	}
+	// sold : les produits vendus (une vitrine dans leur lieu, ou un rayon du supermarché) ; les autres (le bois
+	// que le sylviculteur envoie à la papeterie…) ne comptent pas pour « plus cher que le dernier produit »
+	sold := map[Item]bool{}
+	for _, p := range g.Places {
+		for _, s := range p.Stations {
+			if (s.Kind == Shelf || s.Kind == Store) && !s.NoSale && (p.ID == "super" || g.SourceOf(s.Item) == p.ID) {
+				sold[s.Item] = true
+			}
+		}
+	}
+	for _, z := range SuperZones {
+		for _, it := range z.Items {
+			sold[it] = true
+		}
+	}
 	eff := func(it Item) float64 { // le prix encaissé (un produit d'un lieu de service : × son coefficient)
 		if q := g.Place(g.SourceOf(it)); q != nil && gainServ[q.ID] {
 			return Items[it].Price * q.SellMult
@@ -222,6 +237,11 @@ func (g *Game) applyGainRule() {
 		for _, it := range order {
 			gp := prods[it]
 			v := handPrices[it] * gainK[gp.place.ID]
+			if !gp.start {
+				v = 0 // (une marchandise qui arrive plus tard : seulement ses ingrédients et celles d'avant ; son prix écrit à
+				// la main, pensé pour un autre moment du jeu, ne compte pas : le pin du sylviculteur, prévu pour le bricolage,
+				// aurait valu un milliard de fois le hêtre)
+			}
 			if len(gp.in) > 0 {
 				sum := 0.0
 				for _, x := range gp.in {
@@ -229,10 +249,10 @@ func (g *Game) applyGainRule() {
 				}
 				v = math.Max(v, ingredientMult(len(gp.in))*sum/gp.yield)
 			}
-			if !gp.start {
+			if !gp.start && sold[it] {
 				m := 0.0
 				for _, it2 := range order {
-					if q := prods[it2]; it2 != it && q.place == gp.place && (q.start || q.idx < gp.idx) {
+					if q := prods[it2]; it2 != it && sold[it2] && q.place == gp.place && (q.start || q.idx < gp.idx) {
 						m = math.Max(m, Items[it2].Price)
 					}
 				}
@@ -355,8 +375,10 @@ func (g *Game) applyMachineRule() {
 				hi = mid
 			}
 		}
-		for _, m := range ms {
-			m.u.Cost = niceRound(cost(hi, m))
+		for _, m := range ms { // (arrondi vers le bas : le total ne dépasse pas le budget)
+			c := cost(lo, m)
+			e := math.Pow(10, math.Floor(math.Log10(c))-2)
+			m.u.Cost = math.Floor(c/e) * e
 		}
 		p.capStaff()
 	}
