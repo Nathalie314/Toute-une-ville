@@ -15,20 +15,20 @@ func TestEpidFacteur(t *testing.T) {
 		}
 	}
 	g.Step(1.0 / 30)
-	if f := g.EpidFactor(); f != 16 { // (30/12 : la fabrique de pâtes passe avant le parc : il est 16e)
-		t.Fatalf("facteur à l'ouverture du parc : %v, attendu 16", f)
+	if f := g.EpidFactor(); f != 17 { // (30/12 : la fabrique de pâtes passe avant le parc ; 25/12 : la saucière aussi : il est 17e)
+		t.Fatalf("facteur à l'ouverture du parc : %v, attendu 17", f)
 	}
 	if h := g.Place("hopital"); !h.Owned {
 		t.Fatal("l'hôpital s'ouvre avec le parc")
 	}
 	g.Place("pharma").Owned = true
 	g.Step(1.0 / 30)
-	if f := g.EpidFactor(); f != 17 {
-		t.Fatalf("facteur après la pharmacie : %v, attendu 17", f)
+	if f := g.EpidFactor(); f != 18 {
+		t.Fatalf("facteur après la pharmacie : %v, attendu 18", f)
 	}
 	g.epidCured()
-	if f := g.EpidFactor(); f != 16.9 {
-		t.Fatalf("facteur après un patient guéri : %v, attendu 16,9", f)
+	if f := g.EpidFactor(); f != 17.9 {
+		t.Fatalf("facteur après un patient guéri : %v, attendu 17,9", f)
 	}
 	for i := 0; i < 400; i++ {
 		g.epidCured()

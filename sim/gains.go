@@ -15,8 +15,8 @@ import (
 //     +1 h par lieu, 15 h au plus. On le mesure
 //     avec ses seules marchandises « du départ » (celles qu'on peut faire avant le lieu suivant : startUnlock),
 //     leurs employés et leurs drones, sans points d'école, badges, cadeaux, commandes ni pourboires.
-//  2. Les lieux qui vendent leurs propres marchandises : tous leurs prix de vente sont multipliés par un même
-//     coefficient (gainK), mais un produit vaut toujours au moins ses ingrédients + 50 % (+ 10 % par ingrédient
+//  2. Les lieux qui vendent leurs propres marchandises : une marchandise du départ vaut son temps de fabrication
+//     (secondes par objet) × le coefficient du lieu (gainK) — plus aucun prix écrit à la main —, et un produit vaut toujours au moins ses ingrédients + 50 % (+ 10 % par ingrédient
 //     au-delà de deux) ; les marchandises qui arrivent plus tard (qui demandent un lieu suivant) valent leurs
 //     ingrédients + ce supplément, et au moins 10 % de plus que le dernier produit vendu débloqué avant elles dans le lieu. Un produit n'a qu'un prix :
 //     au supermarché, c'est le même.
@@ -66,6 +66,16 @@ func gainPrice(p *Place) float64 {
 	return p.Price
 }
 
+// priceRef : (25/12) l'échelle des prix d'un lieu, pour que les ouvriers et les clients se comportent de la même
+// façon quelle que soit l'échelle de l'argent (60 € comptaient comme « cher » quand ma ferme valait 6 250 € : 20 ×
+// priceRef ; un mode facile ou difficile ne change rien à leurs choix).
+func (p *Place) priceRef() float64 {
+	if r := gainPrice(p); r > 0 {
+		return r / 2000
+	}
+	return FarmVirtualPrice() / 2000
+}
+
 // gainServ : les lieux dont on multiplie tout ce qu'ils encaissent (leurs gains ne viennent pas de leurs propres
 // marchandises : billets, soins, coupes, chambres, bijoux et plats faits sur place…).
 var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "zoo": true, "aqua": true, "mine": true,
@@ -73,43 +83,43 @@ var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "z
 
 // gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
 var gainK = map[string]float64{
-	"ferme":       5.232,
-	"cremerie":    0.00029,
-	"exotique":    0.000393,
-	"boulangerie": 0.0002267,
-	"glacier":     0.00064,
-	"port":        2.504,
-	"boucherie":   18.37,
-	"domaine":     31.94,
-	"creperie":    2869,
-	"patisserie":  207.4,
-	"pates":       766.3,
-	"huilerie":    113.7,
-	"herbo":       2194,
-	"sauciere":    700.4,
+	"ferme":       5.399,
+	"cremerie":    1.011e-05,
+	"exotique":    10.08,
+	"boulangerie": 1.664e-05,
+	"glacier":     0.0002041,
+	"port":        26.42,
+	"boucherie":   420.7,
+	"domaine":     281.9,
+	"creperie":    2965,
+	"patisserie":  1682,
+	"pates":       5209,
+	"huilerie":    735.1,
+	"herbo":       8277,
+	"sauciere":    1.335e+04,
 	"parc":        203,
-	"pharma":      2.974e+04,
-	"pizzeria":    77.58,
+	"pharma":      3.364e+04,
+	"pizzeria":    159.1,
 	"salon":       11.9,
-	"zoo":         11.87,
+	"zoo":         8.047,
 	"aqua":        2.49,
-	"italien":     2.944e+06,
-	"palais":      9.447e+05,
+	"italien":     3.023e+06,
+	"palais":      1.018e+06,
 	"mine":        30.48,
 	"bijouterie":  2.388,
 	"japon":       15.12,
-	"fleuriste":   6.338e+07,
-	"teinturerie": 939.9,
-	"parfumerie":  1.722e+08,
-	"filature":    5.708e+08,
+	"fleuriste":   3.192e+07,
+	"teinturerie": 7.103e+04,
+	"parfumerie":  1.632e+08,
+	"filature":    5.126e+08,
 	"mode":        2.457e+06,
 	"mer":         3.937e+09,
-	"sylvi":       7.208e+09,
-	"papeterie":   1.248e+10,
-	"bricolage":   1.175e+10,
-	"meubles":     5.88e+10,
+	"sylvi":       1.745e+09,
+	"papeterie":   1.336e+10,
+	"bricolage":   1.145e+10,
+	"meubles":     6.456e+10,
 	"hotel":       15.37,
-	"grand":       1.283e+11,
+	"grand":       1.174e+11,
 	"aeroport":    5.868,
 	"animalerie":  6.058,
 	"veto":        6.66,
@@ -270,8 +280,9 @@ func (g *Game) applyGainRule() {
 			gp := prods[it]
 			v := gp.t * gainK[gp.place.ID] // (25/12, demande : plus aucun prix écrit à la main ; une marchandise vaut
 			// son temps de fabrication × le coefficient de son lieu)
-			if !gp.start {
-				v = 0 // (une marchandise qui arrive plus tard : seulement ses ingrédients et celles d'avant)
+			if !gp.start && (len(gp.in) > 0 || sold[it]) {
+				v = 0 // (une marchandise qui arrive plus tard : seulement ses ingrédients et celles d'avant ; une
+				// matière première qui ne se vend pas, comme le latex ou le bois, garde son temps × le coefficient)
 			}
 			if len(gp.in) > 0 {
 				sum := 0.0
