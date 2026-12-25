@@ -14,7 +14,7 @@ import (
 //	MESURE=1 [MESURE_PART=0..3 MESURE_PARTS=4] [MESURE_LIEUX=a,b] [MESURE_OUT=fichier.tsv] go test ./sim -run TestMesureGains -v -timeout 4h
 //
 // Chaque lieu est mesuré seul (avec le supermarché, pour ce qu'il y vend) : ses marchandises du départ
-// (startUnlock), leurs employés, drones et étals au maximum, les palettes toujours pleines, sans points
+// (startUnlock), leurs employés, drones et étals au maximum, toutes les pousses des champs, les palettes toujours pleines, sans points
 // d'école, commandes ni événements ; 20 minutes de jeu, les 10 dernières comptées. Les lieux de service
 // (gainServ) : le lieu complet. L'hôtel : sa réserve et ses buffets toujours pleins, avec l'aéroport.
 // Le coefficient proposé (k) se recopie dans gainK ; refaire la mesure ensuite (les planchers des ingrédients
@@ -71,7 +71,7 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 		owned = append(owned, g.Place("aeroport"))
 	}
 	for _, s := range g.farm().Stations {
-		if s.Kind == Dock || s.Kind == Shelf {
+		if id != "ferme" && (s.Kind == Dock || s.Kind == Shelf) {
 			s.Built = false
 		}
 	}
@@ -89,6 +89,13 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 				}
 			} else {
 				hors++
+			}
+		}
+		for _, s := range q.Stations { // (les champs : toutes leurs pousses achetées)
+			if s.Built && s.Kind == Field {
+				for k := len(s.Plants); k < len(s.Slots); k++ {
+					s.Plants = append(s.Plants, Plant{P: s.Slots[k], G: float64(k%4) / 3})
+				}
 			}
 		}
 		res := 0
