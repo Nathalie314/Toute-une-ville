@@ -490,7 +490,7 @@ func (g *Game) fixRayonCosts() {
 				continue
 			}
 			for _, s := range p.Stations {
-				if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && s.Item == it {
+				if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && (s.Item == it || s.Two && s.Item2 == it) {
 					for _, u := range p.Unlocks {
 						if u.ID == s.Unlock {
 							return u.Cost, p.ID
@@ -569,7 +569,7 @@ func (g *Game) SourceOf(it Item) string {
 			continue
 		}
 		for _, s := range p.Stations {
-			if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && s.Item == it {
+			if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && (s.Item == it || s.Two && s.Item2 == it) {
 				return p.ID
 			}
 		}

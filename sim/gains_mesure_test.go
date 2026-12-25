@@ -50,13 +50,14 @@ func TestMesureGains(t *testing.T) {
 		}
 		rate, nb, nt := mesureLieu(id)
 		p := NewGame().Place(id)
-		want := p.Price / (gainHours(id) * 3600)
+		price := gainPrice(p)
+		want := price / (gainHours(id) * 3600)
 		f := want / rate
-		line := fmt.Sprintf("%s\t%d\t%.4g\t%g\t%.4g\t%.4g\t%.4g\t%d/%d", id, PriceRank(id), p.Price, gainHours(id), rate, p.Price/rate/3600, gainK[id]*f, nb, nt)
+		line := fmt.Sprintf("%s\t%d\t%.4g\t%g\t%.4g\t%.4g\t%.4g\t%d/%d", id, PriceRank(id), price, gainHours(id), rate, price/rate/3600, gainK[id]*f, nb, nt)
 		if out != nil {
 			fmt.Fprintln(out, line)
 		}
-		fmt.Printf("%-12s cible %2.0f h  rembourse en %8.3g h  k actuel %8.4g  k proposé %8.4g  (%d/%d déblocages)\n", id, gainHours(id), p.Price/rate/3600, gainK[id], gainK[id]*f, nb, nt)
+		fmt.Printf("%-12s cible %2.0f h  rembourse en %8.3g h  k actuel %8.4g  k proposé %8.4g  (%d/%d déblocages)\n", id, gainHours(id), price/rate/3600, gainK[id], gainK[id]*f, nb, nt)
 	}
 }
 

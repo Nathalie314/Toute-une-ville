@@ -201,11 +201,17 @@ func (u *Upgrade) rawCost(lvl int) float64 {
 }
 
 // rawPlantCost : prix de la pousse n° k+1 d'un champ, sans coefficient.
+// (25/12 : d'après le prix écrit à la main du produit : le prix d'achat suit la règle des paliers, pas la règle des
+// gains, qui change les prix de vente)
 func (s *Station) rawPlantCost(k int) float64 {
-	if s.Column {
-		return math.Round(Items[s.Item].Price * 12 * math.Pow(1.4, float64(k-1)))
+	v := Items[s.Item].Price
+	if handPrices != nil {
+		v = handPrices[s.Item]
 	}
-	return math.Round(Items[s.Item].Price * math.Pow(1.18, float64(k-1)))
+	if s.Column {
+		return math.Round(v * 12 * math.Pow(1.4, float64(k-1)))
+	}
+	return math.Round(v * math.Pow(1.18, float64(k-1)))
 }
 
 // contentCost : prix de tout ce qu'on peut acheter dans un lieu (sans coefficient) :
@@ -252,6 +258,24 @@ func (g *Game) applyMapPrices() {
 	ref := refContent
 	for _, p := range g.Places {
 		r := PriceRank(p.ID)
+		if p.ID == "ferme" { // (25/12 : ma ferme suit aussi la règle des paliers, avec son prix fictif ; le lieu suivant,
+			// le supermarché, vaut fictivement le double : tout y débloquer coûte 1,2 fois ce prix)
+			raw := 0.0
+			for _, u := range p.Unlocks {
+				raw += u.Cost
+			}
+			if raw > 0 {
+				p.Scale = palier * 2 * FarmVirtualPrice() / raw
+				for _, u := range p.Unlocks {
+					u.Cost = niceRound(u.Cost * p.Scale)
+				}
+				for _, s := range p.Stations {
+					s.scale = p.Scale
+				}
+				p.capStaff()
+			}
+			continue
+		}
 		if r < palierFrom || ref <= 0 {
 			continue
 		}

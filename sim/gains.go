@@ -10,8 +10,9 @@ import (
 // main, ne bougeaient jamais : à force d'insérer des lieux, certains se remboursaient en 2 minutes, d'autres en
 // 1 500 heures. Maintenant :
 //
-//  1. Chaque lieu (sauf ma ferme, le supermarché et la ferme d'élevage, à part) doit regagner son prix d'achat
-//     en gainHours(lieu) : 2 h la crèmerie, 3 h la ferme exotique… +1 h par lieu, 15 h au plus. On le mesure
+//  1. Chaque lieu (sauf le supermarché et la ferme d'élevage, à part) doit regagner son prix d'achat en
+//     gainHours(lieu) : 1 h ma ferme (prix fictif : FarmVirtualPrice), 2 h la crèmerie, 3 h la ferme exotique…
+//     +1 h par lieu, 15 h au plus. On le mesure
 //     avec ses seules marchandises « du départ » (celles qu'on peut faire avant le lieu suivant : startUnlock),
 //     leurs employés et leurs drones, sans points d'école, badges, cadeaux, commandes ni pourboires.
 //  2. Les lieux qui vendent leurs propres marchandises : tous leurs prix de vente sont multipliés par un même
@@ -37,12 +38,33 @@ func gainHours(id string) float64 {
 			break
 		}
 	}
-	return math.Min(15, float64(n+1))
+	return math.Min(15, float64(n))
 }
 
 // gainApart : hors de la règle (ma ferme et le supermarché : début rapide ; la ferme d'élevage ne vend rien, sa
 // viande fait gagner la boucherie).
-var gainApart = map[string]bool{"ferme": true, "super": true, "elevage": true}
+var gainApart = map[string]bool{"super": true, "elevage": true}
+
+// gainFloorOnly : (25/12) la ferme d'élevage ne vend rien : ses animaux, carcasses et peaux valent seulement leurs
+// ingrédients + le supplément (au moins 1 €) ; ce sont des ingrédients de la boucherie et de la Maison de la Mode.
+var gainFloorOnly = map[string]bool{"elevage": true}
+
+// farmStart : (25/12, demande : « la ferme devrait être "remboursée" de ses 6 250 € fictifs par le maïs et le blé
+// (et les installations qui vont avec) ») les marchandises du départ de ma ferme ; les autres (œufs, laits,
+// potager, verger, miel…) sont des marchandises qui arrivent plus tard.
+var farmStart = map[string]bool{"": true, "ble": true, "moulin_mais": true, "moulin": true}
+
+// FarmVirtualPrice : ma ferme est offerte ; pour les règles (paliers, gains), on fait comme si elle coûtait la
+// moitié du supermarché, lui-même la moitié de la crèmerie (25/12, proposition de la conceptrice : 6 250 €).
+func FarmVirtualPrice() float64 { return PlacePrice(scaleFrom) / 8 }
+
+// gainPrice : le prix d'achat qu'un lieu doit regagner (ma ferme : son prix fictif).
+func gainPrice(p *Place) float64 {
+	if p.ID == "ferme" {
+		return FarmVirtualPrice()
+	}
+	return p.Price
+}
 
 // gainServ : les lieux dont on multiplie tout ce qu'ils encaissent (leurs gains ne viennent pas de leurs propres
 // marchandises : billets, soins, coupes, chambres, bijoux et plats faits sur place…).
@@ -51,42 +73,43 @@ var gainServ = map[string]bool{"parc": true, "pizzeria": true, "salon": true, "z
 
 // gainK : le coefficient de chaque lieu (mesuré : TestMesureGains).
 var gainK = map[string]float64{
-	"cremerie":    7.263e-10,
-	"exotique":    0.0002351,
-	"boulangerie": 1.967e-06,
-	"glacier":     3.15e-07,
-	"port":        0.009927,
-	"boucherie":   0.05701,
-	"domaine":     0.008995,
+	"ferme":       0.11,
+	"cremerie":    3.806e-12,
+	"exotique":    5.78e-05,
+	"boulangerie": 4.864e-08,
+	"glacier":     8.539e-09,
+	"port":        0.00957,
+	"boucherie":   0.05238,
+	"domaine":     0.005948,
 	"creperie":    0.1123,
-	"patisserie":  0.008946,
-	"pates":       0.02412,
+	"patisserie":  0.004011,
+	"pates":       0.02407,
 	"huilerie":    0.9096,
-	"herbo":       2.273,
-	"sauciere":    0.05252,
+	"herbo":       1.494,
+	"sauciere":    0.03118,
 	"parc":        10.15,
 	"pharma":      0.2242,
 	"pizzeria":    3.879,
 	"salon":       0.5951,
-	"zoo":         0.5619,
+	"zoo":         0.5616,
 	"aqua":        0.1245,
-	"italien":     0.7292,
-	"palais":      0.1517,
+	"italien":     0.7106,
+	"palais":      0.1449,
 	"mine":        1.524,
 	"bijouterie":  0.1194,
 	"japon":       0.7561,
-	"fleuriste":   0.9048,
-	"teinturerie": 0.3299,
-	"parfumerie":  0.1481,
-	"filature":    0.2376,
-	"mode":        0.00783,
-	"mer":         0.2002,
-	"sylvi":       0.4422,
-	"papeterie":   0.004077,
-	"bricolage":   0.1006,
-	"meubles":     0.1433,
+	"fleuriste":   0.5666,
+	"teinturerie": 0.1034,
+	"parfumerie":  0.131,
+	"filature":    0.2044,
+	"mode":        0.003353,
+	"mer":         0.1883,
+	"sylvi":       0.1996,
+	"papeterie":   0.02067,
+	"bricolage":   0.09869,
+	"meubles":     0.1613,
 	"hotel":       0.7685,
-	"grand":       0.218,
+	"grand":       0.2353,
 	"aeroport":    0.2934,
 	"animalerie":  0.3029,
 	"veto":        0.333,
@@ -116,6 +139,9 @@ func HandPrice(it Item) float64 { return handPrices[it] }
 // startUnlock : ce déblocage est-il possible avant le lieu suivant (rang r) ? Rien de ce qu'il demande (Need,
 // Avec, ingrédients de sa machine) ne vient d'un lieu plus loin sur la carte.
 func (g *Game) startUnlock(p *Place, u *Unlock, r int) bool {
+	if p.ID == "ferme" {
+		return farmStart[u.ID]
+	}
 	far := func(id string) bool { return PriceRank(id) > r }
 	if u.Need != "" {
 		for _, n := range strings.Split(u.Need, ",") {
@@ -166,7 +192,7 @@ func (g *Game) applyGainRule() {
 	prods := map[Item]*gainProd{}
 	var order []Item
 	for _, p := range g.Places {
-		if gainApart[p.ID] || gainServ[p.ID] || gainK[p.ID] <= 0 {
+		if gainServ[p.ID] || (gainApart[p.ID] || gainK[p.ID] <= 0) && !gainFloorOnly[p.ID] {
 			continue
 		}
 		r := PriceRank(p.ID)
