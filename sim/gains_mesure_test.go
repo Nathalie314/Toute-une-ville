@@ -114,7 +114,7 @@ func mesureLieu(id string) (rate float64, nb, nt int) {
 		}
 		q.syncStaff()
 	}
-	made := map[Item]bool{} // (au supermarché, seulement ce que ce lieu fabrique dans cette mesure : ses rayons
+	made := map[Item]bool{}        // (au supermarché, seulement ce que ce lieu fabrique dans cette mesure : ses rayons
 	for _, s := range p.Stations { // ont du stock au départ, il ne faut pas compter la vente de produits qu'il ne fait pas)
 		if s.Built && (s.Kind == Machine || s.Kind == Field || s.Kind == Animal) {
 			made[s.Item] = true
