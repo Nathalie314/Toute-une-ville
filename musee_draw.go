@@ -417,6 +417,58 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		G(0x5a8ac8, -16, 6, 16, 6, 20, 30, 12, 44, -12, 44, -20, 30)
 		E(0, 6, 16, 4, 0x3a6aa8)
 		heart(0, 28, 5, 0xffffff)
+	case "mar_jardin": // la brouette fleurie
+		G(0x5a9a3a, -46, -6, 30, -6, 20, 24, -34, 24)
+		L(30, -2, 54, -14, 4, 0x8a5a33)
+		L(-34, 24, -40, 44, 4, 0x8a5a33)
+		C(16, 32, 13, 0x3a3a3a)
+		C(16, 32, 5, 0xa8a8a8)
+		for i, c := range []uint32{0xe0305a, 0xf6c832, 0xf07aa8, 0x8e7dbe, 0xe85a2a, 0xffffff} {
+			fx := -36 + float64(i)*12
+			L(fx, -6, fx+2, -22-float64(i%2)*8, 2, 0x3a8a3a)
+			C(fx+2, -24-float64(i%2)*8, 7, c)
+		}
+	case "mar_bebes": // le nid et ses oisillons
+		E(0, 20, 44, 18, 0x8a5a2a)
+		for i := 0; i < 9; i++ {
+			L(-40+float64(i)*10, 10, -30+float64(i)*10, 30, 2, 0x6a4020)
+		}
+		E(0, 12, 36, 10, 0x5a3a1a)
+		for _, dx := range []float64{-18, 0, 18} {
+			C(dx, 0, 11, 0xf6d840)
+			G(0xf08a20, dx-4, 0, dx+4, 0, dx, 10)
+			G(0xf08a20, dx-4, 2, dx+4, 2, dx, -6)
+			C(dx-4, -4, 1.8, 0x2a2a2a)
+			C(dx+4, -4, 1.8, 0x2a2a2a)
+		}
+	case "mar_patrick": // le chaudron d'or sous l'arc-en-ciel (un tableau)
+		frame(130, 90)
+		R(-65, -45, 130, 90, 0xd8f0ff)
+		R(-65, 25, 130, 20, 0x7ac05a)
+		for i, c := range []uint32{0xe8403a, 0xf6a020, 0xf6e040, 0x5ab84a, 0x3a8ae0, 0x8e5abe} {
+			rr := 52 - float64(i)*5
+			var pts []float64
+			for j := 0; j <= 16; j++ {
+				a := math.Pi * float64(j) / 16
+				pts = append(pts, -10+math.Cos(a)*rr, 30-math.Sin(a)*rr)
+			}
+			for j := 0; j+3 < len(pts); j += 2 {
+				L(pts[j], pts[j+1], pts[j+2], pts[j+3], 5, c)
+			}
+		}
+		E(40, 26, 16, 12, 0x2a2a2a)
+		C(34, 16, 5, gold)
+		C(42, 14, 5, gold)
+		C(48, 17, 4, gold)
+	case "mar_giboulees": // les bottes et le parapluie
+		R(-34, -4, 18, 40, 0xf6c832)
+		RR(-38, 28, 28, 14, 4, 0xf6c832)
+		R(-8, 0, 18, 36, 0xf6c832)
+		RR(-12, 28, 28, 14, 4, 0xf6c832)
+		L(30, -40, 30, 40, 3, 0x5a3a2a)
+		G(0x2b6cd6, 16, -40, 44, -40, 36, 20, 24, 20)
+		G(0x5a8ae0, 24, -40, 36, -40, 32, 16, 28, 16)
+		C(26, 42, 4, 0x5a3a2a)
 	default:
 		C(0, 0, 30, gold)
 	}

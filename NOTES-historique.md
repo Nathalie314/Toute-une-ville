@@ -4697,3 +4697,10 @@ soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la g
   « la surprise du jour ». Décorations à thème, janvier compris : couronne sur son coussin, tableau de la ferme,
   galette sur son présentoir, bonhomme de neige près de l'entrée ; poêle à crêpes au mur, pirate à l'entrée (son
   idée), deux cygnes amoureux, vase de roses. « La prochaine fête » : la vraie suivante (FeveNext).
+- Mars (sa réponse : « Le printemps et les deux thèmes, ok. La saint Patrick, très bien. La fête des grands-mère,
+  non. La météo de mars, oui ») : « Le réveil du printemps », on y cherche « le trésor du jour » — le jardin (tulipe,
+  jonquille, arrosoir, brouette, nichoir, pot de fleurs, escargot), les bébés du printemps (poussin, agneau,
+  caneton, faon, lapereau, papillon, chenille), la Saint-Patrick (trèfle à quatre feuilles, lutin, chapeau vert,
+  chaudron d'or, fer à cheval, harpe, pièce d'or), les giboulées (parapluie, bottes, nuage, arc-en-ciel, flaque,
+  cerf-volant, girouette) ; en or : trèfle, arrosoir, soleil. Musée : brouette fleurie à l'entrée, nid et ses
+  oisillons, tableau du chaudron d'or sous l'arc-en-ciel, bottes et parapluie.
