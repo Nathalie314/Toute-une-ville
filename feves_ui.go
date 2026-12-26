@@ -101,9 +101,10 @@ func feveSpotName(ou string) string {
 	case strings.HasPrefix(ou, "lieu:"):
 		return sim.PlaceName(ou[5:])
 	case strings.HasPrefix(ou, "aide:"):
-		return tr.F("l'aide de {lieu}", "lieu", tr.T(sim.PlaceName(ou[5:])))
+		return tr.F("l'aide de {lieu} (le « ? » dans le lieu)", "lieu", tr.T(sim.PlaceName(ou[5:])))
 	}
-	return map[string]string{"carte": "la carte de la ville", "aide": "la page d'aide", "gains": "le tableau des gains",
+	return map[string]string{"carte": "la carte de la ville", "aide": "la page « Comment jouer » (le « ? » de la carte)", // (sa remarque : « la page d'aide » était ambigu, chaque lieu a la sienne)
+		"gains":  "le tableau des gains",
 		"badges": "la page des badges", "mairie": "la mairie", "perso": "la page du personnage", "journal": "le journal"}[ou]
 }
 

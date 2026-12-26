@@ -4683,3 +4683,5 @@ soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la g
   douceurs et ciel d'hiver sans socle. Idées pour d'autres mois : rois mages, cadeaux, bonshommes de neige, pères
   Noël, maisons, bougies (Noël) ; pastèque, ananas, homard, glace, cactus, pizza, bouées (l'été) ; bébés animaux ;
   pâtisseries (gaufre, flan, cannelé, opéra, fraisier…).
+- Sa remarque : « Sur la page d'aide » n'aidait pas (chaque lieu a sa page d'aide). Indices précisés : « la page
+  « Comment jouer » (le « ? » de la carte) » et « l'aide de la boulangerie (le « ? » dans le lieu) ».
