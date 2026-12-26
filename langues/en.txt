@@ -6430,3 +6430,8 @@ Le poisson à pois = The polka-dot fish
 Le poisson arc-en-ciel = The rainbow fish
 Le poisson-chat = The catfish
 Le poisson en papier = The paper fish
+# Fêtes du mois : le deuxième indice
+Endroit : près de « {objet} » = Spot: near “{objet}”
+{zone}, {où} = {zone}, {où}
+Endroit : près du mot « {mot} » = Spot: near the word “{mot}”
+onglet « {onglet} », {où} = “{onglet}” tab, {où}

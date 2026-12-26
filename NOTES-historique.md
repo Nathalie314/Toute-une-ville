@@ -4726,3 +4726,11 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   d'or : l'or ne vient qu'après les jours pris par les familles, FeveGolds). L'album range 10 trésors par ligne
   (icônes un peu plus petites). Au musée : la grande poule en chocolat (vitrine), le grand œuf décoré (entrée), le
   poisson d'avril en papier scotché au mur. Le script des captures ne suppose plus 4 familles ni de l'or.
+- Le deuxième indice des trésors (« L'aide dit quoi alors ? Près du moulin à farine de maïs ? » ; « ça peut être aussi
+  une zone […] Et si c'est une page, ça peut être l'onglet concerné, ou "près du mot [...]" ce qui oblige à chercher
+  le mot. L'objet acheté le plus proche (ou la zone) » ; « à la ferme, ça peut être "dans la zone légume" ») : dans un
+  lieu, « près de « Moulin à maïs » » + la zone s'il y en a (salon, bijouterie, centre aquatique) + la case ; dans une
+  page, « près du mot « … » » (le jeu dessine la page en cachette et garde le mot de 4 lettres ou plus le plus proche,
+  pas celui sous le trésor) + l'onglet pour « Comment jouer » et l'aide de l'école, où le trésor n'est plus que sur
+  un onglet (FeveSave.Onglet, nouveau champ : 0 pour les sauvegardes d'avant). La ferme nomme déjà ses zones
+  (« Serre : carottes », « Verger : fraisiers »).

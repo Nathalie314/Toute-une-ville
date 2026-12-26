@@ -127,3 +127,28 @@ func TestFevesFevrier(t *testing.T) {
 		}
 	}
 }
+
+// TestFeveNear : (26/12) le deuxième indice dans un lieu nomme ce qui est acheté le plus près.
+func TestFeveNear(t *testing.T) {
+	g := NewGame()
+	p := g.Place("ferme")
+	var u *Unlock
+	for _, x := range p.Unlocks {
+		if x.ID == "moulin_mais" {
+			u = x
+		}
+	}
+	u.Done = true
+	c := u.Zone.C()
+	if st := p.Station(u.ID); st != nil {
+		c = st.Body.C()
+	}
+	g.feveState().Ou, g.feveState().X, g.feveState().Y = "lieu:ferme", c.X+5, c.Y+5
+	if obj, _ := g.FeveNear(); obj != u.Name {
+		t.Fatalf("près du moulin à maïs : %q", obj)
+	}
+	g.feveState().Ou = "aide"
+	if obj, _ := g.FeveNear(); obj != "" {
+		t.Fatalf("dans une page : %q", obj)
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"image/png"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -226,6 +227,12 @@ func (s *shotScript) update(g *game) error {
 	case 27:
 		gs := g.sim
 		gs.Money += 1e7
+		if ou := os.Getenv("FEVEOU"); ou != "" { // (essai des indices : la cachette imposée)
+			gs.Feves.Ou, gs.Feves.X, gs.Feves.Y, gs.Feves.Onglet = ou, 0.62, 0.45, 3
+			if p := gs.Place(strings.TrimPrefix(ou, "lieu:")); p != nil && strings.HasPrefix(ou, "lieu:") {
+				gs.Feves.X, gs.Feves.Y = p.MinX()+(p.MaxX()-p.MinX())*0.55, p.Top+(p.H-p.Top)*0.4
+			}
+		}
 		g.feveSpin()
 		g.feveSpinAt = -10
 		gs.FeveHint()
@@ -266,8 +273,21 @@ func (s *shotScript) update(g *game) error {
 				}
 			}
 		}
-		gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "aide", 0.8, 0.3
-		g.openPanel(panelHelp)
+		switch ou := os.Getenv("FEVEOU"); ou {
+		case "aide", "aide:ecole": // (essai des indices : la page du trésor, sur son onglet)
+			gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = ou, 0.62, 0.45
+			if ou == "aide" {
+				g.openPanel(panelHelp)
+				g.helpTab = g.feveTab()
+			} else {
+				g.goPlace(gs.Place("ecole"))
+				g.openPanel(panelPlaceHelp)
+				g.schoolTab = g.feveTab()
+			}
+		default:
+			gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "aide", 0.8, 0.3
+			g.openPanel(panelHelp)
+		}
 		cap("f6_aide_feve")
 	case 31:
 		gs := g.sim

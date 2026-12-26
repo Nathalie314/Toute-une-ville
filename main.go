@@ -86,35 +86,38 @@ type game struct {
 	sim        *sim.Game
 	scene      scene
 	panel      panel
-	helpPage   int       // page de l'aide (petits écrans : l'aide tient sur plusieurs pages)
-	helpTab    int       // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
-	schoolTab  int       // onglet du « ? » de l'école : 0 l'école, 1 à 4 les usages des points de chaque niveau (21/12)
-	polSel     int       // menu des patrouilles : la voiture choisie (1, 2…)
-	polSlot    int       // … et sa case (0 ou 1)
-	polScroll  int       // … l'ascenseur des voitures
-	polScrollR int       // … celui des lieux (quand ils ne tiennent plus)
-	polTuto    int       // tutoriel du commissariat : 0 la question, puis la page
-	polTab     int       // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
-	vidSel     int       // … le bureau de capitaine choisi (1, 2…)
-	vidOpen    bool      // … son menu déroulant est ouvert
-	polZoneIn  bool      // le joueur est sur la case des patrouilles (le menu s'est ouvert)
-	prisZoneIn bool      // … sur la case des améliorations de la prison
-	casZoneIn  bool      // … sur une case du hall de la caserne
-	casTab     int       // menu de la caserne : 0 la prévention, 1 les camions
-	bibZoneIn  bool      // … sur la case du guichet de la bibliothèque
-	musZone    int       // (le musée) la vitrine devant laquelle on s'est arrêté (+1 ; 0 : aucune ; -1 : le guichet)
-	badgeSect  string    // la page des badges : une seule vitrine ("" : toutes)
-	zooLecIn   int       // zoo : le joueur est devant le pupitre de cet enclos (+1 ; 0 : aucun)
-	zooEnc     int       // … l'enclos dont la fenêtre est ouverte
-	zooTab     int       // … son onglet : 0 les nouvelles, 1 les animaux
-	zooSp      int       // … l'espèce choisie (onglet des animaux)
-	worldCam   view      // la caméra du monde (pour cliquer sur un endroit du lieu)
-	feveSpinAt float64   // (fèves) le moment où la roue a été lancée
-	feveAng    float64   // (fèves) l'angle de la roue
-	gains      gainsView // la page des gains par lieu (calculée à son ouverture)
-	zoom       float64
-	camPos     V
-	t          float64
+	helpPage   int     // page de l'aide (petits écrans : l'aide tient sur plusieurs pages)
+	helpTab    int     // onglet de l'aide de la carte : 0 l'aide, 1 les touches du clavier
+	schoolTab  int     // onglet du « ? » de l'école : 0 l'école, 1 à 4 les usages des points de chaque niveau (21/12)
+	polSel     int     // menu des patrouilles : la voiture choisie (1, 2…)
+	polSlot    int     // … et sa case (0 ou 1)
+	polScroll  int     // … l'ascenseur des voitures
+	polScrollR int     // … celui des lieux (quand ils ne tiennent plus)
+	polTuto    int     // tutoriel du commissariat : 0 la question, puis la page
+	polTab     int     // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
+	vidSel     int     // … le bureau de capitaine choisi (1, 2…)
+	vidOpen    bool    // … son menu déroulant est ouvert
+	polZoneIn  bool    // le joueur est sur la case des patrouilles (le menu s'est ouvert)
+	prisZoneIn bool    // … sur la case des améliorations de la prison
+	casZoneIn  bool    // … sur une case du hall de la caserne
+	casTab     int     // menu de la caserne : 0 la prévention, 1 les camions
+	bibZoneIn  bool    // … sur la case du guichet de la bibliothèque
+	musZone    int     // (le musée) la vitrine devant laquelle on s'est arrêté (+1 ; 0 : aucune ; -1 : le guichet)
+	badgeSect  string  // la page des badges : une seule vitrine ("" : toutes)
+	zooLecIn   int     // zoo : le joueur est devant le pupitre de cet enclos (+1 ; 0 : aucun)
+	zooEnc     int     // … l'enclos dont la fenêtre est ouverte
+	zooTab     int     // … son onglet : 0 les nouvelles, 1 les animaux
+	zooSp      int     // … l'espèce choisie (onglet des animaux)
+	worldCam   view    // la caméra du monde (pour cliquer sur un endroit du lieu)
+	feveSpinAt float64 // (fèves) le moment où la roue a été lancée
+	// (le mot le plus proche du trésor dans sa page : feves_probe.go)
+	feveWordKey, feveWordVal string
+	probeImg                 *ebiten.Image
+	feveAng                  float64   // (fèves) l'angle de la roue
+	gains                    gainsView // la page des gains par lieu (calculée à son ouverture)
+	zoom                     float64
+	camPos                   V
+	t                        float64
 
 	parts      []particle
 	toasts     []toastMsg
