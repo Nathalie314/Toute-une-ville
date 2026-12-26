@@ -2448,7 +2448,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "animalerie": "ANIMALERIE", "veto": "CLINIQUE", "cirque": "CIRQUE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "sauciere": "SAUCIÈRE", "animalerie": "ANIMALERIE", "veto": "CLINIQUE", "cirque": "CIRQUE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}

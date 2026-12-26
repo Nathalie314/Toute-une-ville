@@ -6201,3 +6201,5 @@ Le jeu a beaucoup changé = The game has changed a lot
 De nombreuses modifications ont été effectuées, qui changent considérablement la manière de jouer, de gagner des points d'école, les coûts et les gains. Nous te conseillons de recommencer ta partie à zéro pour tester le jeu dans les meilleures conditions. = Many changes have been made that considerably change the way you play, earn school points, costs and earnings. We recommend restarting your game from scratch to test the game in the best conditions.
 Libre à toi : ta partie peut aussi continuer telle quelle. = It's up to you: your game can also continue as it is.
 Continuer ma partie = Continue my game
+Se débloquera avec la Saucière = Unlocks with the Sauce House
+SAUCIÈRE = SAUCE HOUSE

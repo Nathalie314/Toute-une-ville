@@ -13,12 +13,12 @@ import (
 
 var zoneCols = map[string]uint32{
 	"ferme": 0xf3e3c4, "legumes": 0xdff0d2, "fruits": 0xfbe0dc, "cremerie": 0xe3eefa, "boulangerie": 0xf6e6cf,
-	"glace": 0xdff3f8, "epicerie": 0xe2f4e4, "boucherie": 0xf5d9d9, "poisson": 0xdcecf7, "patisserie": 0xf9e1ee, "pates": 0xf6edd2, "alcool": 0xe9e0f2, "huiles": 0xf6f0c8, "herbo": 0xe4f0d8,
+	"glace": 0xdff3f8, "epicerie": 0xe2f4e4, "boucherie": 0xf5d9d9, "poisson": 0xdcecf7, "patisserie": 0xf9e1ee, "pates": 0xf6edd2, "alcool": 0xe9e0f2, "huiles": 0xf6f0c8, "herbo": 0xe4f0d8, "sauces": 0xfaf0c8,
 }
 
 // superTruckStop : où s'arrête le camion d'un lieu (derrière son espace).
 func superTruckStop(from string) float64 {
-	id := map[string]string{"ferme": "ferme", "cremerie": "cremerie", "boulangerie": "boulangerie", "glacier": "glace", "boucherie": "boucherie", "exotique": "epicerie", "port": "poisson", "domaine": "alcool", "patisserie": "patisserie", "pates": "pates", "huilerie": "huiles", "herbo": "herbo"}[from]
+	id := map[string]string{"ferme": "ferme", "cremerie": "cremerie", "boulangerie": "boulangerie", "glacier": "glace", "boucherie": "boucherie", "exotique": "epicerie", "port": "poisson", "domaine": "alcool", "patisserie": "patisserie", "pates": "pates", "huilerie": "huiles", "herbo": "herbo", "sauciere": "sauces"}[from]
 	for _, z := range sim.SuperZones {
 		if z.ID == id {
 			return z.X + z.W/2
@@ -230,7 +230,7 @@ func drawZoneBarrier(dst *ebiten.Image, s *sim.Station) {
 			txt = map[string]string{"legumes": "Se débloquera avec la serre (ma ferme)", "fruits": "Se débloquera avec le verger (ma ferme)",
 				"cremerie": "Se débloquera avec la crèmerie", "boulangerie": "Se débloquera avec la boulangerie", "glace": "Se débloquera avec le glacier",
 				"boucherie": "Se débloquera avec la boucherie", "epicerie": "Se débloquera avec la ferme exotique", "alcool": "Se débloquera avec le domaine ou les milk-shakes de la crèmerie",
-				"patisserie": "Se débloquera avec la pâtisserie", "huiles": "Se débloquera avec l'huilerie", "poisson": "Se débloquera avec le port", "pates": "Se débloquera avec la fabrique de pâtes"}[z.ID]
+				"patisserie": "Se débloquera avec la pâtisserie", "huiles": "Se débloquera avec l'huilerie", "poisson": "Se débloquera avec le port", "pates": "Se débloquera avec la fabrique de pâtes", "sauces": "Se débloquera avec la Saucière"}[z.ID]
 		}
 	}
 	roundRect(dst, b.C().X-170, b.C().Y-34, 340, 68, 12, rgba(0x2b2140, 0.85))

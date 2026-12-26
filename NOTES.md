@@ -4581,3 +4581,24 @@ visible maintenant que le prix suit le temps de fabrication). Réponse : « Le m
 Coefficient de ma ferme re-mesuré (5,4 → 6,24) : elle se rembourse toujours en 1 h ; maïs 28 €, blé 31 €.
 - Lieux plus rapides que prévu (crèmerie, boulangerie, glacier, Mode, papeterie, bloqués par le supplément des
   ingrédients) : « Garder comme ça ».
+
+## 25–26/12 — La Saucière (sim/sauciere.go, sauciere_draw.go)
+
+Demande : « un autre lieu, pour faire des sauces […] Moutarde (avec un champ de moutarde derrière) / Moutarde au miel /
+Mayonnaise / Ketchup / Sauce béarnaise / Sauce cocktail », puis « La Saucière », « vente sur place oui + supermarché »,
+oui au vinaigre fait sur place et au whisky dans la sauce cocktail, toutes les sauces proposées en plus, et « il la
+faut après l'herboristerie et l'huilerie » (la ciboulette) : « les prix des autres lieux augmentent. C'est bien ce que
+je veux. »
+
+- Un atelier comme la fabrique de pâtes : boutique (vitrines, caisse, commandes) et espace « Sauces » du supermarché.
+- Derrière le bâtiment, de l'autre côté de la route des camions : un champ de moutarde (36 pousses, achetées une à une).
+- Vinaigrerie (vin blanc du domaine, 4 vinaigres par bouteille), moulin à moutarde (graines + vinaigre, 2 pots), puis
+  douze sauces : moutarde au miel, mayonnaise, vinaigrette, ketchup, sauce tomate, pesto, sauce au poivre, hollandaise,
+  béarnaise, tartare, barbecue, cocktail (un trait de whisky : grisée tant que le whisky du domaine manque).
+  Fournisseurs : ma ferme, la crèmerie, la ferme exotique, le domaine, l'huilerie, l'herboristerie (leurs camions).
+- Badges : ceux de chaque lieu + « Monter au nez » (1 000 moutardes), « Ça prend ! » (500 mayonnaises), « L'apéritif est
+  servi » (200 sauces cocktail). École (vitesse des machines et du champ), commandes, carte, bus « Sauces », police,
+  tableau des gains, aide, README.
+- (26/12) Finitions : incendies (les sauces qui cuisent : ketchup, sauce tomate, au poivre, hollandaise, béarnaise,
+  barbecue), camion « SAUCIÈRE » au supermarché (il s'arrête derrière l'espace Sauces, couleur moutarde pâle, texte
+  « Se débloquera avec la Saucière »), test TestSauciere (chaque sauce faite et vendue, 266 clients en 30 min).
