@@ -62,7 +62,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - La fève se cache dans un lieu à soi, son aide, ou une page (carte, aide, gains, badges, mairie, personnage,
   journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
 - 4 familles de 7 fèves + fèves en or (jours au-delà de 28). Bonus du mois : +1 % par fève, +5 % en or. Famille
-  complète : fève géante au musée (hall), +2 % pour toujours, ×2… ×5 les années suivantes.
+  complète : sa décoration au musée, discrète (petite figurine sur colonne au bout d'une vitrine, ou tableau au mur
+  du fond, en alternance, places mélangées une fois pour toutes), +2 % pour toujours, ×2… ×5 les années suivantes.
 - Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2027-01-05 pour essayer.
 - Autres mois à inventer (Saint-Valentin, Pâques, Halloween, Noël…) : un FeveEvent de plus dans FeveEvents.
 

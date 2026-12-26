@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"math/rand"
 
 	"github.com/hajimehoshi/ebiten/v2"
 
@@ -81,23 +82,23 @@ func (g *game) museeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		r := sim.MusCase(k)
 		add(r.C().X, r.Y+r.H, func() { g.musCase(dst, k, id, r) })
 	}
-	// (26/12) les fèves géantes des familles complètes, dans le hall, de part et d'autre du tapis
+	// (26/12) les décorations des familles de fèves complétées : discrètes, de-ci de-là (sa demande : « plus
+	// discrètes, de ci, de là, dans un coin, au bout d'une vitrine, contre un mur. Un tableau sur le mur »)
 	k := 0
+	spots := musDecoSpots()
 	for _, e := range sim.FeveEvents {
 		for _, fam := range e.Fams {
 			n := 0
 			if gs.Feves != nil {
 				n = gs.Feves.Decos[fam.ID]
 			}
-			side := float64(1 - 2*(k%2))
-			fx := sim.MusDoorX() - side*(900+float64(k/2)*700)
-			fy := sim.MusHall().Y + 470
+			sp := spots[k%len(spots)]
 			k++
 			if n == 0 {
 				continue
 			}
 			fam, n := fam, n
-			add(fx, fy+60, func() { g.musFeveDeco(dst, fam, n, fx, fy) })
+			add(sp.x, sp.y+4, func() { g.musFeveDeco(dst, fam, n, sp) })
 		}
 	}
 	// les visiteurs
@@ -197,17 +198,78 @@ func (g *game) museeHUD(dst *ebiten.Image) {
 	}
 }
 
-// musFeveDeco : (26/12) la fève géante d'une famille de fèves complétée : son socle, sa plaque, son « ×n ».
-func (g *game) musFeveDeco(dst *ebiten.Image, fam *sim.FeveFam, n int, x, y float64) {
-	ellipse(dst, x+8, y+70, 170, 26, rgba(0x000000, 0.2))
-	roundRect(dst, x-150, y+20, 300, 50, 10, rgb(0x8a7a6a))
-	roundRect(dst, x-140, y+14, 280, 40, 8, rgb(0xb8ad9a))
-	feveIcon(dst, feveDecoIcon(fam), x, y-110, 130)
-	roundRect(dst, x-170, y+86, 340, 64, 12, rgb(0x6a4a8a))
-	sayFit(dst, fam.Deco, x, y+106, 20, true, 0, 320, rgb(0xffffff))
-	say(dst, tr.F("+{p} % aux gains de la ville", "p", pctStr(float64(n)*sim.FeveDecoPct)), x, y+132, 17, false, 0, rgb(0xffe6a0))
+// musDecoSpot : la place d'une décoration du musée : au bout d'une vitrine (une figurine sur une colonne) ou au
+// mur (un tableau, au mur du fond).
+type musDecoSpot struct {
+	x, y  float64
+	paint bool
+}
+
+var musSpots []musDecoSpot
+
+// musDecoSpots : toutes les places, mélangées une fois pour toutes (toujours dans le même ordre : une famille garde
+// sa place), pour que les décorations se dispersent dans tout le musée.
+func musDecoSpots() []musDecoSpot {
+	if musSpots != nil {
+		return musSpots
+	}
+	var out []musDecoSpot
+	for k := range sim.MusVitrines {
+		r := sim.MusCase(k)
+		out = append(out, musDecoSpot{x: r.X - 58, y: r.Y + r.H}) // (à gauche seulement : à droite, c'est la même allée)
+	}
+	for c := 1; c < sim.MusCols; c++ { // au mur du fond, entre les plaques des vitrines
+		out = append(out, musDecoSpot{x: sim.MusX0 + float64(c)*sim.MusCellW, y: sim.MusBldY() + 40, paint: true})
+	}
+	// mélangées, puis une colonne, un tableau, une colonne… (que les décorations varient)
+	var cols, paints []musDecoSpot
+	for _, sp := range out {
+		if sp.paint {
+			paints = append(paints, sp)
+		} else {
+			cols = append(cols, sp)
+		}
+	}
+	rng := rand.New(rand.NewSource(7))
+	rng.Shuffle(len(cols), func(i, j int) { cols[i], cols[j] = cols[j], cols[i] })
+	rng.Shuffle(len(paints), func(i, j int) { paints[i], paints[j] = paints[j], paints[i] })
+	out = out[:0]
+	for i := 0; i < len(cols) || i < len(paints); i++ {
+		if i < len(cols) {
+			out = append(out, cols[i])
+		}
+		if i < len(paints) {
+			out = append(out, paints[i])
+		}
+	}
+	musSpots = out
+	return out
+}
+
+var famCols = map[string]uint32{"rois_cour": 0x7a3a8a, "rois_ferme": 0x5a9a3a, "rois_douceurs": 0xe07a9a, "rois_hiver": 0x3a6aa8}
+
+// musFeveDeco : (26/12) la décoration d'une famille de fèves : une figurine sur sa colonne, ou un tableau ; « ×n ».
+func (g *game) musFeveDeco(dst *ebiten.Image, fam *sim.FeveFam, n int, sp musDecoSpot) {
+	x, y := sp.x, sp.y
+	var bx, by float64
+	if sp.paint {
+		col := famCols[fam.ID]
+		roundRect(dst, x-82, y, 164, 132, 6, rgb(0xb8860b))      // le cadre doré
+		rect(dst, x-70, y+12, 140, 108, rgb(shade32(col, 0.75))) // la toile
+		rect(dst, x-70, y+84, 140, 36, rgb(shade32(col, 0.55)))
+		feveIcon(dst, feveDecoIcon(fam), x, y+62, 36)
+		bx, by = x+70, y+12
+	} else {
+		ellipse(dst, x+4, y, 40, 10, rgba(0x000000, 0.2))
+		rect(dst, x-24, y-70, 48, 70, rgb(0xe8e0d0)) // la colonne de marbre
+		rect(dst, x-24, y-70, 10, 70, rgba(0xffffff, 0.4))
+		rect(dst, x-32, y-80, 64, 12, rgb(0xd8cfbf))
+		rect(dst, x-30, y-6, 60, 8, rgb(0xd8cfbf))
+		feveIcon(dst, feveDecoIcon(fam), x, y-110, 30)
+		bx, by = x+30, y-140
+	}
 	if n > 1 {
-		circle(dst, x+120, y-210, 40, rgb(0xd4a017))
-		say(dst, "×"+itoa(n), x+120, y-210, 34, true, 0, rgb(0xffffff))
+		circle(dst, bx, by, 18, rgb(0xd4a017))
+		say(dst, "×"+itoa(n), bx, by, 18, true, 0, rgb(0xffffff))
 	}
 }

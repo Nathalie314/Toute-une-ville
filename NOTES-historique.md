@@ -4685,3 +4685,7 @@ soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la g
   pâtisseries (gaufre, flan, cannelé, opéra, fraisier…).
 - Sa remarque : « Sur la page d'aide » n'aidait pas (chaque lieu a sa page d'aide). Indices précisés : « la page
   « Comment jouer » (le « ? » de la carte) » et « l'aide de la boulangerie (le « ? » dans le lieu) ».
+- Sa remarque : les fèves géantes du musée étaient « beaucoup trop grandes » ; elle les voulait « plus discrètes, de ci,
+  de là, dans un coin, au bout d'une vitrine, contre un mur. Un tableau sur le mur ». Désormais : une petite figurine
+  sur une colonne de marbre au bout d'une vitrine, ou un tableau à cadre doré au mur du fond (en alternance) ; places
+  mélangées une fois pour toutes (chaque famille garde la sienne), dispersées dans tout le musée ; « ×n » en macaron.

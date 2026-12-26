@@ -263,9 +263,10 @@ func (s *shotScript) update(g *game) error {
 		gs := g.sim
 		g.closePanel()
 		g.goPlace(gs.Place("musee"))
-		gs.Player.Pos = V{X: sim.MusDoorX() - 1200, Y: sim.MusHall().Y + 560}
-		g.camPos = gs.Player.Pos
-		g.zoom = 0.55
+		sp := musDecoSpots()[atoiDef(os.Getenv("FEVESPOT"), 0)]
+		gs.Player.Pos = V{X: sp.x + 150, Y: sp.y + 60}
+		g.camPos = V{X: sp.x, Y: sp.y}
+		g.zoom = 0.7
 		cap("f7_musee")
 	case 32:
 		g.sim.SetToday("2027-03-03")
@@ -286,4 +287,15 @@ func envS(k, d string) string {
 		return v
 	}
 	return d
+}
+
+func atoiDef(s string, d int) int {
+	n := 0
+	if s == "" {
+		return d
+	}
+	for _, c := range s {
+		n = n*10 + int(c-'0')
+	}
+	return n
 }
