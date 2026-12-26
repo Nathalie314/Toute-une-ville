@@ -4713,3 +4713,8 @@ magasinier coûtait 3 fois le précédent (prix écrits à la main : 1 500, 4 50
 gains : 34 100, 102 000…), alors qu'ailleurs c'est +10 %, et le supermarché coûte 36 fois plus qu'avant (250 000 €
 au lieu de 7 000). Sa réponse : « Je ne vois pas pourquoi ces espaces ne suivraient pas la même règle que les
 autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la ferme : 34 100, 37 500, 40 900…).
+- Mars, son oubli : « le 14 mars (en anglais 3/14), le jour de pi. Il faudrait un thème là-dessus (quitte à mettre
+  des numéros 3 1 4 1 5 9 2 et les gens qui ne comprennent pas, tant pis et le thème en or, le symbole Pi) » ; « pi
+  remplace la météo, aisément déplaçable à un autre mois ». Famille « Le jour de pi » : les chiffres 3 1 4 1 5 9 2
+  en porcelaine de couleur ; le soleil d'or devient le pi d'or ; au musée, la tarte pi (« pi » se dit « pie », la
+  tarte, en anglais — « excellent la tarte, avec grand plaisir »). Les giboulées : FeveGiboulees, pour un autre mois.

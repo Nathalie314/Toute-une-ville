@@ -61,7 +61,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Janvier : la galette des rois (des fèves). Février : « Crêpes, masques et cœurs » (Chandeleur, carnaval,
   Saint-Valentin : « afin de plaire à un maximum de joueurs » ; des surprises, pas le mot fève : chaque mois a ses
   phrases, FeveEvent.Txt). Mars : « Le réveil du printemps » (le jardin, les bébés du printemps, la Saint-Patrick,
-  les giboulées ; des trésors ; pas la fête des grands-mères : « non »). Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
+  le jour de pi — les chiffres 3 1 4 1 5 9 2, π en or, une tarte au musée ; des trésors ; pas la fête des
+  grands-mères : « non »). Les giboulées (FeveGiboulees, dessins prêts) attendent un autre mois. Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
   roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
 - Elle se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
   journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
