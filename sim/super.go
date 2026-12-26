@@ -687,10 +687,18 @@ func (g *Game) superPrices() {
 				continue
 			}
 			// le k-ième magasinier : selon le k-ième produit rencontré
+			farm0 := -1.0 // (26/12, sa demande : « Je ne vois pas pourquoi ces espaces ne suivraient pas la même
+			// règle que les autres » : les magasiniers des produits de ma ferme ne triplent plus de l'un à l'autre ;
+			// le premier garde son prix, les suivants +10 % chacun, comme partout)
 			for l, it := range order {
 				if l < len(u.Costs) {
 					if id, pr := g.superSource(it); pr > 0 {
 						u.Costs[l] = round(superMagas * pr / float64(n[id]) / sup.scale1()) // (son coefficient s'y ajoute : handScale)
+					} else if id == "ferme" {
+						if farm0 < 0 {
+							farm0 = u.Costs[l]
+						}
+						u.Costs[l] = round(farm0 * math.Pow(superCroit, float64(l)))
 					}
 				}
 			}

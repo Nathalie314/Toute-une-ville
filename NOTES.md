@@ -28,7 +28,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Tout débloquer dans un lieu coûte 1,2 fois le prix du lieu suivant ; marchandises ajoutées : plus chères que les
   précédentes (extension). Machines : leur budget (2,4 × le prix du lieu) réparti selon ce que chacune rapporte ; un
   employé coûte au plus la moitié de la machine de même rang.
-- Supermarché : rayons d'un lieu = ¼ de son prix, magasiniers ½ ; un magasinier par rayon.
+- Supermarché : rayons d'un lieu = ¼ de son prix, magasiniers ½ ; un magasinier par rayon ; dans chaque espace,
+  +10 % d'un magasinier au suivant (ceux des produits de ma ferme aussi : le premier garde son prix écrit à la main).
 - Prix écrits à la main restants, mis à l'échelle (handScale) : école, supermarché, caserne, prison, bibliothèque,
   équipements du personnage, veilleur de nuit ; champs et bâtiments d'animaux.
 
