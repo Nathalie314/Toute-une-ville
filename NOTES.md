@@ -40,6 +40,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   (le même au supermarché). Lieux de service : tout ce qu'ils encaissent × leur coefficient.
 - Crèmerie, boulangerie, glacier, Mode, papeterie vont plus vite que prévu (ingrédients déjà chers) : gardé.
 - Ouvriers et clients jugent un prix par rapport au prix de leur lieu (priceRef).
+  Un produit « cher » (plus de 20 × priceRef) ne se prend que par 1 ou 2 au lieu de 1 à 4 : depuis la règle des gains,
+  presque plus rien n'est « cher » à la crèmerie et à la boulangerie, les paniers y sont plus remplis : gardé (26/12).
 
 **Lieux**
 - Employés = ressources exploitables (champs, machines, bâtiments d'animaux, parcs).

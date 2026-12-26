@@ -4638,3 +4638,10 @@ fleurs 10 600, 10 900.
 Signalé : « quand je clique sur le bouton pour acheter un vêtement pour mon personnage, il ne se passe rien ». Le
 bouton montrait encore l'ancien prix (sans le coefficient) et restait vert alors que l'achat, au vrai prix, était
 refusé : il montre maintenant le vrai prix.
+
+## 26/12 — Paniers des clients : gardés plus remplis
+
+Remarque : « j'ai l'impression qu'il y a plus de clients et qui prennent plus de choses ». Vérifié : autant de clients
+qu'avant (mais les étals sont plus souvent pleins) ; le seuil « cher » (1 ou 2 objets au lieu de 1 à 4) était 60 € pour
+tous les lieux, il suit maintenant le prix du lieu : produits « chers » à la crèmerie 16/22 → 1, boulangerie 3/7 → 0,
+ferme 1/26 → 0. Choix : « Garder comme ça ».
