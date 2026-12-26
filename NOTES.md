@@ -51,6 +51,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Chaque nouveau lieu : ses badges (+ 2 ou 3 propres), sa section de badges, son nom au tableau des gains (sauf s'il ne
   rapporte rien), carte, bus, police, aide, README FR/EN.
 - Ma ferme : le maïs pousse en 4,5 s, plus vite que le blé (5 s), qui vient après.
+- Ma ferme : chaque ouvrier coûte la moitié de ce qu'il fait tourner (dans son équipe, du moins cher au plus cher ;
+  le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
 
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,

@@ -4622,3 +4622,13 @@ Publication : le test de la simulation dépassait les 10 minutes permises par d�
 Demande : « Le fichier notes.md est très long. Vérifie si toutes les infos dedans sont vraiment utiles », puis « fais
 pour notes.md ». Le journal complet (4 600 lignes) devient NOTES-historique.md, sans rien supprimer ; NOTES.md ne
 garde que les règles en vigueur et un index des entrées par lieu.
+
+## 26/12 — Ouvriers de ma ferme : la moitié de ce qu'ils font tourner
+
+Signalé : « Les prix des ouvriers du maïs sont surprenants. Très peu cher. Puis très peu cher. Puis super méga cher. »
+(13, 87, 5 650 € : la règle des autres lieux, « au plus la moitié de la machine de même rang », s'appliquait à la
+ferme depuis la règle des gains, rang par rang sur toute la ferme). Choix : « ok pour les ouvriers » (moitié de leur
+bâtiment). Dans chaque équipe, le n-ième ouvrier coûte la moitié de la n-ième installation (champ, moulin,
+poulailler…), de la moins chère à la plus chère ; le champ de maïs offert compte pour le prix de ses pousses.
+Maïs 630, 726, 1 130, 1 130 € ; blé 87, 710, 710, 2 070, 2 370 ; serre 1 300 → 10 400 ; verger 1 960 → 9 750 ;
+fleurs 10 600, 10 900.
