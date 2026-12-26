@@ -59,11 +59,12 @@ const (
 	panelStart     // première partie : « Bienvenue… » (Jouer ou Tutoriel)
 	panelPolice    // le parking du commissariat : les patrouilles
 	panelPoliceTuto
-	panelPrison  // la prison : les améliorations (points d'école)
-	panelCaserne // la caserne : la prévention (PPI), les camions
-	panelBiblio  // la bibliothèque : les tables, l'échange des livres
-	panelHistory // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
-	panelZooInfo // le pupitre d'un enclos du zoo : les nouvelles, les animaux
+	panelPrison    // la prison : les améliorations (points d'école)
+	panelCaserne   // la caserne : la prévention (PPI), les camions
+	panelBiblio    // la bibliothèque : les tables, l'échange des livres
+	panelHistory   // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
+	panelZooInfo   // le pupitre d'un enclos du zoo : les nouvelles, les animaux
+	panelRebalance // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
 )
 
 type button struct {
@@ -533,6 +534,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawTempWarn(dst)
 	case panelReset:
 		g.drawReset(dst)
+	case panelRebalance:
+		g.drawRebalance(dst)
 	case panelBadges:
 		g.drawBadges(dst)
 	case panelBuy:

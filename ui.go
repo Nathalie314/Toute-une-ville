@@ -517,7 +517,7 @@ type gainsView struct {
 // gainNames : le nom d'un lieu dans le tableau des gains.
 var gainNames = map[string]string{"aeroport": "Aéroport", "animalerie": "Animalerie", "veto": "Clinique vétérinaire", "cirque": "Cirque", "italien": "Restaurant italien", "mer": "Restaurant de la mer", "grand": "Grand Restaurant", "sylvi": "Sylviculteur", "papeterie": "Papeterie", "bricolage": "Bricolage", "hotel": "Hôtel", "meubles": "Meubles", "creperie": "Crêperie", "ferme": "Ma ferme", "super": "Supermarché", "cremerie": "Crèmerie", "exotique": "Ferme exotique",
 	"boulangerie": "Boulangerie", "glacier": "Glacier", "port": "Port", "elevage": "Ferme d'élevage", "boucherie": "Boucherie",
-	"domaine": "Le domaine", "patisserie": "Pâtisserie", "pates": "Fabrique de pâtes", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
+	"domaine": "Le domaine", "patisserie": "Pâtisserie", "pates": "Fabrique de pâtes", "sauciere": "La Saucière", "parc": "Parc d'attractions", "pizzeria": "Pizzeria", "salon": "Salon de coiffure", "zoo": "Zoo", "aqua": "Centre aquatique", "palais": "Palais des Douceurs", "mine": "La mine", "bijouterie": "Bijouterie", "japon": "Restaurant japonais", "fleuriste": "Fleuriste", "teinturerie": "Teinturerie", "parfumerie": "Parfumerie", "filature": "Filature", "mode": "Maison de la Mode", "herbo": "Herboristerie", "pharma": "Pharmacie"}
 
 // openGains : la photo des gains des 10 dernières minutes, prise à l'ouverture
 // (elle ne bouge plus tant que la page reste ouverte).
@@ -1465,6 +1465,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		g.placeTile("pates", "Fabrique de pâtes", 0x2a7a3a),
 		g.placeTile("huilerie", "L'huilerie", 0x8a8a2a),
 		g.placeTile("herbo", "Herboristerie", 0x5a8a4a),
+		g.placeTile("sauciere", "La Saucière", 0xd4a017),
 		g.placeTile("parc", "Parc d'attractions", 0xff8a3d),
 		g.placeTile("pharma", "Pharmacie", 0x2f9a6a),
 		g.placeTile("pizzeria", "Pizzeria", 0xc0392b),
@@ -2025,6 +2026,26 @@ func (g *game) drawReset(dst *ebiten.Image) {
 	g.btn(dst, "Oui, tout effacer", x+w-430, y+h-180, 360, 76, 0xd9534f, true, func() { g.resetGame() })
 }
 
+// drawRebalance : (25/12, demande) une seule fois, aux joueurs déjà avancés : le jeu a été rééquilibré (la règle
+// des gains) ; on conseille de recommencer, sans rien imposer (la sauvegarde n'est jamais remise à zéro d'office).
+func (g *game) drawRebalance(dst *ebiten.Image) {
+	w, h := 1000.0, 560.0
+	x, y := g.panelFrame(dst, "Le jeu a beaucoup changé", w, h)
+	for i, l := range wrap("De nombreuses modifications ont été effectuées, qui changent considérablement la manière de jouer, de gagner des points d'école, les coûts et les gains. Nous te conseillons de recommencer ta partie à zéro pour tester le jeu dans les meilleures conditions.", 28, w-120, false) {
+		say(dst, l, x+w/2, y+60+float64(i)*40, 28, false, 0, rgb(0x5a4a3a))
+	}
+	say(dst, "Libre à toi : ta partie peut aussi continuer telle quelle.", x+w/2, y+290, 26, false, 0, rgb(0x7a6a5a))
+	next := func() {
+		if g.welcome.secs > 120 {
+			g.openPanel(panelWelcome)
+		} else {
+			g.closePanel()
+		}
+	}
+	g.btn(dst, "Continuer ma partie", x+70, y+h-180, 400, 76, 0x2fa86b, true, next)
+	g.btn(dst, "Recommencer à zéro", x+w-470, y+h-180, 400, 76, 0xd9534f, true, func() { g.openPanel(panelReset) })
+}
+
 func (g *game) resetGame() {
 	g.sim = sim.NewGame()
 	g.parts = nil
@@ -2081,7 +2102,7 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	ch := 150.0
 	total := 0.0
 	type sect struct{ id, title string }
-	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"animalerie", "L'animalerie"}, {"veto", "La clinique vétérinaire"}, {"cirque", "Le cirque"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"sauciere", "La Saucière"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"animalerie", "L'animalerie"}, {"veto", "La clinique vétérinaire"}, {"cirque", "Le cirque"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {
@@ -2443,6 +2464,8 @@ func placeDesc(id string) string {
 		txt = "Le domaine : la vigne, le houblon et une distillerie. Le raisin et les jus partent en camion au supermarché ; on vend sur place les vins, la bière, le cidre et les alcools (avec les pommes, poires, pommes de terre et le blé de ta ferme). Chaque espace a ses ouvriers. L'alcool est dangereux pour la santé : à consommer avec modération."
 	case "herbo":
 		txt = "L'herboristerie vend des herbes fraîches, des tisanes, des huiles essentielles et des soins (crèmes, baumes, savon, coffrets). Ses herbes poussent derrière la boutique, dans quatre espaces qui ont chacun leurs ouvriers. Le miel des tisanes vient de ma ferme ; son basilic part à la pizzeria, sa menthe chez le glacier."
+	case "sauciere":
+		txt = "La Saucière : du vinaigre (avec le vin blanc du domaine), de la moutarde (son champ pousse derrière le bâtiment) et douze sauces, avec les produits de ma ferme, de l'huilerie, de la crèmerie, de la ferme exotique, de l'herboristerie et du domaine. Tout se vend à la boutique et au supermarché (espace « Sauces »)."
 	case "huilerie":
 		txt = "L'huilerie ne reçoit pas de clients et ne prend pas de commandes : tournesol, colza, lin, oliviers, noisetiers et noyers, chacun avec sa presse. Les huiles partent en camion au supermarché (espace « Huiles »), les olives au rayon Fruits, les noisettes et les noix à l'Épicerie. Chaque culture a ses ouvriers. Rien n'est offert : même le premier champ s'achète."
 	case "parc":

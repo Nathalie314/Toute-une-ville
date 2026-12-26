@@ -1020,7 +1020,7 @@ func (p *Place) pointKinds() []PointKind {
 		return ks
 	}
 	// primaire
-	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" {
+	if p.ID == "ferme" || p.ID == "exotique" || p.ID == "domaine" || p.ID == "huilerie" || p.ID == "herbo" || p.ID == "fleuriste" || p.ID == "teinturerie" || p.ID == "parfumerie" || p.ID == "filature" || p.ID == "sauciere" {
 		add("pts_agro", "ouvrier", "Agronomes", "Champs", "Les champs poussent plus vite (+1 % par point).", pctVal)
 	}
 	if p.ID == "ferme" { // (7/12, demande : la serre et le verger à part)
@@ -1151,6 +1151,10 @@ func (p *Place) pointKinds() []PointKind {
 		add("pts_mac_vit", "ouvrier", "Mécaniciens", "Machines : vitesse", "Les alambics et les machines de l'atelier vont plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_tapis_vit", "ouvrier", "Tapis", "Tapis : vitesse", "Le tapis roulant de l'atelier va plus vite (+3 % par point).", func(n int) string { return pctVal(3 * n) })
 		add("pts_mac_rent", "ouvrier", "Mécaniciens", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
+	}
+	if p.ID == "sauciere" { // (25/12 : la vinaigrerie, le moulin et les marmites)
+		add("pts_mac_vit", "ouvrier", "Sauciers", "Machines : vitesse", "La vinaigrerie, le moulin à moutarde et les marmites vont plus vite (+3 % par point ; ils consomment autant).", func(n int) string { return pctVal(3 * n) })
+		add("pts_mac_rent", "ouvrier", "Sauciers", "Machines : rentabilité", "Chaque fabrication peut être gratuite : elle ne consomme alors aucun ingrédient.", rentVal)
 	}
 	if p.ID == "pates" { // (30/12, demande : des points pour le moulin, d'autres pour toutes les presses)
 		add("pts_moulin_vit", "ouvrier", "Meuniers", "Moulin : vitesse", "Le moulin à semoule va plus vite (+3 % par point ; il consomme autant).", func(n int) string { return pctVal(3 * n) })

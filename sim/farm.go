@@ -118,7 +118,7 @@ func newFarm(g *Game) *Place {
 	//   fleurs → ruches
 	// (4.1 : plus de viande ; la canne, le cacao et le café iront à la ferme exotique)
 	fx := func(i int) float64 { return 140 + float64(i)*470 }
-	field("mais", "Champ de maïs", Mais, fx(0), 5.5, "", 20, 10) // au-dessus de ses 2 bâtiments (5,5 s : un début de partie plus rapide ; avant 7)
+	field("mais", "Champ de maïs", Mais, fx(0), 4.5, "", 20, 10) // au-dessus de ses 2 bâtiments (4,5 s : plus vite que le blé, qui vient après ; avant 7 puis 5,5)
 	field("ble", "Champ de blé", Ble, fx(2), 5, "ble", 400, 22)  // au-dessus de ses 4 bâtiments
 	// colonnes de la serre et du verger : une case au départ, les autres
 	// s'achètent une à une vers le haut (jusqu'à ColumnMax)
@@ -288,8 +288,9 @@ func newFarm(g *Game) *Place {
 	p.northDock("quai_mer", "mer", 6300)              // (21/12 : pommes de terre, tomates, miel et salade du restaurant de la mer)
 	p.northDock("quai_grand", "grand", FarmNDocksX0)  // (29/12 : œufs, fruits, légumes, lait et farine du Grand Restaurant ; à gauche du premier, la ferme s'arrête après les ruches)
 	p.northDock("quai_pates", "pates", FarmNDocksXP)
-	p.northDock("quai_italien", "italien", FarmNDocksXI) // (30/12 : tomates, œufs, courgettes et lait du restaurant italien)  // (30/12 : le blé du silo et les œufs de la fabrique de pâtes)
-	p.dock("quai_japon", "japon", 4065)                  // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
+	p.northDock("quai_sauciere", "sauciere", FarmNDocksXI-350) // (25/12 : œufs, tomates et miel de la Saucière)
+	p.northDock("quai_italien", "italien", FarmNDocksXI)       // (30/12 : tomates, œufs, courgettes et lait du restaurant italien)  // (30/12 : le blé du silo et les œufs de la fabrique de pâtes)
+	p.dock("quai_japon", "japon", 4065)                        // (13/12, entre le domaine et le glacier : les œufs, les carottes, la salade, le concombre et le miel du restaurant japonais)
 	// la cour, à gauche de la boutique (près du portail) : caisse des commandes et hangar
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	cmd.Body = Rect{230, 1110, 180, 70}

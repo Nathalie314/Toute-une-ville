@@ -387,7 +387,9 @@ const (
 	VetFirst = BijFirst + 551
 	// (31/12) le cirque (cirque.go) : les costumes (la Mode), le maquillage (la parfumerie), les accessoires (le bricolage)
 	CirqFirst = BijFirst + 557
-	NItems    = BijFirst + 572
+	// (25/12/2026) la Saucière (sauciere.go) : les graines de moutarde, le vinaigre, puis ses treize sauces
+	SauceFirst = BijFirst + 572
+	NItems     = BijFirst + 587
 )
 
 type ItemInfo struct {

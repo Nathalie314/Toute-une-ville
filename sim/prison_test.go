@@ -27,7 +27,7 @@ func TestPrison(t *testing.T) {
 	if !pr.SpotVisible(pr.spot("cellule_2")) || pr.SpotVisible(pr.spot("cellule_3")) || !pr.SpotVisible(pr.spot("surveillant_5")) || !pr.SpotVisible(pr.spot("famille_4")) {
 		t.Fatal("cases : tout s'achète dans l'ordre qu'on veut, sauf une cellule sans son surveillant")
 	}
-	if c := pr.SpotUpgrade(pr.spot("cellule_7")).Cost(0); c != prisMoney(8e6, 1.25, 7) {
+	if c := pr.SpotUpgrade(pr.spot("cellule_7")).Cost(0); c != prisMoney(8e6, 1.25, 7)*handScale("prison") { // (25/12 : × l'échelle de la règle des gains)
 		t.Fatalf("cellule n° 7 : %.0f (prix fixe, selon son numéro)", c)
 	}
 	// la rareté : une seule table (2 places) et un sport à 3 places : manger passe avant le sport

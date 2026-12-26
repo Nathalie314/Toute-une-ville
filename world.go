@@ -484,7 +484,7 @@ func (g *game) drawField(dst *ebiten.Image, s *sim.Station) {
 }
 
 func drawPlant(dst *ebiten.Image, it sim.Item, x, y, gr, t float64, i int) {
-	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) || drawSylPlant(dst, it, x, y, gr, t) || drawTeintPlant(dst, it, x, y, gr, t) || drawParfPlant(dst, it, x, y, gr, t) || drawFilPlant(dst, it, x, y, gr, t) || drawModePlant(dst, it, x, y, gr, t) {
+	if drawExoticPlant(dst, it, x, y, gr, t) || drawDomainePlant(dst, it, x, y, gr, t) || drawHuilPlant(dst, it, x, y, gr, t) || drawHerbPlant(dst, it, x, y, gr, t) || drawSaucePlant(dst, it, x, y, gr, t) || drawFleurPlant(dst, it, x, y, gr, t) || drawSylPlant(dst, it, x, y, gr, t) || drawTeintPlant(dst, it, x, y, gr, t) || drawParfPlant(dst, it, x, y, gr, t) || drawFilPlant(dst, it, x, y, gr, t) || drawModePlant(dst, it, x, y, gr, t) {
 		return
 	}
 	sway := 0.0
@@ -1399,6 +1399,9 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 		case "pates":
 			lk.shirt, lk.apron = 0x2a7a3a, 0xffffff
 			lk.hat = 6
+		case "sauciere":
+			lk.shirt, lk.apron = sauceGold, 0xffffff
+			lk.hat = 6
 		case "animalerie":
 			lk.shirt, lk.apron = animGreen, animOrange
 		case "palais":
@@ -1437,6 +1440,10 @@ func staffLook(place string, kind sim.AgentKind, n int) look {
 	case "veto": // (31/12) blouse blanche du laboratoire
 		lk.shirt, lk.pants = 0xffffff, 0x2f6a8a
 		lk.badge = true
+	case "sauciere": // (25/12) veste blanche, tablier moutarde, toque
+		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
+		lk.apron, lk.stripe = sauceGold, 0xc8202a
+		lk.hat = 6
 	case "pates": // (30/12) blouse blanche, tablier vert, charlotte
 		lk.shirt, lk.pants = 0xffffff, 0x4a4a4a
 		lk.apron, lk.stripe = 0x2a7a3a, 0xc8302a
@@ -2385,6 +2392,8 @@ func (g *game) workshopGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		floor, tile, title, sc = 0xfff5f8, 0xf9dbe6, "PÂTISSERIE", 0xe0567f
 	case "pates":
 		floor, tile, title, sc = 0xfffaf0, 0xf3e6c4, "FABRIQUE DE PÂTES", 0x2a7a3a
+	case "sauciere":
+		floor, tile, title, sc = 0xfffbef, 0xf6e6b0, "LA SAUCIÈRE", sauceGold
 	case "animalerie":
 		floor, tile, title, sc = 0xfbf4e8, 0xf0e2c8, "ANIMALERIE", animOrange
 	}
@@ -2408,6 +2417,9 @@ func (g *game) workshopGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	say(dst, "RÉSERVE", 800, 160-L, 20, true, 0, rgba(0x4a4a4a, 0.7))
 	if p.ID == "boucherie" {
 		g.boucherieGround(dst, p)
+	}
+	if p.ID == "sauciere" {
+		sauceBackPath(dst, p)
 	}
 	// devanture
 	rect(dst, 20, 1514, 1160, 16, rgb(0x6f6a62))
@@ -2436,7 +2448,7 @@ func drawTruck(dst *ebiten.Image, cx, cy float64, busy bool) {
 	}
 	ellipse(dst, cx, cy+38, 120, 10, rgba(0x000000, 0.25))
 	roundRect(dst, truckRX(cx, -120, 160), cy-42, 160, 74, 8, rgb(0xf3ead8))
-	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "animalerie": "ANIMALERIE", "veto": "CLINIQUE", "cirque": "CIRQUE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
+	label := map[string]string{"ferme": "MA FERME", "boulangerie": "BOULANGERIE", "cremerie": "CRÈMERIE", "glacier": "GLACIER", "boucherie": "BOUCHERIE", "exotique": "EXOTIQUE", "port": "LE PORT", "elevage": "ÉLEVAGE", "domaine": "LE DOMAINE", "patisserie": "PÂTISSERIE", "pates": "PÂTES", "sauciere": "SAUCIÈRE", "animalerie": "ANIMALERIE", "veto": "CLINIQUE", "cirque": "CIRQUE", "huilerie": "L'HUILERIE", "palais": "DOUCEURS", "herbo": "HERBORISTERIE"}[truckFrom]
 	if label == "" {
 		label = "MA FERME"
 	}
@@ -2641,6 +2653,8 @@ func placeShort(id string) string {
 		return "pâtisserie"
 	case "pates":
 		return "fabrique de pâtes"
+	case "sauciere":
+		return "Saucière"
 	case "huilerie":
 		return "huilerie"
 	case "herbo":
@@ -2812,6 +2826,10 @@ func drawWorkshopMachine(dst *ebiten.Image, s *sim.Station, t float64) {
 	}
 	if s.PlaceID() == "patisserie" {
 		wall, roof = 0xfff0f5, 0xe0567f // rose bonbon
+	}
+	if s.PlaceID() == "sauciere" { // (25/12 : la vinaigrerie, le moulin, les marmites, sauciere_draw.go)
+		drawSauceMachine(dst, s, t)
+		return
 	}
 	if s.PlaceID() == "pates" { // (30/12 : le moulin à semoule et les presses, pates_draw.go)
 		drawPatesMachine(dst, s, t)

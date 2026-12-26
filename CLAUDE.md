@@ -28,6 +28,12 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
   des magasiniers ½ (superPrices, sim/super.go ; crèmerie : ½ et ¼ de ses machines), et dans chaque espace les prix montent (+10 % d'un produit au suivant, jamais moins cher que le lieu d'avant) ; tout nouveau produit vendu doit avoir son lieu d'origine (SourceOf). Marchandises ajoutées à un lieu existant : plus chères que les précédentes, sans faire baisser les
   anciennes (monter `extension[lieu]`) ; `go test ./sim` (TestPaliers) le vérifie. Nouveau lieu : ajouter son
   coefficient au test. Ne jamais figer ni bricoler un prix à la main hors de cette règle.
+- **Gains : la règle des gains** (sim/gains.go). Échelle : ferme 125 000 € (fictifs), crèmerie 500 000, × 2 par lieu.
+  Chaque lieu regagne son prix en 1 h (ma ferme), 2 h (crèmerie), +1 h par lieu, 15 h au plus, mesuré avec ses seules
+  marchandises du départ et ses propres ventes (le supermarché seulement si le lieu ne vend rien lui-même : huilerie).
+  Prix de vente = temps de fabrication × gainK[lieu] pour les marchandises du départ ; les suivantes : ingrédients
+  ×1,5 (+10 % par ingrédient au-delà de deux) et +10 % sur le dernier produit vendu. Lieux de service : SellMult.
+  Nouveau lieu : mesurer son gainK (`MESURE=1 MESURE_LIEUX=id go test ./sim -run TestMesureGains -v`), jamais de prix à la main.
 - Tableau des gains (clic sur l'argent) : tout lieu qui gagne de l'argent y apparaît, nouveaux lieux compris (son nom
   dans gainNames, ui.go) ; un lieu qui ne rapporte rien par définition (école, ferme d'élevage) n'y est pas :
   Place.EarnsMoney (sim/school.go, sells) doit le dire pour chaque nouveau lieu.

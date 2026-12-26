@@ -76,7 +76,12 @@ func TestPalais(t *testing.T) {
 	if pf := p.Station("pf_coco"); pf == nil || !pf.Built {
 		t.Fatal("pas de chaudron de pâtes de fruits à la noix de coco")
 	}
-	if g.Stats.Made[Items[PFCoco].Name] == 0 && made[PFCoco] == 0 {
+	pf := 0 // (25/12 : les pâtes de fruits valent toutes le même prix, celui de leur temps de fabrication ; la noix de
+	// coco, rare ici, part d'abord aux confitures, plus chères : on regarde toutes les pâtes de fruits)
+	for _, it := range []Item{PFPomme, PFPoire, PFFraise, PFCerise, PFAbricot, PFCoco} {
+		pf += g.Stats.Made[Items[it].Name] + made[it]
+	}
+	if pf == 0 {
 		t.Fatal("la pectine n'arrive pas aux chaudrons")
 	}
 	if empty > len(PalaisSold)/3 {

@@ -220,6 +220,7 @@ func (g *Game) SetFav(key, id string) {
 }
 
 func NewGame() *Game {
+	resetHandPrices() // (les prix de vente repartent de ceux écrits à la main : la règle des gains les refait)
 	g := &Game{Levels: map[string]int{}, Badges: map[string]bool{}, Owned: map[string]bool{"fermier": true}, Outfit: "fermier", rng: rand.New(rand.NewSource(7))}
 	g.Fav = DefaultFav()
 	g.Levels["migr.fav2"] = 1
@@ -231,7 +232,8 @@ func NewGame() *Game {
 	g.Levels["migr.bijwagon"] = 1
 	g.Levels["migr.japtab"] = 1
 	g.Levels["migr.minetri"] = 1
-	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newPates(g), newHerbo(g), newParc(g), newPharma(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newJapon(g), newFleuriste(g), newTeinture(g), newParfum(g), newFilature(g), newMode(g), newMer(g), newSylvi(g), newPapeterie(g), newBrico(g), newMeubles(g), newHotel(g), newGrand(g), newItalien(g), newAeroport(g), newAnimalerie(g), newVeto(g), newCirque(g), newPolice(g), newPrison(g), newCaserne(g), newHopital(g), newBiblio(g), newMusee(g)}
+	g.Levels["migr.equilibrage"] = 1 // (une nouvelle partie : pas de « Le jeu a beaucoup changé »)
+	g.Places = []*Place{newFarm(g), newSuper(g), newWorkshop(g, bakerySpec), newWorkshop(g, cremerieSpec), newWorkshop(g, iceSpec), newSchool(g), newElevage(g), newBoucherie(g), newExotic(g), newPort(g), newDomaine(g), newCreperie(g), newWorkshop(g, patisserieSpec), newPates(g), newHerbo(g), newSauciere(g), newParc(g), newPharma(g), newHuilerie(g), newPizzeria(g), newSalon(g), newZoo(g), newAqua(g), newPalais(g), newMine(g), newBijou(g), newJapon(g), newFleuriste(g), newTeinture(g), newParfum(g), newFilature(g), newMode(g), newMer(g), newSylvi(g), newPapeterie(g), newBrico(g), newMeubles(g), newHotel(g), newGrand(g), newItalien(g), newAeroport(g), newAnimalerie(g), newVeto(g), newCirque(g), newPolice(g), newPrison(g), newCaserne(g), newHopital(g), newBiblio(g), newMusee(g)}
 	g.sortPlaces()
 	for _, p := range g.Places {
 		p.arrangeDocks() // (les quais au plus près des étals qu'ils servent : quais.go)
@@ -257,8 +259,10 @@ func NewGame() *Game {
 	CostScale = g.keyScale
 	PtsMult = g.ptsMult
 	g.applyMapPrices()
-	g.superPrices()  // (rayons et magasiniers : au palier du lieu qui fournit chaque produit)
-	g.policePrices() // (au prix réel des lieux de la carte : la crèmerie ne coûte pas 0)
+	g.superPrices()      // (rayons et magasiniers : au palier du lieu qui fournit chaque produit)
+	g.policePrices()     // (au prix réel des lieux de la carte : la crèmerie ne coûte pas 0)
+	g.applyGainRule()    // (les prix de vente : gains.go)
+	g.applyMachineRule() // (les prix des machines, selon ce qu'elles rapportent : gains.go)
 	// l'école est ouverte dès le début, gratuitement, avec une table et un prof
 	if sc := g.Place("ecole"); sc != nil {
 		sc.Owned, sc.Price = true, 0
@@ -277,7 +281,7 @@ func NewGame() *Game {
 // MapOrder : les lieux dans l'ordre de la carte de la ville (ui.go, drawMap). Il
 // fixe l'ordre des listes (points d'école…) ; les prix suivent PriceRank (la rangée
 // du haut, sans l'école). Un nouveau lieu se met ici, à sa place sur la carte.
-var MapOrder = []string{"ferme", "musee", "ecole", "biblio", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "pates", "huilerie", "herbo", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "italien", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "hotel", "grand", "aeroport", "animalerie", "veto", "cirque", "commissariat", "prison", "caserne", "hopital"}
+var MapOrder = []string{"ferme", "musee", "ecole", "biblio", "super", "cremerie", "exotique", "boulangerie", "glacier", "port", "elevage", "boucherie", "domaine", "creperie", "patisserie", "pates", "huilerie", "herbo", "sauciere", "parc", "pharma", "pizzeria", "salon", "zoo", "aqua", "italien", "palais", "mine", "bijouterie", "japon", "fleuriste", "teinturerie", "parfumerie", "filature", "mode", "mer", "sylvi", "papeterie", "bricolage", "meubles", "hotel", "grand", "aeroport", "animalerie", "veto", "cirque", "commissariat", "prison", "caserne", "hopital"}
 
 // PriceRank : le rang du lieu dans la rangée du haut de la carte (les lieux qui rapportent ou
 // produisent : 1 ma ferme, 2 le supermarché, 3 la crèmerie…) ; c'est lui qui fixe les prix.

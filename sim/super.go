@@ -62,6 +62,7 @@ var SuperZones = []*SuperZone{
 	{ID: "patisserie", Name: "Pâtisserie", Items: PatisserieSold, Cols: 2, open: ownedFn("patisserie")},
 	{ID: "pates", Name: "Pâtes", rank: 13, Items: PatesSold, Cols: 3, open: ownedFn("pates")},       // (30/12 : la fabrique de pâtes)
 	{ID: "huiles", Name: "Huiles", rank: 13, Items: HuilesSold, Cols: 2, open: ownedFn("huilerie")}, // (les six huiles de l'huilerie, après la pâtisserie)
+	{ID: "sauces", Name: "Sauces", rank: 13, Items: SaucesSold, Cols: 3, open: ownedFn("sauciere")}, // (25/12 : la Saucière)
 	// (25/12, demande : l'espace « Herboristerie » est enlevé : elle ne l'avait pas demandé ; ce qui y était acheté est
 	// remboursé au chargement, migrateHerboSuper)
 }
@@ -397,7 +398,7 @@ func (g *Game) produced(it Item) bool {
 			return true
 		}
 	}
-	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "pates", "huilerie", "herbo"} {
+	for _, id := range []string{"boulangerie", "cremerie", "glacier", "boucherie", "domaine", "patisserie", "pates", "huilerie", "herbo", "sauciere"} {
 		p := g.Place(id)
 		if p == nil || !p.Owned {
 			continue
@@ -489,7 +490,7 @@ func (g *Game) fixRayonCosts() {
 				continue
 			}
 			for _, s := range p.Stations {
-				if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && s.Item == it {
+				if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && (s.Item == it || s.Two && s.Item2 == it) {
 					for _, u := range p.Unlocks {
 						if u.ID == s.Unlock {
 							return u.Cost, p.ID
@@ -534,6 +535,8 @@ func (g *Game) fixRayonCosts() {
 				u.Cost = 11000 + 0.5*c
 			case "herbo":
 				u.Cost = 10500 + 0.5*c
+			case "sauciere":
+				u.Cost = 11000 + 0.5*c
 			}
 			u.Cost = math.Round(u.Cost/50) * 50
 		}
@@ -566,7 +569,7 @@ func (g *Game) SourceOf(it Item) string {
 			continue
 		}
 		for _, s := range p.Stations {
-			if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && s.Item == it {
+			if (s.Kind == Field || s.Kind == Machine || s.Kind == Animal) && (s.Item == it || s.Two && s.Item2 == it) {
 				return p.ID
 			}
 		}
@@ -687,7 +690,7 @@ func (g *Game) superPrices() {
 			for l, it := range order {
 				if l < len(u.Costs) {
 					if id, pr := g.superSource(it); pr > 0 {
-						u.Costs[l] = round(superMagas * pr / float64(n[id]))
+						u.Costs[l] = round(superMagas * pr / float64(n[id]) / sup.scale1()) // (son coefficient s'y ajoute : handScale)
 					}
 				}
 			}

@@ -361,6 +361,7 @@ func newHerbo(g *Game) *Place {
 	// (31/12, demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? » : chaque
 	// quai sous l'étal (ou la réserve) de ce qu'il emporte ; l'entrée des clients, vers x = 1250, reste libre)
 	p.dock("quai_pizzeria", "pizzeria", 540)                // (le basilic)
+	p.dock("quai_sauciere", "sauciere", 1060)               // (25/12 : le basilic, la ciboulette et l'estragon de la Saucière)
 	p.dock("quai_italien", "italien", 800)                  // (30/12 : le basilic du restaurant italien)
 	p.dock("quai_glace", "glacier", 1400)                   // (la menthe)
 	p.dock("quai_palais", "palais", 1660)                   // (17/12 : la menthe et l'eucalyptus des chewing-gums)

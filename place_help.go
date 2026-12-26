@@ -438,6 +438,16 @@ func placeHelp(id string) []string {
 			"La semoule et toutes les pâtes se vendent à la boutique et partent au supermarché (espace « Pâtes »).",
 			cmd,
 		}
+	case "sauciere":
+		return []string{
+			"La Saucière fait du vinaigre, de la moutarde et douze sauces : moutarde au miel, mayonnaise, vinaigrette, ketchup, sauce tomate, pesto, sauce au poivre, hollandaise, béarnaise, tartare, barbecue et cocktail.",
+			"Derrière le bâtiment, de l'autre côté de la route des camions, pousse le champ de moutarde. La vinaigrerie fait le vinaigre avec le vin blanc du domaine (4 vinaigres par bouteille) ; le moulin à moutarde broie les graines du champ avec du vinaigre.",
+			"Les ingrédients arrivent en camion : œufs, tomates et miel de ma ferme ; huiles de tournesol et d'olive de l'huilerie ; beurre et crème de la crèmerie ; sucre, poivre et citrons de la ferme exotique ; basilic, ciboulette et estragon de l'herboristerie ; vin blanc et whisky du domaine.",
+			"Certaines sauces en utilisent d'autres : la mayonnaise et le ketchup servent aussi aux sauces tartare, barbecue et cocktail.",
+			"Un saucier par machine et un pour le champ. Points d'école : les agronomes pour le champ, les sauciers pour les machines.",
+			"Le vinaigre et toutes les sauces se vendent à la boutique et partent au supermarché (espace « Sauces »).",
+			cmd,
+		}
 	case "commissariat":
 		return []string{
 			"Le commissariat protège la ville des voleurs. Il est offert avec le supermarché, mais rien n'y fonctionne sans le commissaire : il coûte 10 points d'université (sa case est dans son bureau).",

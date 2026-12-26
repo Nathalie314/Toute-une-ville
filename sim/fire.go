@@ -44,6 +44,7 @@ var hotIDs = map[string][]string{
 	"domaine":     {"whisky", "vodka", "alcool_poire", "rhum"},
 	"palais":      nil,                                                                                                  // (9/12, demande : toutes les machines)
 	"herbo":       {"alambic_lavande", "alambic_euca", "alambic_romarin"},                                               // (14/12 : les alambics chauffent)
+	"sauciere":    {"ketchup", "sauce_tomate", "sauce_poivre", "hollandaise", "bearnaise", "barbecue"},                  // (26/12 : les sauces qui cuisent)
 	"sylvi":       {"charbon"},                                                                                          // (22/12 : la meule à charbon)
 	"mer":         {"mer_brandade", "mer_stjacques", "mer_moules", "mer_pave"},                                          // (21/12 : les plats chauds ; les huîtres, les salades, le tartare et les rillettes sont froids)
 	"grand":       {"gr_steak", "gr_cabillaud", "gr_homard", "gr_filet", "gr_meringue", "gr_millefeuille"},              // (29/12 : les plats chauds, la friteuse, les fours de la meringue et du feuilletage)

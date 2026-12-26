@@ -31,7 +31,7 @@ var (
 )
 
 func init() {
-	if cirqEnd != NItems {
+	if cirqEnd != SauceFirst {
 		panic("cirque_items.go : NItems à mettre à jour (items.go)")
 	}
 }

@@ -841,6 +841,11 @@ func init() {
 	B(madeBadge("pates_spaghetti", "pates", "Un kilomètre de spaghetti", "Faire 1 000 paquets de spaghetti.", Spaghetti, 1000, IconWheat),
 		madeBadge("pates_coquillettes", "pates", "Le plat des enfants", "Faire 500 paquets de coquillettes.", Coquillettes, 500, IconBag),
 		madeBadge("pates_raviolis", "pates", "Petits coussins farcis", "Faire 200 boîtes de raviolis.", Raviolis, 200, IconHeart))
+	// la Saucière (25/12)
+	B(placeBadges("sauciere", "Saucière", "Mettre son grain de sel", "Toutes les sauces", "Sauciers au complet", "Saucière réputée", 1000, IconVeg)...)
+	B(madeBadge("sauce_moutarde", "sauciere", "Monter au nez", "Faire 1 000 pots de moutarde.", Moutarde, 1000, IconFlower),
+		madeBadge("sauce_mayo", "sauciere", "Ça prend !", "Faire 500 pots de mayonnaise.", Mayonnaise, 500, IconEgg),
+		madeBadge("sauce_cocktail", "sauciere", "L'apéritif est servi", "Faire 200 sauces cocktail.", SauceCocktail, 200, IconHeart))
 	// l'herboristerie (14/12)
 	B(placeBadges("herbo", "herboristerie", "Herboriste en herbe", "Toutes les herbes", "Herboristes au complet", "Herboristerie réputée", 1000, IconFlower)...)
 	B(madeBadge("herbo_tisanes", "herbo", "L'heure de la tisane", "Préparer 500 tisanes « Nuit calme ».", TisNuitCalme, 500, IconMoon),

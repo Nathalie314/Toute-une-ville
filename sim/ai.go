@@ -160,7 +160,7 @@ func (p *Place) pickJob(w *Agent) *job {
 				if dst.Kind == Machine {
 					price = math.Max(price, Items[dst.Item].Price)
 				}
-				score := float64(n) / float64(p.needMax(dst)) * (1 + math.Sqrt(price)/4)
+				score := float64(n) / float64(p.needMax(dst)) * (1 + math.Sqrt(price/p.priceRef())/4)
 				if dst.Kind == Shelf && dst.Stock == 0 {
 					score *= 1.6
 				}
@@ -575,7 +575,7 @@ func (p *Place) spawnCustomer() {
 		p.rng.Shuffle(len(shelves), func(i, j int) { shelves[i], shelves[j] = shelves[j], shelves[i] })
 		for _, s := range shelves[:k] {
 			n := 1 + p.rng.Intn(4)
-			if Items[s.Item].Price > 60 {
+			if Items[s.Item].Price > 20*p.priceRef() { // (un produit cher : 60 € à l'époque de la ferme à 6 250 €)
 				n = 1 + p.rng.Intn(2)
 			}
 			n += int(extra) // panier moyen : un produit de plus tous les 100 points…

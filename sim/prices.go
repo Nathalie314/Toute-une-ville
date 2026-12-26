@@ -22,15 +22,31 @@ import (
 // (produits plus chers) : chaque lieu doit à peu près doubler les revenus.
 
 const (
-	scaleFrom   = 4      // premier rang dont les prix suivent la courbe (la ferme exotique)
-	priceFrom   = 500000 // prix d'achat du lieu de rang scaleFrom
-	scaleFactor = 2.0    // d'un lieu au suivant
+	scaleFrom   = 4       // premier rang dont les prix suivent la courbe (la ferme exotique)
+	priceFrom   = 1000000 // prix d'achat du lieu de rang scaleFrom (25/12, la règle des gains : la crèmerie à 500 000 € et ma ferme, fictivement, à 125 000 € ; l'argent n'a pas d'unité : assez grand pour que les produits les moins chers vaillent une dizaine d'euros, sans centimes)
+	scaleFactor = 2.0     // d'un lieu au suivant
 	// refContent : le prix total du contenu de la crèmerie (lieu de rang scaleFrom-1) quand la
 	// courbe a été équilibrée. Il est figé : ajouter quelque chose à la crèmerie (ses vitrines à
 	// 100 produits avaient multiplié ce total par 85, et tous les prix à partir de la ferme
 	// exotique avec lui) ne doit plus changer les prix des autres lieux.
 	refContent = 15881319.0
+	// oldCurve : le prix de la ferme exotique quand les prix écrits à la main de la caserne, de la prison et
+	// de la bibliothèque l'ont été ; ils suivent la courbe d'aujourd'hui (× priceFrom / oldCurve).
+	oldCurve = 500000.0
+	// startRef : le prix de la crèmerie quand ceux de l'école et du supermarché l'ont été.
+	startRef = 22000.0
 )
+
+// handScale : (25/12) coefficient des prix écrits à la main des lieux hors de la règle des paliers (0 : aucun).
+func handScale(id string) float64 {
+	switch id {
+	case "ecole", "super":
+		return PlacePrice(scaleFrom) / scaleFactor / startRef
+	case "caserne", "prison", "biblio":
+		return priceFrom / oldCurve
+	}
+	return 0
+}
 
 // PlacePrice : prix d'achat d'un lieu de ce rang (0 : on garde son prix).
 func PlacePrice(rank int) float64 {
@@ -201,11 +217,17 @@ func (u *Upgrade) rawCost(lvl int) float64 {
 }
 
 // rawPlantCost : prix de la pousse n° k+1 d'un champ, sans coefficient.
+// (25/12 : d'après le prix écrit à la main du produit : le prix d'achat suit la règle des paliers, pas la règle des
+// gains, qui change les prix de vente)
 func (s *Station) rawPlantCost(k int) float64 {
-	if s.Column {
-		return math.Round(Items[s.Item].Price * 12 * math.Pow(1.4, float64(k-1)))
+	v := Items[s.Item].Price
+	if handPrices != nil {
+		v = handPrices[s.Item]
 	}
-	return math.Round(Items[s.Item].Price * math.Pow(1.18, float64(k-1)))
+	if s.Column {
+		return math.Round(v * 12 * math.Pow(1.4, float64(k-1)))
+	}
+	return math.Round(v * math.Pow(1.18, float64(k-1)))
 }
 
 // contentCost : prix de tout ce qu'on peut acheter dans un lieu (sans coefficient) :
@@ -252,6 +274,40 @@ func (g *Game) applyMapPrices() {
 	ref := refContent
 	for _, p := range g.Places {
 		r := PriceRank(p.ID)
+		if p.ID == "ferme" { // (25/12 : ma ferme suit aussi la règle des paliers, avec son prix fictif ; le lieu suivant,
+			// le supermarché, vaut fictivement le double : tout y débloquer coûte 1,2 fois ce prix)
+			raw := 0.0
+			for _, u := range p.Unlocks {
+				raw += u.Cost
+			}
+			if raw > 0 {
+				p.Scale = palier * 2 * FarmVirtualPrice() / raw
+				for _, u := range p.Unlocks {
+					u.Cost = niceRound(u.Cost * p.Scale)
+				}
+				for _, s := range p.Stations {
+					s.scale = p.Scale
+				}
+				p.capStaff()
+			}
+			continue
+		}
+		if k := handScale(p.ID); k > 0 { // (25/12 : les prix écrits à la main suivent la courbe)
+			p.Scale = k
+			for _, u := range p.Unlocks {
+				u.Cost = niceRound(u.Cost * k)
+			}
+			for _, s := range p.Stations {
+				s.scale = k
+			}
+			if p.ID == "super" { // (comme ma ferme : la moitié de la crèmerie… qui en vaut, elle, la moitié de la
+				// ferme exotique)
+				p.Price = PlacePrice(scaleFrom) / 4
+			} else {
+				p.Price = niceRound(p.Price * k)
+			}
+			continue
+		}
 		if r < palierFrom || ref <= 0 {
 			continue
 		}
@@ -271,7 +327,9 @@ func (g *Game) applyMapPrices() {
 			continue
 		}
 		if r >= scaleFrom {
-			p.Price = PlacePrice(r) // (la crèmerie garde son prix d'achat)
+			p.Price = PlacePrice(r)
+		} else {
+			p.Price = PlacePrice(scaleFrom) / scaleFactor // (25/12 : la crèmerie suit la courbe, 25 000 ; elle gardait ses 22 000 d'avant la règle)
 		}
 		for _, u := range p.Unlocks {
 			u.Cost = niceRound(u.Cost * p.Scale)

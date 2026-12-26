@@ -2009,6 +2009,8 @@ func (p *Place) speedOf0(s *Station) (f, rent float64) {
 		return 1 + 3*p.ptsF("pts_chef_vit"), RentSave(g.Levels[p.key("pts_chef_rent")])
 	case p.ID == "pates" && s.Kind == Machine && s.Item == Semoule: // (30/12, demande : le moulin à semoule a ses propres points)
 		return 1 + 3*p.ptsF("pts_moulin_vit"), RentSave(g.Levels[p.key("pts_moulin_rent")])
+	case p.ID == "sauciere" && s.Kind == Machine: // (25/12)
+		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	case p.ID == "pates" && s.Kind == Machine:
 		return 1 + 3*p.ptsF("pts_mac_vit"), RentSave(g.Levels[p.key("pts_mac_rent")])
 	}
