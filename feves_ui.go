@@ -358,7 +358,8 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 	// le petit socle de porcelaine blanche (ses photos : les figurines sont posées dessus)
 	// (seulement les personnages et les animaux : les douceurs et le ciel d'hiver n'en ont pas, comme sur ses photos)
 	if strings.HasPrefix(id, "rois_cour") || strings.HasPrefix(id, "rois_ferme") || strings.HasPrefix(id, "fev_amoureux") ||
-		id == "fev_carnaval_3" || id == "fev_carnaval_4" || id == "fev_carnaval_5" {
+		id == "fev_carnaval_3" || id == "fev_carnaval_4" || id == "fev_carnaval_5" ||
+		(strings.HasPrefix(id, "mar_bebes") && id != "mar_bebes_6" && id != "mar_bebes_7") || id == "mar_patrick_2" {
 		sc := uint32(0xf4efe6)
 		ellipse(dst, x, y+r*0.72, r*0.72, r*0.2, rgb(shade32(sc, 0.8)))
 		rect(dst, x-r*0.72, y+r*0.6, r*1.44, r*0.12, rgb(shade32(sc, 0.8)))
@@ -777,6 +778,238 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 	case "fev_or_1": // le cœur d'or
 		heart(0, -2, 20, 0xd8a82a)
 		E(-8, -8, 5, 3, 0xfff0a0)
+	// ---- mars (26/12) : le jardin, les bébés du printemps, la Saint-Patrick, les giboulées
+	case "mar_jardin_1": // la tulipe
+		L(0, 0, 0, 26, 2.5, 0x3a8a3a)
+		G(0x3a8a3a, 0, 22, -12, 6, -2, 16)
+		G(0xe0305a, -11, -14, -11, 2, 11, 2, 11, -14, 5, -6, 0, -18, -5, -6)
+	case "mar_jardin_2": // la jonquille
+		L(0, 4, 0, 26, 2.5, 0x3a8a3a)
+		for i := 0; i < 6; i++ {
+			a := float64(i) * math.Pi / 3
+			E(math.Cos(a)*9, -4+math.Sin(a)*9, 7, 7, 0xf6e060)
+		}
+		C(0, -4, 7, 0xf0a020)
+		C(0, -4, 4, 0xf6c832)
+	case "mar_jardin_3": // l'arrosoir
+		RR(-14, -8, 24, 24, 4, 0x3aa0a0)
+		G(0x3aa0a0, 8, 8, 26, -12, 28, -8, 10, 14)
+		E(27, -11, 4, 3, 0x2a8080)
+		ring(dst, x-14*k, y+2*k, 8*k, 2.5*k, rgb(0x2a8080))
+	case "mar_jardin_4": // la brouette
+		G(0x5a9a3a, -22, -8, 14, -8, 8, 10, -16, 10)
+		L(14, -6, 26, -12, 2.5, 0x8a5a33)
+		L(-16, 10, -20, 20, 2.5, 0x8a5a33)
+		C(10, 14, 7, 0x3a3a3a)
+		C(10, 14, 3, 0xa8a8a8)
+		C(-12, -10, 4, red)
+		C(-2, -12, 4, 0xf6c832)
+		C(6, -10, 4, pink)
+	case "mar_jardin_5": // le nichoir
+		G(red, -18, -6, 0, -22, 18, -6)
+		R(-14, -6, 28, 28, 0xc88a4a)
+		C(0, 4, 5, 0x3a2a1a)
+		R(-1, 12, 2, 6, 0x8a5a33)
+	case "mar_jardin_6": // le pot de fleurs
+		G(0xc8603a, -14, 2, 14, 2, 10, 24, -10, 24)
+		R(-16, -2, 32, 6, 0xd8704a)
+		L(-6, -2, -10, -14, 2, 0x3a8a3a)
+		L(6, -2, 10, -14, 2, 0x3a8a3a)
+		L(0, -2, 0, -18, 2, 0x3a8a3a)
+		C(-10, -16, 5, pink)
+		C(10, -16, 5, 0xf6c832)
+		C(0, -20, 5, blue)
+	case "mar_jardin_7": // l'escargot
+		E(0, 14, 24, 6, 0xc8a878)
+		C(4, 2, 13, 0xb8703a)
+		ring(dst, x+4*k, y+2*k, 7*k, 2*k, rgb(0x8a4a2a))
+		C(-18, 6, 5, 0xc8a878)
+		L(-20, 2, -24, -8, 1.2, 0xc8a878)
+		L(-16, 2, -16, -8, 1.2, 0xc8a878)
+	case "mar_bebes_1": // le poussin
+		C(0, 6, 15, 0xf6d840)
+		C(0, -10, 10, 0xf6d840)
+		G(0xf08a20, -3, -9, 3, -9, 0, -4)
+		C(-4, -12, 1.6, 0x2a2a2a)
+		C(4, -12, 1.6, 0x2a2a2a)
+		E(-6, 21, 4, 2, 0xf08a20)
+		E(6, 21, 4, 2, 0xf08a20)
+	case "mar_bebes_2": // l'agneau
+		for i := 0; i < 7; i++ {
+			a := float64(i) * 2 * math.Pi / 7
+			C(4+math.Cos(a)*12, 4+math.Sin(a)*8, 7, 0xf8f8f0)
+		}
+		E(-14, -4, 7, 8, 0x3a3a3a)
+		C(-16, -6, 1.4, 0xffffff)
+		R(-2, 14, 3, 8, 0x3a3a3a)
+		R(10, 14, 3, 8, 0x3a3a3a)
+	case "mar_bebes_3": // le caneton
+		E(2, 8, 17, 11, 0xf6d840)
+		C(-10, -6, 9, 0xf6d840)
+		G(0xf08a20, -18, -6, -26, -4, -18, -2)
+		C(-11, -8, 1.6, 0x2a2a2a)
+		E(8, 6, 7, 5, 0xe8c030)
+	case "mar_bebes_4": // le faon
+		E(4, 6, 18, 10, 0xc8803a)
+		C(-14, -6, 8, 0xc8803a)
+		G(0xc8803a, -18, -12, -24, -22, -14, -14)
+		C(-17, -7, 1.6, 0x2a2a2a)
+		C(2, 4, 2, 0xffffff)
+		C(10, 2, 2, 0xffffff)
+		C(6, 10, 2, 0xffffff)
+		R(-6, 14, 3, 10, 0xa8602a)
+		R(14, 14, 3, 10, 0xa8602a)
+	case "mar_bebes_5": // le lapereau
+		E(-5, -18, 4, 10, 0xd8c8b8)
+		E(5, -18, 4, 10, 0xd8c8b8)
+		C(0, 0, 11, 0xd8c8b8)
+		E(0, 14, 13, 9, 0xd8c8b8)
+		C(-4, -2, 1.6, 0x2a2a2a)
+		C(4, -2, 1.6, 0x2a2a2a)
+		C(0, 3, 2, pink)
+		C(12, 18, 4, 0xffffff)
+	case "mar_bebes_6": // le papillon
+		E(-11, -6, 11, 9, 0x8e7dbe)
+		E(11, -6, 11, 9, 0x8e7dbe)
+		E(-9, 10, 8, 7, 0xf4a2c8)
+		E(9, 10, 8, 7, 0xf4a2c8)
+		E(0, 2, 3, 14, 0x3a2a1a)
+		L(-1, -12, -6, -22, 1.2, 0x3a2a1a)
+		L(1, -12, 6, -22, 1.2, 0x3a2a1a)
+	case "mar_bebes_7": // la chenille
+		for i := 0; i < 5; i++ {
+			C(14-float64(i)*7, 6-math.Sin(float64(i))*4, 6, []uint32{0x5ab84a, 0x7ac85a}[i%2])
+		}
+		C(-20, 0, 7, 0x5ab84a)
+		C(-22, -2, 1.6, 0x2a2a2a)
+		L(-20, -6, -24, -14, 1.2, 0x3a2a1a)
+	case "mar_patrick_1": // le trèfle à quatre feuilles
+		L(0, 0, 4, 24, 2.5, 0x2a8a3a)
+		for i := 0; i < 4; i++ { // quatre feuilles, chacune deux ronds
+			a := float64(i)*math.Pi/2 + math.Pi/4
+			for _, d := range []float64{-0.45, 0.45} {
+				C(math.Cos(a+d)*10, math.Sin(a+d)*10-2, 7, 0x3aa84a)
+			}
+		}
+		C(0, -2, 4, 0x2a8a3a)
+	case "mar_patrick_2": // le lutin
+		E(0, 12, 12, 8, 0xc8602a)
+		face(0xf2c8a0)
+		R(-14, -10, 28, 4, 0x1a7a3a)
+		R(-9, -26, 18, 17, 0x2a9a4a)
+		R(-9, -14, 18, 3, 0x2a2a2a)
+		R(-3, -15, 6, 5, gold)
+	case "mar_patrick_3": // le chapeau vert
+		E(0, 12, 24, 7, 0x1a7a3a)
+		R(-13, -16, 26, 28, 0x2a9a4a)
+		R(-13, 2, 26, 5, 0x2a2a2a)
+		RR(-5, 1, 10, 7, 1, gold)
+		heart(8, -8, 4, 0x7ad87a)
+	case "mar_patrick_4": // le chaudron d'or
+		E(0, 6, 20, 16, 0x2a2a2a)
+		E(0, -6, 18, 5, 0x3a3a3a)
+		C(-8, -8, 5, gold)
+		C(2, -10, 5, gold)
+		C(10, -7, 5, gold)
+		C(-2, -6, 4, 0xf6d860)
+		R(-14, 18, 4, 6, 0x2a2a2a)
+		R(10, 18, 4, 6, 0x2a2a2a)
+	case "mar_patrick_5": // le fer à cheval
+		for i := 0; i <= 28; i++ { // un arc de ronds, ouvert en bas
+			a := -math.Pi*0.15 - float64(i)/28*math.Pi*1.3
+			C(math.Cos(a)*16, 2+math.Sin(a)*16, 4.5, 0xa8a8b0)
+		}
+		C(-12, -8, 1.5, 0x5a5a60)
+		C(12, -8, 1.5, 0x5a5a60)
+		C(-15, 4, 1.5, 0x5a5a60)
+		C(15, 4, 1.5, 0x5a5a60)
+	case "mar_patrick_6": // la harpe
+		L(-14, 22, -14, -20, 4, gold)
+		L(-14, -20, 14, -8, 4, gold)
+		L(14, -8, -14, 22, 4, gold)
+		for i := 1; i < 5; i++ {
+			t := float64(i) / 5
+			L(-14+28*t*0.85, -20+12*t, -14+28*t*0.85, 22-30*t, 1, 0xf8f0d0)
+		}
+		heart(-14, -22, 4, 0x3aa84a)
+	case "mar_patrick_7": // la pièce d'or
+		C(0, 0, 19, 0xc89a10)
+		C(0, 0, 15, gold)
+		heart(0, -2, 6, 0x3aa84a)
+	case "mar_giboulees_1": // le parapluie
+		G(blue, -24, 0, -18, -12, -6, -18, 6, -18, 18, -12, 24, 0)
+		L(0, -18, 0, 20, 2, 0x5a3a2a)
+		ring(dst, x+4*k, y+20*k, 4*k, 1.6*k, rgb(0x5a3a2a))
+		G(0x5a8ae0, -8, 0, -6, -16, 6, -16, 8, 0)
+	case "mar_giboulees_2": // les bottes de pluie
+		R(-18, -16, 12, 28, 0xf6c832)
+		RR(-20, 8, 18, 10, 3, 0xf6c832)
+		R(4, -12, 12, 28, 0xf6c832)
+		RR(2, 12, 18, 10, 3, 0xf6c832)
+		R(-18, -16, 12, 3, 0xd8a820)
+		R(4, -12, 12, 3, 0xd8a820)
+	case "mar_giboulees_3": // le nuage
+		C(-10, 4, 10, 0xd8e0e8)
+		C(4, -2, 13, 0xe8eef4)
+		C(14, 6, 9, 0xd8e0e8)
+		R(-10, 4, 24, 10, 0xe0e6ee)
+		for i := 0; i < 3; i++ {
+			L(-6+float64(i)*8, 18, -8+float64(i)*8, 24, 2, 0x5aa0e0)
+		}
+	case "mar_giboulees_4": // l'arc-en-ciel
+		for i, c := range []uint32{0xe8403a, 0xf6a020, 0xf6e040, 0x5ab84a, 0x3a8ae0, 0x8e5abe} {
+			rr := 24 - float64(i)*3.2
+			var pts []float64
+			for j := 0; j <= 12; j++ {
+				a := math.Pi * float64(j) / 12
+				pts = append(pts, math.Cos(a)*rr, 10-math.Sin(a)*rr)
+			}
+			for j := 0; j+3 < len(pts); j += 2 {
+				L(pts[j], pts[j+1], pts[j+2], pts[j+3], 3.4, c)
+			}
+		}
+		C(-22, 12, 6, 0xffffff)
+		C(22, 12, 6, 0xffffff)
+	case "mar_giboulees_5": // la flaque
+		E(0, 8, 24, 10, 0x5aa0e0)
+		E(-4, 6, 16, 6, 0x8ac0f0)
+		ring(dst, x+6*k, y+8*k, 5*k, 1*k, rgb(0xd8ecff))
+		C(-8, -14, 3, 0x5aa0e0)
+		G(0x5aa0e0, -11, -14, -5, -14, -8, -22)
+	case "mar_giboulees_6": // le cerf-volant
+		G(red, 0, -24, 14, -6, 0, 10, -14, -6)
+		G(0xf6c832, 0, -24, 0, 10, -14, -6)
+		L(0, 10, 6, 26, 1, 0x5a5a5a)
+		heart(4, 18, 3, blue)
+		heart(8, 24, 3, 0x5ab84a)
+	case "mar_giboulees_7": // la girouette
+		L(0, -10, 0, 24, 2, 0x3a3a3a)
+		G(0x3a3a3a, -20, -14, 14, -14, 14, -10, -20, -10)
+		G(0x3a3a3a, 14, -18, 22, -12, 14, -6)
+		G(0x3a3a3a, -20, -18, -14, -12, -20, -6)
+		C(0, -12, 3, gold)
+		L(-10, 6, 10, 6, 1.5, 0x3a3a3a)
+	case "mar_or_1": // le trèfle d'or
+		L(0, 0, 4, 24, 2.5, 0xb8860b)
+		for i := 0; i < 4; i++ {
+			a := float64(i)*math.Pi/2 + math.Pi/4
+			for _, d := range []float64{-0.45, 0.45} {
+				C(math.Cos(a+d)*10, math.Sin(a+d)*10-2, 7, 0xd8a82a)
+			}
+		}
+	case "mar_or_2": // l'arrosoir d'or
+		RR(-14, -8, 24, 24, 4, 0xd8a82a)
+		G(0xd8a82a, 8, 8, 26, -12, 28, -8, 10, 14)
+		ring(dst, x-14*k, y+2*k, 8*k, 2.5*k, rgb(0xb8860b))
+	case "mar_or_3": // le soleil d'or
+		for i := 0; i < 8; i++ {
+			a := float64(i) * math.Pi / 4
+			L(math.Cos(a)*14, math.Sin(a)*14, math.Cos(a)*24, math.Sin(a)*24, 3, 0xb8860b)
+		}
+		C(0, 0, 13, 0xd8a82a)
+		C(-4, -4, 1.8, 0x8a6a10)
+		C(4, -4, 1.8, 0x8a6a10)
+		L(-5, 4, 5, 4, 1.5, 0x8a6a10)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

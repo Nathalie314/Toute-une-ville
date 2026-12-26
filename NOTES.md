@@ -28,7 +28,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Tout débloquer dans un lieu coûte 1,2 fois le prix du lieu suivant ; marchandises ajoutées : plus chères que les
   précédentes (extension). Machines : leur budget (2,4 × le prix du lieu) réparti selon ce que chacune rapporte ; un
   employé coûte au plus la moitié de la machine de même rang.
-- Supermarché : rayons d'un lieu = ¼ de son prix, magasiniers ½ ; un magasinier par rayon.
+- Supermarché : rayons d'un lieu = ¼ de son prix, magasiniers ½ ; un magasinier par rayon ; dans chaque espace,
+  +10 % d'un magasinier au suivant (ceux des produits de ma ferme aussi : le premier garde son prix écrit à la main).
 - Prix écrits à la main restants, mis à l'échelle (handScale) : école, supermarché, caserne, prison, bibliothèque,
   équipements du personnage, veilleur de nuit ; champs et bâtiments d'animaux.
 
@@ -59,17 +60,18 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
 - Janvier : la galette des rois (des fèves). Février : « Crêpes, masques et cœurs » (Chandeleur, carnaval,
   Saint-Valentin : « afin de plaire à un maximum de joueurs » ; des surprises, pas le mot fève : chaque mois a ses
-  phrases, FeveEvent.Txt). Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
+  phrases, FeveEvent.Txt). Mars : « Le réveil du printemps » (le jardin, les bébés du printemps, la Saint-Patrick,
+  les giboulées ; des trésors ; pas la fête des grands-mères : « non »). Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
   roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
 - Elle se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
   journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
 - 4 familles de 7 + des surprises en or (jours au-delà de 28). Bonus du mois : +1 % chacune, +5 % en or. Famille
   complète : sa décoration au musée, +2 % pour toujours, ×2… ×5 les années suivantes.
 - Musée : décorations discrètes et à thème (« tous les objets sont à thème »), chaque famille dit sa place
-  (FeveFam.Place) : « mur » (au mur du fond, 5 places), « vitrine » (sur une colonne au bout d'une vitrine),
-  « entree » (dans le hall, près de la porte : bonhomme de neige, pirate). Places données une fois pour toutes.
+  (FeveFam.Place) : « mur » (au mur du fond, 5 places : ferme, crêpes, Saint-Patrick), « vitrine » (sur une colonne au bout d'une vitrine),
+  « entree » (dans le hall, près de la porte : bonhomme de neige, pirate, brouette fleurie). Places données une fois pour toutes.
 - Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2028-02-05 pour essayer.
-- Autres mois à inventer (Pâques, Halloween, Noël…) : un FeveEvent de plus (familles, décorations, phrases), des
+- Autres mois à inventer (avril : Pâques, poisson d'avril… ; Halloween, Noël…) : un FeveEvent de plus (familles, décorations, phrases), des
   dessins dans feveIcon et musDecoArt.
 
 **Textes**

@@ -123,6 +123,34 @@ var FeveEvents = []*FeveEvent{
 		}},
 }
 
+// marsEvent : (26/12, sa demande : « Le printemps et les deux thèmes, ok. La saint Patrick, très bien. […] La météo de
+// mars, oui ») le jardin, les bébés du printemps, la Saint-Patrick, les giboulées ; on y cherche des trésors.
+var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: time.March,
+	Fams: []*FeveFam{
+		{ID: "mar_jardin", Name: "Le jardin", Deco: "La brouette fleurie", Place: "entree",
+			Feves: feves("mar_jardin", "La tulipe", "La jonquille", "L'arrosoir", "La brouette", "Le nichoir", "Le pot de fleurs", "L'escargot")},
+		{ID: "mar_bebes", Name: "Les bébés du printemps", Deco: "Le nid et ses oisillons", Place: "vitrine",
+			Feves: feves("mar_bebes", "Le poussin", "L'agneau", "Le caneton", "Le faon", "Le lapereau", "Le papillon", "La chenille")},
+		{ID: "mar_patrick", Name: "La Saint-Patrick", Deco: "Le chaudron d'or sous l'arc-en-ciel", Place: "mur",
+			Feves: feves("mar_patrick", "Le trèfle à quatre feuilles", "Le lutin", "Le chapeau vert", "Le chaudron d'or", "Le fer à cheval", "La harpe", "La pièce d'or")},
+		{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
+			Feves: feves("mar_giboulees", "Le parapluie", "Les bottes de pluie", "Le nuage", "L'arc-en-ciel", "La flaque", "Le cerf-volant", "La girouette")},
+	},
+	Golds: []Feve{{ID: "mar_or_1", Name: "Le trèfle d'or", Gold: true}, {ID: "mar_or_2", Name: "L'arrosoir d'or", Gold: true},
+		{ID: "mar_or_3", Name: "Le soleil d'or", Gold: true}},
+	Txt: map[string]string{
+		"attend":  "Le trésor du jour t'attend !",
+		"cherche": "Cherche le trésor du jour !",
+		"ici":     "Cherche-le dans tes lieux et tes pages, et clique dessus.",
+		"demain":  "Trouvé ! Reviens demain pour un nouveau trésor.",
+		"toutes":  "Tu as tous les trésors du mois. Bravo !",
+		"or":      "Trésor en or : +5 % aux gains de la ville",
+		"ors":     "Trésors en or",
+		"regle":   "Un trésor : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
+	}}
+
+func init() { FeveEvents = append(FeveEvents, marsEvent) }
+
 // FeveNext : la prochaine fête (après le mois en cours).
 func (g *Game) FeveNext() *FeveEvent {
 	m := dayTime(g.Today()).Month()

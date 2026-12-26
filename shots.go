@@ -280,8 +280,8 @@ func (s *shotScript) update(g *game) error {
 		g.zoom = 0.7
 		cap("f7_musee")
 	case 32:
-		g.sim.SetToday("2027-03-03")
-		feveClock.fixed = "2027-03-03"
+		g.sim.SetToday("2027-06-03")
+		feveClock.fixed = "2027-06-03"
 		g.zoom = 1
 		g.goMap()
 		g.openPanel(panelFeves)

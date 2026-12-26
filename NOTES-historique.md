@@ -4697,3 +4697,19 @@ soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la g
   « la surprise du jour ». Décorations à thème, janvier compris : couronne sur son coussin, tableau de la ferme,
   galette sur son présentoir, bonhomme de neige près de l'entrée ; poêle à crêpes au mur, pirate à l'entrée (son
   idée), deux cygnes amoureux, vase de roses. « La prochaine fête » : la vraie suivante (FeveNext).
+- Mars (sa réponse : « Le printemps et les deux thèmes, ok. La saint Patrick, très bien. La fête des grands-mère,
+  non. La météo de mars, oui ») : « Le réveil du printemps », on y cherche « le trésor du jour » — le jardin (tulipe,
+  jonquille, arrosoir, brouette, nichoir, pot de fleurs, escargot), les bébés du printemps (poussin, agneau,
+  caneton, faon, lapereau, papillon, chenille), la Saint-Patrick (trèfle à quatre feuilles, lutin, chapeau vert,
+  chaudron d'or, fer à cheval, harpe, pièce d'or), les giboulées (parapluie, bottes, nuage, arc-en-ciel, flaque,
+  cerf-volant, girouette) ; en or : trèfle, arrosoir, soleil. Musée : brouette fleurie à l'entrée, nid et ses
+  oisillons, tableau du chaudron d'or sous l'arc-en-ciel, bottes et parapluie.
+
+## 26/12 — Supermarché : magasiniers des produits de la ferme à +10 %
+
+Remarque : « Le prix du second magasinier du supermarché a augmenté. Et du coup, je suis obligée de travailler au
+supermarché » (pas une plainte). Constat : dans les espaces Produits de la ferme, Légumes et Fruits, chaque
+magasinier coûtait 3 fois le précédent (prix écrits à la main : 1 500, 4 500, 13 500… ; ×22,7 depuis la règle des
+gains : 34 100, 102 000…), alors qu'ailleurs c'est +10 %, et le supermarché coûte 36 fois plus qu'avant (250 000 €
+au lieu de 7 000). Sa réponse : « Je ne vois pas pourquoi ces espaces ne suivraient pas la même règle que les
+autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la ferme : 34 100, 37 500, 40 900…).
