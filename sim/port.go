@@ -17,7 +17,7 @@ import "math/rand"
 
 const portPrice = 85000
 
-// géométrie (voir le plan dans NOTES.md)
+// géométrie (voir le plan dans NOTES-historique.md)
 const (
 	PortCrieeX0 = 2700.0 // bord ouest de la criée (le quai)
 	PortCrieeX1 = 4150.0

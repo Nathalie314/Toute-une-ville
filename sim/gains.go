@@ -418,7 +418,11 @@ func (g *Game) applyMachineRule() {
 			e := math.Pow(10, math.Floor(math.Log10(c))-2)
 			m.u.Cost = math.Floor(c/e) * e
 		}
-		p.capStaff()
+		if p.ID == "ferme" {
+			p.farmStaffRule() // (ses ouvriers vont par équipe : la moitié de ce que chacun fait tourner)
+		} else {
+			p.capStaff()
+		}
 	}
 }
 

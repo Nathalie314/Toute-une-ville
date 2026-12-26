@@ -292,7 +292,7 @@ func (g *Game) applyMapPrices() {
 				for _, s := range p.Stations {
 					s.scale = p.Scale
 				}
-				p.capStaff()
+				p.farmStaffRule()
 			}
 			continue
 		}
@@ -400,4 +400,49 @@ func (p *Place) scale1() float64 {
 		return p.Scale
 	}
 	return 1
+}
+
+// farmStaffRule : (26/12, signalé : « Les prix des ouvriers du maïs sont surprenants. Très peu cher. Puis très peu
+// cher. Puis super méga cher. » ; réponse : « ok » pour la règle des autres lieux) à ma ferme, chaque ouvrier coûte la
+// moitié de ce qu'il fait tourner : dans son équipe, le n-ième ouvrier, la moitié de la n-ième installation, de la
+// moins chère à la plus chère (au-delà : la dernière). Un champ offert compte pour le prix de toutes ses pousses.
+func (p *Place) farmStaffRule() {
+	for _, t := range FarmTeams {
+		in := map[Item]bool{}
+		for _, it := range t.Items {
+			in[it] = true
+		}
+		var costs []float64
+		for _, s := range p.Stations {
+			if s.Kind != Field && s.Kind != Machine && s.Kind != Animal || !in[s.Item] {
+				continue
+			}
+			c := 0.0
+			if u := p.unlock(s.Unlock); s.Unlock != "" && u != nil {
+				c = u.Cost
+			}
+			if c <= 0 && s.Kind == Field { // (le champ offert : ses pousses)
+				for k := 1; k < len(s.Slots); k++ {
+					c += s.rawPlantCost(k) * p.scale1()
+				}
+			}
+			if c > 0 {
+				costs = append(costs, c)
+			}
+		}
+		if len(costs) == 0 {
+			continue
+		}
+		sort.Float64s(costs)
+		for _, u := range p.PlaceUpgrades() {
+			if u.Key != p.key(teamKey(t.ID)) {
+				continue
+			}
+			c := make([]float64, u.Max)
+			for l := range c {
+				c[l] = niceRound(costs[min(l, len(costs)-1)]/2) / p.scale1()
+			}
+			u.Costs = c
+		}
+	}
 }
