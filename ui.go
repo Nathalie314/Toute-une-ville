@@ -1715,7 +1715,7 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 		if e := g.sim.FeveNow(); e != nil && e.ID == "mars" {
 			feveIcon(dst, "mar_jardin_1", bx-40, by-40, 44)
 			feveIcon(dst, "mar_patrick_1", bx+30, by-70, 34)
-			feveIcon(dst, "mar_giboulees_1", bx+70, by-10, 30)
+			feveIcon(dst, "mar_or_3", bx+70, by-10, 30)
 			break
 		}
 		ellipse(dst, bx, by-4, 96, 44, rgb(0xb8802a))

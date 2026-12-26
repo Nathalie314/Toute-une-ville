@@ -6397,3 +6397,13 @@ Tu as tous les trésors du mois. Bravo ! = You have all of this month's treasure
 Trésor en or : +5 % aux gains de la ville = Golden treasure: +5% to the town's earnings
 Trésors en or = Golden treasures
 Un trésor : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…). = One treasure: +1% to the town's earnings for the month (golden: +5%). A complete family: its decoration at the museum, +2% forever (completed again another year: ×2, ×3…).
+# Fêtes du mois : mars, le jour de pi
+Le jour de pi = Pi Day
+La tarte pi = The Pi Pie
+Le chiffre 3 = The digit 3
+Le chiffre 1 = The digit 1
+Le chiffre 4 = The digit 4
+Le chiffre 5 = The digit 5
+Le chiffre 9 = The digit 9
+Le chiffre 2 = The digit 2
+Le pi d'or = The golden pi

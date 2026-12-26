@@ -1001,15 +1001,15 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		RR(-14, -8, 24, 24, 4, 0xd8a82a)
 		G(0xd8a82a, 8, 8, 26, -12, 28, -8, 10, 14)
 		ring(dst, x-14*k, y+2*k, 8*k, 2.5*k, rgb(0xb8860b))
-	case "mar_or_3": // le soleil d'or
-		for i := 0; i < 8; i++ {
-			a := float64(i) * math.Pi / 4
-			L(math.Cos(a)*14, math.Sin(a)*14, math.Cos(a)*24, math.Sin(a)*24, 3, 0xb8860b)
-		}
-		C(0, 0, 13, 0xd8a82a)
-		C(-4, -4, 1.8, 0x8a6a10)
-		C(4, -4, 1.8, 0x8a6a10)
-		L(-5, 4, 5, 4, 1.5, 0x8a6a10)
+	case "mar_pi_1", "mar_pi_2", "mar_pi_3", "mar_pi_4", "mar_pi_5", "mar_pi_6", "mar_pi_7": // les chiffres de pi
+		d := map[string]string{"mar_pi_1": "3", "mar_pi_2": "1", "mar_pi_3": "4", "mar_pi_4": "1", "mar_pi_5": "5", "mar_pi_6": "9", "mar_pi_7": "2"}[id]
+		c := map[string]uint32{"mar_pi_1": 0xe8403a, "mar_pi_2": 0xf6a020, "mar_pi_3": 0x3aa84a, "mar_pi_4": 0x2b9d8f, "mar_pi_5": 0x3a8ae0, "mar_pi_6": 0x8e5abe, "mar_pi_7": 0xe0508a}[id]
+		sayOutlined(dst, d, x, y, 58*k, 0, rgb(c), rgb(shade32(c, 0.6)))
+	case "mar_or_3": // le pi d'or
+		RR(-22, -18, 44, 8, 3, 0xd8a82a)
+		G(0xd8a82a, -12, -12, -6, -12, -10, 20, -18, 20)
+		G(0xd8a82a, 6, -12, 12, -12, 12, 14, 18, 18, 14, 22, 6, 16)
+		E(-8, -16, 8, 2, 0xfff0a0)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

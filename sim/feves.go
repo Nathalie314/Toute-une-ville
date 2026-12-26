@@ -133,11 +133,13 @@ var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: t
 			Feves: feves("mar_bebes", "Le poussin", "L'agneau", "Le caneton", "Le faon", "Le lapereau", "Le papillon", "La chenille")},
 		{ID: "mar_patrick", Name: "La Saint-Patrick", Deco: "Le chaudron d'or sous l'arc-en-ciel", Place: "mur",
 			Feves: feves("mar_patrick", "Le trèfle à quatre feuilles", "Le lutin", "Le chapeau vert", "Le chaudron d'or", "Le fer à cheval", "La harpe", "La pièce d'or")},
-		{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
-			Feves: feves("mar_giboulees", "Le parapluie", "Les bottes de pluie", "Le nuage", "L'arc-en-ciel", "La flaque", "Le cerf-volant", "La girouette")},
+		// (26/12, son oubli : « le 14 mars (en anglais 3/14), le jour de pi […] quitte à mettre des numéros 3 1 4 1 5 9 2
+		// et les gens qui ne comprennent pas, tant pis » ; « pi remplace la météo, aisément déplaçable à un autre mois »)
+		{ID: "mar_pi", Name: "Le jour de pi", Deco: "La tarte pi", Place: "vitrine",
+			Feves: feves("mar_pi", "Le chiffre 3", "Le chiffre 1", "Le chiffre 4", "Le chiffre 1", "Le chiffre 5", "Le chiffre 9", "Le chiffre 2")},
 	},
 	Golds: []Feve{{ID: "mar_or_1", Name: "Le trèfle d'or", Gold: true}, {ID: "mar_or_2", Name: "L'arrosoir d'or", Gold: true},
-		{ID: "mar_or_3", Name: "Le soleil d'or", Gold: true}},
+		{ID: "mar_or_3", Name: "Le pi d'or", Gold: true}}, // (sa demande : « et le thème en or, le symbole Pi »)
 	Txt: map[string]string{
 		"attend":  "Le trésor du jour t'attend !",
 		"cherche": "Cherche le trésor du jour !",
@@ -150,6 +152,11 @@ var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: t
 	}}
 
 func init() { FeveEvents = append(FeveEvents, marsEvent) }
+
+// FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
+// sont prêts : feveIcon, musDecoArt).
+var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
+	Feves: feves("mar_giboulees", "Le parapluie", "Les bottes de pluie", "Le nuage", "L'arc-en-ciel", "La flaque", "Le cerf-volant", "La girouette")}
 
 // FeveNext : la prochaine fête (après le mois en cours).
 func (g *Game) FeveNext() *FeveEvent {

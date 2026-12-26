@@ -266,7 +266,11 @@ func (g *game) musFeveDeco(dst *ebiten.Image, fam *sim.FeveFam, n int, sp musDec
 		rect(dst, x-24, y-70, 10, 70, rgba(0xffffff, 0.4))
 		rect(dst, x-32, y-80, 64, 12, rgb(0xd8cfbf))
 		rect(dst, x-30, y-6, 60, 8, rgb(0xd8cfbf))
-		musDecoArt(dst, fam.ID, x, y-118, 0.75)
+		dy := 118.0
+		if fam.ID == "mar_pi" { // (la tarte est plate : posée sur la colonne)
+			dy = 100
+		}
+		musDecoArt(dst, fam.ID, x, y-dy, 0.75)
 		bx, by = x+40, y-150
 	}
 	if n > 1 {
@@ -469,6 +473,19 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		G(0x2b6cd6, 16, -40, 44, -40, 36, 20, 24, 20)
 		G(0x5a8ae0, 24, -40, 36, -40, 32, 16, 28, 16)
 		C(26, 42, 4, 0x5a3a2a)
+	case "mar_pi": // la tarte pi (« pi » se dit comme « pie », la tarte, en anglais)
+		E(0, 20, 52, 14, 0xe8f0f6) // l'assiette
+		E(0, 10, 44, 20, 0xb8702a)
+		E(0, 4, 42, 18, 0xd8903a)
+		E(0, 2, 36, 14, 0x9a2a3a) // la confiture
+		for i := 0; i < 10; i++ { // le bord tressé
+			a := float64(i) * math.Pi / 5
+			C(math.Cos(a)*40, 4+math.Sin(a)*16, 5, 0xe0a050)
+		}
+		RR(-20, -8, 40, 5, 2, 0xf6d8a0) // le symbole pi, en pâte
+		R(-12, -4, 5, 16, 0xf6d8a0)
+		R(6, -4, 5, 16, 0xf6d8a0)
+		E(-26, -2, 6, 2, 0xffffff)
 	default:
 		C(0, 0, 30, gold)
 	}
