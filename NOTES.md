@@ -56,6 +56,9 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Ma ferme : le maïs pousse en 4,5 s, plus vite que le blé (5 s), qui vient après.
 - Ma ferme : chaque ouvrier coûte la moitié de ce qu'il fait tourner (dans son équipe, du moins cher au plus cher ;
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
+- Prix en points d'école adaptés à la joueuse : ce que l'école et la bibliothèque rapportent en 1 h, fixé une fois.
+  Cirque : à son achat, une figure vaut 1 h (clowns) à 3 h (aériens). Salon de coiffure : à l'achat de chaque zone
+  (Hommes avec le salon), la 2e coupe vaut 1 h, la dernière 3 h. Jamais moins que le prix plancher.
 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
 - Un seul mot pour tous les mois : « le trésor du jour » (« le même mot pour tous les mois mais l'objet en question

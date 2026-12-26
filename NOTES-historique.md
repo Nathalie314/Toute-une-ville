@@ -4734,3 +4734,8 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   pas celui sous le trésor) + l'onglet pour « Comment jouer » et l'aide de l'école, où le trésor n'est plus que sur
   un onglet (FeveSave.Onglet, nouveau champ : 0 pour les sauvegardes d'avant). La ferme nomme déjà ses zones
   (« Serre : carottes », « Verger : fraisiers »).
+- Salon de coiffure (« Quand on a fait le cirque, le prix en point école des numéros dépendait des gains actuels du
+  joueur. Peut-on faire la même chose au salon de coiffure (j'aime bien l'idée) ? » ; « Oui comme ça ») : les
+  formations de coupes valent de 1 h (2e coupe) à 3 h (dernière) de ce que l'école et la bibliothèque rapportent,
+  fixé à l'achat de chaque zone (« salon.tarif_<zone>_<sorte> », salPrice) ; jamais moins que l'ancien prix (20 à 50).
+  Les parties d'avant : fixé au premier lancement pour les zones déjà ouvertes ; les coupes apprises le restent.

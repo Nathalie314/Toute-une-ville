@@ -202,6 +202,39 @@ func SalCutPts(c int) (string, float64) {
 	return "formation", float64(20 + 10*(c-6))
 }
 
+// LES PRIX DES FORMATIONS S'ADAPTENT À LA JOUEUSE (26/12, sa demande : « Quand on a fait le cirque, le prix en
+// point école des numéros dépendait des gains actuels du joueur. Peut-on faire la même chose au salon de coiffure »,
+// puis « Oui comme ça ») : comme au cirque (cirqSchoolRates), mais chaque zone fixe ses prix quand elle est achetée
+// (la zone Hommes avec le salon) : ce que l'école et la bibliothèque rapportent en une heure, gardé dans la
+// sauvegarde (« salon.tarif_<zone>_<sorte> »). La 2e coupe vaut 1 h de ces revenus, la dernière 3 h. Jamais moins
+// que le prix plancher (SalCutPts). Les parties d'avant : fixés au premier lancement, pour les zones déjà ouvertes.
+
+// SalCutHours : les heures de revenus que vaut la formation n° c (1 à 9 ; la n° 0 est offerte).
+func SalCutHours(c int) float64 { return 1 + 2*float64(c-1)/8 }
+
+// salPrice : fixe (une fois, à l'achat de la zone) les revenus de référence, puis le prix de ses formations.
+func (p *Place) salPrice(z int) {
+	g := p.g
+	zd := SalZones[z]
+	fixed := "salon.tarif_fixe_" + zd.ID
+	if g.Levels[fixed] == 0 {
+		r := g.cirqSchoolRates()
+		for _, t := range PointTypes {
+			g.Levels["salon.tarif_"+zd.ID+"_"+t] = max(1, int(math.Round(r[t])))
+		}
+		g.Levels[fixed] = 1
+	}
+	for c := 1; c < len(zd.Cuts); c++ {
+		u := p.upgrade(p.key("coupe_" + zd.ID + "_" + itoa(c+1)))
+		if u == nil {
+			continue
+		}
+		t, floor := SalCutPts(c)
+		u.Costs = []float64{math.Max(floor, niceRound(float64(g.Levels["salon.tarif_"+zd.ID+"_"+t])*SalCutHours(c)))}
+	}
+	p.Salon.priced[z] = true
+}
+
 // SalW : la largeur du lieu.
 var SalW = 2*SalX0 + 4*SalZW + 3*SalGap
 
@@ -251,8 +284,9 @@ const SalSignY = -680.0
 
 // Salon : ce qui vit au salon.
 type Salon struct {
-	Zones [4]*SalZone
-	payT  [4]float64 // le joueur encaisse lui-même
+	Zones  [4]*SalZone
+	payT   [4]float64 // le joueur encaisse lui-même
+	priced [4]bool    // les prix des formations de la zone sont posés (salPrice)
 }
 
 // SalZone : une zone (ses bacs, ses postes, ses clients, ses employés).
@@ -752,6 +786,13 @@ func (g *Game) salSplitPts() {
 func (p *Place) stepSalon(dt float64, active bool) {
 	g := p.g
 	sa := p.Salon
+	if p.Owned {
+		for z := range SalZones {
+			if !sa.priced[z] && p.SalZoneOpen(z) {
+				p.salPrice(z) // (les prix des formations, à l'achat de la zone ; au chargement, relus)
+			}
+		}
+	}
 	robbed := p.robbed()
 	stars := 0.0
 	open := 0
