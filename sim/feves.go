@@ -31,8 +31,10 @@ type Feve struct {
 // FeveFam : une famille de fèves (complète : une décoration au musée).
 type FeveFam struct {
 	ID, Name string
-	Deco     string // la décoration du musée
-	Feves    []Feve
+	Deco     string // la décoration du musée (à thème : sa demande du 26/12, « tous les objets sont à thème »)
+	Place    string // où elle se met au musée : « mur » (accrochée au mur du fond), « vitrine » (au bout d'une
+	// vitrine, sur une colonne), « entree » (dans le hall, près de l'entrée)
+	Feves []Feve
 }
 
 // FeveEvent : l'événement d'un mois.
@@ -41,6 +43,28 @@ type FeveEvent struct {
 	Month    time.Month
 	Fams     []*FeveFam
 	Golds    []Feve // les fèves en or (autant que de jours au-delà de 28)
+	// les phrases de la fête (sa demande : « Pas le mot fève. On adapte chaque mois ») ; absente : celle de janvier
+	Txt map[string]string
+}
+
+// feveTxtRois : les phrases de janvier (et celles qu'un autre mois ne change pas).
+var feveTxtRois = map[string]string{
+	"attend":  "La fève du jour t'attend !",
+	"cherche": "Cherche la fève du jour !",
+	"ici":     "Cherche-la dans tes lieux et tes pages, et clique dessus.",
+	"demain":  "Trouvée ! Reviens demain pour une nouvelle fève.",
+	"toutes":  "Tu as toutes les fèves du mois. Bravo !",
+	"or":      "Fève en or : +5 % aux gains de la ville",
+	"ors":     "Fèves en or",
+	"regle":   "Une fève : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
+}
+
+// T : une phrase de la fête (en français : l'interface la traduit).
+func (e *FeveEvent) T(key string) string {
+	if t, ok := e.Txt[key]; ok {
+		return t
+	}
+	return feveTxtRois[key]
 }
 
 const (
@@ -63,17 +87,57 @@ func feves(prefix string, names ...string) []Feve {
 var FeveEvents = []*FeveEvent{
 	{ID: "rois", Name: "La galette des rois", Month: time.January,
 		Fams: []*FeveFam{
-			{ID: "rois_cour", Name: "La cour du roi", Deco: "Fève géante de la cour",
+			{ID: "rois_cour", Name: "La cour du roi", Deco: "La couronne sur son coussin", Place: "vitrine",
 				Feves: feves("rois_cour", "Le roi", "La reine", "Le prince", "La princesse", "La couronne", "Le trône", "Le château")},
-			{ID: "rois_ferme", Name: "Les animaux de la ferme", Deco: "Fève géante de la ferme",
+			{ID: "rois_ferme", Name: "Les animaux de la ferme", Deco: "Le tableau de la ferme", Place: "mur",
 				Feves: feves("rois_ferme", "La vache", "Le cochon", "La poule", "Le mouton", "La chèvre", "Le lapin", "Le canard")},
-			{ID: "rois_douceurs", Name: "Les douceurs", Deco: "Fève géante des douceurs",
+			{ID: "rois_douceurs", Name: "Les douceurs", Deco: "La galette sur son présentoir", Place: "vitrine",
 				Feves: feves("rois_douceurs", "Le croissant", "Le macaron", "L'éclair", "Le chou à la crème", "Le cupcake", "La sucette", "La part de galette")},
-			{ID: "rois_hiver", Name: "Le ciel d'hiver", Deco: "Fève géante du ciel d'hiver",
+			{ID: "rois_hiver", Name: "Le ciel d'hiver", Deco: "Le bonhomme de neige", Place: "entree",
 				Feves: feves("rois_hiver", "L'étoile", "La lune", "Le soleil", "Le flocon", "Le bonhomme de neige", "Le sapin", "La comète")},
 		},
 		Golds: []Feve{{ID: "rois_or_1", Name: "La fève d'or", Gold: true}, {ID: "rois_or_2", Name: "La galette d'or", Gold: true},
 			{ID: "rois_or_3", Name: "La clé d'or", Gold: true}}},
+	// (26/12, sa demande : « mettre les 3 fêtes, afin de plaire à un maximum de joueurs » : la Chandeleur, le carnaval
+	// et la Saint-Valentin ; pas de fève : des surprises)
+	{ID: "fevrier", Name: "Crêpes, masques et cœurs", Month: time.February,
+		Fams: []*FeveFam{
+			{ID: "fev_crepes", Name: "La Chandeleur", Deco: "La poêle à crêpes", Place: "mur",
+				Feves: feves("fev_crepes", "La crêpe au sucre", "La crêpe au chocolat", "La crêpe à la fraise", "La galette au fromage", "La poêle", "La louche", "La chandelle")},
+			{ID: "fev_carnaval", Name: "Le carnaval", Deco: "Le pirate", Place: "entree",
+				Feves: feves("fev_carnaval", "Le masque vénitien", "Le masque d'arlequin", "Le clown", "Le pirate", "La princesse", "La trompette", "Les confettis")},
+			{ID: "fev_amoureux", Name: "Les amoureux", Deco: "Les deux cygnes amoureux", Place: "vitrine",
+				Feves: feves("fev_amoureux", "Le cygne", "La colombe", "Le pingouin", "Le chaton", "L'ourson", "Le panda", "La coccinelle")},
+			{ID: "fev_motsdoux", Name: "Les mots doux", Deco: "Le vase de roses", Place: "vitrine",
+				Feves: feves("fev_motsdoux", "La rose", "La lettre d'amour", "La boîte de chocolats", "La bague", "Le ballon en cœur", "La flèche de Cupidon", "Le cadenas des amoureux")},
+		},
+		Golds: []Feve{{ID: "fev_or_1", Name: "Le cœur d'or", Gold: true}},
+		Txt: map[string]string{
+			"attend":  "La surprise du jour t'attend !",
+			"cherche": "Cherche la surprise du jour !",
+			"demain":  "Trouvée ! Reviens demain pour une nouvelle surprise.",
+			"toutes":  "Tu as toutes les surprises du mois. Bravo !",
+			"or":      "Surprise en or : +5 % aux gains de la ville",
+			"ors":     "Surprises en or",
+			"regle":   "Une surprise : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
+		}},
+}
+
+// FeveNext : la prochaine fête (après le mois en cours).
+func (g *Game) FeveNext() *FeveEvent {
+	m := dayTime(g.Today()).Month()
+	var best *FeveEvent
+	bd := 13
+	for _, e := range FeveEvents {
+		d := (int(e.Month) - int(m) + 12) % 12
+		if d == 0 {
+			d = 12
+		}
+		if d < bd {
+			best, bd = e, d
+		}
+	}
+	return best
 }
 
 // FeveSave : l'état de l'événement (sauvegardé).

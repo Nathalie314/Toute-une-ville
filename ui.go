@@ -1044,7 +1044,7 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 		"• Tu n'arrives pas à te débarrasser de quelque chose ? Arrête-toi au compost, tout à droite.",
 		"• Supermarché, boulangerie, crèmerie, glacier (sur la carte) : chacun a son quai à la ferme, un camion y emmène les produits.",
 		"• La réputation (étoiles) monte avec les clients contents et attire du monde. B : tes badges.",
-		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire une fève à la roue ; elle se cache dans un de tes lieux ou une de tes pages : trouve-la et clique dessus.",
+		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire une surprise à la roue (en janvier, une fève) ; elle se cache dans un de tes lieux ou une de tes pages : trouve-la et clique dessus.",
 		"• Le jeu se sauvegarde tout seul. F11 : plein écran ou fenêtre. M : couper le son. « , ? » : cette aide. Échap : quitter.",
 	}
 	if isWeb {
@@ -1705,7 +1705,13 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 			drawPlant(dst, sim.Ble, x+50+float64(k)*26, yy+150, 1, g.t+float64(k), k)
 		}
 		building(dst, sim.Rect{X: bx + 10, Y: by - 70, W: 120, H: 90}, 0xb8352c, 0x5a4a44)
-	case "feves": // une galette, sa couronne, une fève
+	case "feves": // une galette, sa couronne, une fève (en février : une crêpe, un masque, un cœur)
+		if e := g.sim.FeveNow(); e != nil && e.ID == "fevrier" {
+			feveIcon(dst, "fev_crepes_3", bx-40, by-30, 46)
+			feveIcon(dst, "fev_carnaval_1", bx+40, by-70, 36)
+			feveIcon(dst, "fev_or_1", bx+70, by-10, 26)
+			break
+		}
 		ellipse(dst, bx, by-4, 96, 44, rgb(0xb8802a))
 		ellipse(dst, bx, by-14, 92, 40, rgb(0xe8b050))
 		for k := -3; k <= 3; k++ {
@@ -1792,9 +1798,9 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 		if e := g.sim.FeveNow(); e != nil {
 			sub = e.Name
 			if s := g.sim.FeveState(); s.Tirages == 0 && len(g.sim.FeveMissing()) > 0 {
-				sub = "La fève du jour t'attend !"
+				sub = e.T("attend")
 			} else if s.Tiree != "" && !s.Fini {
-				sub = "Cherche la fève du jour !"
+				sub = e.T("cherche")
 			}
 		}
 	}

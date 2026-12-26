@@ -57,15 +57,20 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
-- Janvier : la galette des rois. Album sur la carte, sous la mairie et le personnage. Une fève par jour, tirée à la
+- Janvier : la galette des rois (des fèves). Février : « Crêpes, masques et cœurs » (Chandeleur, carnaval,
+  Saint-Valentin : « afin de plaire à un maximum de joueurs » ; des surprises, pas le mot fève : chaque mois a ses
+  phrases, FeveEvent.Txt). Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
   roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
-- La fève se cache dans un lieu à soi, son aide, ou une page (carte, aide, gains, badges, mairie, personnage,
+- Elle se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
   journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
-- 4 familles de 7 fèves + fèves en or (jours au-delà de 28). Bonus du mois : +1 % par fève, +5 % en or. Famille
-  complète : sa décoration au musée, discrète (petite figurine sur colonne au bout d'une vitrine, ou tableau au mur
-  du fond, en alternance, places mélangées une fois pour toutes), +2 % pour toujours, ×2… ×5 les années suivantes.
-- Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2027-01-05 pour essayer.
-- Autres mois à inventer (Saint-Valentin, Pâques, Halloween, Noël…) : un FeveEvent de plus dans FeveEvents.
+- 4 familles de 7 + des surprises en or (jours au-delà de 28). Bonus du mois : +1 % chacune, +5 % en or. Famille
+  complète : sa décoration au musée, +2 % pour toujours, ×2… ×5 les années suivantes.
+- Musée : décorations discrètes et à thème (« tous les objets sont à thème »), chaque famille dit sa place
+  (FeveFam.Place) : « mur » (au mur du fond, 5 places), « vitrine » (sur une colonne au bout d'une vitrine),
+  « entree » (dans le hall, près de la porte : bonhomme de neige, pirate). Places données une fois pour toutes.
+- Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2028-02-05 pour essayer.
+- Autres mois à inventer (Pâques, Halloween, Noël…) : un FeveEvent de plus (familles, décorations, phrases), des
+  dessins dans feveIcon et musDecoArt.
 
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,

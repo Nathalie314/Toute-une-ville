@@ -4689,3 +4689,11 @@ soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la g
   de là, dans un coin, au bout d'une vitrine, contre un mur. Un tableau sur le mur ». Désormais : une petite figurine
   sur une colonne de marbre au bout d'une vitrine, ou un tableau à cadre doré au mur du fond (en alternance) ; places
   mélangées une fois pour toutes (chaque famille garde la sienne), dispersées dans tout le musée ; « ×n » en macaron.
+- Février (sa demande : « mettre les 3 fêtes, afin de plaire à un maximum de joueurs. On garde la roue. Pas le mot
+  fève. On adapte chaque mois. Dans le musée, tous les objets sont à thème ») : « Crêpes, masques et cœurs » —
+  la Chandeleur (crêpes, poêle, louche, chandelle), le carnaval (masques, clown, pirate, princesse, trompette,
+  confettis), les amoureux (cygne, colombe, pingouin, chaton, ourson, panda, coccinelle), les mots doux (rose,
+  lettre, chocolats, bague, ballon, flèche de Cupidon, cadenas) ; le cœur d'or les années bissextiles. On y cherche
+  « la surprise du jour ». Décorations à thème, janvier compris : couronne sur son coussin, tableau de la ferme,
+  galette sur son présentoir, bonhomme de neige près de l'entrée ; poêle à crêpes au mur, pirate à l'entrée (son
+  idée), deux cygnes amoureux, vase de roses. « La prochaine fête » : la vraie suivante (FeveNext).
