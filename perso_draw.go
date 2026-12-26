@@ -333,7 +333,7 @@ func (g *game) drawPersoPanel(dst *ebiten.Image) {
 			// augmenter
 			bx := rx + rw - bwid - 16
 			if l < gr.Max() {
-				c := gr.Costs[l]
+				c := gr.Upgrade().Cost(l) // (26/12 : le prix avec son coefficient, comme à l'achat)
 				lbl := "Augmenter · " + money(c)
 				if l == 0 {
 					lbl = "Acheter · " + money(c)

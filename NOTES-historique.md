@@ -4632,3 +4632,9 @@ bâtiment). Dans chaque équipe, le n-ième ouvrier coûte la moitié de la n-i�
 poulailler…), de la moins chère à la plus chère ; le champ de maïs offert compte pour le prix de ses pousses.
 Maïs 630, 726, 1 130, 1 130 € ; blé 87, 710, 710, 2 070, 2 370 ; serre 1 300 → 10 400 ; verger 1 960 → 9 750 ;
 fleurs 10 600, 10 900.
+
+## 26/12 — Bouton d'achat des vêtements
+
+Signalé : « quand je clique sur le bouton pour acheter un vêtement pour mon personnage, il ne se passe rien ». Le
+bouton montrait encore l'ancien prix (sans le coefficient) et restait vert alors que l'achat, au vrai prix, était
+refusé : il montre maintenant le vrai prix.
