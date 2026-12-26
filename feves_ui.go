@@ -178,7 +178,7 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 	if e == nil {
 		x, y := g.panelFrame(dst, "Fêtes du mois", w, h)
 		say(dst, "Pas de fête ce mois-ci.", x+w/2, y+90, 34, true, 0, rgb(0x3b2a10))
-		nx := sim.FeveEvents[0]
+		nx := gs.FeveNext()
 		say(dst, tr.F("La prochaine : {fête}, en {mois}.", "fête", tr.T(nx.Name), "mois", tr.T(monthNames[nx.Month])), x+w/2, y+140, 26, false, 0, rgb(0x5a4a3a))
 		g.drawFeveDecos(dst, x+80, y+230, w-160)
 		return
@@ -224,7 +224,7 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 		if fam != nil {
 			say(dst, tr.F("Famille : {famille}", "famille", tr.T(fam.Name)), cx, ty+36, 20, false, 0, rgb(0x5a4a3a))
 		} else {
-			say(dst, "Fève en or : +5 % aux gains de la ville", cx, ty+36, 20, true, 0, rgb(0xb8860b))
+			say(dst, e.T("or"), cx, ty+36, 20, true, 0, rgb(0xb8860b))
 		}
 	default:
 		feveIcon(dst, "", cx, cy, 62)
@@ -232,9 +232,9 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 	by := ty + 70
 	switch {
 	case len(miss) == 0 && s.Tiree == "":
-		sayFit(dst, "Tu as toutes les fèves du mois. Bravo !", cx, by+30, 26, true, 0, lw-40, rgb(0x2f8a4a))
+		sayFit(dst, e.T("toutes"), cx, by+30, 26, true, 0, lw-40, rgb(0x2f8a4a))
 	case s.Fini:
-		sayFit(dst, "Trouvée ! Reviens demain pour une nouvelle fève.", cx, by+30, 24, true, 0, lw-40, rgb(0x2f8a4a))
+		sayFit(dst, e.T("demain"), cx, by+30, 24, true, 0, lw-40, rgb(0x2f8a4a))
 	case spinning:
 	case s.Tirages == 0:
 		g.btn(dst, "Lancer la roue", cx-170, by, 340, 66, 0x2fa86b, true, func() { g.feveSpin() })
@@ -247,7 +247,7 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 		}
 		// les indices
 		iy := by + 110
-		say(dst, "Cherche-la dans tes lieux et tes pages, et clique dessus.", cx, iy, 20, true, 0, rgb(0x3b2a10))
+		say(dst, e.T("ici"), cx, iy, 20, true, 0, rgb(0x3b2a10))
 		iy += 34
 		if s.Indices >= 1 {
 			sayFit(dst, tr.F("Cachette : {où}", "où", tr.T(feveSpotName(s.Ou))), cx, iy+22, 22, true, 0, lw-40, rgb(0x2b6cd6))
@@ -302,9 +302,9 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 		row(title, fam.Feves, n)
 	}
 	if golds := gs.FeveGolds(e); len(golds) > 0 {
-		row("Fèves en or", golds, 0)
+		row(e.T("ors"), golds, 0)
 	}
-	sayFit(dst, "Une fève : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa fève géante au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
+	sayFit(dst, e.T("regle"),
 		x+w/2, y+h-110, 18, false, 0, w-80, rgb(0x5a4a3a))
 }
 
@@ -320,7 +320,7 @@ func (g *game) drawFeveDecos(dst *ebiten.Image, x, y, w float64) {
 			}
 			fx := x + 120 + float64(i%6)*(w-240)/5
 			fy := y + 120 + float64(i/6)*260
-			feveIcon(dst, feveDecoIcon(fam), fx, fy, 70)
+			musDecoArt(dst, fam.ID, fx, fy, 1.3)
 			sayFit(dst, fam.Deco, fx, fy+100, 18, true, 0, 260, rgb(0x3b2a10))
 			if n > 1 {
 				say(dst, "×"+itoa(n), fx+60, fy-60, 26, true, 0, rgb(0xb8860b))
@@ -329,7 +329,7 @@ func (g *game) drawFeveDecos(dst *ebiten.Image, x, y, w float64) {
 		}
 	}
 	if i == 0 {
-		sayFit(dst, "Complète une famille de fèves pendant une fête : sa fève géante rejoindra le musée.", x+w/2, y+60, 22, false, 0, w, rgb(0x5a4a3a))
+		sayFit(dst, "Complète une famille pendant une fête du mois : sa décoration rejoindra le musée.", x+w/2, y+60, 22, false, 0, w, rgb(0x5a4a3a))
 	} else {
 		say(dst, tr.F("Décorations du musée : +{p} % aux gains de toute la ville", "p", pctStr(g.sim.FeveDecoBonus())), x+w/2, y+20, 22, true, 0, rgb(0x3b2a10))
 	}
@@ -341,17 +341,6 @@ func (g *game) feveSpin() {
 		g.feveAng = math.Mod(g.feveAng+14, 2*math.Pi)
 		g.snd.play(sBuy)
 	}
-}
-
-// feveDecoIcon : la fève qui orne la fève géante de la famille.
-func feveDecoIcon(fam *sim.FeveFam) string {
-	switch fam.ID {
-	case "rois_cour":
-		return fam.Feves[4].ID // la couronne
-	case "rois_douceurs":
-		return fam.Feves[6].ID // la part de galette
-	}
-	return fam.Feves[0].ID
 }
 
 // ---------------------------------------------------------------- les dessins
@@ -368,7 +357,8 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 	}
 	// le petit socle de porcelaine blanche (ses photos : les figurines sont posées dessus)
 	// (seulement les personnages et les animaux : les douceurs et le ciel d'hiver n'en ont pas, comme sur ses photos)
-	if strings.HasPrefix(id, "rois_cour") || strings.HasPrefix(id, "rois_ferme") {
+	if strings.HasPrefix(id, "rois_cour") || strings.HasPrefix(id, "rois_ferme") || strings.HasPrefix(id, "fev_amoureux") ||
+		id == "fev_carnaval_3" || id == "fev_carnaval_4" || id == "fev_carnaval_5" {
 		sc := uint32(0xf4efe6)
 		ellipse(dst, x, y+r*0.72, r*0.72, r*0.2, rgb(shade32(sc, 0.8)))
 		rect(dst, x-r*0.72, y+r*0.6, r*1.44, r*0.12, rgb(shade32(sc, 0.8)))
@@ -408,6 +398,18 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(-4, 9, 4, 9, 1.6, 0xb0505a)
 	}
 	gold, red, blue, pink := uint32(0xe0b020), uint32(0xd9342b), uint32(0x2b6cd6), uint32(0xf07aa8)
+	heart := func(dx, dy, sz float64, c uint32) { // un cœur : deux ronds et une pointe
+		C(dx-sz*0.5, dy-sz*0.2, sz*0.55, c)
+		C(dx+sz*0.5, dy-sz*0.2, sz*0.55, c)
+		G(c, dx-sz*1.02, dy, dx+sz*1.02, dy, dx, dy+sz*1.1)
+	}
+	crepe := func() { // une crêpe pliée vue de haut
+		E(0, 4, 24, 13, 0xd89a4a)
+		E(0, 2, 22, 11, 0xf2c878)
+		C(-9, 0, 2, 0xd8a050)
+		C(6, 5, 2.5, 0xd8a050)
+		C(10, -2, 1.5, 0xd8a050)
+	}
 	switch id {
 	case "rois_cour_1": // le roi
 		face(0xf2c8a0)
@@ -592,6 +594,189 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		R(-2, -2, 24, 5, 0xb8860b)
 		R(14, 3, 4, 7, 0xb8860b)
 		R(20, 3, 3, 5, 0xb8860b)
+	// ---- février (26/12) : la Chandeleur, le carnaval, la Saint-Valentin
+	case "fev_crepes_1": // la crêpe au sucre
+		crepe()
+		for i := 0; i < 9; i++ {
+			C(-12+float64(i%3)*12+float64(i/3)*2, -4+float64(i/3)*5, 1.4, 0xffffff)
+		}
+	case "fev_crepes_2": // la crêpe au chocolat
+		crepe()
+		L(-14, -2, 14, 6, 3, 0x5a3010)
+		L(-10, 6, 10, -4, 3, 0x5a3010)
+	case "fev_crepes_3": // la crêpe à la fraise
+		crepe()
+		heart(-7, 0, 6, red)
+		heart(7, 2, 6, red)
+		C(-7, -4, 1.5, 0x3a8a3a)
+		C(7, -2, 1.5, 0x3a8a3a)
+	case "fev_crepes_4": // la galette au fromage
+		G(0xa86a2a, -20, 0, 0, -18, 20, 0, 0, 18)
+		G(0xc88a40, -14, 0, 0, -12, 14, 0, 0, 12)
+		E(0, 0, 9, 7, 0xf6d860)
+		C(-2, -2, 2, 0xfff0a0)
+	case "fev_crepes_5": // la poêle
+		C(-6, 2, 19, 0x2a2a2a)
+		C(-6, 2, 15, 0x4a4a4a)
+		E(-6, 2, 11, 9, 0xf2c878)
+		RR(11, -2, 20, 7, 3, 0x6a4a2a)
+	case "fev_crepes_6": // la louche
+		L(-2, 2, 16, -24, 3.5, 0xa8b0b8)
+		E(-8, 10, 13, 9, 0xa8b0b8)
+		E(-8, 8, 10, 6, 0xf2e8d0)
+	case "fev_crepes_7": // la chandelle
+		E(0, 18, 18, 6, 0xc8a050)
+		RR(-6, -10, 12, 28, 2, 0xf8f0e0)
+		G(0xf6a020, -5, -12, 0, -28, 5, -12)
+		C(0, -14, 4, 0xf6c832)
+	case "fev_carnaval_1": // le masque vénitien
+		G(0x8e3a9e, -6, -10, -12, -28, -2, -12)
+		G(0x2b9d8f, -2, -10, 0, -30, 4, -11)
+		E(-10, 0, 13, 9, gold)
+		E(10, 0, 13, 9, gold)
+		E(-9, 0, 5, 3.5, 0x3a2a40)
+		E(9, 0, 5, 3.5, 0x3a2a40)
+		L(-22, 0, -24, 22, 2, 0x8a5a33)
+	case "fev_carnaval_2": // le masque d'arlequin
+		E(-10, 0, 13, 9, red)
+		E(10, 0, 13, 9, 0x2a9a4a)
+		G(0xf6c832, -4, -8, 4, -8, 4, 8, -4, 8)
+		E(-9, 0, 5, 3.5, 0x2a2a2a)
+		E(9, 0, 5, 3.5, 0x2a2a2a)
+	case "fev_carnaval_3": // le clown
+		C(-12, -6, 7, 0xe85a2a)
+		C(12, -6, 7, 0xe85a2a)
+		face(0xffffff)
+		C(0, 6, 4, red)
+		G(blue, -10, -8, 10, -8, 0, -28)
+		C(0, -28, 3, 0xf6c832)
+	case "fev_carnaval_4": // le pirate
+		face(0xf2c8a0)
+		G(0x2a2a2a, -18, -6, 18, -6, 12, -18, -12, -18)
+		C(0, -12, 2.5, 0xffffff)
+		C(-4, 2, 3.5, 0x2a2a2a)
+		L(-14, -4, 6, 6, 1.4, 0x2a2a2a)
+	case "fev_carnaval_5": // la princesse
+		E(0, 8, 16, 15, 0x8a5a2a)
+		face(0xf2c8a0)
+		G(0xbfd8f8, -9, -8, -9, -14, -4, -11, 0, -17, 4, -11, 9, -14, 9, -8)
+		C(0, -13, 2, pink)
+	case "fev_carnaval_6": // la trompette
+		R(-20, -3, 28, 6, gold)
+		G(gold, 6, -3, 22, -12, 22, 12, 6, 3)
+		C(-6, -7, 2.5, 0xc89a10)
+		C(0, -7, 2.5, 0xc89a10)
+		RR(-24, -4, 6, 8, 2, 0xc89a10)
+	case "fev_carnaval_7": // les confettis
+		cs := []uint32{red, blue, 0xf6c832, 0x2a9a4a, pink, 0x8e3a9e}
+		for i := 0; i < 16; i++ {
+			a := float64(i) * 2.4
+			d := 6 + float64(i%4)*5
+			C(math.Cos(a)*d, math.Sin(a)*d, 3, cs[i%len(cs)])
+		}
+	case "fev_amoureux_1": // le cygne
+		E(2, 8, 18, 10, 0xffffff)
+		G(0xf2f2f2, 4, 2, 22, -2, 16, 8)
+		L(-12, 6, -12, -14, 4, 0xffffff)
+		C(-10, -16, 5, 0xffffff)
+		G(0xf08a20, -6, -17, 2, -15, -6, -13)
+		heart(14, -16, 5, red)
+	case "fev_amoureux_2": // la colombe
+		E(0, 4, 18, 11, 0xffffff)
+		G(0xe8eef4, -4, 0, 10, -18, 14, 2)
+		C(-14, -2, 6, 0xffffff)
+		G(0xf0a040, -20, -2, -26, 0, -20, 2)
+		C(-15, -3, 1.4, 0x2a2a2a)
+		L(-22, 6, -10, 14, 1.5, 0x3a8a3a)
+		heart(16, -16, 5, red)
+	case "fev_amoureux_3": // le pingouin
+		E(0, 4, 15, 19, 0x2a2a3a)
+		E(0, 7, 10, 14, 0xffffff)
+		C(-4, -8, 1.8, 0xffffff)
+		C(4, -8, 1.8, 0xffffff)
+		G(0xf08a20, -3, -4, 3, -4, 0, 1)
+		E(-6, 23, 5, 2.5, 0xf08a20)
+		E(6, 23, 5, 2.5, 0xf08a20)
+		heart(14, -16, 5, red)
+	case "fev_amoureux_4": // le chaton
+		G(0xf0a050, -16, -4, -14, -22, -4, -12)
+		G(0xf0a050, 16, -4, 14, -22, 4, -12)
+		C(0, 2, 16, 0xf0a050)
+		C(-6, 0, 2.2, 0x2a2a2a)
+		C(6, 0, 2.2, 0x2a2a2a)
+		G(pink, -2, 5, 2, 5, 0, 7)
+		L(-8, 8, -20, 6, 1, 0x8a5a33)
+		L(8, 8, 20, 6, 1, 0x8a5a33)
+		heart(14, -18, 5, red)
+	case "fev_amoureux_5": // l'ourson
+		C(-12, -12, 6, 0x9a6a3a)
+		C(12, -12, 6, 0x9a6a3a)
+		C(0, 2, 16, 0x9a6a3a)
+		E(0, 8, 8, 6, 0xe8c8a0)
+		C(0, 5, 2.5, 0x2a2a2a)
+		C(-6, -2, 2, 0x2a2a2a)
+		C(6, -2, 2, 0x2a2a2a)
+		heart(0, 22, 5, red)
+	case "fev_amoureux_6": // le panda
+		C(-12, -12, 6, 0x2a2a2a)
+		C(12, -12, 6, 0x2a2a2a)
+		C(0, 2, 16, 0xffffff)
+		E(-6, 0, 4, 5, 0x2a2a2a)
+		E(6, 0, 4, 5, 0x2a2a2a)
+		C(-6, 0, 1.4, 0xffffff)
+		C(6, 0, 1.4, 0xffffff)
+		C(0, 7, 2.5, 0x2a2a2a)
+		heart(14, -18, 5, red)
+	case "fev_amoureux_7": // la coccinelle
+		C(-14, 0, 8, 0x2a2a2a)
+		C(2, 2, 17, red)
+		L(-3, -14, -3, 18, 1.5, 0x2a2a2a)
+		C(-4, -6, 3.5, 0x2a2a2a)
+		C(8, -6, 3.5, 0x2a2a2a)
+		C(-4, 10, 3, 0x2a2a2a)
+		C(9, 9, 3, 0x2a2a2a)
+	case "fev_motsdoux_1": // la rose
+		L(0, 4, 0, 26, 2.5, 0x3a8a3a)
+		E(7, 16, 6, 3, 0x3a8a3a)
+		C(0, -6, 12, 0xc8243a)
+		C(-5, -9, 7, 0xe03a50)
+		C(4, -4, 6, 0xb81a30)
+		ring(dst, x, y-7*k, 4*k, 1.2*k, rgb(0x8a1020))
+	case "fev_motsdoux_2": // la lettre d'amour
+		R(-21, -13, 42, 28, 0xd89aa8)
+		R(-20, -12, 40, 26, 0xfbe0e6)
+		L(-20, -12, 0, 4, 1.5, 0xd89aa8)
+		L(20, -12, 0, 4, 1.5, 0xd89aa8)
+		heart(0, 2, 6, red)
+	case "fev_motsdoux_3": // la boîte de chocolats
+		heart(0, -4, 20, 0xc8243a)
+		heart(0, -4, 16, 0xe85a6a)
+		C(-8, -8, 3.5, 0x5a3010)
+		C(8, -8, 3.5, 0x5a3010)
+		C(0, -2, 3.5, 0x6a3a18)
+		C(-5, 6, 3, 0x5a3010)
+		C(5, 6, 3, 0x6a3a18)
+	case "fev_motsdoux_4": // la bague
+		ring(dst, x, y+6*k, 14*k, 3.5*k, rgb(gold))
+		G(0xbfe8ff, -7, -10, 7, -10, 0, -2)
+		G(0xe8f8ff, -7, -10, -3, -16, 3, -16, 7, -10)
+	case "fev_motsdoux_5": // le ballon en cœur
+		heart(0, -10, 16, red)
+		L(0, 8, 4, 28, 1.2, 0x8a8a8a)
+		G(0xb81a30, -2, 7, 2, 7, 0, 10)
+	case "fev_motsdoux_6": // la flèche de Cupidon
+		L(-22, 18, 14, -14, 2.5, 0x8a5a33)
+		G(0xe0e0e0, -22, 18, -28, 14, -24, 10, -18, 14)
+		G(0xe0e0e0, -22, 18, -26, 24, -20, 26, -16, 20)
+		heart(16, -16, 8, red)
+	case "fev_motsdoux_7": // le cadenas des amoureux
+		ring(dst, x, y-8*k, 10*k, 3.5*k, rgb(0xa8b0b8))
+		heart(0, 0, 14, gold)
+		C(0, 2, 2.5, 0x6a4a10)
+		R(-1, 3, 2, 6, 0x6a4a10)
+	case "fev_or_1": // le cœur d'or
+		heart(0, -2, 20, 0xd8a82a)
+		E(-8, -8, 5, 3, 0xfff0a0)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

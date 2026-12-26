@@ -256,6 +256,13 @@ func (s *shotScript) update(g *game) error {
 	case 30:
 		gs := g.sim
 		gs.Feves.Decos = map[string]int{"rois_cour": 1, "rois_ferme": 2, "rois_douceurs": 1, "rois_hiver": 3}
+		for _, e := range sim.FeveEvents {
+			for _, fam := range e.Fams {
+				if gs.Feves.Decos[fam.ID] == 0 {
+					gs.Feves.Decos[fam.ID] = 1
+				}
+			}
+		}
 		gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "aide", 0.8, 0.3
 		g.openPanel(panelHelp)
 		cap("f6_aide_feve")
@@ -263,7 +270,11 @@ func (s *shotScript) update(g *game) error {
 		gs := g.sim
 		g.closePanel()
 		g.goPlace(gs.Place("musee"))
-		sp := musDecoSpots()[atoiDef(os.Getenv("FEVESPOT"), 0)]
+		fid := os.Getenv("FEVESPOT")
+		if fid == "" {
+			fid = "rois_hiver"
+		}
+		sp := musDecoSpots()[fid]
 		gs.Player.Pos = V{X: sp.x + 150, Y: sp.y + 60}
 		g.camPos = V{X: sp.x, Y: sp.y}
 		g.zoom = 0.7
@@ -287,15 +298,4 @@ func envS(k, d string) string {
 		return v
 	}
 	return d
-}
-
-func atoiDef(s string, d int) int {
-	n := 0
-	if s == "" {
-		return d
-	}
-	for _, c := range s {
-		n = n*10 + int(c-'0')
-	}
-	return n
 }

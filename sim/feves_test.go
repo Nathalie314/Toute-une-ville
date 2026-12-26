@@ -73,3 +73,41 @@ func TestFeves(t *testing.T) {
 		t.Fatalf("février 2027 : %d fèves en or", n)
 	}
 }
+
+// TestFevesFevrier : (26/12) la fête de février : 28 surprises, une en or les années bissextiles ; la prochaine fête.
+func TestFevesFevrier(t *testing.T) {
+	g := NewGame()
+	g.SetToday("2028-02-05")
+	e := g.FeveNow()
+	if e == nil || e.ID != "fevrier" {
+		t.Fatalf("février 2028 : pas de fête")
+	}
+	if n := len(g.FeveAll(e)); n != 29 {
+		t.Fatalf("février 2028 : %d surprises (29 attendues)", n)
+	}
+	g.SetToday("2027-02-05")
+	if n := len(g.FeveAll(g.FeveNow())); n != 28 {
+		t.Fatalf("février 2027 : %d surprises (28 attendues)", n)
+	}
+	if nx := g.FeveNext(); nx.ID != "rois" {
+		t.Fatalf("après février : %s (janvier attendu)", nx.ID)
+	}
+	g.SetToday("2027-01-05")
+	if nx := g.FeveNext(); nx.ID != "fevrier" {
+		t.Fatalf("après janvier : %s (février attendu)", nx.ID)
+	}
+	ids := map[string]bool{}
+	for _, ev := range FeveEvents {
+		for _, fam := range ev.Fams {
+			if fam.Place != "mur" && fam.Place != "vitrine" && fam.Place != "entree" {
+				t.Fatalf("%s : place %q", fam.ID, fam.Place)
+			}
+			for _, f := range fam.Feves {
+				if ids[f.ID] {
+					t.Fatalf("%s en double", f.ID)
+				}
+				ids[f.ID] = true
+			}
+		}
+	}
+}

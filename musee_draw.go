@@ -84,7 +84,6 @@ func (g *game) museeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 	}
 	// (26/12) les décorations des familles de fèves complétées : discrètes, de-ci de-là (sa demande : « plus
 	// discrètes, de ci, de là, dans un coin, au bout d'une vitrine, contre un mur. Un tableau sur le mur »)
-	k := 0
 	spots := musDecoSpots()
 	for _, e := range sim.FeveEvents {
 		for _, fam := range e.Fams {
@@ -92,8 +91,7 @@ func (g *game) museeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 			if gs.Feves != nil {
 				n = gs.Feves.Decos[fam.ID]
 			}
-			sp := spots[k%len(spots)]
-			k++
+			sp := spots[fam.ID]
 			if n == 0 {
 				continue
 			}
@@ -198,78 +196,228 @@ func (g *game) museeHUD(dst *ebiten.Image) {
 	}
 }
 
-// musDecoSpot : la place d'une décoration du musée : au bout d'une vitrine (une figurine sur une colonne) ou au
-// mur (un tableau, au mur du fond).
+// musDecoSpot : la place d'une décoration du musée (sa demande du 26/12 : « plus discrètes, de ci, de là, dans un
+// coin, au bout d'une vitrine, contre un mur » ; puis « tous les objets sont à thème… des masques accrochés au mur ou
+// un pirate à l'entrée ») : au bout d'une vitrine (sur une colonne), au mur du fond, ou dans le hall près de l'entrée.
 type musDecoSpot struct {
-	x, y  float64
-	paint bool
+	x, y float64
+	kind string // « vitrine », « mur », « entree »
 }
 
-var musSpots []musDecoSpot
+var musSpots map[string]musDecoSpot
 
-// musDecoSpots : toutes les places, mélangées une fois pour toutes (toujours dans le même ordre : une famille garde
-// sa place), pour que les décorations se dispersent dans tout le musée.
-func musDecoSpots() []musDecoSpot {
+// musDecoSpots : la place de chaque famille (selon le genre de sa décoration), choisie une fois pour toutes : les
+// places de chaque genre sont mélangées, puis données aux familles dans l'ordre des fêtes ; plus de place de ce
+// genre : au bout d'une vitrine.
+func musDecoSpots() map[string]musDecoSpot {
 	if musSpots != nil {
 		return musSpots
 	}
-	var out []musDecoSpot
+	pools := map[string][]musDecoSpot{}
 	for k := range sim.MusVitrines {
 		r := sim.MusCase(k)
-		out = append(out, musDecoSpot{x: r.X - 58, y: r.Y + r.H}) // (à gauche seulement : à droite, c'est la même allée)
+		pools["vitrine"] = append(pools["vitrine"], musDecoSpot{r.X - 58, r.Y + r.H, "vitrine"}) // (à gauche : à droite, c'est la même allée)
 	}
 	for c := 1; c < sim.MusCols; c++ { // au mur du fond, entre les plaques des vitrines
-		out = append(out, musDecoSpot{x: sim.MusX0 + float64(c)*sim.MusCellW, y: sim.MusBldY() + 40, paint: true})
-	}
-	// mélangées, puis une colonne, un tableau, une colonne… (que les décorations varient)
-	var cols, paints []musDecoSpot
-	for _, sp := range out {
-		if sp.paint {
-			paints = append(paints, sp)
-		} else {
-			cols = append(cols, sp)
-		}
+		pools["mur"] = append(pools["mur"], musDecoSpot{sim.MusX0 + float64(c)*sim.MusCellW, sim.MusBldY() + 40, "mur"})
 	}
 	rng := rand.New(rand.NewSource(7))
-	rng.Shuffle(len(cols), func(i, j int) { cols[i], cols[j] = cols[j], cols[i] })
-	rng.Shuffle(len(paints), func(i, j int) { paints[i], paints[j] = paints[j], paints[i] })
-	out = out[:0]
-	for i := 0; i < len(cols) || i < len(paints); i++ {
-		if i < len(cols) {
-			out = append(out, cols[i])
+	for _, k := range []string{"vitrine", "mur"} {
+		p := pools[k]
+		rng.Shuffle(len(p), func(i, j int) { p[i], p[j] = p[j], p[i] })
+	}
+	h := sim.MusHall()
+	for i := 0; i < 12; i++ { // le hall : de part et d'autre de la porte, de plus en plus loin
+		dx := 330 + float64(i/2)*300
+		if i%2 == 1 {
+			dx = -dx
 		}
-		if i < len(paints) {
-			out = append(out, paints[i])
+		pools["entree"] = append(pools["entree"], musDecoSpot{sim.MusDoorX() + dx, h.Y + h.H - 70, "entree"})
+	}
+	musSpots = map[string]musDecoSpot{}
+	for _, e := range sim.FeveEvents {
+		for _, fam := range e.Fams {
+			k := fam.Place
+			if len(pools[k]) == 0 {
+				k = "vitrine"
+			}
+			musSpots[fam.ID] = pools[k][0]
+			pools[k] = pools[k][1:]
 		}
 	}
-	musSpots = out
-	return out
+	return musSpots
 }
 
-var famCols = map[string]uint32{"rois_cour": 0x7a3a8a, "rois_ferme": 0x5a9a3a, "rois_douceurs": 0xe07a9a, "rois_hiver": 0x3a6aa8}
-
-// musFeveDeco : (26/12) la décoration d'une famille de fèves : une figurine sur sa colonne, ou un tableau ; « ×n ».
+// musFeveDeco : (26/12) la décoration d'une famille complète, à sa place ; « ×n » si refaite.
 func (g *game) musFeveDeco(dst *ebiten.Image, fam *sim.FeveFam, n int, sp musDecoSpot) {
 	x, y := sp.x, sp.y
 	var bx, by float64
-	if sp.paint {
-		col := famCols[fam.ID]
-		roundRect(dst, x-82, y, 164, 132, 6, rgb(0xb8860b))      // le cadre doré
-		rect(dst, x-70, y+12, 140, 108, rgb(shade32(col, 0.75))) // la toile
-		rect(dst, x-70, y+84, 140, 36, rgb(shade32(col, 0.55)))
-		feveIcon(dst, feveDecoIcon(fam), x, y+62, 36)
-		bx, by = x+70, y+12
-	} else {
+	switch sp.kind {
+	case "mur":
+		musDecoArt(dst, fam.ID, x, y+66, 0.9)
+		bx, by = x+64, y+6
+	case "entree":
+		ellipse(dst, x, y, 56, 14, rgba(0x000000, 0.2))
+		musDecoArt(dst, fam.ID, x, y-64, 1.1)
+		bx, by = x+56, y-130
+	default:
 		ellipse(dst, x+4, y, 40, 10, rgba(0x000000, 0.2))
 		rect(dst, x-24, y-70, 48, 70, rgb(0xe8e0d0)) // la colonne de marbre
 		rect(dst, x-24, y-70, 10, 70, rgba(0xffffff, 0.4))
 		rect(dst, x-32, y-80, 64, 12, rgb(0xd8cfbf))
 		rect(dst, x-30, y-6, 60, 8, rgb(0xd8cfbf))
-		feveIcon(dst, feveDecoIcon(fam), x, y-110, 30)
-		bx, by = x+30, y-140
+		musDecoArt(dst, fam.ID, x, y-118, 0.75)
+		bx, by = x+40, y-150
 	}
 	if n > 1 {
 		circle(dst, bx, by, 18, rgb(0xd4a017))
 		say(dst, "×"+itoa(n), bx, by, 18, true, 0, rgb(0xffffff))
+	}
+}
+
+// musDecoArt : le dessin de la décoration d'une famille, centré en (x, y), haut d'environ 100 × sc.
+func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
+	P := func(dx, dy float64) (float64, float64) { return x + dx*sc, y + dy*sc }
+	C := func(dx, dy, r float64, c uint32) { px, py := P(dx, dy); circle(dst, px, py, r*sc, rgb(c)) }
+	E := func(dx, dy, rx, ry float64, c uint32) {
+		px, py := P(dx, dy)
+		ellipse(dst, px, py, rx*sc, ry*sc, rgb(c))
+	}
+	R := func(dx, dy, w, h float64, c uint32) { px, py := P(dx, dy); rect(dst, px, py, w*sc, h*sc, rgb(c)) }
+	RR := func(dx, dy, w, h, r float64, c uint32) {
+		px, py := P(dx, dy)
+		roundRect(dst, px, py, w*sc, h*sc, r*sc, rgb(c))
+	}
+	L := func(x1, y1, x2, y2, w float64, c uint32) {
+		a, b := P(x1, y1)
+		cc, d := P(x2, y2)
+		line(dst, a, b, cc, d, w*sc, rgb(c))
+	}
+	G := func(c uint32, pts ...float64) {
+		var vs []V
+		for i := 0; i+1 < len(pts); i += 2 {
+			px, py := P(pts[i], pts[i+1])
+			vs = append(vs, V{X: px, Y: py})
+		}
+		polygon(dst, vs, rgb(c))
+	}
+	heart := func(dx, dy, sz float64, c uint32) {
+		C(dx-sz*0.5, dy-sz*0.2, sz*0.55, c)
+		C(dx+sz*0.5, dy-sz*0.2, sz*0.55, c)
+		G(c, dx-sz*1.02, dy, dx+sz*1.02, dy, dx, dy+sz*1.1)
+	}
+	frame := func(w, h float64) { // un cadre doré
+		RR(-w/2-8, -h/2-8, w+16, h+16, 4, 0xb8860b)
+		R(-w/2, -h/2, w, h, 0xfff8ea)
+	}
+	gold, red := uint32(0xe0b020), uint32(0xd9342b)
+	switch famID {
+	case "rois_cour": // la couronne sur son coussin
+		E(0, 28, 46, 16, 0x9a1a2a)
+		E(0, 22, 44, 14, 0xc8243a)
+		C(-44, 26, 5, gold)
+		C(44, 26, 5, gold)
+		G(gold, -30, 18, -30, -14, -15, 2, 0, -24, 15, 2, 30, -14, 30, 18)
+		R(-30, 10, 60, 10, 0xc89a10)
+		C(0, -2, 5, red)
+		C(-16, 8, 3.5, 0x2b6cd6)
+		C(16, 8, 3.5, 0x2b6cd6)
+	case "rois_ferme": // le tableau de la ferme
+		frame(130, 90)
+		R(-65, -45, 130, 50, 0xbfe0f4)
+		R(-65, 5, 130, 40, 0x7ac05a)
+		C(40, -28, 9, 0xf6d860)
+		R(-50, -16, 36, 30, 0xb8352c)
+		G(0x8a2a22, -54, -16, -32, -34, -10, -16)
+		R(-36, 0, 10, 14, 0x5a3a2a)
+		E(22, 18, 16, 9, 0xffffff)
+		E(16, 15, 5, 4, 0x2a2a2a)
+		C(38, 12, 6, 0xffffff)
+		R(10, 24, 3, 9, 0xffffff)
+		R(30, 24, 3, 9, 0xffffff)
+	case "rois_douceurs": // la galette sur son présentoir
+		R(-4, 10, 8, 30, 0xd8e4ec)
+		E(0, 40, 22, 6, 0xd8e4ec)
+		E(0, 10, 46, 9, 0xe8f0f6)
+		E(0, 2, 40, 14, 0xb8802a)
+		E(0, -2, 38, 12, 0xe8b050)
+		for i := -2; i <= 2; i++ {
+			L(float64(i)*14-6, -10, float64(i)*14+6, 6, 1.5, 0xa8701a)
+		}
+		G(0xf2c14e, -18, -8, -18, -30, -9, -20, 0, -34, 9, -20, 18, -30, 18, -8)
+	case "rois_hiver": // le bonhomme de neige de l'entrée
+		C(0, 26, 30, 0xffffff)
+		C(0, -18, 22, 0xffffff)
+		R(-24, -4, 48, 9, red)
+		R(8, -4, 9, 26, red)
+		R(-16, -46, 32, 8, 0x2a2a2a)
+		R(-11, -64, 22, 20, 0x2a2a2a)
+		G(0xf08a20, 0, -18, 16, -16, 0, -13)
+		C(-7, -24, 2.5, 0x2a2a2a)
+		C(7, -24, 2.5, 0x2a2a2a)
+		for i := 0; i < 3; i++ {
+			C(0, 14+float64(i)*12, 2.5, 0x2a2a2a)
+		}
+		L(26, 20, 52, -30, 3, 0x8a5a33)
+	case "fev_crepes": // la poêle à crêpes accrochée au mur
+		C(0, -44, 4, 0x8a8a8a)
+		L(0, -44, 0, -30, 2, 0x8a8a8a)
+		RR(-5, -34, 10, 34, 4, 0x6a4a2a)
+		C(0, 30, 34, 0x2a2a2a)
+		C(0, 30, 28, 0x4a4a4a)
+		E(0, 30, 22, 20, 0xf2c878)
+		C(-8, 26, 3, 0xd8a050)
+		C(7, 36, 3.5, 0xd8a050)
+		heart(4, 26, 5, red)
+	case "fev_carnaval": // le pirate de l'entrée
+		R(-14, 30, 10, 28, 0x3a2a1a)
+		R(4, 30, 10, 28, 0x3a2a1a)
+		R(-18, 26, 36, 8, 0x6a4a2a)
+		RR(-20, -10, 40, 40, 6, 0xffffff)
+		for i := 0; i < 4; i++ {
+			R(-20, -6+float64(i)*10, 40, 4, red)
+		}
+		L(20, 0, 44, 28, 4, 0xc8c8d0)
+		C(-2, -26, 15, 0xf2c8a0)
+		C(4, -28, 4, 0x2a2a2a)
+		L(-14, -34, 12, -22, 1.5, 0x2a2a2a)
+		E(-2, -14, 10, 5, 0x5a3010)
+		G(0x2a2a2a, -26, -36, 22, -36, 14, -50, -18, -50)
+		C(-2, -44, 3, 0xffffff)
+		C(-24, -4, 6, 0x2a9a4a) // le perroquet sur l'épaule
+		G(0xf6c832, -30, -4, -36, -2, -30, 0)
+	case "fev_amoureux": // les deux cygnes amoureux (leurs cous dessinent un cœur)
+		E(0, 34, 50, 7, 0x8ac8e8)
+		E(-22, 22, 22, 12, 0xffffff)
+		E(22, 22, 22, 12, 0xffffff)
+		var pl, pr []float64
+		for i := 0; i <= 10; i++ {
+			t := float64(i) / 10 * math.Pi
+			pl = append(pl, -4-14*math.Sin(t), 12-34*t/math.Pi)
+			pr = append(pr, 4+14*math.Sin(t), 12-34*t/math.Pi)
+		}
+		for i := 0; i+3 < len(pl); i += 2 {
+			L(pl[i], pl[i+1], pl[i+2], pl[i+3], 6, 0xffffff)
+			L(pr[i], pr[i+1], pr[i+2], pr[i+3], 6, 0xffffff)
+		}
+		C(-4, -22, 6, 0xffffff)
+		C(4, -22, 6, 0xffffff)
+		G(0xf08a20, -2, -22, -1, -18, -6, -19)
+		G(0xf08a20, 2, -22, 1, -18, 6, -19)
+		heart(0, -42, 7, red)
+	case "fev_motsdoux": // le vase de roses
+		for _, a := range []float64{-0.5, -0.2, 0.15, 0.45} {
+			L(0, 10, math.Sin(a)*40, -20-math.Cos(a)*10, 2.5, 0x3a8a3a)
+		}
+		for i, a := range []float64{-0.5, -0.2, 0.15, 0.45} {
+			px, py := math.Sin(a)*40, -22-math.Cos(a)*10
+			C(px, py, 9, []uint32{0xc8243a, 0xe03a50, 0xb81a30, 0xe85a6a}[i])
+			C(px-2, py-2, 4, 0x8a1020)
+		}
+		G(0x5a8ac8, -16, 6, 16, 6, 20, 30, 12, 44, -12, 44, -20, 30)
+		E(0, 6, 16, 4, 0x3a6aa8)
+		heart(0, 28, 5, 0xffffff)
+	default:
+		C(0, 0, 30, gold)
 	}
 }
