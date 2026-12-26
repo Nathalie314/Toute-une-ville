@@ -148,6 +148,8 @@ type incomeRec struct {
 }
 
 type Game struct {
+	Feves    *FeveSave               // (26/12) les événements du mois : fèves, décorations du musée (feves.go)
+	today    string                  // la date du jour (« 2027-01-05 ») donnée par l'interface ; vide : l'horloge
 	Theft    *Theft                  // le vol en cours (événements)
 	History  []HistEntry             // les 10 derniers événements, le plus récent en premier (history.go)
 	Custody  []*Custody              // des voleurs en garde à vue (commissariat)
@@ -357,7 +359,8 @@ func (g *Game) emit(e Event) {
 }
 
 func (g *Game) earn(a float64, at V, place string) {
-	a = math.Round(a * g.museeMult(place)) // (le musée : les badges font monter les gains, hors ligne aussi)
+	a = math.Round(a * g.museeMult(place) * g.feveMult()) // (le musée : les badges font monter les gains, hors ligne aussi ;
+	// les fèves du mois et leurs décorations aussi)
 	pre := a
 	a *= g.boostF("ventes", place) // cadeau : ventes ×2 dans ce lieu
 	if place == "mine" {

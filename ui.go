@@ -1044,6 +1044,7 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 		"• Tu n'arrives pas à te débarrasser de quelque chose ? Arrête-toi au compost, tout à droite.",
 		"• Supermarché, boulangerie, crèmerie, glacier (sur la carte) : chacun a son quai à la ferme, un camion y emmène les produits.",
 		"• La réputation (étoiles) monte avec les clients contents et attire du monde. B : tes badges.",
+		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire une fève à la roue ; elle se cache dans un de tes lieux ou une de tes pages : trouve-la et clique dessus.",
 		"• Le jeu se sauvegarde tout seul. F11 : plein écran ou fenêtre. M : couper le son. « , ? » : cette aide. Échap : quitter.",
 	}
 	if isWeb {
@@ -1446,6 +1447,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 	side := []tile{
 		{id: "mairie", name: "Mairie", open: true, col: 0x5b7fd6, fn: func() { g.openPanel(panelMairie) }},
 		{id: "vetements", name: "Personnage", open: true, col: 0x9b6bd6, fn: func() { g.openPanel(panelWardrobe) }},
+		{id: "feves", name: "Fêtes du mois", open: true, col: 0xc8902a, fn: func() { g.openPanel(panelFeves) }}, // (26/12, sa demande : sous la mairie et le personnage)
 	}
 	// en haut : les lieux qui rapportent de l'argent ou produisent des marchandises ;
 	// en bas, à part : ceux qui ne rapportent rien (l'école, la police, la justice, la santé)
@@ -1537,7 +1539,7 @@ func (g *game) drawMap(dst *ebiten.Image) {
 		if id != "" && g.hover(x, y, tw, th) {
 			g.mapHover = id // (un chiffre en fait un favori)
 		}
-		hot := (tl.id == "mairie" && (g.canBuyMairie() || g.hasPoints())) || (tl.id == "vetements" && g.canBuyGear()) || (tl.id == "ferme" && g.canBuyPlace(farm))
+		hot := (tl.id == "mairie" && (g.canBuyMairie() || g.hasPoints())) || (tl.id == "vetements" && g.canBuyGear()) || (tl.id == "feves" && g.feveHot()) || (tl.id == "ferme" && g.canBuyPlace(farm))
 		if pl := g.sim.Place(tl.place); pl != nil && tl.place != "ferme" {
 			hot = (!pl.Owned && g.sim.Money >= g.sim.PriceOf(pl)) || (pl.Owned && g.canBuyPlace(pl))
 		}
@@ -1703,6 +1705,14 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 			drawPlant(dst, sim.Ble, x+50+float64(k)*26, yy+150, 1, g.t+float64(k), k)
 		}
 		building(dst, sim.Rect{X: bx + 10, Y: by - 70, W: 120, H: 90}, 0xb8352c, 0x5a4a44)
+	case "feves": // une galette, sa couronne, une fève
+		ellipse(dst, bx, by-4, 96, 44, rgb(0xb8802a))
+		ellipse(dst, bx, by-14, 92, 40, rgb(0xe8b050))
+		for k := -3; k <= 3; k++ {
+			line(dst, bx+float64(k)*24-20, by-44, bx+float64(k)*24+20, by+16, 2, rgba(0xa8701a, 0.7))
+		}
+		polygon(dst, []V{{X: bx - 50, Y: by - 60}, {X: bx - 50, Y: by - 96}, {X: bx - 25, Y: by - 76}, {X: bx, Y: by - 106}, {X: bx + 25, Y: by - 76}, {X: bx + 50, Y: by - 96}, {X: bx + 50, Y: by - 60}}, rgb(0xf2c14e))
+		feveIcon(dst, "rois_or_1", bx+70, by-60, 26)
 	case "vetements":
 		// le personnage lui-même
 		scaled(bx, by, 1.4, func() { g.drawHero(dst, V{X: bx, Y: by + 10}, V{Y: 1}, 0, false, nil) })
@@ -1776,6 +1786,17 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 	}
 	if tl.id == "vetements" {
 		sub = "Équipe ton personnage"
+	}
+	if tl.id == "feves" {
+		sub = "Pas de fête ce mois-ci"
+		if e := g.sim.FeveNow(); e != nil {
+			sub = e.Name
+			if s := g.sim.FeveState(); s.Tirages == 0 && len(g.sim.FeveMissing()) > 0 {
+				sub = "La fève du jour t'attend !"
+			} else if s.Tiree != "" && !s.Fini {
+				sub = "Cherche la fève du jour !"
+			}
+		}
 	}
 	say(dst, sub, x+w/2, yy+h-18, 20, false, 0, rgb(0xffffff))
 	if tl.id == "ferme" {

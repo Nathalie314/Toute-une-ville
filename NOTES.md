@@ -40,6 +40,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   (le même au supermarché). Lieux de service : tout ce qu'ils encaissent × leur coefficient.
 - Crèmerie, boulangerie, glacier, Mode, papeterie vont plus vite que prévu (ingrédients déjà chers) : gardé.
 - Ouvriers et clients jugent un prix par rapport au prix de leur lieu (priceRef).
+  Un produit « cher » (plus de 20 × priceRef) ne se prend que par 1 ou 2 au lieu de 1 à 4 : depuis la règle des gains,
+  presque plus rien n'est « cher » à la crèmerie et à la boulangerie, les paniers y sont plus remplis : gardé (26/12).
 
 **Lieux**
 - Employés = ressources exploitables (champs, machines, bâtiments d'animaux, parcs).
@@ -53,6 +55,17 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Ma ferme : le maïs pousse en 4,5 s, plus vite que le blé (5 s), qui vient après.
 - Ma ferme : chaque ouvrier coûte la moitié de ce qu'il fait tourner (dans son équipe, du moins cher au plus cher ;
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
+
+**Fêtes du mois** (sim/feves.go, feves_ui.go)
+- Janvier : la galette des rois. Album sur la carte, sous la mairie et le personnage. Une fève par jour, tirée à la
+  roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
+- La fève se cache dans un lieu à soi, son aide, ou une page (carte, aide, gains, badges, mairie, personnage,
+  journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
+- 4 familles de 7 fèves + fèves en or (jours au-delà de 28). Bonus du mois : +1 % par fève, +5 % en or. Famille
+  complète : sa décoration au musée, discrète (petite figurine sur colonne au bout d'une vitrine, ou tableau au mur
+  du fond, en alternance, places mélangées une fois pour toutes), +2 % pour toujours, ×2… ×5 les années suivantes.
+- Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2027-01-05 pour essayer.
+- Autres mois à inventer (Saint-Valentin, Pâques, Halloween, Noël…) : un FeveEvent de plus dans FeveEvents.
 
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,

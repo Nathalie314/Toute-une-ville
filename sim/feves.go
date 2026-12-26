@@ -1,0 +1,382 @@
+package sim
+
+import (
+	"math"
+	"strconv"
+	"time"
+)
+
+// LES ÉVÉNEMENTS DU MOIS (26/12, sa demande : « un moyen de plus de donner envie aux gens de revenir : des
+// évènements ponctuels », utilisables dès le début : « mon but est de finaliser les premiers, pas ceux qui ont déjà
+// choisi de rester »). Le premier : en janvier, la galette des rois et sa collection de fèves.
+//
+//   - Un lieu sous la mairie et le personnage (la carte) : l'album. Chaque jour, une roue y tire la fève du jour parmi
+//     celles qui manquent (vrai hasard, fèves en or comprises) ; on peut relancer contre de l'argent (3 tirages au
+//     plus). Un jour manqué est perdu (« Tant pis »).
+//   - La fève se cache dans un lieu ou une page déjà ouverts (un lieu, son aide, le tableau des gains, la carte…) :
+//     on clique dessus. Deux indices payants : le nom du lieu ou de la page, puis l'endroit (en haut à gauche…).
+//     Prix des relances et des indices : quelques minutes des gains du joueur (jamais un prix écrit à la main).
+//   - 4 familles de 7 fèves ; les jours en plus du mois : des fèves en or (3 en janvier).
+//   - Pendant le mois seulement : +1 % des gains de la ville par fève, +5 % par fève en or.
+//   - Une famille complète : sa décoration au musée, pour toujours (+2 % des gains de la ville) ; refaite une autre
+//     année : ×2, ×3, ×4, ×5 (le bonus aussi).
+//   - La date : celle du site du jeu sur Internet si possible (l'interface la donne avec SetToday), sinon l'horloge.
+
+// Feve : une fève.
+type Feve struct {
+	ID, Name string
+	Gold     bool
+}
+
+// FeveFam : une famille de fèves (complète : une décoration au musée).
+type FeveFam struct {
+	ID, Name string
+	Deco     string // la décoration du musée
+	Feves    []Feve
+}
+
+// FeveEvent : l'événement d'un mois.
+type FeveEvent struct {
+	ID, Name string
+	Month    time.Month
+	Fams     []*FeveFam
+	Golds    []Feve // les fèves en or (autant que de jours au-delà de 28)
+}
+
+const (
+	FevePct     = 0.01 // une fève : +1 % des gains de la ville, pendant le mois
+	FeveGoldPct = 0.05 // une fève en or : +5 %
+	FeveDecoPct = 0.02 // une décoration du musée : +2 %, pour toujours (×n si refaite)
+	FeveDecoMax = 5    // ×5 au plus
+	FeveSpins   = 3    // tirages par jour
+)
+
+func feves(prefix string, names ...string) []Feve {
+	out := make([]Feve, len(names))
+	for i, n := range names {
+		out[i] = Feve{ID: prefix + "_" + strconv.Itoa(i+1), Name: n}
+	}
+	return out
+}
+
+// FeveEvents : les événements, par mois.
+var FeveEvents = []*FeveEvent{
+	{ID: "rois", Name: "La galette des rois", Month: time.January,
+		Fams: []*FeveFam{
+			{ID: "rois_cour", Name: "La cour du roi", Deco: "Fève géante de la cour",
+				Feves: feves("rois_cour", "Le roi", "La reine", "Le prince", "La princesse", "La couronne", "Le trône", "Le château")},
+			{ID: "rois_ferme", Name: "Les animaux de la ferme", Deco: "Fève géante de la ferme",
+				Feves: feves("rois_ferme", "La vache", "Le cochon", "La poule", "Le mouton", "La chèvre", "Le lapin", "Le canard")},
+			{ID: "rois_douceurs", Name: "Les douceurs", Deco: "Fève géante des douceurs",
+				Feves: feves("rois_douceurs", "Le croissant", "Le macaron", "L'éclair", "Le chou à la crème", "Le cupcake", "La sucette", "La part de galette")},
+			{ID: "rois_hiver", Name: "Le ciel d'hiver", Deco: "Fève géante du ciel d'hiver",
+				Feves: feves("rois_hiver", "L'étoile", "La lune", "Le soleil", "Le flocon", "Le bonhomme de neige", "Le sapin", "La comète")},
+		},
+		Golds: []Feve{{ID: "rois_or_1", Name: "La fève d'or", Gold: true}, {ID: "rois_or_2", Name: "La galette d'or", Gold: true},
+			{ID: "rois_or_3", Name: "La clé d'or", Gold: true}}},
+}
+
+// FeveSave : l'état de l'événement (sauvegardé).
+type FeveSave struct {
+	Mois    string          // « 2027-01 » : le mois des fèves trouvées
+	Trouve  []string        `json:",omitempty"` // les fèves trouvées ce mois-ci
+	Jour    string          `json:",omitempty"` // « 2027-01-05 » : le jour du tirage
+	Tiree   string          `json:",omitempty"` // la fève du jour (vide : pas encore tirée)
+	Tirages int             `json:",omitempty"` // tirages faits aujourd'hui
+	Ou      string          `json:",omitempty"` // la cachette : « lieu:ferme », « aide:ferme », « gains », « carte »…
+	X, Y    float64         `json:",omitempty"` // dans un lieu : la position ; dans une page : la fraction (0 à 1)
+	Indices int             `json:",omitempty"` // indices achetés aujourd'hui (0, 1, 2)
+	Fini    bool            `json:",omitempty"` // la fève du jour est trouvée
+	Decos   map[string]int  `json:",omitempty"` // les décorations du musée (famille → ×n), pour toujours
+	Faites  map[string]bool `json:",omitempty"` // les familles déjà complétées ce mois-ci
+}
+
+// PlaceName : « la boulangerie » (le premier indice des fèves).
+func PlaceName(id string) string { return placeName(id) }
+
+// SetToday : (interface) la date du jour, « 2027-01-05 » ; vide : l'horloge de l'ordinateur.
+func (g *Game) SetToday(day string) { g.today = day }
+
+// Today : la date du jour.
+func (g *Game) Today() string {
+	if g.today != "" {
+		return g.today
+	}
+	return time.Now().Format("2006-01-02")
+}
+
+func dayTime(day string) time.Time {
+	t, err := time.Parse("2006-01-02", day)
+	if err != nil {
+		return time.Now()
+	}
+	return t
+}
+
+// FeveNow : l'événement en cours (nil : aucun ce mois-ci).
+func (g *Game) FeveNow() *FeveEvent {
+	m := dayTime(g.Today()).Month()
+	for _, e := range FeveEvents {
+		if e.Month == m {
+			return e
+		}
+	}
+	return nil
+}
+
+// FeveGolds : les fèves en or du mois (une par jour au-delà de 28).
+func (g *Game) FeveGolds(e *FeveEvent) []Feve {
+	t := dayTime(g.Today())
+	days := time.Date(t.Year(), t.Month()+1, 0, 0, 0, 0, 0, time.UTC).Day()
+	return e.Golds[:min(len(e.Golds), max(0, days-28))]
+}
+
+// FeveAll : toutes les fèves du mois en cours.
+func (g *Game) FeveAll(e *FeveEvent) []Feve {
+	var out []Feve
+	for _, f := range e.Fams {
+		out = append(out, f.Feves...)
+	}
+	return append(out, g.FeveGolds(e)...)
+}
+
+// FeveByID : une fève (de n'importe quel événement).
+func FeveByID(id string) (Feve, *FeveFam) {
+	for _, e := range FeveEvents {
+		for _, f := range e.Fams {
+			for _, v := range f.Feves {
+				if v.ID == id {
+					return v, f
+				}
+			}
+		}
+		for _, v := range e.Golds {
+			if v.ID == id {
+				return v, nil
+			}
+		}
+	}
+	return Feve{}, nil
+}
+
+// FeveFamByID : une famille.
+func FeveFamByID(id string) *FeveFam {
+	for _, e := range FeveEvents {
+		for _, f := range e.Fams {
+			if f.ID == id {
+				return f
+			}
+		}
+	}
+	return nil
+}
+
+// feveState : l'état, remis à jour pour aujourd'hui (nouveau mois : fèves remises à zéro ; nouveau jour : tirage
+// à refaire).
+func (g *Game) feveState() *FeveSave {
+	if g.Feves == nil {
+		g.Feves = &FeveSave{}
+	}
+	s := g.Feves
+	day := g.Today()
+	if len(day) >= 7 && s.Mois != day[:7] {
+		s.Mois, s.Trouve, s.Faites = day[:7], nil, nil
+	}
+	if s.Jour != day {
+		s.Jour, s.Tiree, s.Tirages, s.Ou, s.Indices, s.Fini = day, "", 0, "", 0, false
+	}
+	return s
+}
+
+// FeveState : (affichage) l'état du jour.
+func (g *Game) FeveState() *FeveSave { return g.feveState() }
+
+// FeveHas : la fève est trouvée ce mois-ci.
+func (g *Game) FeveHas(id string) bool {
+	for _, t := range g.feveState().Trouve {
+		if t == id {
+			return true
+		}
+	}
+	return false
+}
+
+// FeveMissing : les fèves du mois pas encore trouvées.
+func (g *Game) FeveMissing() []Feve {
+	e := g.FeveNow()
+	if e == nil {
+		return nil
+	}
+	var out []Feve
+	for _, f := range g.FeveAll(e) {
+		if !g.FeveHas(f.ID) {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// FeveSpinCost : le prix du tirage n° n+1 (le premier est gratuit).
+func (g *Game) FeveSpinCost(n int) float64 {
+	if n == 0 {
+		return 0
+	}
+	return g.feveMinutes(5 * float64(n))
+}
+
+// FeveHintCost : le prix de l'indice n° n+1 (10 minutes de gains, puis 20).
+func (g *Game) FeveHintCost(n int) float64 { return g.feveMinutes(10 * float64(n+1)) }
+
+// feveMinutes : m minutes des gains du joueur (au moins un peu : le tout début de partie).
+func (g *Game) feveMinutes(m float64) float64 {
+	r := math.Max(g.RateLong(), g.Rate())
+	return niceRound(math.Max(r*60*m, 20*m))
+}
+
+// FeveSpots : les cachettes possibles (les lieux à soi et leur aide, les pages toujours ouvertes).
+func (g *Game) FeveSpots() []string {
+	out := []string{"carte", "aide", "gains", "badges", "mairie", "perso", "journal"}
+	for _, id := range MapOrder {
+		p := g.Place(id)
+		if p == nil || !p.Owned {
+			continue
+		}
+		out = append(out, "lieu:"+id, "aide:"+id)
+	}
+	return out
+}
+
+// FeveSpin : lance la roue (false : plus de tirage, pas assez d'argent, ou plus rien à trouver).
+func (g *Game) FeveSpin() bool {
+	s := g.feveState()
+	miss := g.FeveMissing()
+	if s.Fini || s.Tirages >= FeveSpins || len(miss) == 0 {
+		return false
+	}
+	c := g.FeveSpinCost(s.Tirages)
+	if g.Money < c {
+		return false
+	}
+	g.Money -= c
+	s.Tirages++
+	pick := miss[g.rng.Intn(len(miss))]
+	if len(miss) > 1 { // (une relance donne une autre fève)
+		for pick.ID == s.Tiree {
+			pick = miss[g.rng.Intn(len(miss))]
+		}
+	}
+	s.Tiree = pick.ID
+	if s.Ou == "" { // la cachette : choisie au premier tirage (relancer change la fève, pas l'endroit)
+		spots := g.FeveSpots()
+		s.Ou = spots[g.rng.Intn(len(spots))]
+		s.X, s.Y = 0.1+0.8*g.rng.Float64(), 0.12+0.76*g.rng.Float64()
+		if len(s.Ou) > 5 && s.Ou[:5] == "lieu:" {
+			if p := g.Place(s.Ou[5:]); p != nil {
+				x0, x1 := p.MinX()+150, p.MaxX()-150
+				y0, y1 := p.Top+150, p.H-150
+				if p.DecoTop < p.Top {
+					y0 = p.DecoTop + 250
+				}
+				s.X, s.Y = x0+(x1-x0)*s.X, y0+(y1-y0)*s.Y
+			}
+		}
+	}
+	return true
+}
+
+// FeveHint : achète l'indice suivant.
+func (g *Game) FeveHint() bool {
+	s := g.feveState()
+	if s.Tiree == "" || s.Fini || s.Indices >= 2 {
+		return false
+	}
+	c := g.FeveHintCost(s.Indices)
+	if g.Money < c {
+		return false
+	}
+	g.Money -= c
+	s.Indices++
+	return true
+}
+
+// FeveWhere : (indice 2) la partie de la cachette : 0 à 8 (en haut à gauche … en bas à droite).
+func (g *Game) FeveWhere() int {
+	s := g.feveState()
+	fx, fy := s.X, s.Y
+	if len(s.Ou) > 5 && s.Ou[:5] == "lieu:" {
+		if p := g.Place(s.Ou[5:]); p != nil {
+			top := p.Top
+			if p.DecoTop < top {
+				top = p.DecoTop
+			}
+			fx, fy = (s.X-p.MinX())/(p.MaxX()-p.MinX()), (s.Y-top)/(p.H-top)
+		}
+	}
+	c := func(v float64) int { return min(2, max(0, int(v*3))) }
+	return c(fy)*3 + c(fx)
+}
+
+// FeveFound : la fève du jour est trouvée (clic dessus) ; rend la famille complétée (sinon nil).
+func (g *Game) FeveFound() *FeveFam {
+	s := g.feveState()
+	if s.Tiree == "" || s.Fini {
+		return nil
+	}
+	s.Fini = true
+	s.Trouve = append(s.Trouve, s.Tiree)
+	g.musCache = nil
+	_, fam := FeveByID(s.Tiree)
+	if fam == nil || (s.Faites != nil && s.Faites[fam.ID]) {
+		return nil
+	}
+	for _, f := range fam.Feves {
+		if !g.FeveHas(f.ID) {
+			return nil
+		}
+	}
+	if s.Faites == nil {
+		s.Faites = map[string]bool{}
+	}
+	if s.Decos == nil {
+		s.Decos = map[string]int{}
+	}
+	s.Faites[fam.ID] = true
+	s.Decos[fam.ID] = min(FeveDecoMax, s.Decos[fam.ID]+1)
+	return fam
+}
+
+// FeveMonthBonus : le bonus des fèves du mois (0,12 : +12 %).
+func (g *Game) FeveMonthBonus() float64 {
+	if g.FeveNow() == nil {
+		return 0
+	}
+	f := 0.0
+	for _, id := range g.feveState().Trouve {
+		if v, _ := FeveByID(id); v.Gold {
+			f += FeveGoldPct
+		} else {
+			f += FevePct
+		}
+	}
+	return f
+}
+
+// FeveDecoBonus : le bonus des décorations du musée.
+func (g *Game) FeveDecoBonus() float64 {
+	if g.Feves == nil {
+		return 0
+	}
+	n := 0
+	for _, k := range g.Feves.Decos {
+		n += k
+	}
+	return float64(n) * FeveDecoPct
+}
+
+// feveMult : le multiplicateur de toute la ville (fèves du mois et décorations du musée).
+func (g *Game) feveMult() float64 {
+	if g.Feves == nil {
+		return 1
+	}
+	return 1 + g.FeveMonthBonus() + g.FeveDecoBonus()
+}
