@@ -104,7 +104,7 @@ Le jeu est écrit en **Go** avec la bibliothèque **[Ebitengine](https://ebiteng
 - `sim/` : toute la simulation, sans dessin (lieux, employés, clients, camions, drones, école, commandes…).
 - La racine : le dessin, l'interface, la sauvegarde sur disque et le son.
 - `cmd/balance` : un simulateur d'équilibrage (un robot joue tout seul en accéléré).
-- `NOTES.md` : l'histoire du projet et toutes les décisions de conception.
+- `NOTES.md` : les règles et décisions de conception en vigueur ; `NOTES-historique.md` : toute l'histoire du projet.
 
 ```bash
 go build -ldflags "-H windowsgui" -o ToutUneVille.exe .
@@ -211,7 +211,7 @@ The game is written in **Go** with the **[Ebitengine](https://ebitengine.org/)**
 - `sim/`: the whole simulation, without any drawing (places, workers, customers, trucks, drones, school, orders…).
 - Root folder: drawing, user interface, saving to disk and sound.
 - `cmd/balance`: a balancing simulator (a bot plays on its own, fast-forwarded).
-- `NOTES.md`: the history of the project and every design decision (in French).
+- `NOTES.md`: the design rules and decisions in force; `NOTES-historique.md`: the full history of the project (in French).
 
 ```bash
 go build -ldflags "-H windowsgui" -o ToutUneVille.exe .

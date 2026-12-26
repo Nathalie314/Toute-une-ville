@@ -3,7 +3,8 @@
 Jeu idle pour Windows (Go + Ebitengine) : la ville de Clairbourg (ferme, ateliers, supermarché, école, port…).
 La conceptrice est une joueuse, pas une programmeuse : réponds en français, tutoie-la, genre-toi au masculin.
 Elle aime discuter des points flous avant qu'on code ; une demande claire peut être faite directement.
-NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le avant de toucher à un système.
+NOTES.md dit les règles et décisions en vigueur (court, à lire avant de toucher à un système) ; NOTES-historique.md
+raconte toute l'histoire, entrée par entrée (son index par lieu est en bas de NOTES.md).
 
 ## Règles absolues
 
@@ -73,4 +74,5 @@ NOTES.md raconte l'histoire du projet et chaque décision de conception : lis-le
 - `sim/` : toute la simulation, sans dessin (lieux, IA des ouvriers, clients, camions, drones, école, commandes…).
 - Racine : dessin et interface (`world.go`, `ui.go`, `*_draw.go`), sauvegarde sur disque (`save.go`), son.
 - `cmd/balance` : simulateur d'équilibrage.
-- Après une modification : `gofmt`, `go vet ./sim`, `go test ./sim`, compiler, ajouter une entrée à NOTES.md.
+- Après une modification : `gofmt`, `go vet ./sim`, `go test ./sim`, compiler, ajouter une entrée datée à la fin de
+  NOTES-historique.md (et mettre à jour NOTES.md si une règle change).
