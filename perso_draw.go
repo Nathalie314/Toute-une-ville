@@ -187,7 +187,7 @@ var slotInk = map[string]uint32{"tete": 0x9a5a1a, "dos": 0x2f5f8f, "main": 0x3f7
 func (g *game) canBuyGear() bool {
 	for _, gr := range sim.Gears {
 		l := g.sim.GearLevel(gr.ID)
-		if l < gr.Max() && g.sim.Money >= gr.Costs[l] {
+		if l < gr.Max() && g.sim.Money >= gr.Upgrade().Cost(l) { // (26/12 : avec le coefficient)
 			return true
 		}
 	}
@@ -197,7 +197,7 @@ func (g *game) canBuyGear() bool {
 func (g *game) slotHot(slot string) bool {
 	for _, gr := range sim.SlotGears(slot) {
 		l := g.sim.GearLevel(gr.ID)
-		if l < gr.Max() && g.sim.Money >= gr.Costs[l] {
+		if l < gr.Max() && g.sim.Money >= gr.Upgrade().Cost(l) { // (26/12 : avec le coefficient)
 			return true
 		}
 	}

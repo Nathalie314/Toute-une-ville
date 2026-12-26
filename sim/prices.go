@@ -40,7 +40,8 @@ const (
 // handScale : (25/12) coefficient des prix écrits à la main des lieux hors de la règle des paliers (0 : aucun).
 func handScale(id string) float64 {
 	switch id {
-	case "ecole", "super":
+	case "ecole", "super", "perso", "mairie": // (26/12, signalé : les vêtements du personnage et le veilleur de nuit
+		// étaient restés aux anciens prix, « bradés » : ils suivent l'échelle de l'école)
 		return PlacePrice(scaleFrom) / scaleFactor / startRef
 	case "caserne", "prison", "biblio":
 		return priceFrom / oldCurve
@@ -204,6 +205,9 @@ func (g *Game) keyScale(key string) float64 {
 	id, _, ok := strings.Cut(key, ".")
 	if !ok {
 		return 1
+	}
+	if id == "perso" || id == "mairie" { // (le personnage et la mairie : toute la ville, pas un lieu)
+		return handScale(id)
 	}
 	return g.scaleOf(id)
 }
