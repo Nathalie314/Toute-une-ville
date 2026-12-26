@@ -4609,3 +4609,10 @@ Question : « Le message conseillant de remettre le jeu à zéro, je pense qu'il
 non ? » Oui : les prix ont tous changé (× 20), même pour qui n'a que ma ferme. La fenêtre s'ouvre une fois pour toute
 partie commencée avant la règle des gains (avant : seulement dès la ferme exotique) ; jamais pour une nouvelle partie.
 La sauvegarde n'est toujours pas remise à zéro d'office (TestAvisReequilibrage).
+
+## 26/12 — Vêtements du personnage et veilleur de nuit à la nouvelle échelle
+
+Signalé : « Les gains ont été augmentés mais pas les prix des vêtements du personnage, qui deviennent bradés ». Les
+équipements (perso.*), la deuxième main (Ambidextre) et le veilleur de nuit (mairie.*) suivent maintenant l'échelle de
+l'école (handScale, ≈ × 22,7 : sandales 11 400 €, Ambidextre 3,4 M€, veilleur 34 100 €).
+Publication : le test de la simulation dépassait les 10 minutes permises par défaut (go test -timeout 30m).

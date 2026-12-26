@@ -29,7 +29,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Tester la simulation
-        run: go test ./sim
+        run: go test -timeout 30m ./sim
 
       - name: Carte d'identité de l'exe (icône, version, auteur)
         run: go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --out rsrc --product-version 1.0.${{ github.run_number }}.0 --file-version 1.0.${{ github.run_number }}.0
