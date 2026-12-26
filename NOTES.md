@@ -58,22 +58,25 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
+- Un seul mot pour tous les mois : « le trésor du jour » (« le même mot pour tous les mois mais l'objet en question
+  change par thème » ; « Je préfère trésor ») ; seuls les objets changent avec le thème.
 - Janvier : la galette des rois (des fèves). Février : « Crêpes, masques et cœurs » (Chandeleur, carnaval,
-  Saint-Valentin : « afin de plaire à un maximum de joueurs » ; des surprises, pas le mot fève : chaque mois a ses
-  phrases, FeveEvent.Txt). Mars : « Le réveil du printemps » (le jardin, les bébés du printemps, la Saint-Patrick,
-  le jour de pi — les chiffres 3 1 4 1 5 9 2, π en or, une tarte au musée ; des trésors ; pas la fête des
-  grands-mères : « non »). Les giboulées (FeveGiboulees, dessins prêts) attendent un autre mois. Album sur la carte, sous la mairie et le personnage. Une surprise par jour, tirée à la
-  roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
-- Elle se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
+  Saint-Valentin : « afin de plaire à un maximum de joueurs »). Mars : « Le réveil du printemps » (le jardin, les
+  bébés du printemps, la Saint-Patrick, le jour de pi — les chiffres 3 1 4 1 5 9 2, π en or, une tarte au musée ;
+  pas la fête des grands-mères : « non »). Les giboulées (FeveGiboulees, dessins prêts) attendent un autre mois.
+- Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
+  (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
+- Il se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
   journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
-- 4 familles de 7 + des surprises en or (jours au-delà de 28). Bonus du mois : +1 % chacune, +5 % en or. Famille
+- 4 familles de 7 + des trésors en or (jours au-delà de 28). Bonus du mois : +1 % chacun, +5 % en or. Famille
   complète : sa décoration au musée, +2 % pour toujours, ×2… ×5 les années suivantes.
 - Musée : décorations discrètes et à thème (« tous les objets sont à thème »), chaque famille dit sa place
-  (FeveFam.Place) : « mur » (au mur du fond, 5 places : ferme, crêpes, Saint-Patrick), « vitrine » (sur une colonne au bout d'une vitrine),
-  « entree » (dans le hall, près de la porte : bonhomme de neige, pirate, brouette fleurie). Places données une fois pour toutes.
+  (FeveFam.Place) : « mur » (au mur du fond, 5 places : ferme, crêpes, Saint-Patrick), « vitrine » (sur une
+  colonne au bout d'une vitrine), « entree » (dans le hall, près de la porte : bonhomme de neige, pirate, brouette
+  fleurie). Places données une fois pour toutes.
 - Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2028-02-05 pour essayer.
-- Autres mois à inventer (avril : Pâques, poisson d'avril… ; Halloween, Noël…) : un FeveEvent de plus (familles, décorations, phrases), des
-  dessins dans feveIcon et musDecoArt.
+- Autres mois à inventer (avril : Pâques, poisson d'avril… ; Halloween, Noël…) : un FeveEvent de plus (familles,
+  décorations), des dessins dans feveIcon et musDecoArt.
 
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,

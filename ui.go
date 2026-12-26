@@ -1044,7 +1044,7 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 		"• Tu n'arrives pas à te débarrasser de quelque chose ? Arrête-toi au compost, tout à droite.",
 		"• Supermarché, boulangerie, crèmerie, glacier (sur la carte) : chacun a son quai à la ferme, un camion y emmène les produits.",
 		"• La réputation (étoiles) monte avec les clients contents et attire du monde. B : tes badges.",
-		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire une surprise à la roue (en janvier, une fève) ; elle se cache dans un de tes lieux ou une de tes pages : trouve-la et clique dessus.",
+		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire un trésor à la roue ; il se cache dans un de tes lieux ou une de tes pages : trouve-le et clique dessus.",
 		"• Le jeu se sauvegarde tout seul. F11 : plein écran ou fenêtre. M : couper le son. « , ? » : cette aide. Échap : quitter.",
 	}
 	if isWeb {

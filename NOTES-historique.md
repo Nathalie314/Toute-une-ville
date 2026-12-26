@@ -4718,3 +4718,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   remplace la météo, aisément déplaçable à un autre mois ». Famille « Le jour de pi » : les chiffres 3 1 4 1 5 9 2
   en porcelaine de couleur ; le soleil d'or devient le pi d'or ; au musée, la tarte pi (« pi » se dit « pie », la
   tarte, en anglais — « excellent la tarte, avec grand plaisir »). Les giboulées : FeveGiboulees, pour un autre mois.
+- Un seul mot pour tous les mois (« J'aimerais le même mot pour tous les mois mais l'objet en question change par
+  thème » ; « Je préfère trésor ») : « le trésor du jour » partout, janvier compris ; les phrases propres à chaque
+  mois (février : surprise) disparaissent. L'aide : « tire un trésor à la roue ».
