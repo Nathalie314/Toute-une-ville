@@ -43,20 +43,21 @@ type FeveEvent struct {
 	Month    time.Month
 	Fams     []*FeveFam
 	Golds    []Feve // les fèves en or (autant que de jours au-delà de 28)
-	// les phrases de la fête (sa demande : « Pas le mot fève. On adapte chaque mois ») ; absente : celle de janvier
+	// les phrases propres à la fête (aucune pour l'instant : un seul mot, « trésor », pour tous les mois)
 	Txt map[string]string
 }
 
-// feveTxtRois : les phrases de janvier (et celles qu'un autre mois ne change pas).
-var feveTxtRois = map[string]string{
-	"attend":  "La fève du jour t'attend !",
-	"cherche": "Cherche la fève du jour !",
-	"ici":     "Cherche-la dans tes lieux et tes pages, et clique dessus.",
-	"demain":  "Trouvée ! Reviens demain pour une nouvelle fève.",
-	"toutes":  "Tu as toutes les fèves du mois. Bravo !",
-	"or":      "Fève en or : +5 % aux gains de la ville",
-	"ors":     "Fèves en or",
-	"regle":   "Une fève : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
+// feveTxtRois : les phrases de tous les mois (un mois peut encore en changer une : Txt).
+var feveTxtRois = map[string]string{ // (26/12, sa demande : « le même mot pour tous les mois mais l'objet en question
+	// change par thème » ; « Je préfère trésor »)
+	"attend":  "Le trésor du jour t'attend !",
+	"cherche": "Cherche le trésor du jour !",
+	"ici":     "Cherche-le dans tes lieux et tes pages, et clique dessus.",
+	"demain":  "Trouvé ! Reviens demain pour un nouveau trésor.",
+	"toutes":  "Tu as tous les trésors du mois. Bravo !",
+	"or":      "Trésor en or : +5 % aux gains de la ville",
+	"ors":     "Trésors en or",
+	"regle":   "Un trésor : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
 }
 
 // T : une phrase de la fête (en français : l'interface la traduit).
@@ -99,7 +100,7 @@ var FeveEvents = []*FeveEvent{
 		Golds: []Feve{{ID: "rois_or_1", Name: "La fève d'or", Gold: true}, {ID: "rois_or_2", Name: "La galette d'or", Gold: true},
 			{ID: "rois_or_3", Name: "La clé d'or", Gold: true}}},
 	// (26/12, sa demande : « mettre les 3 fêtes, afin de plaire à un maximum de joueurs » : la Chandeleur, le carnaval
-	// et la Saint-Valentin ; pas de fève : des surprises)
+	// et la Saint-Valentin)
 	{ID: "fevrier", Name: "Crêpes, masques et cœurs", Month: time.February,
 		Fams: []*FeveFam{
 			{ID: "fev_crepes", Name: "La Chandeleur", Deco: "La poêle à crêpes", Place: "mur",
@@ -111,20 +112,11 @@ var FeveEvents = []*FeveEvent{
 			{ID: "fev_motsdoux", Name: "Les mots doux", Deco: "Le vase de roses", Place: "vitrine",
 				Feves: feves("fev_motsdoux", "La rose", "La lettre d'amour", "La boîte de chocolats", "La bague", "Le ballon en cœur", "La flèche de Cupidon", "Le cadenas des amoureux")},
 		},
-		Golds: []Feve{{ID: "fev_or_1", Name: "Le cœur d'or", Gold: true}},
-		Txt: map[string]string{
-			"attend":  "La surprise du jour t'attend !",
-			"cherche": "Cherche la surprise du jour !",
-			"demain":  "Trouvée ! Reviens demain pour une nouvelle surprise.",
-			"toutes":  "Tu as toutes les surprises du mois. Bravo !",
-			"or":      "Surprise en or : +5 % aux gains de la ville",
-			"ors":     "Surprises en or",
-			"regle":   "Une surprise : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
-		}},
+		Golds: []Feve{{ID: "fev_or_1", Name: "Le cœur d'or", Gold: true}}},
 }
 
 // marsEvent : (26/12, sa demande : « Le printemps et les deux thèmes, ok. La saint Patrick, très bien. […] La météo de
-// mars, oui ») le jardin, les bébés du printemps, la Saint-Patrick, les giboulées ; on y cherche des trésors.
+// mars, oui ») le jardin, les bébés du printemps, la Saint-Patrick, le jour de pi.
 var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: time.March,
 	Fams: []*FeveFam{
 		{ID: "mar_jardin", Name: "Le jardin", Deco: "La brouette fleurie", Place: "entree",
@@ -140,18 +132,26 @@ var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: t
 	},
 	Golds: []Feve{{ID: "mar_or_1", Name: "Le trèfle d'or", Gold: true}, {ID: "mar_or_2", Name: "L'arrosoir d'or", Gold: true},
 		{ID: "mar_or_3", Name: "Le pi d'or", Gold: true}}, // (sa demande : « et le thème en or, le symbole Pi »)
-	Txt: map[string]string{
-		"attend":  "Le trésor du jour t'attend !",
-		"cherche": "Cherche le trésor du jour !",
-		"ici":     "Cherche-le dans tes lieux et tes pages, et clique dessus.",
-		"demain":  "Trouvé ! Reviens demain pour un nouveau trésor.",
-		"toutes":  "Tu as tous les trésors du mois. Bravo !",
-		"or":      "Trésor en or : +5 % aux gains de la ville",
-		"ors":     "Trésors en or",
-		"regle":   "Un trésor : +1 % aux gains de la ville pendant le mois (en or : +5 %). Une famille complète : sa décoration au musée, +2 % pour toujours (refaite une autre année : ×2, ×3…).",
-	}}
+}
 
 func init() { FeveEvents = append(FeveEvents, marsEvent) }
+
+// avrilEvent : (26/12, sa demande : « seulement deux pour avril. Chocolat de Paques, Oeufs colorés, Poisson colorés.
+// 10 de chaque. Trois famille. De 10 ») Pâques et le poisson d'avril : 30 trésors pour 30 jours, pas d'or.
+var avrilEvent = &FeveEvent{ID: "avril", Name: "Œufs, chocolats et poissons", Month: time.April,
+	Fams: []*FeveFam{
+		{ID: "avr_chocolats", Name: "Les chocolats de Pâques", Deco: "La grande poule en chocolat", Place: "vitrine",
+			Feves: feves("avr_chocolats", "Le lapin en chocolat", "La poule en chocolat", "La cloche en chocolat", "Le coq en chocolat", "L'œuf en chocolat",
+				"Le nid de Pâques", "L'agneau en chocolat", "Le canard en chocolat", "L'escargot en chocolat", "Le panier de chocolats")},
+		{ID: "avr_oeufs", Name: "Les œufs colorés", Deco: "Le grand œuf décoré", Place: "entree",
+			Feves: feves("avr_oeufs", "L'œuf rouge", "L'œuf bleu", "L'œuf jaune", "L'œuf vert", "L'œuf rose", "L'œuf violet",
+				"L'œuf à rayures", "L'œuf à pois", "L'œuf à fleurs", "L'œuf arc-en-ciel")},
+		{ID: "avr_poissons", Name: "Les poissons colorés", Deco: "Le poisson d'avril collé au mur", Place: "mur",
+			Feves: feves("avr_poissons", "Le poisson rouge", "Le poisson-clown", "Le poisson bleu", "Le poisson-ange", "Le poisson-globe",
+				"Le poisson rayé", "Le poisson à pois", "Le poisson arc-en-ciel", "Le poisson-chat", "Le poisson en papier")},
+	}}
+
+func init() { FeveEvents = append(FeveEvents, avrilEvent) }
 
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
@@ -227,7 +227,11 @@ func (g *Game) FeveNow() *FeveEvent {
 func (g *Game) FeveGolds(e *FeveEvent) []Feve {
 	t := dayTime(g.Today())
 	days := time.Date(t.Year(), t.Month()+1, 0, 0, 0, 0, 0, time.UTC).Day()
-	return e.Golds[:min(len(e.Golds), max(0, days-28))]
+	n := 0 // (les familles d'avril ont 10 trésors : l'or ne vient qu'après tous les jours pris par les familles)
+	for _, f := range e.Fams {
+		n += len(f.Feves)
+	}
+	return e.Golds[:min(len(e.Golds), max(0, days-n))]
 }
 
 // FeveAll : toutes les fèves du mois en cours.

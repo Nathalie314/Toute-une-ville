@@ -1044,7 +1044,7 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 		"• Tu n'arrives pas à te débarrasser de quelque chose ? Arrête-toi au compost, tout à droite.",
 		"• Supermarché, boulangerie, crèmerie, glacier (sur la carte) : chacun a son quai à la ferme, un camion y emmène les produits.",
 		"• La réputation (étoiles) monte avec les clients contents et attire du monde. B : tes badges.",
-		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire une surprise à la roue (en janvier, une fève) ; elle se cache dans un de tes lieux ou une de tes pages : trouve-la et clique dessus.",
+		"• Fêtes du mois (sur la carte, sous le personnage) : chaque jour de la fête, tire un trésor à la roue ; il se cache dans un de tes lieux ou une de tes pages : trouve-le et clique dessus.",
 		"• Le jeu se sauvegarde tout seul. F11 : plein écran ou fenêtre. M : couper le son. « , ? » : cette aide. Échap : quitter.",
 	}
 	if isWeb {
@@ -1710,6 +1710,12 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 			feveIcon(dst, "fev_crepes_3", bx-40, by-30, 46)
 			feveIcon(dst, "fev_carnaval_1", bx+40, by-70, 36)
 			feveIcon(dst, "fev_or_1", bx+70, by-10, 26)
+			break
+		}
+		if e := g.sim.FeveNow(); e != nil && e.ID == "avril" {
+			feveIcon(dst, "avr_oeufs_10", bx-40, by-40, 44)
+			feveIcon(dst, "avr_chocolats_1", bx+30, by-70, 34)
+			feveIcon(dst, "avr_poissons_1", bx+70, by-10, 30)
 			break
 		}
 		if e := g.sim.FeveNow(); e != nil && e.ID == "mars" {

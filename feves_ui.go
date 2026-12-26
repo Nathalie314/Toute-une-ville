@@ -272,7 +272,12 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 	// à droite : l'album
 	ax, aw := x+lw+40, w-lw-80
 	ay := y + 24
-	slot := math.Min(130, aw/7)
+	most := 7 // (avril : des familles de 10)
+	for _, fam := range e.Fams {
+		most = max(most, len(fam.Feves))
+	}
+	slot := math.Min(130, aw/float64(most))
+	ir := math.Min(38, slot*0.32)
 	row := func(title string, fs []sim.Feve, done int) {
 		say(dst, title, ax, ay+16, 24, true, -1, rgb(0x3b2a10))
 		if done > 0 {
@@ -281,10 +286,10 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 		for i, f := range fs {
 			fx, fy := ax+slot*(float64(i)+0.5), ay+86
 			if gs.FeveHas(f.ID) {
-				feveIcon(dst, f.ID, fx, fy, 38)
+				feveIcon(dst, f.ID, fx, fy, ir)
 			} else {
-				circle(dst, fx, fy, 38, rgba(0x8a5a33, 0.15))
-				say(dst, "?", fx, fy, 34, true, 0, rgba(0x8a5a33, 0.45))
+				circle(dst, fx, fy, ir, rgba(0x8a5a33, 0.15))
+				say(dst, "?", fx, fy, ir*0.9, true, 0, rgba(0x8a5a33, 0.45))
 			}
 			sayFit(dst, f.Name, fx, fy+56, 15, false, 0, slot-8, rgb(0x5a4a3a))
 		}
@@ -403,6 +408,18 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		C(dx-sz*0.5, dy-sz*0.2, sz*0.55, c)
 		C(dx+sz*0.5, dy-sz*0.2, sz*0.55, c)
 		G(c, dx-sz*1.02, dy, dx+sz*1.02, dy, dx, dy+sz*1.1)
+	}
+	choc, chocL, chocD := uint32(0x7a4a24), uint32(0x9a6a3a), uint32(0x5a3418)
+	egg := func(c uint32) { // un œuf de Pâques
+		E(0, 2, 15, 20, c)
+		E(-5, -7, 4, 6, 0xffffff)
+	}
+	fish := func(body, fin uint32) { // un poisson, vers la gauche
+		G(fin, 12, 0, 24, -10, 24, 10)
+		E(-2, 0, 16, 11, body)
+		G(fin, -2, -9, 6, -16, 8, -8)
+		C(-10, -3, 2.5, 0xffffff)
+		C(-10, -3, 1.3, 0x2a2a2a)
 	}
 	crepe := func() { // une crêpe pliée vue de haut
 		E(0, 4, 24, 13, 0xd89a4a)
@@ -1010,6 +1027,162 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		G(0xd8a82a, -12, -12, -6, -12, -10, 20, -18, 20)
 		G(0xd8a82a, 6, -12, 12, -12, 12, 14, 18, 18, 14, 22, 6, 16)
 		E(-8, -16, 8, 2, 0xfff0a0)
+	// ---- avril (26/12) : les chocolats de Pâques, les œufs colorés, les poissons colorés
+	case "avr_chocolats_1": // le lapin en chocolat
+		E(-5, -18, 4, 11, choc)
+		E(5, -18, 4, 11, choc)
+		C(0, -2, 10, choc)
+		E(0, 14, 13, 11, choc)
+		C(-3, -4, 1.5, 0x2a1a0a)
+		C(3, -4, 1.5, 0x2a1a0a)
+		R(-12, 8, 24, 4, red)
+		E(-4, -8, 3, 2, chocL)
+	case "avr_chocolats_2": // la poule en chocolat
+		E(2, 6, 18, 15, choc)
+		C(-10, -10, 9, choc)
+		G(red, -14, -18, -10, -24, -6, -18)
+		G(0xf0a020, -19, -10, -25, -8, -19, -6)
+		C(-11, -11, 1.5, 0x2a1a0a)
+		E(6, 4, 8, 6, chocL)
+	case "avr_chocolats_3": // la cloche en chocolat
+		G(choc, -8, -16, 8, -16, 12, 6, 18, 14, -18, 14, -12, 6)
+		C(0, -18, 4, choc)
+		C(0, 16, 4, chocD)
+		R(-12, 0, 24, 4, 0xf6c832)
+		G(0xf6c832, -2, -2, -12, -10, -12, 4)
+		G(0xf6c832, 2, -2, 12, -10, 12, 4)
+	case "avr_chocolats_4": // le coq en chocolat
+		E(2, 8, 16, 13, choc)
+		C(-10, -8, 8, choc)
+		G(red, -16, -14, -14, -22, -10, -16, -6, -22, -6, -14)
+		G(chocD, 14, 4, 26, -16, 20, 10)
+		G(0xf0a020, -18, -8, -23, -6, -18, -4)
+		C(-11, -9, 1.5, 0x2a1a0a)
+	case "avr_chocolats_5": // l'œuf en chocolat
+		E(0, 2, 15, 20, choc)
+		E(-5, -6, 4, 6, chocL)
+		R(-15, 0, 30, 4, 0xd9342b)
+		G(0xd9342b, 0, 2, -10, -8, -10, 10)
+		G(0xd9342b, 0, 2, 10, -8, 10, 10)
+	case "avr_chocolats_6": // le nid de Pâques
+		E(0, 8, 24, 12, chocD)
+		for i := 0; i < 7; i++ {
+			L(-20+float64(i)*7, 2, -16+float64(i)*7, 16, 1.5, choc)
+		}
+		E(-9, 0, 6, 8, 0xf07aa8)
+		E(1, -2, 6, 8, 0x5aa0e0)
+		E(10, 1, 6, 8, 0xf6d860)
+	case "avr_chocolats_7": // l'agneau en chocolat
+		for i := 0; i < 7; i++ {
+			a := float64(i) * 2 * math.Pi / 7
+			C(4+math.Cos(a)*12, 4+math.Sin(a)*8, 7, chocL)
+		}
+		E(-14, -4, 7, 8, choc)
+		C(-16, -6, 1.4, 0x2a1a0a)
+		R(-2, 14, 3, 8, choc)
+		R(10, 14, 3, 8, choc)
+	case "avr_chocolats_8": // le canard en chocolat
+		E(2, 8, 17, 11, choc)
+		C(-10, -6, 9, choc)
+		G(0xf0a020, -18, -6, -26, -4, -18, -2)
+		C(-11, -8, 1.6, 0x2a1a0a)
+		E(8, 6, 7, 5, chocL)
+		R(-12, 0, 6, 3, 0x5aa0e0)
+	case "avr_chocolats_9": // l'escargot en chocolat
+		E(0, 14, 24, 6, chocL)
+		C(4, 2, 13, choc)
+		ring(dst, x+4*k, y+2*k, 7*k, 2*k, rgb(chocD))
+		C(-18, 6, 5, chocL)
+		L(-20, 2, -24, -8, 1.2, chocL)
+		L(-16, 2, -16, -8, 1.2, chocL)
+	case "avr_chocolats_10": // le panier de chocolats
+		ring(dst, x, y-4*k, 16*k, 2.5*k, rgb(0xa8703a))
+		E(-8, -2, 6, 8, choc)
+		E(4, -4, 6, 8, chocL)
+		E(10, 0, 5, 7, chocD)
+		G(0xc88a4a, -20, 0, 20, 0, 14, 20, -14, 20)
+		L(-17, 7, 17, 7, 1.2, 0xa8703a)
+		L(-15, 13, 15, 13, 1.2, 0xa8703a)
+	case "avr_oeufs_1", "avr_oeufs_2", "avr_oeufs_3", "avr_oeufs_4", "avr_oeufs_5", "avr_oeufs_6": // les œufs d'une couleur
+		c := map[string]uint32{"avr_oeufs_1": 0xe8403a, "avr_oeufs_2": 0x3a8ae0, "avr_oeufs_3": 0xf6d040, "avr_oeufs_4": 0x5ab84a, "avr_oeufs_5": 0xf07aa8, "avr_oeufs_6": 0x8e5abe}[id]
+		egg(c)
+		L(-15, 2, 15, 2, 2.5, 0xffffff)
+	case "avr_oeufs_7": // l'œuf à rayures
+		egg(0x5ab8c8)
+		for i := -1; i <= 1; i++ {
+			L(-14, float64(i)*10, 14, float64(i)*10, 3, []uint32{0xf6d040, 0xffffff, 0xe85a6a}[i+1])
+		}
+	case "avr_oeufs_8": // l'œuf à pois
+		egg(0xf6a040)
+		for i := 0; i < 6; i++ {
+			a := float64(i) * 1.1
+			C(math.Cos(a)*8, math.Sin(a)*12, 2.6, 0xffffff)
+		}
+		C(0, 0, 2.6, 0xffffff)
+	case "avr_oeufs_9": // l'œuf à fleurs
+		egg(0xbfe0f0)
+		for _, p := range [][2]float64{{-6, -8}, {6, 2}, {-4, 10}} {
+			for j := 0; j < 5; j++ {
+				a := float64(j) * 2 * math.Pi / 5
+				C(p[0]+math.Cos(a)*3.2, p[1]+math.Sin(a)*3.2, 2.2, 0xf07aa8)
+			}
+			C(p[0], p[1], 1.6, 0xf6d040)
+		}
+	case "avr_oeufs_10": // l'œuf arc-en-ciel
+		bands := []uint32{0xe8403a, 0xf6a020, 0xf6e040, 0x5ab84a, 0x3a8ae0, 0x8e5abe}
+		for yy := -17.5; yy <= 21.5; yy += 0.5 { // (ligne à ligne : les bandes suivent la forme de l'œuf)
+			w := 15 * math.Sqrt(math.Max(0, 1-math.Pow((yy-2)/20, 2)))
+			L(-w, yy, w, yy, 0.8, bands[min(5, int((yy+18)/40*6))])
+		}
+		E(-5, -7, 3, 5, 0xffffff)
+	case "avr_poissons_1": // le poisson rouge
+		fish(0xf0702a, 0xf8a040)
+	case "avr_poissons_2": // le poisson-clown
+		fish(0xf08a20, 0xf08a20)
+		L(-4, -10, -4, 10, 3.5, 0xffffff)
+		L(8, -8, 8, 8, 3, 0xffffff)
+	case "avr_poissons_3": // le poisson bleu
+		fish(0x3a8ae0, 0x7ab8f0)
+	case "avr_poissons_4": // le poisson-ange
+		G(0xf6d040, -4, -4, 6, -24, 12, -2)
+		G(0xf6d040, -4, 4, 6, 24, 12, 2)
+		fish(0xf6d040, 0x3a6aa8)
+		L(0, -10, 0, 10, 2.5, 0x3a6aa8)
+	case "avr_poissons_5": // le poisson-globe
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			L(math.Cos(a)*14-2, math.Sin(a)*14, math.Cos(a)*20-2, math.Sin(a)*20, 1.5, 0xc8a050)
+		}
+		C(-2, 0, 15, 0xf6d880)
+		G(0xe8c060, 12, 0, 22, -8, 22, 8)
+		C(-8, -4, 2, 0x2a2a2a)
+		C(-14, 2, 2, 0xe85a6a)
+	case "avr_poissons_6": // le poisson rayé
+		fish(0xf6d040, 0x2a6ac8)
+		for _, dx := range []float64{-8, 0, 8} {
+			L(dx, -9, dx, 9, 2.5, 0x2a6ac8)
+		}
+	case "avr_poissons_7": // le poisson à pois
+		fish(0x2a9d8f, 0x7ad8c8)
+		for _, p := range [][2]float64{{-4, -4}, {4, 3}, {8, -5}, {-2, 5}} {
+			C(p[0], p[1], 2, 0xffffff)
+		}
+	case "avr_poissons_8": // le poisson arc-en-ciel
+		fish(0x8e5abe, 0x3a8ae0)
+		for i, c := range []uint32{0xe8403a, 0xf6a020, 0xf6e040, 0x5ab84a} {
+			C(-6+float64(i)*5, -2+float64(i%2)*4, 3, c)
+		}
+	case "avr_poissons_9": // le poisson-chat
+		fish(0x8a7a6a, 0xa8988a)
+		L(-14, 2, -24, -4, 1, 0x3a3a3a)
+		L(-14, 3, -24, 6, 1, 0x3a3a3a)
+	case "avr_poissons_10": // le poisson en papier (le poisson d'avril !)
+		G(0x9a8a70, -20, 0, 0, -14, 12, -4, 26, -14, 26, 14, 12, 4, 0, 14)
+		G(0xfaf6ee, -18, 0, 0, -12, 12, -2, 24, -12, 24, 12, 12, 2, 0, 12)
+		L(-18, 0, 0, -12, 1, 0xc8b8a0)
+		L(-18, 0, 0, 12, 1, 0xc8b8a0)
+		C(-8, -2, 2, 0x2a2a2a)
+		R(-2, -14, 8, 4, 0xd8d0c0)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

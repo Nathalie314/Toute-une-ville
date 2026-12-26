@@ -234,7 +234,10 @@ func (s *shotScript) update(g *game) error {
 		for _, f := range e.Fams[1].Feves[:5] {
 			gs.Feves.Trouve = append(gs.Feves.Trouve, f.ID)
 		}
-		gs.Feves.Trouve = append(gs.Feves.Trouve, e.Fams[0].Feves[2].ID, e.Fams[3].Feves[4].ID, e.Golds[0].ID)
+		gs.Feves.Trouve = append(gs.Feves.Trouve, e.Fams[0].Feves[2].ID, e.Fams[len(e.Fams)-1].Feves[4].ID)
+		if len(e.Golds) > 0 { // (avril : pas d'or)
+			gs.Feves.Trouve = append(gs.Feves.Trouve, e.Golds[0].ID)
+		}
 		if os.Getenv("FEVESTOUTES") != "" { // (toutes les fèves : pour les montrer)
 			gs.Feves.Trouve = nil
 			for _, f := range gs.FeveAll(e) {
