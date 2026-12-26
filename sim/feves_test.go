@@ -1,0 +1,75 @@
+package sim
+
+import "testing"
+
+// TestFeves : la roue, la cachette, les indices, la trouvaille, la famille complète, les bonus.
+func TestFeves(t *testing.T) {
+	g := NewGame()
+	g.Money = 1e9
+	g.SetToday("2027-01-05")
+	if g.FeveNow() == nil || len(g.FeveMissing()) != 31 {
+		t.Fatalf("janvier : %d fèves à trouver (31 attendues)", len(g.FeveMissing()))
+	}
+	if !g.FeveSpin() || g.FeveState().Tiree == "" || g.FeveState().Ou == "" {
+		t.Fatal("le premier tirage n'a rien donné")
+	}
+	first, ou := g.FeveState().Tiree, g.FeveState().Ou
+	g.FeveSpin()
+	g.FeveSpin()
+	if g.FeveSpin() {
+		t.Fatal("un quatrième tirage a été permis")
+	}
+	if g.FeveState().Ou != ou || g.FeveState().Tiree == first && len(g.FeveMissing()) > 1 && g.FeveState().Tirages < 2 {
+		t.Fatal("la relance a changé la cachette")
+	}
+	if !g.FeveHint() || !g.FeveHint() || g.FeveHint() {
+		t.Fatal("indices : deux, pas plus")
+	}
+	// une famille presque complète : la 7e fève la complète
+	fam := FeveEvents[0].Fams[1]
+	for _, f := range fam.Feves[:6] {
+		g.Feves.Trouve = append(g.Feves.Trouve, f.ID)
+	}
+	g.Feves.Tiree = fam.Feves[6].ID
+	if got := g.FeveFound(); got != fam {
+		t.Fatalf("la famille %s n'a pas été complétée", fam.ID)
+	}
+	if g.Feves.Decos[fam.ID] != 1 {
+		t.Fatal("pas de décoration au musée")
+	}
+	if m := g.feveMult(); m < 1.0899 || m > 1.0901 {
+		t.Fatalf("multiplicateur %.4f (7 fèves + 1 décoration : 1,09 attendu)", m)
+	}
+	// février : plus de bonus des fèves, la décoration reste
+	g.SetToday("2027-02-01")
+	if m := g.feveMult(); m < 1.0199 || m > 1.0201 {
+		t.Fatalf("février : multiplicateur %.4f (1,02 attendu)", m)
+	}
+	// janvier suivant : on recommence, la famille refaite donne ×2
+	g.SetToday("2028-01-03")
+	if len(g.FeveMissing()) != 31 {
+		t.Fatal("les fèves ne sont pas remises à zéro le janvier suivant")
+	}
+	for _, f := range fam.Feves[:6] {
+		g.Feves.Trouve = append(g.Feves.Trouve, f.ID)
+	}
+	g.FeveSpin()
+	g.Feves.Tiree = fam.Feves[6].ID
+	g.FeveFound()
+	if g.Feves.Decos[fam.ID] != 2 {
+		t.Fatalf("famille refaite : ×%d (×2 attendu)", g.Feves.Decos[fam.ID])
+	}
+	// une sauvegarde sans fèves se charge
+	s := g.Snapshot(0)
+	s.Feves = nil
+	h := NewGame()
+	h.Restore(s, 0)
+	if h.feveMult() != 1 {
+		t.Fatal("sauvegarde sans fèves : multiplicateur différent de 1")
+	}
+	// février : 28 fèves, aucune en or (2028 : bissextile, une)
+	h.SetToday("2027-02-10")
+	if n := len(h.FeveGolds(FeveEvents[0])); n != 0 {
+		t.Fatalf("février 2027 : %d fèves en or", n)
+	}
+}

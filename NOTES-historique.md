@@ -4645,3 +4645,41 @@ Remarque : « j'ai l'impression qu'il y a plus de clients et qui prennent plus d
 qu'avant (mais les étals sont plus souvent pleins) ; le seuil « cher » (1 ou 2 objets au lieu de 1 à 4) était 60 € pour
 tous les lieux, il suit maintenant le prix du lieu : produits « chers » à la crèmerie 16/22 → 1, boulangerie 3/7 → 0,
 ferme 1/26 → 0. Choix : « Garder comme ça ».
+
+## 26/12 — Événements du mois : les fèves de janvier (décisions)
+
+Idée de la conceptrice : des événements ponctuels pour donner envie de revenir, utilisables dès le début du jeu
+(« mon but est de finaliser les premiers, pas ceux qui ont déjà choisi de rester »). Janvier : la galette des rois.
+- Un lieu sous la mairie et le personnage : l'album des fèves.
+- Chaque jour, une fève. Un jour manqué est perdu (« Tant pis »).
+- Dans l'album, une roue tire la fève du jour parmi celles qui manquent, **vrai hasard** (fèves en or comprises :
+  « le joueur peut la désirer avant d'avoir une famille »). Relance contre de l'argent, 3 tirages au plus.
+- La fève se cache dans un lieu ou une page déjà débloqués (lieu, aide, tableau des gains…) ; on clique dessus.
+  Indices payants : 1) le nom du lieu ou de la page, 2) un indice plus précis. Prix : selon les gains du joueur.
+- 4 familles de 7 fèves ; les jours en plus : fèves en or (3 en janvier ; 2 les mois de 30 jours ; 0 en février,
+  1 les années bissextiles).
+- Bonus pendant le mois seulement : +1 % des gains de la ville par fève, +5 % par fève en or.
+- Une famille complète : une décoration au musée (fève géante, père Noël, citrouille…), pour toujours, +2 % des gains
+  de la ville. Les fèves recommencent chaque année ; famille refaite : ×2, ×3, ×4, ×5 (bonus multiplié).
+- La date vient d'Internet (le site du jeu) si possible, sinon de l'horloge.
+- Ensuite : février (Saint-Valentin), Pâques, Halloween, Noël… un événement par mois à inventer.
+
+## 26/12 — Fêtes du mois : la galette des rois (janvier)
+
+Fait selon les décisions ci-dessus. Familles proposées : la cour du roi (roi, reine, prince, princesse, couronne,
+trône, château), les animaux de la ferme (vache, cochon, poule, mouton, chèvre, lapin, canard), les douceurs
+(croissant, macaron, éclair, chou à la crème, cupcake, sucette, part de galette), le ciel d'hiver (étoile, lune,
+soleil, flocon, bonhomme de neige, sapin, comète) ; en or : la fève d'or, la galette d'or, la clé d'or.
+- Carte : tuile « Fêtes du mois » sous le personnage (elle brille tant que la roue n'a pas tourné aujourd'hui).
+- Album : la roue (premier tirage gratuit, relances 5 puis 10 minutes de gains), la fève du jour, les indices
+  (10 puis 20 minutes de gains), l'album des 31 fèves, le bonus du mois. Hors du mois : les décorations gagnées.
+- La fève se dessine par-dessus le lieu ou la page où elle se cache ; un clic (pas « en restant dessus ») la trouve.
+- Musée : les fèves géantes sur leur socle, dans le hall, de part et d'autre du tapis rouge (avec leur « ×n »).
+- Les gains passent par earn (hors ligne compris) : × (1 + bonus du mois + décorations).
+- Remise à zéro : les fèves et décorations repartent de zéro comme le reste. Sauvegarde : champ Feves (rien à zéro
+  dans une ancienne sauvegarde).
+- Ses photos de vraies fèves (« C'est pour te donner des idées ») : les fèves sont devenues de petites figurines
+  brillantes à la forme de l'objet (plus de médaillon rond) ; personnages et animaux sur un petit socle blanc,
+  douceurs et ciel d'hiver sans socle. Idées pour d'autres mois : rois mages, cadeaux, bonshommes de neige, pères
+  Noël, maisons, bougies (Noël) ; pastèque, ananas, homard, glace, cactus, pizza, bouées (l'été) ; bébés animaux ;
+  pâtisseries (gaufre, flan, cannelé, opéra, fraisier…).

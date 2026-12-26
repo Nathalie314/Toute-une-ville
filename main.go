@@ -65,6 +65,7 @@ const (
 	panelHistory   // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
 	panelZooInfo   // le pupitre d'un enclos du zoo : les nouvelles, les animaux
 	panelRebalance // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
+	panelFeves     // (26/12) l'album des fèves (les fêtes du mois)
 )
 
 type button struct {
@@ -108,6 +109,8 @@ type game struct {
 	zooTab     int       // … son onglet : 0 les nouvelles, 1 les animaux
 	zooSp      int       // … l'espèce choisie (onglet des animaux)
 	worldCam   view      // la caméra du monde (pour cliquer sur un endroit du lieu)
+	feveSpinAt float64   // (fèves) le moment où la roue a été lancée
+	feveAng    float64   // (fèves) l'angle de la roue
 	gains      gainsView // la page des gains par lieu (calculée à son ouverture)
 	zoom       float64
 	camPos     V
@@ -180,6 +183,7 @@ func newGame() *game {
 
 func (g *game) Update() error {
 	const dt = 1.0 / 60
+	g.sim.SetToday(feveToday()) // (les fèves : la date du site du jeu, sinon de l'horloge)
 	if g.saveShots != nil {
 		return g.saveShots.update(g)
 	}
@@ -560,7 +564,10 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawBiblioPanel(dst)
 	case panelZooInfo:
 		g.drawZooInfo(dst)
+	case panelFeves:
+		g.drawFevesPanel(dst)
 	}
+	g.drawHiddenFeve(dst) // (la fève du jour, si elle se cache dans ce qui est affiché)
 	if capStudio != "" {
 		g.drawStudio(dst)
 	}
@@ -605,6 +612,7 @@ func main() {
 	capDir := flag.String("captures", "", "dossier de captures (développement)")
 	windowed := flag.Bool("fenetre", false, "démarrer en fenêtre")
 	flag.Parse()
+	startFeveClock()
 
 	g := newGame()
 	g.snd = newSoundBank()

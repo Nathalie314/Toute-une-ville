@@ -56,6 +56,16 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Ma ferme : chaque ouvrier coûte la moitié de ce qu'il fait tourner (dans son équipe, du moins cher au plus cher ;
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
 
+**Fêtes du mois** (sim/feves.go, feves_ui.go)
+- Janvier : la galette des rois. Album sur la carte, sous la mairie et le personnage. Une fève par jour, tirée à la
+  roue parmi celles qui manquent (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
+- La fève se cache dans un lieu à soi, son aide, ou une page (carte, aide, gains, badges, mairie, personnage,
+  journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
+- 4 familles de 7 fèves + fèves en or (jours au-delà de 28). Bonus du mois : +1 % par fève, +5 % en or. Famille
+  complète : fève géante au musée (hall), +2 % pour toujours, ×2… ×5 les années suivantes.
+- Date : le site du jeu (en-tête Date), sinon l'horloge ; FEVES_DATE=2027-01-05 pour essayer.
+- Autres mois à inventer (Saint-Valentin, Pâques, Halloween, Noël…) : un FeveEvent de plus dans FeveEvents.
+
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,
   Clairbourg = ClearTown) ; jamais de morceaux de phrase collés.

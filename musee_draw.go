@@ -81,6 +81,25 @@ func (g *game) museeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) []
 		r := sim.MusCase(k)
 		add(r.C().X, r.Y+r.H, func() { g.musCase(dst, k, id, r) })
 	}
+	// (26/12) les fèves géantes des familles complètes, dans le hall, de part et d'autre du tapis
+	k := 0
+	for _, e := range sim.FeveEvents {
+		for _, fam := range e.Fams {
+			n := 0
+			if gs.Feves != nil {
+				n = gs.Feves.Decos[fam.ID]
+			}
+			side := float64(1 - 2*(k%2))
+			fx := sim.MusDoorX() - side*(900+float64(k/2)*700)
+			fy := sim.MusHall().Y + 470
+			k++
+			if n == 0 {
+				continue
+			}
+			fam, n := fam, n
+			add(fx, fy+60, func() { g.musFeveDeco(dst, fam, n, fx, fy) })
+		}
+	}
 	// les visiteurs
 	for _, v := range p.Mus.Vis {
 		v := v
@@ -175,5 +194,20 @@ func (g *game) museeHUD(dst *ebiten.Image) {
 	}
 	if in == 0 {
 		g.musZone = 0
+	}
+}
+
+// musFeveDeco : (26/12) la fève géante d'une famille de fèves complétée : son socle, sa plaque, son « ×n ».
+func (g *game) musFeveDeco(dst *ebiten.Image, fam *sim.FeveFam, n int, x, y float64) {
+	ellipse(dst, x+8, y+70, 170, 26, rgba(0x000000, 0.2))
+	roundRect(dst, x-150, y+20, 300, 50, 10, rgb(0x8a7a6a))
+	roundRect(dst, x-140, y+14, 280, 40, 8, rgb(0xb8ad9a))
+	feveIcon(dst, feveDecoIcon(fam), x, y-110, 130)
+	roundRect(dst, x-170, y+86, 340, 64, 12, rgb(0x6a4a8a))
+	sayFit(dst, fam.Deco, x, y+106, 20, true, 0, 320, rgb(0xffffff))
+	say(dst, tr.F("+{p} % aux gains de la ville", "p", pctStr(float64(n)*sim.FeveDecoPct)), x, y+132, 17, false, 0, rgb(0xffe6a0))
+	if n > 1 {
+		circle(dst, x+120, y-210, 40, rgb(0xd4a017))
+		say(dst, "×"+itoa(n), x+120, y-210, 34, true, 0, rgb(0xffffff))
 	}
 }

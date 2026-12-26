@@ -85,6 +85,10 @@ func (s *shotScript) update(g *game) error {
 		}
 		cap("03_ferme")
 	case 3:
+		if os.Getenv("FEVESHOTS") != "" { // (26/12) les fèves seulement
+			s.step = 24
+			break
+		}
 		g.zoom = 0.6
 		g.updateCamera(g.sim.Cur, 1)
 		cap("04_ferme_large")
@@ -213,6 +217,63 @@ func (s *shotScript) update(g *game) error {
 		g.closePanel()
 		g.resetGame()
 		cap("11_apres_remise")
+	case 25:
+		g.goMap()
+		cap("f1_carte")
+	case 26:
+		g.openPanel(panelFeves)
+		cap("f2_album_avant")
+	case 27:
+		gs := g.sim
+		gs.Money += 1e7
+		g.feveSpin()
+		g.feveSpinAt = -10
+		gs.FeveHint()
+		gs.FeveHint()
+		e := gs.FeveNow()
+		for _, f := range e.Fams[1].Feves[:5] {
+			gs.Feves.Trouve = append(gs.Feves.Trouve, f.ID)
+		}
+		gs.Feves.Trouve = append(gs.Feves.Trouve, e.Fams[0].Feves[2].ID, e.Fams[3].Feves[4].ID, e.Golds[0].ID)
+		if os.Getenv("FEVESTOUTES") != "" { // (toutes les fèves : pour les montrer)
+			gs.Feves.Trouve = nil
+			for _, f := range gs.FeveAll(e) {
+				gs.Feves.Trouve = append(gs.Feves.Trouve, f.ID)
+			}
+		}
+		cap("f3_album")
+	case 28:
+		g.closePanel()
+		gs := g.sim
+		gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "carte", 0.42, 0.55
+		cap("f4_carte_feve")
+	case 29:
+		gs := g.sim
+		g.goPlace(gs.Places[0])
+		gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "lieu:ferme", gs.Player.Pos.X+160, gs.Player.Pos.Y-80
+		g.camPos = gs.Player.Pos
+		cap("f5_ferme_feve")
+	case 30:
+		gs := g.sim
+		gs.Feves.Decos = map[string]int{"rois_cour": 1, "rois_ferme": 2, "rois_douceurs": 1, "rois_hiver": 3}
+		gs.Feves.Ou, gs.Feves.X, gs.Feves.Y = "aide", 0.8, 0.3
+		g.openPanel(panelHelp)
+		cap("f6_aide_feve")
+	case 31:
+		gs := g.sim
+		g.closePanel()
+		g.goPlace(gs.Place("musee"))
+		gs.Player.Pos = V{X: sim.MusDoorX() - 1200, Y: sim.MusHall().Y + 560}
+		g.camPos = gs.Player.Pos
+		g.zoom = 0.55
+		cap("f7_musee")
+	case 32:
+		g.sim.SetToday("2027-03-03")
+		feveClock.fixed = "2027-03-03"
+		g.zoom = 1
+		g.goMap()
+		g.openPanel(panelFeves)
+		cap("f8_hors_fete")
 	default:
 		return errDone
 	}
