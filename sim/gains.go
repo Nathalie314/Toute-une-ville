@@ -328,19 +328,15 @@ func roundPrice(v float64) float64 {
 	return math.Round(v/e) * e
 }
 
-// NeedsRebalanceNotice : (25/12) la fenêtre « Le jeu a beaucoup changé », une seule fois, pour une partie déjà
-// avancée (la ferme exotique ou un lieu plus loin acheté). Elle est notée vue aussitôt.
+// NeedsRebalanceNotice : (25/12) la fenêtre « Le jeu a beaucoup changé », une seule fois, pour toute partie déjà
+// commencée avant la règle des gains (26/12, demande : « il faut l'envoyer à tous les joueurs, non ? » ; avant :
+// seulement les parties avancées). Une nouvelle partie est notée vue dès sa création. Elle est notée vue aussitôt.
 func (g *Game) NeedsRebalanceNotice() bool {
 	if g.Levels["migr.equilibrage"] > 0 {
 		return false
 	}
 	g.Levels["migr.equilibrage"] = 1
-	for _, p := range g.Places {
-		if p.Owned && PriceRank(p.ID) >= scaleFrom {
-			return true
-		}
-	}
-	return false
+	return true
 }
 
 // applyMachineRule : (25/12, demande : « J'aimerais que le prix de la machine soit lié à ce qu'elle rapporte. »)

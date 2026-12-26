@@ -4602,3 +4602,10 @@ je veux. »
 - (26/12) Finitions : incendies (les sauces qui cuisent : ketchup, sauce tomate, au poivre, hollandaise, béarnaise,
   barbecue), camion « SAUCIÈRE » au supermarché (il s'arrête derrière l'espace Sauces, couleur moutarde pâle, texte
   « Se débloquera avec la Saucière »), test TestSauciere (chaque sauce faite et vendue, 266 clients en 30 min).
+
+## 26/12 — « Le jeu a beaucoup changé » pour toutes les parties
+
+Question : « Le message conseillant de remettre le jeu à zéro, je pense qu'il faut l'envoyer à tous les joueurs,
+non ? » Oui : les prix ont tous changé (× 20), même pour qui n'a que ma ferme. La fenêtre s'ouvre une fois pour toute
+partie commencée avant la règle des gains (avant : seulement dès la ferme exotique) ; jamais pour une nouvelle partie.
+La sauvegarde n'est toujours pas remise à zéro d'office (TestAvisReequilibrage).

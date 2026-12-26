@@ -44,3 +44,17 @@ func TestRegleGains(t *testing.T) {
 		}
 	}
 }
+
+// TestAvisReequilibrage : la fenêtre « Le jeu a beaucoup changé » : jamais pour une nouvelle partie ; une fois pour
+// toute partie commencée avant la règle des gains, même tout au début (26/12, demande).
+func TestAvisReequilibrage(t *testing.T) {
+	g := NewGame()
+	if g.NeedsRebalanceNotice() {
+		t.Fatal("une nouvelle partie voit la fenêtre")
+	}
+	old := NewGame()
+	delete(old.Levels, "migr.equilibrage") // (une partie d'avant : ma ferme seulement)
+	if !old.NeedsRebalanceNotice() || old.NeedsRebalanceNotice() {
+		t.Fatal("une ancienne partie doit voir la fenêtre une fois, et une seule")
+	}
+}
