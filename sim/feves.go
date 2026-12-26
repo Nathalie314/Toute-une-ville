@@ -136,6 +136,23 @@ var marsEvent = &FeveEvent{ID: "mars", Name: "Le réveil du printemps", Month: t
 
 func init() { FeveEvents = append(FeveEvents, marsEvent) }
 
+// avrilEvent : (26/12, sa demande : « seulement deux pour avril. Chocolat de Paques, Oeufs colorés, Poisson colorés.
+// 10 de chaque. Trois famille. De 10 ») Pâques et le poisson d'avril : 30 trésors pour 30 jours, pas d'or.
+var avrilEvent = &FeveEvent{ID: "avril", Name: "Œufs, chocolats et poissons", Month: time.April,
+	Fams: []*FeveFam{
+		{ID: "avr_chocolats", Name: "Les chocolats de Pâques", Deco: "La grande poule en chocolat", Place: "vitrine",
+			Feves: feves("avr_chocolats", "Le lapin en chocolat", "La poule en chocolat", "La cloche en chocolat", "Le coq en chocolat", "L'œuf en chocolat",
+				"Le nid de Pâques", "L'agneau en chocolat", "Le canard en chocolat", "L'escargot en chocolat", "Le panier de chocolats")},
+		{ID: "avr_oeufs", Name: "Les œufs colorés", Deco: "Le grand œuf décoré", Place: "entree",
+			Feves: feves("avr_oeufs", "L'œuf rouge", "L'œuf bleu", "L'œuf jaune", "L'œuf vert", "L'œuf rose", "L'œuf violet",
+				"L'œuf à rayures", "L'œuf à pois", "L'œuf à fleurs", "L'œuf arc-en-ciel")},
+		{ID: "avr_poissons", Name: "Les poissons colorés", Deco: "Le poisson d'avril collé au mur", Place: "mur",
+			Feves: feves("avr_poissons", "Le poisson rouge", "Le poisson-clown", "Le poisson bleu", "Le poisson-ange", "Le poisson-globe",
+				"Le poisson rayé", "Le poisson à pois", "Le poisson arc-en-ciel", "Le poisson-chat", "Le poisson en papier")},
+	}}
+
+func init() { FeveEvents = append(FeveEvents, avrilEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
@@ -210,7 +227,11 @@ func (g *Game) FeveNow() *FeveEvent {
 func (g *Game) FeveGolds(e *FeveEvent) []Feve {
 	t := dayTime(g.Today())
 	days := time.Date(t.Year(), t.Month()+1, 0, 0, 0, 0, 0, time.UTC).Day()
-	return e.Golds[:min(len(e.Golds), max(0, days-28))]
+	n := 0 // (les familles d'avril ont 10 trésors : l'or ne vient qu'après tous les jours pris par les familles)
+	for _, f := range e.Fams {
+		n += len(f.Feves)
+	}
+	return e.Golds[:min(len(e.Golds), max(0, days-n))]
 }
 
 // FeveAll : toutes les fèves du mois en cours.

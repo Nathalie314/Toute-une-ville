@@ -473,6 +473,48 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		G(0x2b6cd6, 16, -40, 44, -40, 36, 20, 24, 20)
 		G(0x5a8ae0, 24, -40, 36, -40, 32, 16, 28, 16)
 		C(26, 42, 4, 0x5a3a2a)
+	case "avr_chocolats": // la grande poule en chocolat, dans son nid
+		E(0, 26, 44, 12, 0xd8b070)
+		for i := 0; i < 9; i++ {
+			L(-40+float64(i)*10, 20, -32+float64(i)*10, 34, 2, 0xb8904a)
+		}
+		E(6, 4, 30, 24, 0x7a4a24)
+		C(-20, -20, 15, 0x7a4a24)
+		G(0x7a4a24, 30, -4, 46, -22, 40, 10)
+		G(0xd9342b, -26, -32, -20, -44, -14, -32)
+		G(0xf0a020, -34, -20, -44, -17, -34, -14)
+		C(-22, -22, 2.2, 0x2a1a0a)
+		E(10, 0, 14, 10, 0x9a6a3a)
+		E(-24, -28, 4, 3, 0xb88a5a)
+		R(-24, 14, 60, 5, 0xd9342b) // le ruban
+		C(36, 16, 6, 0xd9342b)
+		for _, p := range [][3]float64{{-34, 22, 0xf07aa8}, {40, 24, 0x5aa0e0}} {
+			E(p[0], p[1], 7, 9, uint32(p[2]))
+		}
+	case "avr_oeufs": // le grand œuf décoré, sur son coquetier
+		G(0xc8a050, -20, 44, 20, 44, 12, 30, -12, 30)
+		E(0, -6, 30, 40, 0xf6e6c8)
+		bands := []uint32{0xe8403a, 0xf6a020, 0x5ab84a, 0x3a8ae0, 0x8e5abe}
+		for i, c := range bands { // (ligne à ligne : les bandes suivent la forme de l'œuf)
+			for yy := -30 + float64(i)*12; yy < -24+float64(i)*12; yy++ {
+				w := 30 * math.Sqrt(math.Max(0, 1-math.Pow((yy+6)/40, 2)))
+				L(-w, yy, w, yy, 1.2, c)
+			}
+		}
+		for _, p := range [][2]float64{{-14, -36}, {12, -24}, {-10, 0}, {14, 12}, {-4, 24}} {
+			C(p[0], p[1]+4, 2.5, 0xffffff)
+		}
+		E(-12, -26, 5, 9, 0xffffff)
+	case "avr_poissons": // le poisson d'avril, en papier, scotché au mur
+		G(0xfaf6ee, -46, 0, -10, -26, 20, -6, 48, -26, 44, 0, 48, 26, 20, 6, -10, 26)
+		for _, c := range [][3]float64{{-24, 0, 0xe8403a}, {-6, 4, 0xf6a020}, {12, -2, 0x3a8ae0}} {
+			C(c[0], c[1], 5, uint32(c[2]))
+		}
+		L(-46, 0, -10, -26, 1.5, 0xc8b8a0)
+		L(-46, 0, -10, 26, 1.5, 0xc8b8a0)
+		C(-32, -6, 3.5, 0x2a2a2a)
+		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
+		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
 	case "mar_pi": // la tarte pi (« pi » se dit comme « pie », la tarte, en anglais)
 		E(0, 20, 52, 14, 0xe8f0f6) // l'assiette
 		E(0, 10, 44, 20, 0xb8702a)

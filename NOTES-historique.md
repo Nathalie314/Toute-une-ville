@@ -4721,3 +4721,8 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Un seul mot pour tous les mois (« J'aimerais le même mot pour tous les mois mais l'objet en question change par
   thème » ; « Je préfère trésor ») : « le trésor du jour » partout, janvier compris ; les phrases propres à chaque
   mois (février : surprise) disparaissent. L'aide : « tire un trésor à la roue ».
+- Avril : « seulement deux pour avril. Chocolat de Paques, Oeufs colorés, Poisson colorés. 10 de chaque. Trois
+  famille. De 10. » Fête « Œufs, chocolats et poissons » : 3 familles de 10 (30 trésors pour 30 jours, donc pas
+  d'or : l'or ne vient qu'après les jours pris par les familles, FeveGolds). L'album range 10 trésors par ligne
+  (icônes un peu plus petites). Au musée : la grande poule en chocolat (vitrine), le grand œuf décoré (entrée), le
+  poisson d'avril en papier scotché au mur. Le script des captures ne suppose plus 4 familles ni de l'or.
