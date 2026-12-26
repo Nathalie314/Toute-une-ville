@@ -4579,3 +4579,5 @@ gains x 10) ou difficile (tous les prix x 10)… il faut le moins possible d'exc
 Question : « Le maïs vient en premier. Pourquoi pousse-t-il moins vite que le blé ? » (5,5 s contre 5 : un hasard,
 visible maintenant que le prix suit le temps de fabrication). Réponse : « Le maïs pousse plus vite, en 4,5 secondes ».
 Coefficient de ma ferme re-mesuré (5,4 → 6,24) : elle se rembourse toujours en 1 h ; maïs 28 €, blé 31 €.
+- Lieux plus rapides que prévu (crèmerie, boulangerie, glacier, Mode, papeterie, bloqués par le supplément des
+  ingrédients) : « Garder comme ça ».
