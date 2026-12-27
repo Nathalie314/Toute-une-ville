@@ -128,9 +128,17 @@ func TestFevesFevrier(t *testing.T) {
 	if nx := g.FeveNext(); nx.ID != "juillet" {
 		t.Fatalf("après juin : %s (juillet attendu)", nx.ID)
 	}
-	g.SetToday("2027-08-05")
+	g.SetToday("2027-08-05") // (août : 4 familles de 7 et 3 d'or)
+	if e := g.FeveNow(); e == nil || e.ID != "aout" || len(g.FeveAll(e)) != 31 || len(g.FeveGolds(e)) != 3 {
+		t.Fatalf("août : pas de fête, ou pas 31 trésors dont 3 d'or")
+	}
+	g.SetToday("2027-07-05")
+	if nx := g.FeveNext(); nx.ID != "aout" {
+		t.Fatalf("après juillet : %s (août attendu)", nx.ID)
+	}
+	g.SetToday("2027-09-05")
 	if g.FeveNow() != nil || g.FeveNext().ID != "rois" {
-		t.Fatalf("août : pas de fête, la prochaine en janvier")
+		t.Fatalf("septembre : pas de fête, la prochaine en janvier")
 	}
 	g.SetToday("2027-01-05")
 	if nx := g.FeveNext(); nx.ID != "fevrier" {

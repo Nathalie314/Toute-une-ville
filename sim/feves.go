@@ -208,6 +208,24 @@ var juilletEvent = &FeveEvent{ID: "juillet", Name: "Drapeaux, vélos et plage", 
 
 func init() { FeveEvents = append(FeveEvents, juilletEvent) }
 
+// aoutEvent : (27/12, son idée en juillet : « le camping. On pourra le mettre en aout » ; puis « Le 1, le 2, le 3, le
+// 5 » : le camping, la nuit des étoiles, le voyage, le bord de mer ; « Oui vas y » pour les listes) 4 de 7 et 3 d'or.
+var aoutEvent = &FeveEvent{ID: "aout", Name: "Tentes, étoiles et voyages", Month: time.August,
+	Fams: []*FeveFam{
+		{ID: "aout_camping", Name: "Le camping", Deco: "La petite tente", Place: "entree",
+			Feves: feves("aout_camping", "La tente", "Le sac de couchage", "La lampe de poche", "La boussole", "Le sac à dos", "Le réchaud", "La caravane")},
+		{ID: "aout_etoiles", Name: "La nuit des étoiles", Deco: "Le télescope sur son trépied", Place: "vitrine",
+			Feves: feves("aout_etoiles", "Le télescope", "La lune", "La constellation", "La planète", "La comète", "La chouette", "La fusée")},
+		{ID: "aout_voyage", Name: "Le voyage", Deco: "La pile de valises", Place: "vitrine",
+			Feves: feves("aout_voyage", "La valise", "Le passeport", "La carte postale", "L'appareil photo", "L'avion", "Le globe", "Le billet de train")},
+		{ID: "aout_mer", Name: "Le bord de mer et les bateaux", Deco: "Le tableau du phare", Place: "mur",
+			Feves: feves("aout_mer", "Le voilier", "Le phare", "La mouette", "L'ancre", "Le crabe", "Le bateau de pêche", "La longue-vue")},
+	},
+	Golds: []Feve{{ID: "aout_or_1", Name: "La boussole d'or", Gold: true}, {ID: "aout_or_2", Name: "La lune d'or", Gold: true},
+		{ID: "aout_or_3", Name: "L'ancre d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, aoutEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
