@@ -4763,3 +4763,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   sous le lait de vache (sinon il irait sous le lait de chèvre, au milieu de ses trois laits).
   Puis (« J'ai justement demandé le quai de la crèmerie sous le lait, pas spécifiquement celui de vache. Si le calcul
   donne celui de chèvre, ça me convient ») : plus de quai fixé, le calcul pondéré décide (crèmerie sous le lait de chèvre).
+- 27/12, bibliothèque : sans aucune étagère, les genres du guichet étaient grisés sans explication (elle : « on ne
+  peut pas sélectionner un type de livre » ; puis « j'avais oublié d'acheter une étagère » ; « Oui ajoute le ») : la
+  table dit alors « Aucun livre : achète une étagère. ».
