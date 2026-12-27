@@ -4772,3 +4772,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   la nappe à carreaux et son panier (vitrine). Dessins : les blancs (clochettes, nappe) ont un contour gris, sinon
   invisibles sur le crème ; l'abeille d'or est toute en or. Nouvel outil : FEVEPLANCHE=1 (shots.go, cas 35 ;
   feves_planche.go) photographie les trésors du mois en grand et les décorations.
+- 27/12, la fête de juin (sa réponse « Le 1, le 2, le 5 et le 6 » parmi fête des pères, fête de la musique, plage,
+  kermesse, Saint-Jean, mariages, fruits rouges ; « Oui vas y » pour les listes) : « Papas, musique et mariages »,
+  4 familles de 7 + 2 en or (la cravate, la note) = 30. Musée : le grand mug « Super papa » (vitrine), la guitare sur
+  son support (entrée), la guirlande de lampions (mur : pas de vrai feu dans le musée), la pièce montée (vitrine).
