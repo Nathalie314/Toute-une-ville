@@ -4749,3 +4749,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   d'avant : au chargement, on note ce qu'elle a sans doute déjà gagné (points en poche ; primaire : une 2e classe ou
   un 3e lieu ; les autres : une classe de ce niveau). Au passage, l'aide de l'école ne dit plus « de 20 à 50 points »
   pour les coupes du salon.
+  Ses textes (« Le but n'est pas de submerger d'information. Si le joueur veut en savoir plus, il se rend sur la page
+  d'aide ») : collège « faire venir davantage de clients », lycée « gagner davantage d'argent », université
+  « accélérer la vitesse d'obtention des points école (tous…) » + « la bibliothèque vient de s'ouvrir. Elle te permet
+  d'obtenir plus de points école ! ».

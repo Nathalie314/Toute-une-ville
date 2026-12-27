@@ -20,9 +20,9 @@ var firstPtTitle = []string{
 
 var firstPtText = []string{
 	"Les points primaires permettent, entre autres, d'accélérer la caissière, les ouvriers, la vitesse de pousse des plantes, les drones, les camions...",
-	"Les points collège permettent, entre autres, de faire revenir les clients plus vite, de leur faire acheter davantage, de recevoir plus de cadeaux, de rendre les clients des restaurants plus heureux...",
-	"Les points lycée permettent, entre autres, de faire rapporter davantage chaque vente, d'avoir plus de temps pour les commandes, de s'assurer contre les incendies, de recevoir des pourboires...",
-	"Les points université permettent, entre autres, de former les élèves plus vite et d'embaucher les métiers les plus qualifiés (pharmaciens, vétérinaires, commissaire, médecins...). Et la bibliothèque s'ouvre : elle t'est offerte !",
+	"Les points collège permettent, entre autres, de faire venir davantage de clients.",
+	"Les points lycée permettent, entre autres, de gagner davantage d'argent.",
+	"Les points université permettent, entre autres, d'accélérer la vitesse d'obtention des points école (tous : primaire, collège, lycée et université). De plus, la bibliothèque vient de s'ouvrir. Elle te permet d'obtenir plus de points école !",
 }
 
 var firstPtButton = []string{
