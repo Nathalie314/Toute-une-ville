@@ -59,6 +59,10 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Prix en points d'école adaptés à la joueuse : ce que l'école et la bibliothèque rapportent en 1 h, fixé une fois.
   Cirque : à son achat, une figure vaut 1 h (clowns) à 3 h (aériens). Salon de coiffure : à l'achat de chaque zone
   (Hommes avec le salon), la 2e coupe vaut 1 h, la dernière 3 h. Jamais moins que le prix plancher.
+- Le premier point de chaque niveau (primaire, collège, lycée, université) ouvre, une seule fois par partie et où
+  qu'on soit (tutoriel compris), la page « Bravo ! Tu as gagné ton premier point… » : « Aller sur la page d'aide des
+  points … » (téléporte à l'école, son aide sur le bon onglet) ou « Continuer à jouer » (first_point.go,
+  « premier.<sorte> » dans la sauvegarde ; les parties d'avant ne la voient pas pour ce qu'elles ont déjà gagné).
 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
 - Un seul mot pour tous les mois : « le trésor du jour » (« le même mot pour tous les mois mais l'objet en question

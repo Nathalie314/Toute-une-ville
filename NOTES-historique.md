@@ -4739,3 +4739,13 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   formations de coupes valent de 1 h (2e coupe) à 3 h (dernière) de ce que l'école et la bibliothèque rapportent,
   fixé à l'achat de chaque zone (« salon.tarif_<zone>_<sorte> », salPrice) ; jamais moins que l'ancien prix (20 à 50).
   Les parties d'avant : fixé au premier lancement pour les zones déjà ouvertes ; les coupes apprises le restent.
+- Le premier point de chaque niveau (sa demande : « Quand un joueur gagne pour la première fois un point primaire, une
+  page s'ouvre (où qu'il soit) et lui dit "Bravo ! Tu as gagné ton premier point primaire. Les points primaires
+  permettent, entre autres, d'accélérer la caissière, les ouvriers, la vitesse de pousse des plantes, les drones, les
+  camions..." Et en dessous, deux boutons […] Bien sûr, on fait la même chose avec le premier point collège, le
+  premier point lycée et le premier point université » ; « Je veux le moment où le joueur gagne le premier point » ;
+  « pour la première fois, pas à chaque fois ! ») : first_point.go. Le compteur passe de 0 à 1 pour la première fois →
+  la page, notée « premier.<sorte> », ne revient jamais. Une partie neuve : NewGame note « premier.init ». Une partie
+  d'avant : au chargement, on note ce qu'elle a sans doute déjà gagné (points en poche ; primaire : une 2e classe ou
+  un 3e lieu ; les autres : une classe de ce niveau). Au passage, l'aide de l'école ne dit plus « de 20 à 50 points »
+  pour les coupes du salon.

@@ -309,6 +309,13 @@ func (s *shotScript) update(g *game) error {
 		g.goMap()
 		g.openPanel(panelFeves)
 		cap("f8_hors_fete")
+	case 33:
+		g.firstPtLevel = 0
+		g.openPanel(panelFirstPoint)
+		cap("f9_premier_point")
+	case 34:
+		g.firstPtLevel = 3
+		cap("f9_premier_point_univ")
 	default:
 		return errDone
 	}

@@ -604,7 +604,7 @@ func schoolPointUses(level int) []string {
 		"Les points Formation (université), les plus rares, servent aux métiers les plus qualifiés :",
 		"• École : formation plus rapide de toutes les classes, pédagogie (moins d'échecs) ; chaque point placé compte.",
 		"• Pharmacie : pharmacien 10 points, pharmacienne 20 points ; laborantins de 10 à 90 points.",
-		"• Salon de coiffure : les dernières formations de coupes, de 20 à 50 points.",
+		"• Salon de coiffure : les dernières formations de coupes (leur prix est fixé à l'achat de chaque zone).",
 		"• Zoo : vétérinaires, enclos par enclos ; chaque point placé compte.",
 		"• Commissariat : commissaire 10 points (sans lui, le commissariat ne fonctionne pas).",
 		"• Caserne : commandant 50 points (sans lui, la caserne ne fonctionne pas) ; chargés de prévention, chaque point placé compte.",

@@ -59,13 +59,14 @@ const (
 	panelStart     // première partie : « Bienvenue… » (Jouer ou Tutoriel)
 	panelPolice    // le parking du commissariat : les patrouilles
 	panelPoliceTuto
-	panelPrison    // la prison : les améliorations (points d'école)
-	panelCaserne   // la caserne : la prévention (PPI), les camions
-	panelBiblio    // la bibliothèque : les tables, l'échange des livres
-	panelHistory   // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
-	panelZooInfo   // le pupitre d'un enclos du zoo : les nouvelles, les animaux
-	panelRebalance // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
-	panelFeves     // (26/12) l'album des fèves (les fêtes du mois)
+	panelPrison     // la prison : les améliorations (points d'école)
+	panelCaserne    // la caserne : la prévention (PPI), les camions
+	panelBiblio     // la bibliothèque : les tables, l'échange des livres
+	panelHistory    // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
+	panelZooInfo    // le pupitre d'un enclos du zoo : les nouvelles, les animaux
+	panelRebalance  // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
+	panelFeves      // (26/12) l'album des fèves (les fêtes du mois)
+	panelFirstPoint // (27/12) « Bravo ! Tu as gagné ton premier point… » (first_point.go)
 )
 
 type button struct {
@@ -112,6 +113,7 @@ type game struct {
 	feveSpinAt float64 // (fèves) le moment où la roue a été lancée
 	// (le mot le plus proche du trésor dans sa page : feves_probe.go)
 	feveWordKey, feveWordVal string
+	firstPtLevel             int // (la page du premier point : son niveau)
 	probeImg                 *ebiten.Image
 	feveAng                  float64   // (fèves) l'angle de la roue
 	gains                    gainsView // la page des gains par lieu (calculée à son ouverture)
@@ -241,6 +243,7 @@ func (g *game) Update() error {
 		g.handleEvents()
 	}
 	g.updateTuto(step)
+	g.checkFirstPoint()
 	g.updateParticles(step)
 	if g.scene == scenePlace && g.sim.Cur != nil {
 		g.updateCamera(g.sim.Cur, real)
@@ -569,6 +572,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawZooInfo(dst)
 	case panelFeves:
 		g.drawFevesPanel(dst)
+	case panelFirstPoint:
+		g.drawFirstPoint(dst)
 	}
 	g.drawHiddenFeve(dst) // (la fève du jour, si elle se cache dans ce qui est affiché)
 	if capStudio != "" {
