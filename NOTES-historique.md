@@ -4761,3 +4761,5 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   15, il doit compter plus qu'un élément utile dans seulement une seule ! ») : arrangeDocks compte chaque étal autant
   de fois que de machines du lieu d'arrivée s'en servent (dockWeight, au moins 1). Le quai de la crèmerie reste fixé
   sous le lait de vache (sinon il irait sous le lait de chèvre, au milieu de ses trois laits).
+  Puis (« J'ai justement demandé le quai de la crèmerie sous le lait, pas spécifiquement celui de vache. Si le calcul
+  donne celui de chèvre, ça me convient ») : plus de quai fixé, le calcul pondéré décide (crèmerie sous le lait de chèvre).

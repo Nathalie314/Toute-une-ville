@@ -7,11 +7,11 @@ import "math"
 // dessinée), mais chacun prend celui où les drones des étals qu'il sert volent le moins (étal → quai → base) :
 // la meilleure répartition possible (méthode hongroise). Les camions suivent leur quai ; la sauvegarde ne
 // connaît que les noms des quais : rien ne change pour elle. Chaque étal compte autant que de machines s'en servent
-// là-bas (dockWeight). Un quai fixedDock garde sa place.
+// là-bas (dockWeight).
 func (p *Place) arrangeDocks() {
 	var docks []*Station
 	for _, s := range p.Stations {
-		if s.Kind == Dock && !s.fixedDock {
+		if s.Kind == Dock {
 			docks = append(docks, s)
 		}
 	}

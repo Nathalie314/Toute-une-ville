@@ -526,4 +526,4 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - 25/12 — La règle des gains (sim/gains.go)
 - 26/12 — Vêtements du personnage et veilleur de nuit à la nouvelle échelle
 - Quais : arrangeDocks place chaque quai là où les drones volent le moins, chaque étal pesant autant que de machines
-  du lieu d'arrivée qui s'en servent (sim/quais.go) ; fixedDock garde un quai à sa place (crèmerie à la ferme : sous le lait).
+  du lieu d'arrivée qui s'en servent (sim/quais.go).
