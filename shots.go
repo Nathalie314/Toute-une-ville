@@ -316,6 +316,14 @@ func (s *shotScript) update(g *game) error {
 	case 34:
 		g.firstPtLevel = 3
 		cap("f9_premier_point_univ")
+	case 35: // (la planche des trésors du mois, en grand, pour vérifier les dessins)
+		if os.Getenv("FEVEPLANCHE") == "" {
+			return errDone
+		}
+		g.closePanel()
+		g.sim.SetToday(os.Getenv("FEVES_DATE"))
+		g.fevePlanche = true
+		cap("f10_planche")
 	default:
 		return errDone
 	}
