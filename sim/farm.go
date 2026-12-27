@@ -270,7 +270,8 @@ func newFarm(g *Game) *Place {
 	// (les quais ne sont pas décalés avec la ferme : x définitifs ; chacun près de ce qu'il emporte)
 	p.dock("quai", "super", 1700)
 	p.dock("quai_boul", "boulangerie", 2050)
-	p.dock("quai_creme", "cremerie", 2892)        // sous l'étal du lait de chèvre (au milieu des laits)
+	p.dock("quai_creme", "cremerie", 2541) // (27/12, demande : « il faut mettre ce quai sous le lait » : fixé sous l'étal du lait de vache)
+	p.Stations[len(p.Stations)-1].fixedDock = true
 	p.dock("quai_elevage", "elevage", 3250)       // sous le lait de brebis, près du maïs et de la serre
 	p.dock("quai_domaine", "domaine", 3600)       // au début de la serre (pommes de terre, pommes, poires)
 	p.dock("quai_glace", "glacier", 4530)         // juste à gauche des fruits du verger (+150 : le concombre)
@@ -280,7 +281,7 @@ func newFarm(g *Game) *Place {
 	p.dock("quai_zoo", "zoo", 5950)               // (le foin des herbivores du zoo)
 	// (19/12, demande : la ferme s'arrête après les ruches ; les quais qui dépassaient passent sur la route du nord)
 	p.northDock("quai_palais", "palais", 4900)        // (les fruits, le lait, les œufs et le miel du Palais des Douceurs)
-	p.dock("quai_herbo", "herbo", 2470)               // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
+	p.dock("quai_herbo", "herbo", 2892)               // (14/12, entre la boulangerie et la crèmerie : le miel des tisanes de l'herboristerie)
 	p.northDock("quai_teinture", "teinturerie", 5250) // (19/12 : le miel et la cire d'abeille de la teinturerie)
 	p.northDock("quai_parfum", "parfumerie", 5600)    // (19/12 : la cire d'abeille des bougies de la parfumerie)
 	p.northDock("quai_filature", "filature", 5950)    // (19/12 : le foin, les carottes et les feuilles de mûrier de la filature)

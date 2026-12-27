@@ -4753,3 +4753,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   d'aide ») : collège « faire venir davantage de clients », lycée « gagner davantage d'argent », université
   « accélérer la vitesse d'obtention des points école (tous…) » + « la bibliothèque vient de s'ouvrir. Elle te permet
   d'obtenir plus de points école ! ».
+- 27/12, ferme : le quai de la crèmerie (sa demande : « Ce dont la crèmerie a le plus besoin, c'est de lait. Donc, il
+  faut mettre ce quai sous le lait ») : arrangeDocks (31/12, les drones) l'avait envoyé au bout, près des fleurs, à
+  cause des fruits des milk-shakes. Il est maintenant fixé sous l'étal du lait de vache (fixedDock : arrangeDocks ne
+  le déplace plus) ; l'emplacement qu'il libère (sous le lait de chèvre) revient aux autres quais.
