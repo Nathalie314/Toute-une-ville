@@ -315,6 +315,8 @@ func (g *game) drawBiblioPanel(dst *ebiten.Image) {
 			} else {
 				say(dst, "En attente : il faut un auteur à cette table.", mx, ry+64, 17, true, -1, rgb(0x8a3a2a))
 			}
+		} else if !gs.BibHasShelf(0) { // (27/12 : les genres grisés, sans étagère, ne disaient pas pourquoi)
+			say(dst, "Aucun livre : achète une étagère.", mx, ry+46, 17, true, -1, rgb(0x8a3a2a))
 		} else {
 			say(dst, "Aucun livre : choisis un genre.", mx, ry+46, 17, true, -1, rgb(0x8a3a2a))
 		}

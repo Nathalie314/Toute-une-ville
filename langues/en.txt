@@ -6449,3 +6449,4 @@ Continuer à jouer = Keep playing
 Les points collège permettent, entre autres, de faire venir davantage de clients. = Middle school points let you, among other things, bring in more customers.
 Les points lycée permettent, entre autres, de gagner davantage d'argent. = High school points let you, among other things, earn more money.
 Les points université permettent, entre autres, d'accélérer la vitesse d'obtention des points école (tous : primaire, collège, lycée et université). De plus, la bibliothèque vient de s'ouvrir. Elle te permet d'obtenir plus de points école ! = College points let you, among other things, earn all school points faster (elementary, middle school, high school and college). What's more, the library has just opened. It lets you earn more school points!
+Aucun livre : achète une étagère. = No book: buy a bookshelf.
