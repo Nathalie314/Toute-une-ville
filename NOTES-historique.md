@@ -4726,3 +4726,30 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   d'or : l'or ne vient qu'après les jours pris par les familles, FeveGolds). L'album range 10 trésors par ligne
   (icônes un peu plus petites). Au musée : la grande poule en chocolat (vitrine), le grand œuf décoré (entrée), le
   poisson d'avril en papier scotché au mur. Le script des captures ne suppose plus 4 familles ni de l'or.
+- Le deuxième indice des trésors (« L'aide dit quoi alors ? Près du moulin à farine de maïs ? » ; « ça peut être aussi
+  une zone […] Et si c'est une page, ça peut être l'onglet concerné, ou "près du mot [...]" ce qui oblige à chercher
+  le mot. L'objet acheté le plus proche (ou la zone) » ; « à la ferme, ça peut être "dans la zone légume" ») : dans un
+  lieu, « près de « Moulin à maïs » » + la zone s'il y en a (salon, bijouterie, centre aquatique) + la case ; dans une
+  page, « près du mot « … » » (le jeu dessine la page en cachette et garde le mot de 4 lettres ou plus le plus proche,
+  pas celui sous le trésor) + l'onglet pour « Comment jouer » et l'aide de l'école, où le trésor n'est plus que sur
+  un onglet (FeveSave.Onglet, nouveau champ : 0 pour les sauvegardes d'avant). La ferme nomme déjà ses zones
+  (« Serre : carottes », « Verger : fraisiers »).
+- Salon de coiffure (« Quand on a fait le cirque, le prix en point école des numéros dépendait des gains actuels du
+  joueur. Peut-on faire la même chose au salon de coiffure (j'aime bien l'idée) ? » ; « Oui comme ça ») : les
+  formations de coupes valent de 1 h (2e coupe) à 3 h (dernière) de ce que l'école et la bibliothèque rapportent,
+  fixé à l'achat de chaque zone (« salon.tarif_<zone>_<sorte> », salPrice) ; jamais moins que l'ancien prix (20 à 50).
+  Les parties d'avant : fixé au premier lancement pour les zones déjà ouvertes ; les coupes apprises le restent.
+- Le premier point de chaque niveau (sa demande : « Quand un joueur gagne pour la première fois un point primaire, une
+  page s'ouvre (où qu'il soit) et lui dit "Bravo ! Tu as gagné ton premier point primaire. Les points primaires
+  permettent, entre autres, d'accélérer la caissière, les ouvriers, la vitesse de pousse des plantes, les drones, les
+  camions..." Et en dessous, deux boutons […] Bien sûr, on fait la même chose avec le premier point collège, le
+  premier point lycée et le premier point université » ; « Je veux le moment où le joueur gagne le premier point » ;
+  « pour la première fois, pas à chaque fois ! ») : first_point.go. Le compteur passe de 0 à 1 pour la première fois →
+  la page, notée « premier.<sorte> », ne revient jamais. Une partie neuve : NewGame note « premier.init ». Une partie
+  d'avant : au chargement, on note ce qu'elle a sans doute déjà gagné (points en poche ; primaire : une 2e classe ou
+  un 3e lieu ; les autres : une classe de ce niveau). Au passage, l'aide de l'école ne dit plus « de 20 à 50 points »
+  pour les coupes du salon.
+  Ses textes (« Le but n'est pas de submerger d'information. Si le joueur veut en savoir plus, il se rend sur la page
+  d'aide ») : collège « faire venir davantage de clients », lycée « gagner davantage d'argent », université
+  « accélérer la vitesse d'obtention des points école (tous…) » + « la bibliothèque vient de s'ouvrir. Elle te permet
+  d'obtenir plus de points école ! ».

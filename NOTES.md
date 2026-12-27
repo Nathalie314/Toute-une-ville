@@ -56,6 +56,13 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Ma ferme : le maïs pousse en 4,5 s, plus vite que le blé (5 s), qui vient après.
 - Ma ferme : chaque ouvrier coûte la moitié de ce qu'il fait tourner (dans son équipe, du moins cher au plus cher ;
   le champ offert compte pour ses pousses) : maïs 630, 726, 1 130, 1 130 € (farmStaffRule).
+- Prix en points d'école adaptés à la joueuse : ce que l'école et la bibliothèque rapportent en 1 h, fixé une fois.
+  Cirque : à son achat, une figure vaut 1 h (clowns) à 3 h (aériens). Salon de coiffure : à l'achat de chaque zone
+  (Hommes avec le salon), la 2e coupe vaut 1 h, la dernière 3 h. Jamais moins que le prix plancher.
+- Le premier point de chaque niveau (primaire, collège, lycée, université) ouvre, une seule fois par partie et où
+  qu'on soit (tutoriel compris), la page « Bravo ! Tu as gagné ton premier point… » : « Aller sur la page d'aide des
+  points … » (téléporte à l'école, son aide sur le bon onglet) ou « Continuer à jouer » (first_point.go,
+  « premier.<sorte> » dans la sauvegarde ; les parties d'avant ne la voient pas pour ce qu'elles ont déjà gagné).
 
 **Fêtes du mois** (sim/feves.go, feves_ui.go)
 - Un seul mot pour tous les mois : « le trésor du jour » (« le même mot pour tous les mois mais l'objet en question
@@ -69,7 +76,9 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
 - Il se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
-  journal) ; deux indices payants (le nom, puis l'endroit). Prix : 5 à 20 minutes des gains du joueur.
+  journal) ; deux indices payants (le nom, puis l'endroit). L'endroit : dans un lieu, ce qui est acheté le plus près
+  (et sa zone : « Zone Femmes ») ; dans une page, « près du mot … » (la page dessinée en cachette, feves_probe.go)
+  et son onglet (« Comment jouer », l'aide de l'école : le trésor n'est que sur un onglet) ; la case en plus. Prix : 5 à 20 minutes des gains du joueur.
 - 4 familles de 7 (ou 3 de 10 en avril) + des trésors en or (les jours au-delà de ceux des familles). Bonus du mois : +1 % chacun, +5 % en or. Famille
   complète : sa décoration au musée, +2 % pour toujours, ×2… ×5 les années suivantes.
 - Musée : décorations discrètes et à thème (« tous les objets sont à thème »), chaque famille dit sa place

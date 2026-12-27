@@ -118,6 +118,9 @@ func (g *game) drawHiddenFeve(dst *ebiten.Image) {
 	if gs.FeveNow() == nil || s.Tiree == "" || s.Fini || g.feveSpinning() || g.feveSpot() != s.Ou {
 		return
 	}
+	if t := g.feveTab(); t >= 0 && g.feveCurTab(s.Ou) != t { // (pas sur cet onglet)
+		return
+	}
 	var x, y float64
 	r := 20.0
 	switch {
@@ -129,11 +132,8 @@ func (g *game) drawHiddenFeve(dst *ebiten.Image) {
 		if x < -r || y < -r || x > scr.VW+r || y > scr.VH+r {
 			return
 		}
-	case g.panel == panelNone: // la carte
-		x, y = 60+s.X*(scr.VW-120), 160+s.Y*(scr.VH-300)
-	default:
-		pr := g.panelRect
-		x, y = pr[0]+30+s.X*(pr[2]-60), pr[1]+110+s.Y*(pr[3]-140)
+	default: // une page, ou la carte
+		x, y = g.fevePagePos(s)
 	}
 	ellipse(dst, x+3, y+r*0.7, r*1.1, r*0.35, rgba(0x000000, 0.2))
 	feveIcon(dst, s.Tiree, x, y, r)
@@ -257,7 +257,27 @@ func (g *game) drawFevesPanel(dst *ebiten.Image) {
 		}
 		iy += 62
 		if s.Indices >= 2 {
-			sayFit(dst, tr.F("Endroit : {où}", "où", tr.T(feveWhereNames[gs.FeveWhere()])), cx, iy+22, 22, true, 0, lw-40, rgb(0x2b6cd6))
+			// (26/12, sa demande) dans un lieu : ce qui est acheté le plus près (et sa zone) ; dans une page : l'onglet
+			// et le mot le plus proche ; la case du lieu ou de la page en plus
+			where := tr.T(feveWhereNames[gs.FeveWhere()])
+			l1, l2 := tr.F("Endroit : {où}", "où", where), ""
+			if obj, zone := gs.FeveNear(); obj != "" {
+				l1 = tr.F("Endroit : près de « {objet} »", "objet", tr.T(obj))
+				l2 = where
+				if zone != "" {
+					l2 = tr.F("{zone}, {où}", "zone", tr.T(zone), "où", where)
+				}
+			} else if w := g.feveWord(); w != "" {
+				l1 = tr.F("Endroit : près du mot « {mot} »", "mot", w)
+				l2 = where
+				if t := g.feveTab(); t >= 0 {
+					l2 = tr.F("onglet « {onglet} », {où}", "onglet", tr.T(feveTabs(s.Ou)[t]), "où", where)
+				}
+			}
+			sayFit(dst, l1, cx, iy+12, 22, true, 0, lw-40, rgb(0x2b6cd6))
+			if l2 != "" {
+				sayFit(dst, l2, cx, iy+42, 20, false, 0, lw-40, rgb(0x2b6cd6))
+			}
 		} else if s.Indices == 1 {
 			c := gs.FeveHintCost(1)
 			g.btn(dst, tr.F("Indice : à quel endroit ? · {prix}", "prix", money(c)), cx-210, iy, 420, 50, 0x2b6cd6, gs.Money >= c, func() { gs.FeveHint() })

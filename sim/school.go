@@ -1488,3 +1488,55 @@ func (p *Place) NeedsWelcome() bool {
 	}
 	return false
 }
+
+// FirstPointsInit : (27/12, la page « Bravo ! Tu as gagné ton premier point… ») une seule fois, pour une partie
+// d'avant (une partie neuve est notée dès NewGame) : les sortes de points sans doute déjà gagnées sont notées
+// « premier.<sorte> », pour qu'elle ne voie pas ces pages après coup : des points en poche, ou (primaire) un élève
+// une 2e classe ou un 3e lieu, ou (les autres) une classe de ce niveau construite (la première de primaire est offerte).
+func (g *Game) FirstPointsInit() {
+	if g.Levels["premier.init"] > 0 {
+		return
+	}
+	g.Levels["premier.init"] = 1
+	e := g.Place("ecole")
+	for l, t := range PointTypes {
+		done := g.Points(t) > 0
+		if l == Primaire { // (la partie a avancé : une 2e classe de primaire, ou un 3e lieu)
+			n := 0
+			for _, id := range MapOrder {
+				if p := g.Place(id); p != nil && p.Owned {
+					n++
+				}
+			}
+			if e != nil {
+				for _, r := range e.Rooms {
+					if r.built && r.Level == Primaire && r.ID != "0_0" {
+						done = true
+					}
+				}
+			}
+			done = done || n > 2
+		}
+		if e != nil && l > Primaire {
+			for _, r := range e.Rooms {
+				if r.built && r.Level == l {
+					done = true
+				}
+			}
+		}
+		if done {
+			g.Levels["premier."+t] = 1
+		}
+	}
+}
+
+// FirstPoint : le niveau (0 à 3) dont le premier point vient d'être gagné, noté une fois pour toutes ; -1 : aucun.
+func (g *Game) FirstPoint() int {
+	for l, t := range PointTypes {
+		if g.Levels["premier."+t] == 0 && g.Points(t) > 0 {
+			g.Levels["premier."+t] = 1
+			return l
+		}
+	}
+	return -1
+}

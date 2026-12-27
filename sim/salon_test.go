@@ -171,3 +171,23 @@ func TestSalonRobotCommande(t *testing.T) {
 		t.Fatal("mariage pas compté")
 	}
 }
+
+// TestSalCutPrix : (26/12) les formations valent de 1 h à 3 h des points d'école, fixés à l'achat de la zone.
+func TestSalCutPrix(t *testing.T) {
+	g := NewGame()
+	p := g.Place("salon")
+	p.Owned = true
+	g.Levels["salon.tarif_fixe_hommes"] = 1
+	g.Levels["salon.tarif_hommes_marketing"] = 100
+	g.Levels["salon.tarif_hommes_formation"] = 300
+	p.salPrice(0)
+	if c := p.upgrade(p.key("coupe_hommes_2")).Costs[0]; c != 100 {
+		t.Fatalf("2e coupe : %v (1 h : 100)", c)
+	}
+	if c := p.upgrade(p.key("coupe_hommes_10")).Costs[0]; c != 900 {
+		t.Fatalf("dernière coupe : %v (3 h : 900)", c)
+	}
+	if c := p.upgrade(p.key("coupe_femmes_2")).Costs[0]; c != 30 {
+		t.Fatalf("zone pas achetée : %v (prix plancher)", c)
+	}
+}

@@ -448,6 +448,10 @@ func init() {
 func say(dst *ebiten.Image, s string, x, y, size float64, bold bool, align int, c color.Color) {
 	s = tr.T(s)
 	flush()
+	if sayRec != nil {
+		X, Y := cam.P(x, y)
+		*sayRec = append(*sayRec, recText{s, float64(X), float64(Y), size * cam.s, bold, align})
+	}
 	src := fontReg
 	if bold {
 		src = fontBold

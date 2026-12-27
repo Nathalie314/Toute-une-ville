@@ -3,6 +3,7 @@ package sim
 import (
 	"math"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -185,6 +186,7 @@ type FeveSave struct {
 	Ou      string          `json:",omitempty"` // la cachette : « lieu:ferme », « aide:ferme », « gains », « carte »…
 	X, Y    float64         `json:",omitempty"` // dans un lieu : la position ; dans une page : la fraction (0 à 1)
 	Indices int             `json:",omitempty"` // indices achetés aujourd'hui (0, 1, 2)
+	Onglet  int             `json:",omitempty"` // (page à onglets : « Comment jouer », l'aide de l'école) l'onglet, modulo leur nombre
 	Fini    bool            `json:",omitempty"` // la fève du jour est trouvée
 	Decos   map[string]int  `json:",omitempty"` // les décorations du musée (famille → ×n), pour toujours
 	Faites  map[string]bool `json:",omitempty"` // les familles déjà complétées ce mois-ci
@@ -373,6 +375,7 @@ func (g *Game) FeveSpin() bool {
 		spots := g.FeveSpots()
 		s.Ou = spots[g.rng.Intn(len(spots))]
 		s.X, s.Y = 0.1+0.8*g.rng.Float64(), 0.12+0.76*g.rng.Float64()
+		s.Onglet = g.rng.Intn(60) // (60 : se partage entre 2 onglets comme entre 5)
 		if len(s.Ou) > 5 && s.Ou[:5] == "lieu:" {
 			if p := g.Place(s.Ou[5:]); p != nil {
 				x0, x1 := p.MinX()+150, p.MaxX()-150
@@ -403,6 +406,56 @@ func (g *Game) FeveHint() bool {
 }
 
 // FeveWhere : (indice 2) la partie de la cachette : 0 à 8 (en haut à gauche … en bas à droite).
+// FeveNear : (26/12, sa demande : « Près du moulin à farine de maïs ? » ; « ça peut être aussi une zone, comme au
+// salon de coiffure ou à la bijouterie » ; « L'objet acheté le plus proche (ou la zone) ») dans un lieu, ce qui est
+// acheté le plus près du trésor (machine, champ, rayon, poste, employé…) et sa zone s'il y en a une (« Zone Femmes »).
+func (g *Game) FeveNear() (obj, zone string) {
+	s := g.feveState()
+	if len(s.Ou) < 6 || s.Ou[:5] != "lieu:" {
+		return "", ""
+	}
+	p := g.Place(s.Ou[5:])
+	if p == nil {
+		return "", ""
+	}
+	at := V{s.X, s.Y}
+	best, bestID := math.MaxFloat64, ""
+	try := func(id, name string, c V) {
+		if name == "" || name == "Mur" || name == "Clôture" || strings.HasPrefix(name, "Zone ") {
+			return
+		}
+		if d := c.Sub(at).Len(); d < best {
+			best, bestID, obj = d, id, name
+		}
+	}
+	for _, u := range p.Unlocks {
+		if !u.Done {
+			continue
+		}
+		c := u.Zone.C()
+		if st := p.Station(u.ID); st != nil && st.Body.W > 0 {
+			c = st.Body.C()
+		}
+		try(u.ID, u.Name, c)
+	}
+	for _, sp := range p.Spots {
+		if g.Levels[p.key(sp.ID)] > 0 {
+			try(sp.ID, sp.Label, sp.Zone.C())
+		}
+	}
+	for _, st := range p.Stations {
+		if st.Built && st.Unlock == "" && st.Body.W > 0 {
+			try(st.ID, st.Name, st.Body.C())
+		}
+	}
+	for _, u := range p.Unlocks { // la zone : « poste_femmes_2 » est dans la zone « zone_femmes »
+		if k, ok := strings.CutPrefix(u.ID, "zone_"); ok && u.Done && (strings.Contains(bestID, "_"+k+"_") || strings.HasSuffix(bestID, "_"+k)) {
+			zone = u.Name
+		}
+	}
+	return obj, zone
+}
+
 func (g *Game) FeveWhere() int {
 	s := g.feveState()
 	fx, fy := s.X, s.Y
