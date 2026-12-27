@@ -6,8 +6,8 @@ import "math"
 // drones ») arrangeDocks : les quais d'un lieu gardent leurs emplacements (la rangée reste telle qu'elle a été
 // dessinée), mais chacun prend celui où les drones des étals qu'il sert volent le moins (étal → quai → base) :
 // la meilleure répartition possible (méthode hongroise). Les camions suivent leur quai ; la sauvegarde ne
-// connaît que les noms des quais : rien ne change pour elle. Un quai fixedDock garde sa place (27/12 : celui de la
-// crèmerie à la ferme, sous le lait).
+// connaît que les noms des quais : rien ne change pour elle. Chaque étal compte autant que de machines s'en servent
+// là-bas (dockWeight). Un quai fixedDock garde sa place.
 func (p *Place) arrangeDocks() {
 	var docks []*Station
 	for _, s := range p.Stations {
@@ -35,13 +35,31 @@ func (p *Place) arrangeDocks() {
 			c := sl.zone.C()
 			for _, s := range served {
 				above := V{s.Body.C().X, s.Body.Y - 10}
-				cost[i][k] += above.Sub(c).Len() + c.Sub(s.DronePad().C()).Len()
+				cost[i][k] += p.dockWeight(q, s.Item) * (above.Sub(c).Len() + c.Sub(s.DronePad().C()).Len())
 			}
 		}
 	}
 	for i, k := range hungarian(cost) {
 		docks[i].Body, docks[i].Zone, docks[i].North = slots[k].body, slots[k].zone, slots[k].north
 	}
+}
+
+// dockWeight : (27/12, demande : « si un élément est utile pour 10 machines sur 15, il doit compter plus qu'un
+// élément utile dans seulement une seule ! ») le poids d'un produit pour un quai : le nombre de machines du lieu
+// d'arrivée qui s'en servent (au moins 1 : un rayon du supermarché, une palette sans machine).
+func (p *Place) dockWeight(q *Station, it Item) float64 {
+	n := 0
+	if to := p.g.Place(q.To); to != nil {
+		for _, x := range to.Stations {
+			for _, in := range x.Inputs {
+				if in == it {
+					n++
+					break
+				}
+			}
+		}
+	}
+	return math.Max(1, float64(n))
 }
 
 // dockShelves : les étals de ce lieu dont le produit peut partir par ce quai (le lieu d'arrivée a une palette pour

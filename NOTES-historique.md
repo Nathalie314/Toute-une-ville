@@ -4757,3 +4757,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   faut mettre ce quai sous le lait ») : arrangeDocks (31/12, les drones) l'avait envoyé au bout, près des fleurs, à
   cause des fruits des milk-shakes. Il est maintenant fixé sous l'étal du lait de vache (fixedDock : arrangeDocks ne
   le déplace plus) ; l'emplacement qu'il libère (sous le lait de chèvre) revient aux autres quais.
+- 27/12, quais de tous les lieux (sa remarque : « certes, mais pondéré ! si un élément est utile pour 10 machines sur
+  15, il doit compter plus qu'un élément utile dans seulement une seule ! ») : arrangeDocks compte chaque étal autant
+  de fois que de machines du lieu d'arrivée s'en servent (dockWeight, au moins 1). Le quai de la crèmerie reste fixé
+  sous le lait de vache (sinon il irait sous le lait de chèvre, au milieu de ses trois laits).
