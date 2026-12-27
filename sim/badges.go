@@ -246,6 +246,12 @@ var Badges = []Badge{
 		Check: func(g *Game) bool { return g.sup().ParkTotal() >= 300 }},
 	{ID: "s_caddies", Place: "super", Name: "Armée de caddies", Desc: "300 caddies.", Icon: IconCart,
 		Check: func(g *Game) bool { return g.sup().CartsTotal() >= 300 }},
+	// (27/12, elle : « Le badge "Parking géant" au supermarché demande 300 places de parking. Or le maximum est de 500 et
+	// aucun badge ne récompense ça » ; « pareil pour armée de caddies » ; « Ajouter deux badges ») : le maximum, 500.
+	{ID: "s_parking500", Place: "super", Name: "Parking sans fin", Desc: "500 places de parking.", Icon: IconCart,
+		Check: func(g *Game) bool { return g.sup().ParkTotal() >= SuperMaxPark }},
+	{ID: "s_caddies500", Place: "super", Name: "Marée de caddies", Desc: "500 caddies.", Icon: IconCart,
+		Check: func(g *Game) bool { return g.sup().CartsTotal() >= SuperMaxPark }},
 	{ID: "s_1000", Place: "super", Name: "Hypermarché", Desc: "Servir 1 000 clients au supermarché.", Icon: IconHeart,
 		Check: func(g *Game) bool { return g.sup().Served >= 1000 }},
 	{ID: "s_10000", Place: "super", Name: "Le rendez-vous de la ville", Desc: "Servir 10 000 clients au supermarché.", Icon: IconHeart,

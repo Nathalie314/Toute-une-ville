@@ -6607,3 +6607,8 @@ La longue-vue = The spyglass
 La boussole d'or = The golden compass
 La lune d'or = The golden moon
 L'ancre d'or = The golden anchor
+# Badges du supermarché à 500
+Parking sans fin = Endless Parking Lot
+500 places de parking. = 500 parking spaces.
+Marée de caddies = Tide of Carts
+500 caddies. = 500 carts.

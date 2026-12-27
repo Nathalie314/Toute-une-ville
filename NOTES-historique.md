@@ -4789,3 +4789,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   trépied (vitrine), la pile de valises (vitrine), le tableau du phare (mur). Déjà pris en juillet : la gourde (d'où
   le réchaud et la caravane) et la bouée (d'où la longue-vue). Les lunes : un vrai croissant (crescent), pas un rond
   à moitié caché.
+- 27/12, supermarché (elle : « Le badge "Parking géant" au supermarché demande 300 places de parking. Or le maximum
+  est de 500 et aucun badge ne récompense ça » ; « pareil pour armée de caddies » ; « Ajouter deux badges ») : les
+  deux badges à 300 restent (étape, le maximum était 300 avant le 29/11) ; deux nouveaux au maximum (SuperMaxPark,
+  500) : « Parking sans fin » et « Marée de caddies ». Ils font monter les gains du supermarché comme les autres.
