@@ -4783,3 +4783,13 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   (entrée), la petite statue de la Liberté (vitrine), le vélo accroché au mur, le parasol et sa serviette (vitrine).
   Le lampion étant en juin, le 14 juillet a une cocarde. Les parasols : un bord rouge foncé, sinon les bandes
   blanches disparaissaient sur le crème.
+- 27/12, la fête d'août (son idée en juillet : le camping ; puis « Le 1, le 2, le 3, le 5 » ; « Oui vas y ») :
+  « Tentes, étoiles et voyages », 4 familles de 7 + 3 en or = 31 : le camping, la nuit des étoiles, le voyage, le bord
+  de mer et les bateaux ; or : la boussole, la lune, l'ancre. Musée : la petite tente (entrée), le télescope sur son
+  trépied (vitrine), la pile de valises (vitrine), le tableau du phare (mur). Déjà pris en juillet : la gourde (d'où
+  le réchaud et la caravane) et la bouée (d'où la longue-vue). Les lunes : un vrai croissant (crescent), pas un rond
+  à moitié caché.
+- 27/12, supermarché (elle : « Le badge "Parking géant" au supermarché demande 300 places de parking. Or le maximum
+  est de 500 et aucun badge ne récompense ça » ; « pareil pour armée de caddies » ; « Ajouter deux badges ») : les
+  deux badges à 300 restent (étape, le maximum était 300 avant le 29/11) ; deux nouveaux au maximum (SuperMaxPark,
+  500) : « Parking sans fin » et « Marée de caddies ». Ils font monter les gains du supermarché comme les autres.

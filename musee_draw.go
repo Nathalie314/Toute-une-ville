@@ -515,6 +515,51 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "aout_camping": // la petite tente
+		G(0x2a7a3a, -50, 40, 0, -36, 50, 40)
+		G(0x3aa84a, -46, 40, 0, -32, 46, 40)
+		G(0x1a5a2a, -16, 40, 0, 6, 16, 40)
+		L(0, -32, 0, -44, 2.5, 0x5a3a1a)
+		G(0xf6c832, 0, -44, 14, -40, 0, -36) // le fanion
+		L(-46, 40, -58, 46, 1.5, 0x8a8a8a)
+		L(46, 40, 58, 46, 1.5, 0x8a8a8a)
+	case "aout_etoiles": // le télescope sur son trépied
+		L(0, 0, -24, 46, 3, 0x5a5a5a)
+		L(0, 0, 24, 46, 3, 0x5a5a5a)
+		L(0, 0, 0, 46, 3, 0x5a5a5a)
+		L(-34, 12, 32, -30, 14, 0x2b4ca8)
+		L(26, -26, 40, -35, 18, 0x1a3a88)
+		L(-34, 12, -42, 17, 7, 0x3a3a3a)
+		C(0, 0, 4, 0x3a3a3a)
+		for _, p := range [][2]float64{{-40, -36}, {-20, -48}, {44, -56}} {
+			C(p[0], p[1], 2.5, 0xf6d030)
+		}
+	case "aout_voyage": // la pile de valises
+		for i, v := range [][3]float64{{0, 30, 0xc8603a}, {-4, 6, 0x3a8ae0}, {4, -14, 0x5ab84a}} {
+			w := 52 - float64(i)*10
+			RR(v[0]-w, v[1]-10, 2*w, 22, 4, uint32(v[2]))
+			R(v[0]-w+10, v[1]-10, 4, 22, shade32(uint32(v[2]), 0.7))
+			R(v[0]+w-14, v[1]-10, 4, 22, shade32(uint32(v[2]), 0.7))
+		}
+		px, py := P(4, -28)
+		ring(dst, px, py, 8*sc, 3*sc, rgb(0x5a3a1a))
+		R(16, 26, 12, 8, 0xf6efe0) // une étiquette
+	case "aout_mer": // le tableau du phare
+		frame(130, 90)
+		R(-65, -45, 130, 90, 0xb8e0f6)
+		R(-65, 15, 130, 30, 0x3a8ae0)
+		G(0x8a8a7a, 10, 20, 50, 20, 44, 6, 16, 6)
+		G(0xffffff, 22, 8, 38, 8, 35, -30, 25, -30)
+		for i := 0; i < 2; i++ {
+			yy := 0 - float64(i)*14
+			G(0xd9342b, 23, yy, 37, yy, 36.2, yy-6, 23.8, yy-6)
+		}
+		R(24, -38, 12, 8, 0x3a3a3a)
+		R(26, -37, 8, 6, 0xfff0a0)
+		G(0xd9342b, 22, -38, 38, -38, 30, -46)
+		G(0xfff6c0, 34, -36, 62, -44, 62, -26)
+		G(0xffffff, -40, 14, -40, -14, -24, 14) // un voilier
+		G(0x8a5a33, -48, 14, -20, 14, -24, 20, -44, 20)
 	case "juil_france": // le drapeau français sur son mât
 		R(-4, -56, 4, 100, 0xa8a8a8)
 		C(-2, -58, 4, 0xd8a82a)

@@ -585,6 +585,77 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(dx-24*s, dy-6*s, dx+24*s, dy-6*s, 1*s, 0xa82418)
 		C(dx, dy-25*s, 2*s, 0xd9342b)
 	}
+	crescent := func(c uint32, rr float64) { // un croissant de lune (ouvert vers la droite)
+		var pts []float64
+		for i := 0; i <= 20; i++ { // le grand bord
+			a := math.Pi/2 + math.Pi*float64(i)/20
+			pts = append(pts, math.Cos(a)*rr, math.Sin(a)*rr)
+		}
+		for i := 20; i >= 0; i-- { // le creux
+			a := math.Pi/2 + math.Pi*float64(i)/20
+			pts = append(pts, rr*0.25+math.Cos(a)*rr*0.55, math.Sin(a)*rr)
+		}
+		G(c, pts...)
+	}
+	tent := func(dx, dy, s float64, c uint32) { // une tente canadienne
+		G(shade32(c, 0.7), dx-24*s, dy+18*s, dx, dy-20*s, dx+24*s, dy+18*s)
+		G(c, dx-22*s, dy+18*s, dx, dy-18*s, dx+22*s, dy+18*s)
+		G(shade32(c, 0.5), dx-8*s, dy+18*s, dx, dy+2*s, dx+8*s, dy+18*s)
+		L(dx, dy-18*s, dx, dy-24*s, 1.5*s, 0x5a3a1a)
+		L(dx-22*s, dy+18*s, dx-28*s, dy+22*s, 1*s, 0x8a8a8a)
+		L(dx+22*s, dy+18*s, dx+28*s, dy+22*s, 1*s, 0x8a8a8a)
+	}
+	compass := func(c, edge uint32) { // une boussole
+		C(0, 0, 20, edge)
+		C(0, 0, 16, c)
+		C(0, 0, 13, 0xfffaf0)
+		G(0xd9342b, -3, 0, 3, 0, 0, -12)
+		G(0x3a4a5a, -3, 0, 3, 0, 0, 12)
+		C(0, 0, 2, 0x5a5a5a)
+		C(0, -22, 3, edge)
+	}
+	telescope := func(dx, dy, s float64) { // une lunette astronomique sur trépied
+		L(dx, dy+4*s, dx-12*s, dy+26*s, 2*s, 0x5a5a5a)
+		L(dx, dy+4*s, dx+12*s, dy+26*s, 2*s, 0x5a5a5a)
+		L(dx, dy+4*s, dx, dy+26*s, 2*s, 0x5a5a5a)
+		L(dx-18*s, dy+10*s, dx+18*s, dy-14*s, 8*s, 0x2b4ca8)
+		L(dx+14*s, dy-11*s, dx+22*s, dy-17*s, 10*s, 0x1a3a88)
+		L(dx-18*s, dy+10*s, dx-22*s, dy+13*s, 4*s, 0x3a3a3a)
+	}
+	suitcase := func(dx, dy, s float64, c uint32) { // une valise et sa poignée
+		ring(dst, x+dx*k, y+(dy-16*s)*k, 6*s*k, 2*s*k, rgb(0x5a3a1a))
+		RR(dx-20*s, dy-12*s, 40*s, 28*s, 4*s, c)
+		R(dx-12*s, dy-12*s, 3*s, 28*s, shade32(c, 0.7))
+		R(dx+9*s, dy-12*s, 3*s, 28*s, shade32(c, 0.7))
+		C(dx+14*s, dy, 4*s, 0xf6efe0)
+	}
+	lighthouse := func(dx, dy, s float64) { // un phare rayé
+		G(0xffffff, dx-9*s, dy+22*s, dx+9*s, dy+22*s, dx+6*s, dy-12*s, dx-6*s, dy-12*s)
+		for i := 0; i < 3; i++ {
+			y0 := dy + (16-float64(i)*12)*s
+			G(0xd9342b, dx-(8.5-float64(i)*0.9)*s, y0, dx+(8.5-float64(i)*0.9)*s, y0, dx+(7.6-float64(i)*0.9)*s, y0-6*s, dx-(7.6-float64(i)*0.9)*s, y0-6*s)
+		}
+		R(dx-7*s, dy-20*s, 14*s, 8*s, 0x3a3a3a)
+		R(dx-5*s, dy-19*s, 10*s, 6*s, 0xfff0a0)
+		G(0xd9342b, dx-8*s, dy-20*s, dx+8*s, dy-20*s, dx, dy-28*s)
+		G(0xfff6c0, dx+5*s, dy-18*s, dx+26*s, dy-26*s, dx+26*s, dy-10*s)
+		E(dx, dy+23*s, 16*s, 3*s, 0x8a8a8a)
+	}
+	anchor := func(c uint32) { // une ancre
+		ring(dst, x, y-20*k, 5*k, 2.2*k, rgb(c))
+		L(0, -15, 0, 18, 4, c)
+		L(-12, -8, 12, -8, 3, c)
+		var pts []float64
+		for i := 0; i <= 8; i++ {
+			a := math.Pi * float64(i) / 8
+			pts = append(pts, math.Cos(a)*18, 6+math.Sin(a)*14)
+		}
+		for i := 0; i+3 < len(pts); i += 2 {
+			L(pts[i], pts[i+1], pts[i+2], pts[i+3], 3.5, c)
+		}
+		G(c, 18, 6, 24, 8, 16, 12)
+		G(c, -18, 6, -24, 8, -16, 12)
+	}
 	weddingCake := func(dx, dy, s float64) { // une pièce montée : des étages de choux, une figurine en haut
 		for i, w := range []float64{20, 15, 10, 6} {
 			yy := dy + (16-float64(i)*10)*s
@@ -2020,6 +2091,214 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		E(-6, -4, 4, 2, 0xfff0a0)
 	case "juil_or_3": // le vélo d'or
 		bike(0xd8a82a)
+	// ---- août (27/12) : le camping, la nuit des étoiles, le voyage, le bord de mer
+	case "aout_camping_1": // la tente
+		tent(0, 0, 1, 0x3aa84a)
+	case "aout_camping_2": // le sac de couchage
+		RR(-12, -22, 24, 46, 10, 0x2b6cd6)
+		RR(-10, -20, 20, 14, 7, 0x8ab8f0)
+		L(10, -6, 10, 22, 1.5, 0xf6c832)
+		for i := 0; i < 4; i++ {
+			L(-10, 2+float64(i)*6, 10, 2+float64(i)*6, 1, 0x1a4ca6)
+		}
+	case "aout_camping_3": // la lampe de poche
+		G(0xfff6a0, 12, -6, 30, -18, 30, 18, 12, 6)
+		RR(-22, -6, 26, 12, 4, 0x3a3a3a)
+		G(0x5a5a5a, 2, -8, 14, -10, 14, 10, 2, 8)
+		C(14, 0, 4, 0xfff0a0)
+		R(-14, -8, 6, 3, 0xd9342b)
+	case "aout_camping_4": // la boussole
+		compass(0xd8d0c0, 0x9a9a8a)
+	case "aout_camping_5": // le sac à dos
+		RR(-14, -16, 28, 38, 8, 0xe8703a)
+		RR(-12, 4, 24, 14, 4, 0xd85a2a)
+		RR(-10, -22, 20, 10, 5, 0xd85a2a)
+		R(-1, -14, 2, 18, 0x8a3a1a)
+		E(-12, 22, 6, 3, 0x5a5a5a)
+		R(-4, 9, 8, 3, 0xf6c832)
+	case "aout_camping_6": // le réchaud
+		R(-16, 6, 32, 16, 0x5a6a7a)
+		R(-14, 22, 4, 4, 0x3a3a3a)
+		R(10, 22, 4, 4, 0x3a3a3a)
+		G(0x3a8ae0, -6, 6, 6, 6, 0, -2)
+		G(0xf6a020, -3, 6, 3, 6, 0, 1)
+		RR(-14, -12, 28, 12, 3, 0x8a8a8a)
+		L(14, -8, 24, -12, 2.5, 0x3a3a3a)
+		C(-4, -18, 2.5, 0xe8e8e8)
+		C(3, -22, 3, 0xf0f0f0)
+	case "aout_camping_7": // la caravane
+		RR(-24, -14, 40, 26, 8, 0xffffff)
+		RR(-24, -14, 40, 26, 8, 0xc8c0b8)
+		RR(-23, -13, 38, 24, 7, 0xfffaf0)
+		R(-23, 2, 38, 5, 0x5ab0c8)
+		RR(-16, -8, 12, 8, 2, 0xa8d8f0)
+		RR(2, -8, 8, 16, 1, 0xe8b070)
+		C(-6, 14, 5, 0x2a2a2a)
+		C(-6, 14, 2, 0xa8a8a8)
+		L(16, 8, 26, 10, 2, 0x5a5a5a)
+	case "aout_etoiles_1": // le télescope
+		telescope(0, 0, 1)
+	case "aout_etoiles_2": // la lune
+		crescent(0xd8c070, 22)
+		crescent(0xf6e6a0, 20)
+		C(-12, 4, 2.5, 0xe8d080)
+		C(-8, -8, 1.8, 0xe8d080)
+	case "aout_etoiles_3": // la constellation (la Grande Ourse)
+		R(-26, -22, 52, 44, 0x1a2a4a)
+		pts := [][2]float64{{-20, -8}, {-10, -12}, {0, -8}, {8, -2}, {10, 10}, {22, 12}, {22, 0}}
+		for i := 0; i+1 < len(pts); i++ {
+			L(pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1], 0.8, 0x8aa0d0)
+		}
+		L(8, -2, 22, 0, 0.8, 0x8aa0d0)
+		for _, p := range pts {
+			star5(p[0], p[1], 3.2, 0xfff6c0)
+		}
+	case "aout_etoiles_4": // la planète
+		C(0, 0, 14, 0xe0a050)
+		E(0, -4, 13, 3, 0xd08a3a)
+		E(0, 5, 12, 2.5, 0xd08a3a)
+		ring(dst, x, y, 24*k, 2*k, rgb(0xc8a878))
+		E(-5, -6, 4, 2, 0xf6d090)
+	case "aout_etoiles_5": // la comète
+		G(0x9ad0f6, 8, -10, -26, 18, 14, 2)
+		G(0xd0ecff, 8, -8, -18, 12, 12, 0)
+		C(10, -6, 7, 0xffffff)
+		C(10, -6, 7, 0xb8d8f0)
+		C(10, -6, 5, 0xffffff)
+	case "aout_etoiles_6": // la chouette
+		E(0, 4, 15, 18, 0x8a6a4a)
+		E(0, 8, 9, 11, 0xd8c0a0)
+		G(0x8a6a4a, -14, -10, -10, -22, -4, -12)
+		G(0x8a6a4a, 14, -10, 10, -22, 4, -12)
+		for _, dx := range []float64{-6, 6} {
+			C(dx, -6, 6, 0xffffff)
+			C(dx, -6, 3.5, 0xf6a020)
+			C(dx, -6, 2, 0x2a2a2a)
+		}
+		G(0xe8a020, -2, 0, 2, 0, 0, 4)
+		L(-6, 22, -6, 26, 1.5, 0xe8a020)
+		L(6, 22, 6, 26, 1.5, 0xe8a020)
+	case "aout_etoiles_7": // la fusée
+		G(0xd9342b, -10, 10, -16, 22, -6, 18)
+		G(0xd9342b, 10, 10, 16, 22, 6, 18)
+		RR(-8, -14, 16, 32, 6, 0xe8e8f0)
+		G(0xd9342b, -8, -10, 8, -10, 0, -26)
+		C(0, -2, 4.5, 0x5a6a7a)
+		C(0, -2, 3, 0x8ad0f6)
+		G(0xf6a020, -5, 18, 5, 18, 0, 28)
+		G(0xf6e060, -3, 18, 3, 18, 0, 24)
+	case "aout_voyage_1": // la valise
+		suitcase(0, 4, 1, 0xc8603a)
+	case "aout_voyage_2": // le passeport
+		RR(-14, -20, 28, 40, 3, 0x7a1a2a)
+		C(0, -2, 7, 0xd8a82a)
+		C(0, -2, 5, 0x7a1a2a)
+		L(-5, -2, 5, -2, 1, 0xd8a82a)
+		L(0, -7, 0, 3, 1, 0xd8a82a)
+		R(-8, 10, 16, 2, 0xd8a82a)
+		R(-6, -14, 12, 2, 0xd8a82a)
+	case "aout_voyage_3": // la carte postale
+		R(-24, -16, 48, 32, 0xd8d0c0)
+		R(-23, -15, 46, 30, 0xfffaf0)
+		R(-21, -13, 22, 26, 0x8ad0f0)
+		R(-21, 4, 22, 9, 0xe8c880)
+		C(-6, -6, 4, 0xf6c832)
+		L(4, -12, 4, 12, 0.8, 0xc8c0b0)
+		R(12, -12, 8, 9, 0xd9342b)
+		for i := 0; i < 3; i++ {
+			L(7, -1+float64(i)*5, 20, -1+float64(i)*5, 0.8, 0x9a9a9a)
+		}
+	case "aout_voyage_4": // l'appareil photo
+		RR(-22, -10, 44, 28, 4, 0x3a3a3a)
+		R(-10, -16, 14, 7, 0x3a3a3a)
+		C(0, 4, 10, 0x8a8a8a)
+		C(0, 4, 7, 0x2a3a4a)
+		C(-2, 2, 2, 0x8ab0d0)
+		R(12, -7, 6, 4, 0xf6c832)
+		R(-22, -2, 44, 3, 0x5a5a5a)
+	case "aout_voyage_5": // l'avion
+		G(0xe8e8f0, -24, 2, 18, -2, 26, 0, 18, 4, -24, 6)
+		G(0xc8d0e0, -2, 2, 10, 2, -8, 20)
+		G(0xc8d0e0, -2, 0, 10, 0, -8, -16)
+		G(0xd9342b, -24, 2, -18, 2, -24, -10)
+		for i := 0; i < 5; i++ {
+			C(-12+float64(i)*5, 2, 1.2, 0x3a8ae0)
+		}
+	case "aout_voyage_6": // le globe
+		L(0, 18, 0, 24, 2.5, 0x8a5a33)
+		E(0, 25, 10, 3, 0x8a5a33)
+		C(0, -2, 18, 0x3a8ae0)
+		G(0x5ab84a, -12, -12, -2, -16, 2, -8, -6, 0, -12, -4)
+		G(0x5ab84a, 4, -2, 14, -6, 14, 6, 6, 10)
+		G(0x5ab84a, -10, 6, -4, 8, -6, 14)
+		ring(dst, x-4*k, y-2*k, 21*k, 1.5*k, rgb(0xb8a060))
+	case "aout_voyage_7": // le billet de train
+		RR(-24, -12, 48, 24, 3, 0xf6e0a0)
+		L(10, -12, 10, 12, 1, 0xc8a860)
+		R(-20, -8, 26, 5, 0xd9342b)
+		for i := 0; i < 2; i++ {
+			L(-20, 2+float64(i)*5, 4, 2+float64(i)*5, 1, 0x8a7a5a)
+		}
+		RR(14, -6, 8, 12, 2, 0x3a8ae0)
+	case "aout_mer_1": // le voilier
+		G(0x8a5a33, -20, 10, 20, 10, 14, 20, -14, 20)
+		L(0, 10, 0, -24, 2, 0x5a3a1a)
+		G(0xffffff, 2, -22, 2, 6, 18, 6)
+		G(0xd8d0c0, 2, -22, 2, 6, 3, 6)
+		G(0xd9342b, -2, -18, -2, 6, -16, 6)
+		G(0x3a8ae0, -24, 20, 24, 20, 24, 24, -24, 24)
+	case "aout_mer_2": // le phare
+		lighthouse(0, 0, 1)
+	case "aout_mer_3": // la mouette
+		E(0, 4, 14, 8, 0xffffff)
+		E(0, 4, 14, 8, 0xc8c8c8)
+		E(0, 3, 13, 7, 0xffffff)
+		G(0x8a9aa8, -6, 0, 10, 0, 22, -14, 6, -6)
+		C(-12, -2, 6, 0xffffff)
+		C(-12, -2, 6, 0xc8c8c8)
+		C(-12, -2, 5, 0xffffff)
+		G(0xf6c832, -17, -2, -26, 0, -17, 1)
+		C(-13, -4, 1.3, 0x2a2a2a)
+		G(0x8a9aa8, 12, 4, 22, 2, 22, 8)
+	case "aout_mer_4": // l'ancre
+		anchor(0x3a4a5a)
+	case "aout_mer_5": // le crabe
+		E(0, 4, 16, 11, 0xe8483a)
+		for _, s := range []float64{-1, 1} {
+			for i := 0; i < 3; i++ {
+				L(s*12, 6+float64(i)*3, s*22, 12+float64(i)*4, 1.8, 0xd03a2a)
+			}
+			L(s*12, -2, s*18, -12, 2.2, 0xd03a2a)
+			C(s*20, -16, 5, 0xe8483a)
+			G(0xfff8ea, s*20, -16, s*26, -20, s*24, -12)
+			L(s*4, -6, s*6, -12, 1.2, 0xd03a2a)
+			C(s*6, -13, 2, 0x2a2a2a)
+		}
+	case "aout_mer_6": // le bateau de pêche
+		G(0x3a6ab8, -22, 4, 22, 4, 16, 16, -18, 16)
+		R(-22, 2, 44, 3, 0xffffff)
+		R(-4, -10, 14, 12, 0xffffff)
+		R(-4, -10, 14, 12, 0xc8c8c8)
+		R(-3, -9, 12, 10, 0xffffff)
+		R(0, -7, 6, 4, 0x8ad0f0)
+		R(-2, -14, 10, 4, 0xd9342b)
+		L(-14, 4, -20, -18, 1.5, 0x5a3a1a)
+		L(-20, -18, -26, 4, 0.8, 0x8a8a8a)
+		G(0x3a8ae0, -26, 16, 26, 16, 26, 20, -26, 20)
+	case "aout_mer_7": // la longue-vue
+		L(-20, 14, 18, -12, 7, 0xb8860b)
+		L(-20, 14, -6, 4, 9, 0x8a5a33)
+		L(6, -4, 18, -12, 5, 0xd8a82a)
+		C(19, -13, 3, 0x8ad0f0)
+	case "aout_or_1": // la boussole d'or
+		compass(0xd8a82a, 0xb8860b)
+	case "aout_or_2": // la lune d'or
+		crescent(0xb8860b, 22)
+		crescent(0xd8a82a, 20)
+		C(-12, 4, 2.5, 0xb8860b)
+		E(-12, -8, 2, 4, 0xfff0a0)
+	case "aout_or_3": // l'ancre d'or
+		anchor(0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))
