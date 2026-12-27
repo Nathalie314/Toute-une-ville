@@ -4766,3 +4766,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - 27/12, bibliothèque : sans aucune étagère, les genres du guichet étaient grisés sans explication (elle : « on ne
   peut pas sélectionner un type de livre » ; puis « j'avais oublié d'acheter une étagère » ; « Oui ajoute le ») : la
   table dit alors « Aucun livre : achète une étagère. ».
+- 27/12, la fête de mai (sa réponse « Le 1 le 2 le 3 et le 5 » parmi muguet, fête des mères, abeilles, fruits de mai,
+  pique-nique ; « Oui vas y » pour les listes) : « Muguet, mamans et pique-nique », 4 familles de 7 + 3 en or = 31.
+  Musée : le grand pot de muguet (vitrine), le cadre « Bonne fête maman » (mur), la ruche sur son support (entrée),
+  la nappe à carreaux et son panier (vitrine). Dessins : les blancs (clochettes, nappe) ont un contour gris, sinon
+  invisibles sur le crème ; l'abeille d'or est toute en or. Nouvel outil : FEVEPLANCHE=1 (shots.go, cas 35 ;
+  feves_planche.go) photographie les trésors du mois en grand et les décorations.

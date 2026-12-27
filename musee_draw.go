@@ -515,6 +515,63 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "mai_muguet": // le grand pot de muguet
+		G(0xc8603a, -26, 6, 26, 6, 20, 44, -20, 44)
+		R(-30, 0, 60, 10, 0xd8704a)
+		for _, b := range [][2]float64{{-22, 0}, {-4, -10}, {14, -2}} {
+			G(0x3a9a4a, b[0]-2, 2, b[0]-14, -26, b[0]-6, -50, b[0]+4, -20)
+			L(b[0], 2, b[0]+4, -46, 2.5, 0x3a8a3a)
+			L(b[0]+4, -46, b[0]+18, -50, 2.5, 0x3a8a3a)
+			for i := 0; i < 5; i++ {
+				yy := -40 + float64(i)*8
+				C(b[0]+12, yy+4, 5, 0x98a890)
+				C(b[0]+12, yy+4, 4, 0xffffff)
+			}
+		}
+		R(-30, 14, 60, 6, 0xd9342b) // le ruban
+	case "mai_mamans": // le cadre « Bonne fête maman »
+		frame(130, 90)
+		heart(0, -6, 26, 0xe8403a)
+		heart(0, -6, 19, 0xf6a0b8)
+		for _, p := range [][3]float64{{-48, -30, 0xf6c832}, {48, -30, 0x8e5abe}, {-48, 30, 0x3a8ae0}, {48, 30, 0xf07aa8}} {
+			C(p[0], p[1], 7, uint32(p[2]))
+			C(p[0], p[1], 2.5, 0xf6c832)
+		}
+	case "mai_abeilles": // la ruche sur son support
+		R(-30, 30, 6, 16, 0x8a5a33)
+		R(24, 30, 6, 16, 0x8a5a33)
+		R(-36, 26, 72, 6, 0x9a6a3a)
+		for i, w := range []float64{20, 30, 34, 32} {
+			RR(-w, -30+float64(i)*14, 2*w, 15, 7, 0xe8b040)
+			L(-w+4, -16+float64(i)*14, w-4, -16+float64(i)*14, 1.5, 0xb8862a)
+		}
+		E(0, -32, 14, 7, 0xe8b040)
+		E(0, 16, 7, 8, 0x5a3a1a)
+		for _, p := range [][2]float64{{-44, -30}, {42, -16}, {30, -44}} {
+			E(p[0]-2, p[1]-5, 4, 5, 0xe8f4ff)
+			E(p[0]+3, p[1]-5, 4, 5, 0xe8f4ff)
+			E(p[0], p[1], 7, 5, 0xf6c832)
+			R(p[0]-1, p[1]-5, 2.5, 10, 0x2a2a2a)
+		}
+	case "mai_piquenique": // la nappe à carreaux et son panier
+		G(0xb8a8a0, -59, 24, 0, 0.5, 59, 24, 0, 47.5)
+		G(0xffffff, -56, 24, 0, 2, 56, 24, 0, 46)
+		for i := 0; i < 6; i++ {
+			for j := 0; j < 6; j++ {
+				if (i+j)%2 == 0 {
+					cx, cy := -46+float64(i)*9.3+float64(j)*9.3, 24+float64(j)*3.7-float64(i)*3.7
+					G(0xd9342b, cx-4.6, cy, cx, cy-1.85, cx+4.6, cy, cx, cy+1.85)
+				}
+			}
+		}
+		px, py := P(0, -4)
+		ring(dst, px, py, 20*sc, 3*sc, rgb(0x9a6a3a))
+		RR(-26, -4, 52, 30, 6, 0xc8904a)
+		L(-24, 6, 24, 6, 1.5, 0x9a6a3a)
+		L(-24, 15, 24, 15, 1.5, 0x9a6a3a)
+		R(-26, -6, 52, 6, 0xd9342b)
+		G(0x3a8a3a, 30, 30, 50, 30, 40, 44) // une part de pastèque
+		G(0xe8404a, 32, 30, 48, 30, 40, 41)
 	case "mar_pi": // la tarte pi (« pi » se dit comme « pie », la tarte, en anglais)
 		E(0, 20, 52, 14, 0xe8f0f6) // l'assiette
 		E(0, 10, 44, 20, 0xb8702a)

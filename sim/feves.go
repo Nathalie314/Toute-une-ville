@@ -154,6 +154,24 @@ var avrilEvent = &FeveEvent{ID: "avril", Name: "Œufs, chocolats et poissons", M
 
 func init() { FeveEvents = append(FeveEvents, avrilEvent) }
 
+// maiEvent : (27/12, sa réponse « Le 1 le 2 le 3 et le 5 » : le muguet, la fête des mères, les abeilles, le
+// pique-nique ; « Oui vas y » pour les listes) 4 familles de 7 et 3 trésors d'or : 31 pour les 31 jours de mai.
+var maiEvent = &FeveEvent{ID: "mai", Name: "Muguet, mamans et pique-nique", Month: time.May,
+	Fams: []*FeveFam{
+		{ID: "mai_muguet", Name: "Le muguet du 1er mai", Deco: "Le grand pot de muguet", Place: "vitrine",
+			Feves: feves("mai_muguet", "Le brin de muguet", "La clochette", "Le petit pot", "Le ruban", "Le panier de muguet", "La carte porte-bonheur", "La coccinelle")},
+		{ID: "mai_mamans", Name: "La fête des mères", Deco: "Le cadre « Bonne fête maman »", Place: "mur",
+			Feves: feves("mai_mamans", "Le collier de pâtes", "Le dessin d'enfant", "Le bouquet", "La carte en cœur", "Le flacon de parfum", "Le petit déjeuner au lit", "Le bisou")},
+		{ID: "mai_abeilles", Name: "Les abeilles", Deco: "La ruche sur son support", Place: "entree",
+			Feves: feves("mai_abeilles", "L'abeille", "La ruche", "Le pot de miel", "L'alvéole", "La fleur butinée", "La cuillère à miel", "La reine des abeilles")},
+		{ID: "mai_piquenique", Name: "Le pique-nique", Deco: "La nappe à carreaux et son panier", Place: "vitrine",
+			Feves: feves("mai_piquenique", "La nappe à carreaux", "Le panier en osier", "Le sandwich", "La limonade", "Le cerf-volant", "La fourmi", "La pastèque")},
+	},
+	Golds: []Feve{{ID: "mai_or_1", Name: "Le muguet d'or", Gold: true}, {ID: "mai_or_2", Name: "Le cœur de maman d'or", Gold: true},
+		{ID: "mai_or_3", Name: "L'abeille d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, maiEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",

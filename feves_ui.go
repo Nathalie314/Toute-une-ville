@@ -448,6 +448,36 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		C(6, 5, 2.5, 0xd8a050)
 		C(10, -2, 1.5, 0xd8a050)
 	}
+	muguet := func(dx, dy float64, bell uint32) { // un brin de muguet : la feuille, la tige courbée, les clochettes
+		G(0x3a9a4a, dx-4, dy+26, dx-14, dy+4, dx-10, dy-14, dx-2, dy+6)
+		L(dx, dy+26, dx+2, dy-18, 2, 0x3a8a3a)
+		L(dx+2, dy-18, dx+12, dy-20, 2, 0x3a8a3a)
+		for i := 0; i < 4; i++ {
+			yy := dy - 12 + float64(i)*8
+			L(dx+1, yy, dx+7, yy+2, 1, 0x3a8a3a)
+			C(dx+8, yy+4, 4.6-float64(i)*0.3, shade32(bell, 0.6)) // (un contour : blanc sur crème, sinon invisible)
+			C(dx+8, yy+4, 3.6-float64(i)*0.3, bell)
+		}
+	}
+	bee := func(dx, dy, s float64, body uint32) { // une abeille : les ailes, le corps rayé, la tête
+		wing, dark := uint32(0xe8f4ff), uint32(0x2a2a2a)
+		if body == 0xd8a82a { // (l'abeille d'or : toute en or)
+			wing, dark = 0xf6e6a0, 0x9a6a10
+		}
+		E(dx-4*s, dy-12*s, 8*s, 10*s, 0x9ab0c0)
+		E(dx+6*s, dy-12*s, 8*s, 10*s, 0x9ab0c0)
+		E(dx-4*s, dy-12*s, 7*s, 9*s, wing)
+		E(dx+6*s, dy-12*s, 7*s, 9*s, wing)
+		E(dx, dy, 16*s, 11*s, body)
+		for _, xx := range []float64{-4, 4} {
+			R(dx+(xx-2)*s, dy-10*s, 4*s, 20*s, dark)
+		}
+		G(dark, dx+15*s, dy-2*s, dx+22*s, dy, dx+15*s, dy+2*s)
+		C(dx-16*s, dy-2*s, 7*s, dark)
+		C(dx-19*s, dy-4*s, 1.6*s, 0xffffff)
+		L(dx-18*s, dy-8*s, dx-22*s, dy-15*s, 1*s, dark)
+		L(dx-15*s, dy-8*s, dx-15*s, dy-16*s, 1*s, dark)
+	}
 	switch id {
 	case "rois_cour_1": // le roi
 		face(0xf2c8a0)
@@ -1203,6 +1233,240 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(-18, 0, 0, 12, 1, 0xc8b8a0)
 		C(-8, -2, 2, 0x2a2a2a)
 		R(-2, -14, 8, 4, 0xd8d0c0)
+	// ---- mai (27/12) : le muguet, la fête des mères, les abeilles, le pique-nique
+	case "mai_muguet_1": // le brin de muguet
+		muguet(0, 0, 0xffffff)
+	case "mai_muguet_2": // la clochette (une fleur de muguet, en grand)
+		L(0, -16, 0, -26, 2.5, 0x3a8a3a)
+		L(0, -26, 14, -28, 2.5, 0x3a8a3a)
+		G(0xa8b8a0, -17, 14, -13, -12, 0, -20, 13, -12, 17, 14)
+		E(0, 14, 19, 8, 0xa8b8a0)
+		G(0xfcfcf6, -14, 12, -10, -10, 0, -17, 10, -10, 14, 12)
+		E(0, 12, 16, 6, 0xfcfcf6)
+		for _, dx := range []float64{-10, 0, 10} { // les petites pointes
+			G(0xfcfcf6, dx-5, 14, dx+5, 14, dx, 21)
+		}
+		E(0, 13, 10, 3, 0xd8e0d0)
+		E(-5, -4, 3, 6, 0xffffff)
+	case "mai_muguet_3": // le petit pot
+		G(0xc8603a, -12, 6, 12, 6, 9, 24, -9, 24)
+		R(-14, 2, 28, 6, 0xd8704a)
+		muguet(0, -6, 0xffffff)
+	case "mai_muguet_4": // le ruban
+		G(red, 0, 0, -22, -12, -22, 10)
+		G(red, 0, 0, 22, -12, 22, 10)
+		G(0xb8241c, 0, 2, -10, 24, -4, 24)
+		G(0xb8241c, 0, 2, 10, 24, 4, 24)
+		C(0, 0, 6, 0xe8483a)
+	case "mai_muguet_5": // le panier de muguet
+		ring(dst, x, y-2*k, 18*k, 2.5*k, rgb(0x9a6a3a))
+		for _, dx := range []float64{-10, 0, 10} {
+			L(dx, 4, dx+2, -16, 1.5, 0x3a8a3a)
+			C(dx+4, -14, 3, 0xffffff)
+			C(dx+4, -8, 3, 0xffffff)
+		}
+		G(0xc8904a, -20, 2, 20, 2, 14, 22, -14, 22)
+		L(-17, 8, 17, 8, 1.2, 0x9a6a3a)
+		L(-15, 15, 15, 15, 1.2, 0x9a6a3a)
+	case "mai_muguet_6": // la carte porte-bonheur
+		RR(-18, -22, 36, 44, 3, 0xfff8ea)
+		RR(-18, -22, 36, 44, 3, 0xe8dcc0)
+		RR(-16, -20, 32, 40, 2, 0xfff8ea)
+		muguet(-2, 2, 0xffffff)
+		C(10, -12, 4, 0x3a9a4a)
+		C(14, -12, 4, 0x3a9a4a)
+		C(12, -16, 4, 0x3a9a4a)
+		C(12, -8, 4, 0x3a9a4a)
+	case "mai_muguet_7": // la coccinelle
+		E(0, 4, 18, 15, 0xd9342b)
+		C(0, -12, 8, 0x2a2a2a)
+		L(0, -10, 0, 18, 1.5, 0x2a2a2a)
+		for _, p := range [][2]float64{{-8, -2}, {8, -2}, {-9, 10}, {9, 10}} {
+			C(p[0], p[1], 3.5, 0x2a2a2a)
+		}
+		C(-3, -14, 1.5, 0xffffff)
+		C(3, -14, 1.5, 0xffffff)
+	case "mai_mamans_1": // le collier de pâtes
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			c := []uint32{0xf2c878, 0xe8403a, 0x3a8ae0, 0x5ab84a}[i%4]
+			RR(math.Cos(a)*18-3, math.Sin(a)*16-4, 6, 8, 2, c)
+		}
+		heart(0, 20, 5, pink)
+	case "mai_mamans_2": // le dessin d'enfant
+		R(-20, -18, 40, 36, 0xfffef8)
+		R(-20, 10, 40, 8, 0x8ad06a)
+		C(12, -10, 5, 0xf6c832)
+		C(-6, -4, 4, 0xf2c8a0)
+		L(-6, 0, -6, 10, 1.5, 0xe0508a)
+		L(-10, 4, -2, 4, 1.5, 0xe0508a)
+		C(4, 0, 3, 0xf2c8a0)
+		L(4, 3, 4, 10, 1.5, blue)
+		L(-20, -18, 20, -18, 1, 0xd8d0c0)
+	case "mai_mamans_3": // le bouquet
+		G(0x5aa04a, -8, 4, 8, 4, 2, 26, -2, 26)
+		G(0xf6e6f0, -10, 8, 10, 8, 4, 20, -4, 20)
+		C(-9, -8, 7, pink)
+		C(9, -8, 7, 0xe8403a)
+		C(0, -16, 7, 0xf6c832)
+		C(0, -4, 6, 0x8e5abe)
+		C(-9, -8, 2.5, 0xf6c832)
+		C(9, -8, 2.5, 0xf6c832)
+	case "mai_mamans_4": // la carte en cœur
+		heart(0, -4, 18, 0xe8403a)
+		heart(0, -4, 13, 0xf6a0b8)
+		L(-6, -6, 6, -6, 1.5, 0xffffff)
+		L(-4, 0, 4, 0, 1.5, 0xffffff)
+	case "mai_mamans_5": // le flacon de parfum
+		RR(-14, -6, 28, 30, 8, 0xe8b0d0)
+		RR(-10, -2, 20, 22, 6, 0xf6d0e4)
+		R(-5, -14, 10, 9, 0xd8a82a)
+		C(0, -18, 6, 0xe8b0d0)
+		E(-6, 4, 3, 6, 0xffffff)
+	case "mai_mamans_6": // le petit déjeuner au lit
+		RR(-24, 8, 48, 8, 3, 0xb87a3a)
+		L(-20, 16, -20, 24, 3, 0xb87a3a)
+		L(20, 16, 20, 24, 3, 0xb87a3a)
+		E(-10, 2, 9, 7, 0xffffff)
+		C(-10, 0, 4, 0xf6c832)
+		RR(4, -8, 12, 14, 3, 0xffffff)
+		ring(dst, x+18*k, y-2*k, 4*k, 1.5*k, rgb(0xffffff))
+		E(10, -8, 6, 2, 0x8a5a33)
+		L(-22, 8, -18, -10, 1.5, 0x3a8a3a)
+		C(-18, -12, 4, 0xe8403a)
+	case "mai_mamans_7": // le bisou (une bouche en cœur)
+		G(0xe8403a, -22, 2, -14, -8, -6, -10, 0, -6, 6, -10, 14, -8, 22, 2)
+		G(0xd9342b, -22, 2, 22, 2, 14, 10, 0, 13, -14, 10)
+		L(-20, 2, 20, 2, 1.5, 0x9a1a20)
+		E(-9, -5, 4, 1.8, 0xf6a0a0)
+		E(6, 7, 5, 2, 0xf06a60)
+		heart(18, -18, 5, pink)
+		heart(-18, -16, 4, pink)
+	case "mai_abeilles_1": // l'abeille
+		bee(0, 0, 1, 0xf6c832)
+	case "mai_abeilles_2": // la ruche
+		for i, w := range []float64{14, 20, 22, 20} {
+			RR(-w, -16+float64(i)*10, 2*w, 11, 5, 0xe8b040)
+			L(-w+3, -6+float64(i)*10, w-3, -6+float64(i)*10, 1, 0xb8862a)
+		}
+		E(0, -18, 10, 5, 0xe8b040)
+		E(0, 16, 5, 6, 0x5a3a1a)
+	case "mai_abeilles_3": // le pot de miel
+		RR(-15, -8, 30, 30, 6, 0xf0a020)
+		R(-16, -14, 32, 8, 0xe8dcc0)
+		G(0xd9342b, -18, -14, 18, -14, 14, -20, -14, -20)
+		RR(-9, 2, 18, 10, 2, 0xfff0c0)
+		E(-8, 0, 3, 7, 0xffd870)
+	case "mai_abeilles_4": // l'alvéole
+		hexa := func(dx, dy float64) {
+			var pts []float64
+			for i := 0; i < 6; i++ {
+				a := float64(i)*math.Pi/3 + math.Pi/6
+				pts = append(pts, dx+math.Cos(a)*9, dy+math.Sin(a)*9)
+			}
+			G(0xd89a20, pts...)
+			var in []float64
+			for i := 0; i < 6; i++ {
+				a := float64(i)*math.Pi/3 + math.Pi/6
+				in = append(in, dx+math.Cos(a)*6.5, dy+math.Sin(a)*6.5)
+			}
+			G(0xf6c840, in...)
+		}
+		hexa(0, 0)
+		hexa(-15.6, 0)
+		hexa(15.6, 0)
+		hexa(-7.8, -13.5)
+		hexa(7.8, -13.5)
+		hexa(-7.8, 13.5)
+		hexa(7.8, 13.5)
+	case "mai_abeilles_5": // la fleur butinée
+		L(-6, 6, -6, 26, 2.5, 0x3a8a3a)
+		for i := 0; i < 6; i++ {
+			a := float64(i) * math.Pi / 3
+			E(-6+math.Cos(a)*9, -2+math.Sin(a)*9, 6, 6, pink)
+		}
+		C(-6, -2, 5, 0xf6c832)
+		bee(12, -16, 0.55, 0xf6c832)
+	case "mai_abeilles_6": // la cuillère à miel
+		L(-20, 20, 6, -6, 3, 0xb87a3a)
+		for i := 0; i < 3; i++ {
+			E(10+float64(i)*3, -10-float64(i)*3, 8-float64(i), 5, 0xc88a4a)
+			L(4+float64(i)*3, -10-float64(i)*3, 16+float64(i)*3, -10-float64(i)*3, 1, 0x9a6a3a)
+		}
+		G(0xf0a020, 12, -2, 16, -2, 15, 14, 13, 14)
+		C(14, 16, 3, 0xf0a020)
+	case "mai_abeilles_7": // la reine des abeilles
+		bee(0, 4, 1, 0xf6c832)
+		crown(-14, 9, gold)
+	case "mai_piquenique_1": // la nappe à carreaux
+		G(0xb8a8a0, -26, 0, 0, -15, 26, 0, 0, 15) // (le bord : blanc sur crème, sinon invisible)
+		G(0xffffff, -24, 0, 0, -14, 24, 0, 0, 14)
+		for i := 0; i < 4; i++ {
+			for j := 0; j < 4; j++ {
+				if (i+j)%2 == 0 {
+					cx, cy := -18+float64(i)*6+float64(j)*6, -3+float64(j)*3.5-float64(i)*3.5
+					G(0xd9342b, cx-3, cy, cx, cy-1.75, cx+3, cy, cx, cy+1.75)
+				}
+			}
+		}
+	case "mai_piquenique_2": // le panier en osier
+		ring(dst, x, y-4*k, 14*k, 2.5*k, rgb(0x9a6a3a))
+		RR(-20, -4, 40, 26, 5, 0xc8904a)
+		L(-18, 4, 18, 4, 1.2, 0x9a6a3a)
+		L(-18, 12, 18, 12, 1.2, 0x9a6a3a)
+		R(-20, -6, 40, 5, 0xd9342b)
+		R(-8, -6, 5, 5, 0xffffff)
+		R(4, -6, 5, 5, 0xffffff)
+	case "mai_piquenique_3": // le sandwich
+		G(0xe8b870, -22, 8, 22, 8, 18, -6, -18, -6)
+		G(0x5ab84a, -22, 6, 22, 6, 24, 2, -24, 2)
+		G(0xe8786a, -20, 2, 20, 2, 20, -2, -20, -2)
+		G(0xf6d860, -20, -2, 20, -2, 18, -4, -18, -4)
+		G(0xf2c878, -18, -4, 18, -4, 14, -14, -14, -14)
+		C(-6, -9, 1.2, 0xd8a050)
+		C(6, -10, 1.2, 0xd8a050)
+	case "mai_piquenique_4": // la limonade
+		RR(-9, -10, 18, 34, 5, 0xc8e8f0)
+		R(-5, -18, 10, 9, 0xc8e8f0)
+		R(-6, -22, 12, 5, red)
+		RR(-7, 0, 14, 14, 2, 0xf6e060)
+		C(-3, 4, 1.5, 0xffffff)
+		C(2, 9, 1.2, 0xffffff)
+		E(-5, -4, 2, 6, 0xffffff)
+	case "mai_piquenique_5": // le cerf-volant
+		G(0xe8403a, 0, -24, 14, -6, 0, 10, -14, -6)
+		G(0xf6c832, 0, -24, 14, -6, 0, -6)
+		G(0x3a8ae0, 0, -6, -14, -6, 0, 10)
+		L(0, 10, -6, 28, 1, 0x8a8a8a)
+		G(0xe8403a, -4, 16, 0, 18, -4, 20)
+		G(0x5ab84a, -6, 22, -2, 24, -6, 26)
+	case "mai_piquenique_6": // la fourmi
+		C(-14, -2, 7, 0x3a2418)
+		C(-2, 2, 6, 0x3a2418)
+		E(12, 4, 10, 8, 0x3a2418)
+		for _, dx := range []float64{-6, -1, 4} {
+			L(dx, 4, dx-6, 16, 1.5, 0x3a2418)
+			L(dx, 4, dx+6, 16, 1.5, 0x3a2418)
+		}
+		L(-18, -7, -24, -16, 1.2, 0x3a2418)
+		L(-14, -8, -16, -18, 1.2, 0x3a2418)
+		C(-16, -4, 1.5, 0xffffff)
+		RR(-4, -20, 10, 8, 2, 0xf2c878) // (elle emporte une miette)
+	case "mai_piquenique_7": // la pastèque
+		G(0x3a8a3a, -24, -4, 24, -4, 0, 22)
+		G(0xf0f8e0, -21, -4, 21, -4, 0, 19)
+		G(0xe8404a, -18, -4, 18, -4, 0, 16)
+		for _, p := range [][2]float64{{-8, 0}, {0, 3}, {8, 0}, {-3, 8}, {4, 9}} {
+			E(p[0], p[1], 1.2, 2, 0x2a2a2a)
+		}
+	case "mai_or_1": // le muguet d'or
+		muguet(0, 0, 0xd8a82a)
+	case "mai_or_2": // le cœur de maman d'or
+		heart(0, -2, 20, 0xd8a82a)
+		heart(0, -2, 14, 0xe8c050)
+		E(-8, -8, 5, 3, 0xfff0a0)
+	case "mai_or_3": // l'abeille d'or
+		bee(0, 0, 1, 0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

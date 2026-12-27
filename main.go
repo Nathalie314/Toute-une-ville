@@ -113,7 +113,8 @@ type game struct {
 	feveSpinAt float64 // (fèves) le moment où la roue a été lancée
 	// (le mot le plus proche du trésor dans sa page : feves_probe.go)
 	feveWordKey, feveWordVal string
-	firstPtLevel             int // (la page du premier point : son niveau)
+	fevePlanche              bool // (captures : la planche des trésors du mois)
+	firstPtLevel             int  // (la page du premier point : son niveau)
 	probeImg                 *ebiten.Image
 	feveAng                  float64   // (fèves) l'angle de la roue
 	gains                    gainsView // la page des gains par lieu (calculée à son ouverture)
@@ -581,6 +582,9 @@ func (g *game) Draw(screen *ebiten.Image) {
 	}
 	g.drawTuto(dst)
 	g.drawHand(dst)
+	if g.fevePlanche {
+		g.drawFevePlanche(dst)
+	}
 	g.wheelAcc = 0 // (un cran de molette ne sert qu'une fois)
 	flush()
 	op := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}

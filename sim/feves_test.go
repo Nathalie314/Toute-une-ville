@@ -104,6 +104,14 @@ func TestFevesFevrier(t *testing.T) {
 	if nx := g.FeveNext(); nx.ID != "avril" {
 		t.Fatalf("après mars : %s (avril attendu)", nx.ID)
 	}
+	g.SetToday("2027-05-05") // (mai : 4 familles de 7 et 3 d'or)
+	if e := g.FeveNow(); e == nil || e.ID != "mai" || len(g.FeveAll(e)) != 31 || len(g.FeveGolds(e)) != 3 {
+		t.Fatalf("mai : pas de fête, ou pas 31 trésors dont 3 d'or")
+	}
+	g.SetToday("2027-04-05")
+	if nx := g.FeveNext(); nx.ID != "mai" {
+		t.Fatalf("après avril : %s (mai attendu)", nx.ID)
+	}
 	g.SetToday("2027-06-05")
 	if g.FeveNow() != nil || g.FeveNext().ID != "rois" {
 		t.Fatalf("juin : pas de fête, la prochaine en janvier")

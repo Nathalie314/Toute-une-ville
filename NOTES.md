@@ -73,6 +73,9 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   pas la fête des grands-mères : « non »). Les giboulées (FeveGiboulees, dessins prêts) attendent un autre mois.
   Avril : « Œufs, chocolats et poissons » (« seulement deux pour avril » : Pâques et le poisson d'avril ; « Trois
   famille. De 10 » : les chocolats de Pâques, les œufs colorés, les poissons colorés ; 30 trésors, pas d'or).
+  Mai : « Muguet, mamans et pique-nique » (le muguet du 1er mai, la fête des mères, les abeilles, le pique-nique ;
+  4 de 7 et 3 en or : le muguet, le cœur de maman, l'abeille). Pas de fruits de mai (« Le 1 le 2 le 3 et le 5 »).
+  Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
 - Il se cache dans un lieu à soi, son aide, ou une page (carte, Comment jouer, gains, badges, mairie, personnage,
