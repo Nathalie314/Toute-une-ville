@@ -520,6 +520,71 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(-12, 18, 23, -25, 0.6, 0xf6efe0)
 		R(-12, 12, 8, 3, dark)
 	}
+	flagFR := func(dx, dy, s float64) { // le drapeau français, sur sa hampe
+		L(dx-20*s, dy-22*s, dx-20*s, dy+26*s, 2.5*s, 0x8a5a33)
+		R(dx-18*s, dy-20*s, 13*s, 26*s, 0x2b4ca8)
+		R(dx-5*s, dy-20*s, 13*s, 26*s, 0xffffff)
+		R(dx+8*s, dy-20*s, 13*s, 26*s, 0xd9342b)
+		L(dx-18*s, dy-20*s, dx+21*s, dy-20*s, 0.8*s, 0xd8d8d8)
+		L(dx-18*s, dy+6*s, dx+21*s, dy+6*s, 0.8*s, 0xd8d8d8)
+	}
+	flagUS := func(dx, dy, s float64) { // le drapeau américain, sur sa hampe
+		L(dx-20*s, dy-22*s, dx-20*s, dy+26*s, 2.5*s, 0x8a5a33)
+		for i := 0; i < 7; i++ {
+			c := uint32(0xd9342b)
+			if i%2 == 1 {
+				c = 0xffffff
+			}
+			R(dx-18*s, dy+(-20+float64(i)*26/7)*s, 39*s, 26.0/7*s+0.3, c)
+		}
+		R(dx-18*s, dy-20*s, 17*s, 14*s, 0x2b4ca8)
+		for i := 0; i < 3; i++ {
+			for j := 0; j < 4; j++ {
+				C(dx+(-15+float64(j)*4)*s, dy+(-17+float64(i)*4)*s, 0.9*s, 0xffffff)
+			}
+		}
+	}
+	jet := func(dx, dy float64) { // un petit avion de chasse, vers la droite
+		G(0x8a9aa8, dx-8, dy, dx+10, dy-2, dx+14, dy, dx+10, dy+2)
+		G(0x6a7a88, dx-2, dy, dx+4, dy, dx-4, dy-8)
+		G(0x6a7a88, dx-2, dy, dx+4, dy, dx-4, dy+8)
+		G(0x6a7a88, dx-8, dy, dx-4, dy, dx-8, dy-5)
+	}
+	firework := func(dx, dy, rr float64, c uint32) { // une gerbe de feu d'artifice
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			L(dx+math.Cos(a)*rr*0.3, dy+math.Sin(a)*rr*0.3, dx+math.Cos(a)*rr, dy+math.Sin(a)*rr, 1.6, c)
+			C(dx+math.Cos(a)*rr, dy+math.Sin(a)*rr, 1.6, 0xfff0a0)
+		}
+		C(dx, dy, 2, 0xfff6d0)
+	}
+	note8 := func(dx, dy float64, c uint32) { // une croche
+		E(dx-3, dy+8, 4, 3, c)
+		L(dx, dy+8, dx, dy-6, 1.5, c)
+		L(dx, dy-6, dx+5, dy-2, 1.5, c)
+	}
+	bike := func(c uint32) { // un vélo de course
+		ring(dst, x-15*k, y+10*k, 10*k, 2.2*k, rgb(0x2a2a2a))
+		ring(dst, x+15*k, y+10*k, 10*k, 2.2*k, rgb(0x2a2a2a))
+		L(-15, 10, -2, 10, 2.2, c)
+		L(-2, 10, 10, -6, 2.2, c)
+		L(-15, 10, -6, -6, 2.2, c)
+		L(-6, -6, 10, -6, 2.2, c)
+		L(10, -6, 15, 10, 2.2, c)
+		L(-6, -6, -8, -12, 2, c)
+		RR(-13, -14, 10, 4, 2, 0x2a2a2a)
+		L(10, -6, 12, -14, 2, c)
+		L(12, -14, 18, -12, 2, 0x2a2a2a)
+		C(-2, 10, 2.5, 0x5a5a5a)
+	}
+	parasol := func(dx, dy, s float64) { // un parasol rayé
+		L(dx, dy-14*s, dx+3*s, dy+26*s, 2*s, 0xa8a8a8)
+		G(0xa82418, dx-26*s, dy-5*s, dx-13*s, dy-22*s, dx, dy-26*s, dx+13*s, dy-22*s, dx+26*s, dy-5*s) // (le bord)
+		G(0xd9342b, dx-24*s, dy-6*s, dx-12*s, dy-20*s, dx, dy-24*s, dx+12*s, dy-20*s, dx+24*s, dy-6*s)
+		G(0xffffff, dx-12*s, dy-19*s, dx-8*s, dy-7*s, dx+8*s, dy-7*s, dx, dy-22*s) // (une bande blanche, bordée de rouge)
+		L(dx-24*s, dy-6*s, dx+24*s, dy-6*s, 1*s, 0xa82418)
+		C(dx, dy-25*s, 2*s, 0xd9342b)
+	}
 	weddingCake := func(dx, dy, s float64) { // une pièce montée : des étages de choux, une figurine en haut
 		for i, w := range []float64{20, 15, 10, 6} {
 			yy := dy + (16-float64(i)*10)*s
@@ -1742,6 +1807,219 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		tie(0xd8a82a, 0xfff0a0)
 	case "juin_or_2": // la note d'or
 		note(0xd8a82a)
+	// ---- juillet (27/12) : le 14 juillet, le 4 juillet, le Tour de France, la plage
+	case "juil_france_1": // le drapeau français
+		flagFR(0, 0, 1)
+	case "juil_france_2": // la Patrouille de France (trois avions et leurs fumées)
+		for i, c := range []uint32{0x2b4ca8, 0xffffff, 0xd9342b} {
+			yy := -10 + float64(i)*10
+			L(-26, yy+4, -2, yy, 4, c)
+			if c == 0xffffff {
+				L(-26, yy+4, -2, yy, 1, 0xd8d8d8)
+			}
+			jet(6, yy-2)
+		}
+	case "juil_france_3": // le soldat du défilé
+		R(-7, 4, 14, 18, 0x2b3c6a)
+		L(-4, 22, -4, 28, 3, 0x2a2a2a)
+		L(4, 22, 4, 28, 3, 0x2a2a2a)
+		C(0, -4, 7, 0xf2c8a0)
+		R(-8, -16, 16, 8, 0x2b3c6a) // le képi
+		R(-8, -10, 16, 2, 0xd9342b)
+		R(-9, -9, 18, 2, 0x2a2a2a)
+		L(7, 6, 12, 18, 2, 0x2b3c6a)
+		L(-7, 6, -10, -6, 2, 0x2b3c6a)
+		R(-3, 6, 6, 2, 0xf6c832)
+	case "juil_france_4": // le cheval de la Garde républicaine
+		E(0, 6, 18, 9, 0x6a3a1a)
+		G(0x6a3a1a, -14, 2, -22, -16, -14, -18, -8, 0)
+		E(-20, -16, 6, 4, 0x6a3a1a)
+		for _, dx := range []float64{-12, -6, 6, 12} {
+			L(dx, 12, dx, 26, 3, 0x6a3a1a)
+		}
+		L(18, 4, 24, 14, 3, 0x3a1a0a)
+		R(-6, -2, 12, 10, 0xd9342b) // la selle
+		C(0, -12, 4, 0xf2c8a0)      // le cavalier
+		R(-3, -8, 6, 8, 0x2b3c6a)
+		G(0xd8a82a, -4, -16, 4, -16, 0, -24)
+		L(0, -24, 2, -30, 1.5, 0xd9342b)
+	case "juil_france_5": // le bouquet final
+		firework(-12, -6, 10, 0x2b6cd6)
+		firework(10, -10, 12, 0xd9342b)
+		firework(0, 10, 9, 0xf6c832)
+	case "juil_france_6": // le bal des pompiers
+		R(-12, -2, 24, 22, 0xd9342b)
+		C(0, -10, 7, 0xf2c8a0)
+		G(0xd8a82a, -9, -14, 9, -14, 6, -22, -6, -22) // le casque
+		R(-10, -15, 20, 3, 0xb8860b)
+		note8(16, -14, 0x2a2a2a)
+		note8(-18, -8, 0x2a2a2a)
+	case "juil_france_7": // la cocarde
+		C(0, 0, 18, 0xd9342b)
+		C(0, 0, 12, 0xffffff)
+		C(0, 0, 6, 0x2b4ca8)
+		G(0x2b4ca8, -6, 14, -12, 28, -2, 24)
+		G(0xd9342b, 6, 14, 12, 28, 2, 24)
+	case "juil_usa_1": // le drapeau américain
+		flagUS(0, 0, 1)
+	case "juil_usa_2": // la majorette
+		G(0xd9342b, -10, 18, 10, 18, 6, 2, -6, 2)
+		R(-6, -6, 12, 9, 0x2b4ca8)
+		C(0, -12, 6, 0xf2c8a0)
+		R(-6, -24, 12, 10, 0xffffff)
+		R(-6, -24, 12, 10, 0xd8d8d8)
+		R(-5, -23, 10, 8, 0xffffff)
+		L(-2, -24, 0, -30, 1.5, 0xd9342b)
+		L(-3, 18, -3, 26, 2, 0xf2c8a0)
+		L(3, 18, 3, 26, 2, 0xf2c8a0)
+		L(6, -2, 18, -20, 1.8, 0xc8c8c8) // le bâton
+		C(18, -20, 2.5, 0xffffff)
+		C(6, -2, 2.5, 0xffffff)
+	case "juil_usa_3": // le char de la parade
+		RR(-24, -4, 48, 16, 4, 0x2b4ca8)
+		for i := 0; i < 6; i++ {
+			C(-20+float64(i)*8, 12, 4, []uint32{0xd9342b, 0xffffff}[i%2])
+		}
+		C(-14, 16, 5, 0x2a2a2a)
+		C(14, 16, 5, 0x2a2a2a)
+		L(-14, -4, -14, -24, 1.5, 0x8a8a8a)
+		flagUS(-4, -18, 0.45)
+		star5(12, -12, 8, 0xf6c832)
+	case "juil_usa_4": // la fusée d'artifice
+		L(0, 10, -4, 28, 1.5, 0x8a5a33)
+		R(-5, -12, 10, 22, 0xd9342b)
+		R(-5, -6, 10, 4, 0xffffff)
+		R(-5, 2, 10, 4, 0x2b4ca8)
+		G(0xf6c832, -6, -12, 6, -12, 0, -24)
+		G(0xf6a020, -3, 10, 3, 10, 0, 18)
+	case "juil_usa_5": // le hot-dog
+		E(0, 4, 24, 9, 0xe0a050)
+		E(0, 0, 24, 6, 0xb84a2a)
+		E(0, -2, 22, 4, 0xc85a3a)
+		for i := 0; i < 6; i++ {
+			xx := -15 + float64(i)*6
+			L(xx, -4, xx+3, -1, 2, 0xf6c832)
+		}
+		E(0, 8, 23, 5, 0xe8b060)
+	case "juil_usa_6": // la tarte aux pommes
+		E(0, 8, 24, 10, 0xb8702a)
+		E(0, 4, 22, 9, 0xe0a050)
+		for i := -2; i <= 2; i++ { // le croisillon
+			L(float64(i)*8-6, -4, float64(i)*8+6, 12, 2, 0xc88a3a)
+			L(float64(i)*8+6, -4, float64(i)*8-6, 12, 2, 0xc88a3a)
+		}
+		E(-8, 0, 3, 1.5, 0xfff0c0)
+	case "juil_usa_7": // le chapeau de l'oncle Sam
+		E(0, 16, 22, 6, 0x2b4ca8)
+		R(-12, -18, 24, 34, 0xffffff)
+		R(-12, -18, 24, 34, 0xd8d8d8)
+		R(-11, -17, 22, 32, 0xffffff)
+		for _, dx := range []float64{-7, 1} {
+			R(dx, -17, 5, 32, 0xd9342b)
+		}
+		R(-12, 6, 24, 7, 0x2b4ca8)
+		star5(0, 9.5, 3.5, 0xffffff)
+		E(0, -18, 12, 3, 0xe8e8e8)
+	case "juil_tour_1": // le vélo
+		bike(0x2b6cd6)
+	case "juil_tour_2", "juil_tour_3", "juil_tour_4": // les maillots
+		c := map[string]uint32{"juil_tour_2": 0xf6d030, "juil_tour_3": 0xffffff, "juil_tour_4": 0x3aa84a}[id]
+		G(shade32(c, 0.7), -12, -18, 12, -18, 26, -8, 20, 2, 14, -2, 14, 24, -14, 24, -14, -2, -20, 2, -26, -8)
+		G(c, -11, -16, 11, -16, 24, -8, 20, 0, 12, -4, 12, 22, -12, 22, -12, -4, -20, 0, -24, -8)
+		E(0, -16, 6, 3, shade32(c, 0.7))
+		if id == "juil_tour_3" { // à pois rouges
+			for _, p := range [][2]float64{{-6, -6}, {5, -8}, {0, 2}, {-7, 10}, {6, 8}, {-2, 17}, {17, -6}, {-17, -6}} {
+				C(p[0], p[1], 2.6, 0xd9342b)
+			}
+		}
+	case "juil_tour_5": // le casque
+		E(0, 4, 20, 14, 0x2a2a2a)
+		E(0, 0, 20, 14, 0xd9342b)
+		for _, dx := range []float64{-8, 0, 8} {
+			E(dx, -4, 3, 8, 0x5a1a1a)
+		}
+		R(-20, 4, 40, 4, 0x2a2a2a)
+		L(-12, 8, -8, 20, 1.5, 0x2a2a2a)
+		L(12, 8, 8, 20, 1.5, 0x2a2a2a)
+		E(-8, -8, 4, 2, 0xf6a0a0)
+	case "juil_tour_6": // la gourde
+		RR(-9, -14, 18, 36, 6, 0x3a8ae0)
+		R(-4, -22, 8, 8, 0x2a2a2a)
+		R(-2, -26, 4, 4, 0x5a5a5a)
+		R(-9, -2, 18, 8, 0xffffff)
+		E(-4, -8, 2, 5, 0xa8d0ff)
+	case "juil_tour_7": // le bouquet du vainqueur
+		G(0x5aa04a, -6, 4, 6, 4, 2, 26, -2, 26)
+		R(-6, 8, 12, 5, 0xf6d030)
+		for _, p := range [][3]float64{{-9, -6, 0xf6d030}, {9, -6, 0xffffff}, {0, -14, 0xf6d030}, {0, -2, 0xe8403a}, {-6, -14, 0xffffff}, {6, -14, 0xe8403a}} {
+			C(p[0], p[1], 5.5, shade32(uint32(p[2]), 0.75))
+			C(p[0], p[1], 4.5, uint32(p[2]))
+		}
+	case "juil_plage_1": // le seau et la pelle
+		G(0xd9342b, -14, -8, 8, -8, 4, 18, -10, 18)
+		R(-15, -10, 24, 4, 0xe8483a)
+		ring(dst, x-3*k, y-10*k, 10*k, 1.5*k, rgb(0x8a8a8a))
+		L(10, -20, 18, 10, 2.5, 0xf6c832)
+		G(0xf6c832, 14, 6, 24, 6, 22, 22, 16, 22)
+	case "juil_plage_2": // le château de sable
+		sandC := uint32(0xe8c880)
+		R(-20, 2, 40, 20, sandC)
+		R(-20, -12, 10, 14, sandC)
+		R(10, -12, 10, 14, sandC)
+		R(-6, -18, 12, 20, sandC)
+		for _, xx := range []float64{-20, -14, 10, 16, -6, 0} {
+			yy := -16.0
+			if xx == -6 || xx == 0 {
+				yy = -22
+			}
+			R(xx, yy, 4, 4, sandC)
+		}
+		RR(-4, 10, 8, 12, 4, 0xc8a060)
+		L(0, -22, 0, -32, 1.2, 0x8a5a33)
+		G(0xd9342b, 0, -32, 8, -29, 0, -26)
+	case "juil_plage_3": // le parasol
+		parasol(0, 0, 1)
+	case "juil_plage_4": // le coquillage
+		G(0xf0b8a0, -18, 14, -22, -2, -12, -16, 0, -20, 12, -16, 22, -2, 18, 14)
+		for i := -3; i <= 3; i++ {
+			L(0, 14, float64(i)*6, -14+math.Abs(float64(i))*2, 1.2, 0xd8907a)
+		}
+		G(0xe0a088, -6, 14, 6, 14, 4, 20, -4, 20)
+	case "juil_plage_5": // l'étoile de mer
+		star5(0, 2, 22, 0xe8703a)
+		star5(0, 2, 18, 0xf6904a)
+		for _, p := range [][2]float64{{0, -8}, {-8, 0}, {8, 0}, {-5, 9}, {5, 9}} {
+			C(p[0], p[1], 1.5, 0xfff0c0)
+		}
+	case "juil_plage_6": // la bouée
+		ring(dst, x, y, 16*k, 8*k, rgb(0xd9342b))
+		for i := 0; i < 4; i++ {
+			a := float64(i)*math.Pi/2 + math.Pi/4
+			C(math.Cos(a)*16, math.Sin(a)*16, 5, 0xffffff)
+		}
+	case "juil_plage_7": // les lunettes de soleil
+		E(-11, 2, 10, 8, 0x2a2a2a)
+		E(11, 2, 10, 8, 0x2a2a2a)
+		E(-13, 0, 3, 2, 0x6a6a8a)
+		E(9, 0, 3, 2, 0x6a6a8a)
+		L(-2, 0, 2, 0, 2, 0x2a2a2a)
+		L(-21, 0, -26, -6, 2, 0x2a2a2a)
+		L(21, 0, 26, -6, 2, 0x2a2a2a)
+	case "juil_or_1": // le coq d'or
+		E(2, 6, 14, 11, 0xd8a82a)
+		C(-10, -8, 8, 0xd8a82a)
+		G(0xb8860b, -14, -16, -10, -22, -6, -16, -2, -20, -2, -12)
+		G(0xb8860b, -18, -8, -24, -6, -18, -4)
+		G(0xe8c050, 14, 2, 26, -16, 20, -2, 28, -6, 18, 10)
+		C(-11, -9, 1.5, 0x6a4a10)
+		L(-2, 16, -4, 26, 2, 0xb8860b)
+		L(6, 16, 8, 26, 2, 0xb8860b)
+	case "juil_or_2": // l'étoile d'or
+		star5(0, 2, 24, 0xb8860b)
+		star5(0, 2, 20, 0xd8a82a)
+		E(-6, -4, 4, 2, 0xfff0a0)
+	case "juil_or_3": // le vélo d'or
+		bike(0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

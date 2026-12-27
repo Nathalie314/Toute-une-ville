@@ -515,6 +515,63 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "juil_france": // le drapeau français sur son mât
+		R(-4, -56, 4, 100, 0xa8a8a8)
+		C(-2, -58, 4, 0xd8a82a)
+		R(0, -52, 22, 44, 0x2b4ca8)
+		R(22, -52, 22, 44, 0xffffff)
+		R(44, -52, 22, 44, 0xd9342b)
+		L(0, -52, 66, -52, 1, 0xd8d8d8)
+		L(0, -8, 66, -8, 1, 0xd8d8d8)
+		E(-2, 44, 16, 5, 0x8a8a8a)
+	case "juil_usa": // la petite statue de la Liberté
+		R(-16, 20, 32, 24, 0x9a9a8a) // le socle
+		R(-20, 40, 40, 6, 0x8a8a7a)
+		G(0x5aa890, -12, 20, 12, 20, 8, -14, -8, -14) // la robe
+		L(-4, 18, 2, -10, 1.5, 0x4a9880)
+		C(0, -22, 8, 0x5aa890)
+		for i := 0; i < 7; i++ { // la couronne
+			a := math.Pi + float64(i)*math.Pi/6
+			L(math.Cos(a)*8, -24+math.Sin(a)*8, math.Cos(a)*15, -24+math.Sin(a)*15, 2, 0x5aa890)
+		}
+		L(8, -14, 14, -46, 4, 0x5aa890) // le bras et la torche
+		RR(10, -52, 8, 6, 2, 0x5aa890)
+		G(0xf6a020, 10, -52, 18, -52, 14, -64)
+		G(0xf6d030, 12, -52, 16, -52, 14, -59)
+		RR(-16, -6, 8, 12, 2, 0x4a9880) // la tablette
+	case "juil_tour": // le vélo accroché au mur
+		px, py := P(0, 0)
+		_ = px
+		_ = py
+		for _, wx := range []float64{-30, 30} {
+			wpx, wpy := P(wx, 16)
+			ring(dst, wpx, wpy, 22*sc, 3.5*sc, rgb(0x2a2a2a))
+			ring(dst, wpx, wpy, 6*sc, 1.2*sc, rgb(0xa8a8a8))
+		}
+		L(-30, 16, -4, 16, 3.5, 0xf6d030)
+		L(-4, 16, 20, -14, 3.5, 0xf6d030)
+		L(-30, 16, -12, -14, 3.5, 0xf6d030)
+		L(-12, -14, 20, -14, 3.5, 0xf6d030)
+		L(20, -14, 30, 16, 3.5, 0xf6d030)
+		L(-12, -14, -16, -24, 3, 0xf6d030)
+		RR(-26, -28, 20, 6, 3, 0x2a2a2a)
+		L(20, -14, 24, -28, 3, 0xf6d030)
+		L(24, -28, 36, -24, 3, 0x2a2a2a)
+		R(-6, -46, 12, 6, 0x8a8a8a) // le crochet
+		L(0, -40, 0, -14, 2, 0x8a8a8a)
+	case "juil_plage": // le parasol et sa serviette
+		G(0x3a8ae0, -50, 40, 10, 22, 40, 34, -20, 52)
+		for _, t := range [][2]float64{{0.2, 0.3}, {0.45, 0.55}, {0.7, 0.8}} { // les rayures, dans le sens de la serviette
+			a, b := t[0], t[1]
+			G(0xffffff, -50+60*a, 40-18*a, -50+60*b, 40-18*b, -20+60*b, 52-18*b, -20+60*a, 52-18*a)
+		}
+		L(6, -30, 10, 40, 3, 0xa8a8a8)
+		G(0xa82418, -43, -16, -21, -40, 6, -49, 33, -40, 55, -16)
+		G(0xd9342b, -40, -18, -20, -38, 6, -46, 32, -38, 52, -18)
+		G(0xffffff, -18, -36, -10, -20, 22, -20, 6, -43)
+		L(-40, -18, 52, -18, 1.5, 0xa82418)
+		C(6, -48, 3, 0xd9342b)
+		G(0xe8703a, 36, 30, 40, 22, 44, 30, 52, 30, 46, 35, 48, 43, 40, 38, 32, 43, 34, 35, 28, 30) // une étoile de mer
 	case "juin_papas": // le grand mug « Super papa »
 		hx, hy := P(22, 2) // l'anse (derrière le mug)
 		ring(dst, hx, hy, 13*sc, 5*sc, rgb(0xb8b0a8))

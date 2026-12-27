@@ -76,7 +76,10 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   Mai : « Muguet, mamans et pique-nique » (le muguet du 1er mai, la fête des mères, les abeilles, le pique-nique ;
   4 de 7 et 3 en or : le muguet, le cœur de maman, l'abeille). Pas de fruits de mai (« Le 1 le 2 le 3 et le 5 »).
   Juin : « Papas, musique et mariages » (la fête des pères, la fête de la musique, les feux de la Saint-Jean, les
-  mariages ; 4 de 7 et 2 en or : la cravate, la note ; « Le 1, le 2, le 5 et le 6 »). Juillet à décembre : pas encore.
+  mariages ; 4 de 7 et 2 en or : la cravate, la note ; « Le 1, le 2, le 5 et le 6 »).
+  Juillet : « Drapeaux, vélos et plage » (le 14 juillet et le 4 juillet en deux familles, chacune avec le drapeau de
+  son pays ; le Tour de France ; la plage ; 3 en or : le coq, l'étoile, le vélo). Août : le camping (son idée, à
+  faire). Septembre à décembre : pas encore.
   Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
