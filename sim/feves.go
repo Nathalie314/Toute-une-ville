@@ -172,6 +172,23 @@ var maiEvent = &FeveEvent{ID: "mai", Name: "Muguet, mamans et pique-nique", Mont
 
 func init() { FeveEvents = append(FeveEvents, maiEvent) }
 
+// juinEvent : (27/12, sa réponse « Le 1, le 2, le 5 et le 6 » : la fête des pères, la fête de la musique, les feux de
+// la Saint-Jean, les mariages ; « Oui vas y » pour les listes) 4 familles de 7 et 2 trésors d'or : 30 jours.
+var juinEvent = &FeveEvent{ID: "juin", Name: "Papas, musique et mariages", Month: time.June,
+	Fams: []*FeveFam{
+		{ID: "juin_papas", Name: "La fête des pères", Deco: "Le grand mug « Super papa »", Place: "vitrine",
+			Feves: feves("juin_papas", "La cravate", "Le mug « Super papa »", "Le barbecue", "La canne à pêche", "La boîte à outils", "Les pantoufles", "La montre")},
+		{ID: "juin_musique", Name: "La fête de la musique", Deco: "La guitare sur son support", Place: "entree",
+			Feves: feves("juin_musique", "La guitare", "Le tambour", "La trompette", "Le micro", "La note de musique", "L'accordéon", "Les maracas")},
+		{ID: "juin_stjean", Name: "Les feux de la Saint-Jean", Deco: "La guirlande de lampions", Place: "mur",
+			Feves: feves("juin_stjean", "Le feu de joie", "La lanterne", "La luciole", "La couronne de fleurs", "Le lampion", "L'étoile filante", "La guimauve grillée")},
+		{ID: "juin_mariages", Name: "Les mariages", Deco: "La pièce montée", Place: "vitrine",
+			Feves: feves("juin_mariages", "Les alliances", "La pièce montée", "Le bouquet de la mariée", "Le voile", "Le nœud papillon", "Les dragées", "La voiture des mariés")},
+	},
+	Golds: []Feve{{ID: "juin_or_1", Name: "La cravate d'or", Gold: true}, {ID: "juin_or_2", Name: "La note d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, juinEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",

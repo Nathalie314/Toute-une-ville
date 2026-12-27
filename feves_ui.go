@@ -478,6 +478,60 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(dx-18*s, dy-8*s, dx-22*s, dy-15*s, 1*s, dark)
 		L(dx-15*s, dy-8*s, dx-15*s, dy-16*s, 1*s, dark)
 	}
+	tie := func(c, dot uint32) { // une cravate
+		G(c, -6, -20, 6, -20, 3, -12, -3, -12)
+		G(c, -3, -12, 3, -12, 10, 16, 0, 26, -10, 16)
+		G(shade32(c, 0.75), -6, -20, 6, -20, 0, -16)
+		for _, p := range [][2]float64{{-2, -4}, {3, 4}, {-3, 12}, {2, 18}} {
+			C(p[0], p[1], 1.6, dot)
+		}
+	}
+	tieBow := func(c, mid uint32) { // un nœud papillon
+		G(c, 0, 0, -22, -12, -22, 12)
+		G(c, 0, 0, 22, -12, 22, 12)
+		RR(-5, -6, 10, 12, 3, mid)
+	}
+	note := func(c uint32) { // une double croche
+		E(-12, 16, 8, 6, c)
+		E(12, 10, 8, 6, c)
+		L(-5, 16, -5, -18, 3, c)
+		L(19, 10, 19, -24, 3, c)
+		G(c, -6.5, -18, 20.5, -24, 20.5, -16, -6.5, -10)
+	}
+	star5 := func(dx, dy, rr float64, c uint32) { // une étoile à 5 branches
+		var pts []float64
+		for i := 0; i < 10; i++ {
+			a := -math.Pi/2 + float64(i)*math.Pi/5
+			l := rr
+			if i%2 == 1 {
+				l = rr * 0.45
+			}
+			pts = append(pts, dx+math.Cos(a)*l, dy+math.Sin(a)*l)
+		}
+		G(c, pts...)
+	}
+	guitar := func(body, dark uint32) { // une guitare, penchée
+		L(6, -6, 22, -26, 4, 0x5a3418)
+		RR(18, -32, 9, 9, 2, 0x3a2418)
+		C(-4, 8, 15, body)
+		C(4, -2, 11, body)
+		C(-2, 4, 5, 0x3a2418)
+		L(-14, 16, 22, -26, 0.6, 0xf6efe0)
+		L(-12, 18, 23, -25, 0.6, 0xf6efe0)
+		R(-12, 12, 8, 3, dark)
+	}
+	weddingCake := func(dx, dy, s float64) { // une pièce montée : des étages de choux, une figurine en haut
+		for i, w := range []float64{20, 15, 10, 6} {
+			yy := dy + (16-float64(i)*10)*s
+			for j := -w; j <= w; j += 5 {
+				C(dx+j*s, yy, 3.6*s, 0xc8904a)
+				C(dx+j*s-0.8*s, yy-0.8*s, 2.6*s, 0xe8b870)
+			}
+		}
+		E(dx, dy+22*s, 24*s, 4*s, 0xe8e8f0)
+		C(dx, dy-24*s, 3*s, 0xfffaf0)
+		heart(dx, dy-28*s, 3*s, 0xf07aa8)
+	}
 	switch id {
 	case "rois_cour_1": // le roi
 		face(0xf2c8a0)
@@ -1467,6 +1521,227 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		E(-8, -8, 5, 3, 0xfff0a0)
 	case "mai_or_3": // l'abeille d'or
 		bee(0, 0, 1, 0xd8a82a)
+	// ---- juin (27/12) : la fête des pères, la fête de la musique, les feux de la Saint-Jean, les mariages
+	case "juin_papas_1": // la cravate
+		tie(0x2b6cd6, 0xf6c832)
+	case "juin_papas_2": // le mug « Super papa »
+		RR(-16, -16, 28, 34, 4, 0xffffff)
+		RR(-16, -16, 28, 34, 4, 0xc8c0b8)
+		RR(-15, -15, 26, 32, 3, 0xffffff)
+		ring(dst, x+14*k, y+1*k, 7*k, 3*k, rgb(0xc8c0b8))
+		heart(-2, -2, 7, red)
+		L(-11, 10, 7, 10, 2, blue)
+		E(-2, -16, 12, 3, 0x7a4a24)
+	case "juin_papas_3": // le barbecue
+		E(0, -2, 22, 10, 0x2a2a2a)
+		G(0x3a3a3a, -22, -2, 22, -2, 14, 14, -14, 14)
+		for _, dx := range []float64{-12, -4, 4, 12} {
+			L(dx, -8, dx, 2, 1, 0x8a8a8a)
+		}
+		E(-8, -6, 5, 2.5, 0xb85a3a)
+		E(6, -5, 6, 2.5, 0xa84a2a)
+		L(-12, 14, -16, 26, 2.5, 0x5a5a5a)
+		L(12, 14, 16, 26, 2.5, 0x5a5a5a)
+		C(-16, 26, 3, 0x2a2a2a)
+		C(-6, -18, 3, 0xd8d8d8)
+		C(4, -22, 4, 0xe8e8e8)
+	case "juin_papas_4": // la canne à pêche
+		L(-20, 24, 18, -22, 2.5, 0x8a5a33)
+		L(18, -22, 22, 10, 1, 0x8a8a8a)
+		C(-12, 14, 5, 0x5a5a5a)
+		C(-12, 14, 2, 0xa8a8a8)
+		C(22, 12, 4, red)
+		C(22, 9, 3.5, 0xffffff)
+		L(22, 16, 20, 22, 1.2, 0x8a8a8a)
+	case "juin_papas_5": // la boîte à outils
+		RR(-22, -4, 44, 26, 3, red)
+		R(-22, 4, 44, 3, 0xa82418)
+		ring(dst, x, y-6*k, 8*k, 2.5*k, rgb(0x8a8a8a))
+		L(-10, -18, -4, -2, 3, 0x8a5a33) // le marteau
+		R(-16, -22, 14, 6, 0x7a7a7a)
+		L(10, -18, 14, -2, 2.5, 0xa8a8a8) // le tournevis
+		RR(6, -24, 6, 9, 2, 0xf6c832)
+		R(-4, 10, 8, 4, 0xc8c0b8)
+	case "juin_papas_6": // les pantoufles
+		for _, dx := range []float64{-11, 11} {
+			E(dx, 4, 9, 18, 0x6a4a8a)
+			E(dx, 10, 7, 11, 0x8a6aaa)
+			E(dx, -6, 6, 6, 0xc8b0d8)
+		}
+	case "juin_papas_7": // la montre
+		RR(-6, -26, 12, 52, 3, 0x8a5a33)
+		C(0, 0, 15, 0xb8a060)
+		C(0, 0, 12, 0xfffaf0)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			C(math.Cos(a)*9.5, math.Sin(a)*9.5, 0.9, 0x5a5a5a)
+		}
+		L(0, 0, 0, -8, 1.8, 0x2a2a2a)
+		L(0, 0, 6, 2, 1.5, 0x2a2a2a)
+		C(16, 0, 2.5, 0xb8a060)
+	case "juin_musique_1": // la guitare
+		guitar(0xd88a3a, 0x8a4a1a)
+	case "juin_musique_2": // le tambour
+		E(0, 12, 20, 7, 0xa82418)
+		R(-20, -6, 40, 18, 0xd9342b)
+		E(0, -6, 20, 7, 0xf6efe0)
+		E(0, -6, 18, 5.5, 0xfffaf0)
+		for i := 0; i < 5; i++ {
+			xx := -16 + float64(i)*8
+			L(xx, -2, xx+4, 12, 1.2, 0xf6c832)
+		}
+		L(-14, -26, -4, -10, 2, 0x8a5a33)
+		L(16, -24, 6, -10, 2, 0x8a5a33)
+		C(-14, -26, 3, 0xf6efe0)
+		C(16, -24, 3, 0xf6efe0)
+	case "juin_musique_3": // la trompette
+		R(-22, -4, 30, 6, 0xd8a82a)
+		G(0xd8a82a, 6, -2, 22, -14, 22, 12)
+		E(22, -1, 3, 13, 0xb8860b)
+		RR(-26, -6, 6, 10, 2, 0xd8a82a)
+		for _, dx := range []float64{-10, -4, 2} {
+			R(dx, -12, 3, 8, 0xd8a82a)
+			C(dx+1.5, -13, 2.5, 0xe8c050)
+		}
+		E(-6, -3, 8, 1.2, 0xfff0a0)
+	case "juin_musique_4": // le micro
+		L(0, 4, 0, 26, 3, 0x3a3a3a)
+		E(0, 26, 10, 3, 0x3a3a3a)
+		C(0, -10, 12, 0x5a5a5a)
+		C(0, -10, 10, 0x8a8a8a)
+		for i := -2; i <= 2; i++ {
+			L(float64(i)*4, -19, float64(i)*4, -1, 0.8, 0x5a5a5a)
+		}
+		R(-7, 0, 14, 6, 0x3a3a3a)
+	case "juin_musique_5": // la note de musique
+		note(0x2a2a2a)
+	case "juin_musique_6": // l'accordéon
+		RR(-26, -14, 12, 30, 3, 0xd9342b)
+		RR(14, -14, 12, 30, 3, 0xd9342b)
+		for i := 0; i < 6; i++ {
+			xx := -14 + float64(i)*4.7
+			G(0xf6efe0, xx, -12, xx+4.7, -14, xx+4.7, 16, xx, 14)
+			L(xx, -12, xx, 14, 1, 0x8a8a8a)
+		}
+		for j := 0; j < 3; j++ {
+			C(-20, -8+float64(j)*9, 2, 0xffffff)
+			C(20, -8+float64(j)*9, 2, 0x2a2a2a)
+		}
+	case "juin_musique_7": // les maracas
+		for _, m := range [][3]float64{{-10, 0, 0xe8403a}, {10, 4, 0x3aa84a}} {
+			L(m[0], m[1]+6, m[0]+m[0]*0.3, m[1]+26, 3.5, 0x8a5a33)
+			E(m[0], m[1]-6, 10, 13, uint32(m[2]))
+			L(m[0]-9, m[1]-6, m[0]+9, m[1]-6, 2, 0xf6c832)
+			C(m[0]-4, m[1]-12, 2, 0xffffff)
+		}
+	case "juin_stjean_1": // le feu de joie
+		L(-20, 20, 16, 10, 4, 0x8a5a33)
+		L(20, 20, -16, 10, 4, 0x7a4a24)
+		G(0xe8403a, -16, 14, -10, -6, -4, 2, 0, -24, 6, 0, 12, -10, 16, 14)
+		G(0xf6a020, -10, 14, -6, 0, 0, -12, 6, 2, 10, 14)
+		G(0xf6e060, -5, 14, 0, 0, 5, 14)
+		C(14, -20, 1.5, 0xf6a020)
+		C(-12, -18, 1.2, 0xf6c832)
+	case "juin_stjean_2": // la lanterne
+		ring(dst, x, y-22*k, 5*k, 1.5*k, rgb(0x3a3a3a))
+		G(0x3a3a3a, -10, -18, 10, -18, 14, -12, -14, -12)
+		R(-12, -12, 24, 28, 0x3a3a3a)
+		R(-9, -10, 18, 24, 0xfff0a0)
+		E(0, 2, 3, 6, 0xf6a020)
+		E(0, 4, 1.5, 3, 0xffffff)
+		R(-14, 16, 28, 5, 0x3a3a3a)
+	case "juin_stjean_3": // la luciole
+		C(0, 0, 14, 0xfff6a0)
+		E(-4, -8, 6, 8, 0xe8f4ff)
+		E(4, -8, 6, 8, 0xe8f4ff)
+		E(0, 2, 7, 11, 0x3a3a2a)
+		C(0, 10, 6, 0xf6e040)
+		C(0, -10, 5, 0x3a3a2a)
+		L(-2, -14, -6, -20, 1, 0x3a3a2a)
+		L(2, -14, 6, -20, 1, 0x3a3a2a)
+	case "juin_stjean_4": // la couronne de fleurs
+		ring(dst, x, y, 18*k, 4*k, rgb(0x5aa04a))
+		for i := 0; i < 8; i++ {
+			a := float64(i) * math.Pi / 4
+			c := []uint32{0xe8403a, 0xf6c832, 0xf07aa8, 0xffffff}[i%4]
+			C(math.Cos(a)*18, math.Sin(a)*18, 5, c)
+			C(math.Cos(a)*18, math.Sin(a)*18, 1.8, 0xf6a020)
+		}
+		L(14, 14, 18, 26, 2, pink)
+		L(18, 12, 24, 22, 2, 0xf6c832)
+	case "juin_stjean_5": // le lampion
+		L(0, -26, 0, -20, 1.2, 0x5a5a5a)
+		R(-6, -20, 12, 4, 0x3a3a3a)
+		E(0, 0, 16, 18, 0xf6a020)
+		for _, dx := range []float64{-10, 0, 10} {
+			E(dx, 0, 2, 17, 0xe88a10)
+		}
+		R(-6, 16, 12, 4, 0x3a3a3a)
+		E(-6, -6, 3, 6, 0xffd070)
+	case "juin_stjean_6": // l'étoile filante
+		for i, c := range []uint32{0xf6e060, 0xf6c832, 0xf6a020} {
+			L(4, -4+float64(i)*4, -24, 18+float64(i)*4, 3, c)
+		}
+		star5(10, -8, 14, 0xf6d030)
+		star5(10, -8, 8, 0xfff0a0)
+	case "juin_stjean_7": // la guimauve grillée
+		L(-24, 24, 8, -8, 2, 0x8a5a33)
+		RR(4, -22, 14, 18, 5, 0xe8c090)
+		RR(6, -20, 10, 14, 4, 0xfff6ee)
+		E(11, -20, 6, 3, 0xc88a4a)
+	case "juin_mariages_1": // les alliances
+		ring(dst, x-7*k, y+2*k, 12*k, 3.5*k, rgb(0xd8a82a))
+		ring(dst, x+7*k, y+2*k, 12*k, 3.5*k, rgb(0xe8c050))
+		C(7, -10, 3.5, 0xd8f0ff)
+		C(6, -11, 1.2, 0xffffff)
+	case "juin_mariages_2": // la pièce montée
+		weddingCake(0, 0, 1)
+	case "juin_mariages_3": // le bouquet de la mariée
+		G(0x5aa04a, -6, 6, 6, 6, 2, 26, -2, 26)
+		R(-6, 10, 12, 5, 0xffffff)
+		for _, p := range [][2]float64{{-9, -6}, {9, -6}, {0, -14}, {0, -2}, {-5, -12}, {5, -12}} {
+			C(p[0], p[1], 6, 0xfff6f6)
+			C(p[0], p[1], 6, 0xd8c8c8)
+			C(p[0], p[1], 5, 0xfffafa)
+			C(p[0], p[1], 2, 0xf6a0b8)
+		}
+	case "juin_mariages_4": // le voile
+		G(0xc8c8d0, -14, -18, 14, -18, 24, 26, -24, 26)
+		G(0xfafaff, -12, -16, 12, -16, 22, 24, -22, 24)
+		for _, dx := range []float64{-14, -4, 6, 16} {
+			C(dx, 20, 2, 0xe8e8f0)
+		}
+		for i := 0; i < 5; i++ {
+			C(-12+float64(i)*6, -18, 3.5, []uint32{0xf6a0b8, 0xffffff}[i%2])
+		}
+	case "juin_mariages_5": // le nœud papillon
+		tieBow(0x2a2a2a, 0x4a4a4a)
+	case "juin_mariages_6": // les dragées
+		E(0, 14, 22, 8, 0xd8d0e0)
+		E(0, 12, 20, 6, 0xf6f0fa)
+		for _, d := range [][3]float64{{-10, 4, 0xf6c0d0}, {0, 0, 0xc0d8f6}, {10, 4, 0xfffaf0}, {-4, 8, 0xd8f0c0}, {6, -4, 0xf6c0d0}} {
+			E(d[0], d[1], 6, 4.5, shade32(uint32(d[2]), 0.85))
+			E(d[0], d[1]-0.5, 5.5, 4, uint32(d[2]))
+			E(d[0]-2, d[1]-2, 1.5, 1, 0xffffff)
+		}
+	case "juin_mariages_7": // la voiture des mariés
+		RR(-24, -2, 48, 14, 5, 0xffffff)
+		RR(-24, -2, 48, 14, 5, 0xc8c8d0)
+		RR(-23, -1, 46, 12, 4, 0xfafaff)
+		G(0xc8c8d0, -12, -2, -6, -14, 10, -14, 16, -2)
+		G(0xd8ecff, -9, -3, -5, -12, 1, -12, 1, -3)
+		G(0xd8ecff, 4, -3, 4, -12, 8, -12, 13, -3)
+		C(-14, 12, 6, 0x2a2a2a)
+		C(14, 12, 6, 0x2a2a2a)
+		C(-14, 12, 2.5, 0xa8a8a8)
+		C(14, 12, 2.5, 0xa8a8a8)
+		heart(0, 4, 4, pink)
+		L(24, 6, 30, 16, 1, 0x8a8a8a)
+		C(30, 18, 2.5, 0xd8d8d8)
+	case "juin_or_1": // la cravate d'or
+		tie(0xd8a82a, 0xfff0a0)
+	case "juin_or_2": // la note d'or
+		note(0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

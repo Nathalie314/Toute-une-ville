@@ -515,6 +515,60 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "juin_papas": // le grand mug « Super papa »
+		hx, hy := P(22, 2) // l'anse (derrière le mug)
+		ring(dst, hx, hy, 13*sc, 5*sc, rgb(0xb8b0a8))
+		RR(-28, -30, 50, 64, 8, 0xc8c0b8)
+		RR(-26, -28, 46, 60, 7, 0xffffff)
+		E(-3, -28, 22, 5, 0x7a4a24)
+		heart(-3, -4, 12, red)
+		R(-18, 14, 30, 4, 0x2b6cd6)
+		R(-14, 22, 22, 3, 0x2b6cd6)
+		C(-8, -42, 4, 0xe8e8e8)
+		C(2, -48, 5, 0xf0f0f0)
+	case "juin_musique": // la guitare sur son support
+		L(-16, 44, 0, 14, 3, 0x3a3a3a)
+		L(16, 44, 0, 14, 3, 0x3a3a3a)
+		L(0, 14, 0, -2, 3, 0x3a3a3a)
+		C(0, 18, 22, 0xd88a3a)
+		C(0, -8, 16, 0xd88a3a)
+		C(0, 6, 7, 0x3a2418)
+		R(-3, -52, 6, 46, 0x5a3418)
+		RR(-6, -64, 12, 14, 3, 0x3a2418)
+		for _, dx := range []float64{-2, 0, 2} {
+			L(dx, -50, dx, 32, 0.8, 0xf6efe0)
+		}
+		R(-10, 28, 20, 4, 0x8a4a1a)
+	case "juin_stjean": // la guirlande de lampions
+		var pts [][2]float64
+		for i := 0; i <= 12; i++ {
+			xx := -66 + float64(i)*11
+			pts = append(pts, [2]float64{xx, -30 + 14*math.Sin(math.Pi*float64(i)/12)})
+		}
+		for i := 0; i+1 < len(pts); i++ {
+			L(pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1], 1.5, 0x5a5a5a)
+		}
+		for i, c := range []uint32{0xe8403a, 0xf6a020, 0xf6d030, 0x5ab84a, 0x3a8ae0} {
+			p := pts[2+i*2]
+			R(p[0]-4, p[1]+2, 8, 3, 0x3a3a3a)
+			E(p[0], p[1]+16, 10, 12, c)
+			E(p[0]-3, p[1]+12, 2, 5, 0xffffff)
+			R(p[0]-4, p[1]+27, 8, 3, 0x3a3a3a)
+		}
+	case "juin_mariages": // la pièce montée
+		E(0, 44, 46, 8, 0xe8e8f0)
+		for i, w := range []float64{36, 28, 20, 13, 7} {
+			yy := 34 - float64(i)*15
+			for j := -w; j <= w; j += 7 {
+				C(j, yy, 6, 0xc8904a)
+				C(j-1, yy-1, 4.5, 0xe8b870)
+			}
+		}
+		C(0, -44, 5, 0xfffaf0)
+		heart(0, -52, 5, 0xf07aa8)
+		for _, p := range [][2]float64{{-30, 30}, {28, 18}, {-14, -12}} {
+			C(p[0], p[1], 2.5, 0xffffff)
+		}
 	case "mai_muguet": // le grand pot de muguet
 		G(0xc8603a, -26, 6, 26, 6, 20, 44, -20, 44)
 		R(-30, 0, 60, 10, 0xd8704a)
