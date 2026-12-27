@@ -4793,3 +4793,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   est de 500 et aucun badge ne récompense ça » ; « pareil pour armée de caddies » ; « Ajouter deux badges ») : les
   deux badges à 300 restent (étape, le maximum était 300 avant le 29/11) ; deux nouveaux au maximum (SuperMaxPark,
   500) : « Parking sans fin » et « Marée de caddies ». Ils font monter les gains du supermarché comme les autres.
+- 27/12, sa sauvegarde (« avec les nouveaux paramètres gain/coût, pour aider ton simulateur » ; « je suis en
+  vacances, donc, je joue moins en fractionné ») : 11 h 36 de jeu, ferme + supermarché + crèmerie + ferme exotique,
+  81 badges, école complète, 193 000 € en poche, environ 49 000 €/s. Le bot humain parti d'elle (séances de 90 min,
+  pauses d'1 h : `-depart fichier -seance 90 -pause 60`) achète la boulangerie, le glacier et le port dans les
+  20 premières minutes, l'élevage en 1 h, la boucherie en 3 h, le domaine en 5 h 30, la crêperie au réveil : ses
+  gains (badges, école, musée) dépassent de loin les prix des lieux suivants, jusqu'au domaine environ. Rien changé.
