@@ -4776,3 +4776,10 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   kermesse, Saint-Jean, mariages, fruits rouges ; « Oui vas y » pour les listes) : « Papas, musique et mariages »,
   4 familles de 7 + 2 en or (la cravate, la note) = 30. Musée : le grand mug « Super papa » (vitrine), la guitare sur
   son support (entrée), la guirlande de lampions (mur : pas de vrai feu dans le musée), la pièce montée (vitrine).
+- 27/12, la fête de juillet (sa réponse : les feux d'artifice « mais deux familles séparées, avec le drapeau du pays
+  à chaque fois. En France, on fait un défilé militaire en plus d'un feu d'artifice » ; « Le tour de France,
+  excellent » ; « La plage en 4ème thème (j'aime bien aussi le camping. On pourra le mettre en aout) » ; « Oui vas
+  y ») : « Drapeaux, vélos et plage », 4 familles de 7 + 3 en or = 31. Musée : le drapeau français sur son mât
+  (entrée), la petite statue de la Liberté (vitrine), le vélo accroché au mur, le parasol et sa serviette (vitrine).
+  Le lampion étant en juin, le 14 juillet a une cocarde. Les parasols : un bord rouge foncé, sinon les bandes
+  blanches disparaissaient sur le crème.

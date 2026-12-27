@@ -189,6 +189,25 @@ var juinEvent = &FeveEvent{ID: "juin", Name: "Papas, musique et mariages", Month
 
 func init() { FeveEvents = append(FeveEvents, juinEvent) }
 
+// juilletEvent : (27/12, sa réponse : les feux d'artifice « mais deux familles séparées, avec le drapeau du pays à
+// chaque fois. En France, on fait un défilé militaire en plus d'un feu d'artifice » ; « Le tour de France,
+// excellent » ; « La plage en 4ème thème » ; « Oui vas y » pour les listes) 4 familles de 7 et 3 d'or : 31 jours.
+var juilletEvent = &FeveEvent{ID: "juillet", Name: "Drapeaux, vélos et plage", Month: time.July,
+	Fams: []*FeveFam{
+		{ID: "juil_france", Name: "Le 14 juillet", Deco: "Le drapeau français sur son mât", Place: "entree",
+			Feves: feves("juil_france", "Le drapeau français", "La Patrouille de France", "Le soldat du défilé", "Le cheval de la Garde républicaine", "Le bouquet final", "Le bal des pompiers", "La cocarde")},
+		{ID: "juil_usa", Name: "Le 4 juillet", Deco: "La petite statue de la Liberté", Place: "vitrine",
+			Feves: feves("juil_usa", "Le drapeau américain", "La majorette", "Le char de la parade", "La fusée d'artifice", "Le hot-dog", "La tarte aux pommes", "Le chapeau de l'oncle Sam")},
+		{ID: "juil_tour", Name: "Le Tour de France", Deco: "Le vélo accroché au mur", Place: "mur",
+			Feves: feves("juil_tour", "Le vélo", "Le maillot jaune", "Le maillot à pois", "Le maillot vert", "Le casque", "La gourde", "Le bouquet du vainqueur")},
+		{ID: "juil_plage", Name: "La plage", Deco: "Le parasol et sa serviette", Place: "vitrine",
+			Feves: feves("juil_plage", "Le seau et la pelle", "Le château de sable", "Le parasol", "Le coquillage", "L'étoile de mer", "La bouée", "Les lunettes de soleil")},
+	},
+	Golds: []Feve{{ID: "juil_or_1", Name: "Le coq d'or", Gold: true}, {ID: "juil_or_2", Name: "L'étoile d'or", Gold: true},
+		{ID: "juil_or_3", Name: "Le vélo d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, juilletEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
