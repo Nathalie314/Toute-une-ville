@@ -99,6 +99,7 @@ type Station struct {
 	Pad       Rect    // (si W > 0) la base du drone, ailleurs que sous l'étal
 	PadOff    float64 // étal : distance entre l'étal et la base de son drone (0 : 140)
 	yard      bool    // ferme : dans la cour à gauche (ne se décale pas)
+	fixedDock bool    // quai qui garde sa place (arrangeDocks ne le déplace pas)
 	UpMult    float64 // multiplicateur du prix des niveaux (0 : normal)
 
 	cooks  []cookSlot  // four : les pizzas qui cuisent (Buf compte les crues et les cuites)

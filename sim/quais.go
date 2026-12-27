@@ -6,11 +6,12 @@ import "math"
 // drones ») arrangeDocks : les quais d'un lieu gardent leurs emplacements (la rangée reste telle qu'elle a été
 // dessinée), mais chacun prend celui où les drones des étals qu'il sert volent le moins (étal → quai → base) :
 // la meilleure répartition possible (méthode hongroise). Les camions suivent leur quai ; la sauvegarde ne
-// connaît que les noms des quais : rien ne change pour elle.
+// connaît que les noms des quais : rien ne change pour elle. Un quai fixedDock garde sa place (27/12 : celui de la
+// crèmerie à la ferme, sous le lait).
 func (p *Place) arrangeDocks() {
 	var docks []*Station
 	for _, s := range p.Stations {
-		if s.Kind == Dock {
+		if s.Kind == Dock && !s.fixedDock {
 			docks = append(docks, s)
 		}
 	}
