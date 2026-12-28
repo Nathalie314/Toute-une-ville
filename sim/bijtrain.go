@@ -510,8 +510,11 @@ func (p *Place) stepMineDrones(dt float64) {
 		sto := p.Station(MineStoreID(i))
 		pad := MineDronePad(i).C()
 		bij := d.ToBij
-		if d.Phase == 0 && d.N == 0 { // (le cuivre : vers le train des bijoux si la Mode en veut et que celui de la ville n'en prend pas)
-			bij = MineToBij(i) || (it == LingotCuivre && bijLoading && need[it] > 0 && !(cityLoading && cityRoom > 0))
+		if d.Phase == 0 && d.N == 0 { // (le cuivre : vers le train des bijoux si la Mode en veut)
+			// (28/12, son testeur : « la maison de la mode est ravitaillée en lingots d'argent mais pas en lingots de
+			// cuivre !! » : le cuivre n'y allait que si le train de la ville n'en prenait pas, et il en prend presque
+			// toujours ; maintenant la Mode d'abord, la ville ensuite, quand sa palette est pleine)
+			bij = MineToBij(i) || (it == LingotCuivre && bijLoading && need[it] > 0)
 			if it == LingotOr && bricoLoading && bricoNeed[it] > 0 && bricoRoom > 0 && !(bijLoading && need[it] > 0) {
 				bij = false // (25/12 : l'or des poignées des meubles, quand la bijouterie n'en attend pas)
 			}

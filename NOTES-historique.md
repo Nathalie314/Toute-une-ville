@@ -4822,3 +4822,13 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   (vitrine), la vieille horloge (mur). Évités, déjà pris : l'escargot (mars), la lanterne et la trompette (juin).
   (Au passage : TestAeroportSauvegarde a échoué une fois avec 9 vols pour un seuil de 10 ; il en donne 10 à 12
   d'habitude, avec ou sans ces changements : le tirage était juste sous le seuil. La série complète, relancée, passe.)
+- 28/12, retours de ses testeurs :
+  - « la maison de la mode est ravitaillée en lingots d'argent mais pas en lingots de cuivre !! » : les drones de la
+    mine ne mettaient le cuivre dans le train des bijoux (qui va jusqu'à la Mode) que si le train de la ville n'en
+    prenait pas ; il en prend presque toujours. Maintenant la Mode d'abord (tant que sa palette n'est pas pleine), la
+    ville ensuite (bijtrain.go).
+  - « le restaurant de la mer ne reçoit pas de sardines !! » : pas reproduit (port et restaurant tout achetés : les
+    sardines arrivent comme le saumon et le thon) ; il faudra la sauvegarde du testeur.
+  - « La page d'aide de l'hôpital (contenu très utile) nécessiterait un scroll : elle est trop longue et sa fin n'est
+    pas lisible » : une aide de lieu trop longue rapetisse jusqu'à 21 (28 sur petit écran) au lieu de 17, puis défile :
+    molette, ascenseur à droite qu'on fait glisser, flèche ▼ tant qu'il reste du texte en bas (drawPlaceHelp).
