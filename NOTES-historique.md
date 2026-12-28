@@ -4816,3 +4816,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   Au passage, sa remarque sur les ruptures du supermarché (elle attend des points d'école pour la ferme exotique) :
   mesuré, ce sont les milk-shakes vanille (vide 46 % du temps) et café (32 %), la crème (29 %) et le fromage de vache
   (25 %) ; la vanille et le café viennent de la ferme exotique.
+- 28/12, la fête de septembre (« Le 1, Le2, Le 3 et Le 5 » ; « Oui vas y ») : « Cartables, vendanges et brocante »,
+  4 familles de 7 + 2 en or = 30 : la rentrée des classes, les vendanges, les champignons et la forêt, la brocante ;
+  or : le crayon, la grappe. Musée : le pupitre d'écolier (vitrine), le tonneau (entrée), le panier de champignons
+  (vitrine), la vieille horloge (mur). Évités, déjà pris : l'escargot (mars), la lanterne et la trompette (juin).
+  (Au passage : TestAeroportSauvegarde a échoué une fois avec 9 vols pour un seuil de 10 ; il en donne 10 à 12
+  d'habitude, avec ou sans ces changements : le tirage était juste sous le seuil. La série complète, relancée, passe.)

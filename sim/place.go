@@ -804,7 +804,8 @@ func (p *Place) step(dt float64, active bool) {
 				here++
 			}
 		}
-		lim := min(p.ShopMaxCust(), 3+2*n) * 7 / 5 // (×1,4 : ceux qui arrivent en voiture comptent maintenant ; autant de clients servis qu'avant)
+		// (×1,4 : ceux qui arrivent en voiture comptent maintenant ; autant de clients servis qu'avant)
+		lim := min(p.ShopMaxCust(), 3+2*n) * 7 / 5
 		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
 			here, lim = len(p.Customers), p.ShopMaxCust()
 		}

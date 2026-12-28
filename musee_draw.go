@@ -515,6 +515,55 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "sept_rentree": // le pupitre d'écolier
+		R(-40, -10, 80, 8, 0x9a6a3a) // le plateau, un peu penché
+		G(0xb8804a, -40, -10, 40, -10, 38, -20, -38, -20)
+		R(-14, -18, 28, 3, 0x6a4a1a) // la rainure des crayons
+		C(28, -16, 3, 0x3a3a5a)      // l'encrier
+		L(-34, -2, -36, 44, 4, 0x3a3a3a)
+		L(34, -2, 36, 44, 4, 0x3a3a3a)
+		L(-36, 30, 36, 30, 2.5, 0x3a3a3a)
+		R(-30, -2, 60, 14, 0x8a5a2a)                    // le casier
+		G(0x5a8ad8, -18, -26, 6, -26, 8, -20, -16, -20) // un cahier
+	case "sept_vendanges": // le tonneau
+		G(0x9a6a3a, -30, -38, 30, -38, 38, 0, 30, 38, -30, 38, -38, 0)
+		for i := -3; i <= 3; i++ {
+			L(float64(i)*9, -38, float64(i)*10.5, 38, 1.2, 0x7a4a1a)
+		}
+		for _, yy := range []float64{-26, 26} {
+			R(-35, yy-3, 70, 6, 0x5a5a5a)
+		}
+		E(0, -38, 30, 6, 0xb8804a)
+		R(-4, 10, 8, 6, 0x5a3a1a) // le robinet
+		for _, p := range [][2]float64{{-8, -48}, {0, -50}, {8, -48}, {-4, -54}, {4, -54}} {
+			C(p[0], p[1], 5, 0x7a3a9a)
+		}
+	case "sept_foret": // le panier de champignons
+		px, py := P(0, -6) // l'anse (derrière : le panier en cache le bas)
+		ring(dst, px, py-2*sc, 34*sc, 3*sc, rgb(0x8a5a2a))
+		E(-18, -10, 14, 9, 0x8a5a2a) // (les champignons, avant le bord du panier)
+		E(14, -12, 12, 8, 0xd9342b)
+		E(0, -8, 10, 6, 0xf6b030)
+		G(0xa8743a, -40, -6, 40, -6, 30, 30, -30, 30)
+		for i := 0; i < 4; i++ {
+			yy := -2 + float64(i)*8
+			L(-38+float64(i)*2.5, yy, 38-float64(i)*2.5, yy, 1.2, 0x7a4a1a)
+		}
+		C(10, -15, 2, 0xfffaf0) // (les pois de l'amanite)
+		C(18, -13, 2, 0xfffaf0)
+	case "sept_brocante": // la vieille horloge
+		RR(-22, -56, 44, 112, 8, 0x6a3a1a)
+		C(0, -30, 18, 0xb8860b)
+		C(0, -30, 15, 0xfff8e8)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			C(math.Cos(a)*12, -30+math.Sin(a)*12, 1, 0x5a5a5a)
+		}
+		L(0, -30, 0, -40, 2, 0x2a2a2a)
+		L(0, -30, 8, -27, 2, 0x2a2a2a)
+		R(-12, -4, 24, 50, 0x4a2a10)
+		L(0, -4, 6, 30, 1.5, 0xb8860b) // le balancier
+		C(6, 32, 6, 0xd8a82a)
 	case "aout_camping": // la petite tente
 		G(0x2a7a3a, -50, 40, 0, -36, 50, 40)
 		G(0x3aa84a, -46, 40, 0, -32, 46, 40)
