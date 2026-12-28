@@ -4846,3 +4846,15 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   - « les sauces n'ont pas de logo sur les comptoirs de la saucerie ou du supermarché » : le dessin des objets du
     cirque s'appropriait tous les produits jusqu'au dernier, donc les sauces ajoutées après lui, sans rien dessiner.
     Il s'arrête maintenant à ses propres objets (cirque_draw.go).
+- 28/12 (suite) — La fête d'octobre : « On prépare la fête d'octobre ? » ; parmi six idées, « La 1 Le 2 La 3 La 6 »,
+  puis « Oui vas y ». « Citrouilles, fantômes et éprouvettes » : les citrouilles et les bonbons (vitrine : la
+  citrouille éclairée), les monstres (hall : le grand fantôme), la fête de la science (vitrine : le microscope, le
+  télescope étant déjà celui d'août), la fête de la bière (mur : les fanions bleus et blancs) ; 3 fèves d'or : la
+  citrouille, la fusée, le bretzel (31 trésors). Le fantôme et les fanions blancs ont un contour gris (sinon perdus
+  sur le fond crème).
+- 28/12 (suite) — Sa demande « au parc d'attraction, le zoom arrière est plus important que dans les lieux classiques.
+  Faire la même chose à l'hotel » : l'hôtel a déjà ce recul (zoom 0,2 comme le parc, depuis le 23/12, main.go).
+  Puis : « Elle me dit qu'il n'y a que 2 niveaux de zoom […] la molette ne lui offrait aussi que 2 niveaux de zoom
+  (seules les touches + et - permettaient d'atteindre les niveaux intermédiaires) ». Certaines souris et les
+  navigateurs envoient une grosse valeur pour un seul cran : le zoom sautait d'un bout à l'autre. Un cran de molette
+  compte maintenant pour un seul pas (× 1,1), comme les touches (main.go) ; le pincement n'est pas touché.
