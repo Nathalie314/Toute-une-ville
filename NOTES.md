@@ -84,7 +84,9 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   forêt, la brocante ; 2 en or : le crayon, la grappe). Octobre : « Citrouilles, fantômes et éprouvettes » (les
   citrouilles et les bonbons, les monstres, la fête de la science, la fête de la bière ; 3 en or : la citrouille, la
   fusée, le bretzel). Novembre : « Souvenirs, lumières et gâteaux » (Thanksgiving, Diwali, la Toussaint,
-  l'anniversaire — le sien est en novembre ; 2 en or, 30 jours : le gâteau, la dinde). Décembre : pas encore.
+  l'anniversaire — le sien est en novembre ; 2 en or, 30 jours : le gâteau, la dinde). Décembre (dec) : « Sapins, chandelles et douze coups de minuit » (Noël, la Saint-Nicolas,
+  Hanoukka, le réveillon ; 3 en or : l'étoile, la clochette, le flocon), seulement à partir de 2027 (FeveEvent.From :
+  sa demande, « Les évènements commenceront le 1er janvier »). Tous les mois ont leur fête.
   Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
