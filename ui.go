@@ -1712,6 +1712,12 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 			feveIcon(dst, "fev_or_1", bx+70, by-10, 26)
 			break
 		}
+		if e := g.sim.FeveNow(); e != nil && e.ID == "nov" {
+			feveIcon(dst, "nov_anniv_1", bx-40, by-40, 44)
+			feveIcon(dst, "nov_diwali_1", bx+30, by-70, 34)
+			feveIcon(dst, "nov_or_2", bx+70, by-10, 30)
+			break
+		}
 		if e := g.sim.FeveNow(); e != nil && e.ID == "oct" {
 			feveIcon(dst, "oct_citrouille_1", bx-40, by-40, 44)
 			feveIcon(dst, "oct_monstres_1", bx+30, by-70, 34)

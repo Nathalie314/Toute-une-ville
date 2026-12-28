@@ -444,7 +444,7 @@ func needsText(needs string) string {
 		"fleuriste:res_roses": "la réserve de roses (fleuriste)", "fleuriste:res_jasmin": "la réserve de jasmin (fleuriste)", "fleuriste:res_lys": "la réserve de lys (fleuriste)",
 		"herbo:alambic_lavande": "l'alambic à lavande (herboristerie)", "huilerie:moulin_olive": "le moulin à huile d'olive (huilerie)",
 		"port:huitres": "les huîtres (port)", "port:cabillaud": "le cabillaud (port)", "port:stjacques": "les coquilles Saint-Jacques (port)",
-		"port:moules": "les moules (port)", "port:gambas": "les gambas (port)", "port:saumon": "le saumon (port)", "port:sardine": "les sardines (port)",
+		"port:moules": "les moules (port)", "port:gambas": "les gambas (port)", "port:saumon": "le saumon (port)", "port:sardine": "les sardines (port)", "port:panier_sardine": "les sardines (port)",
 		"cremerie:fromage_blanc": "le fromage blanc (crèmerie)", "ferme:tomate": "les tomates (ma ferme)", // (21/12 : le restaurant de la mer)
 		"huilerie:olivier": "les oliviers (huilerie)", "port:langoustines": "les langoustines (port)", "port:homards": "les homards (port)", // (29/12 : le Grand Restaurant)
 		"boucherie:foie_gras": "le foie gras (boucherie)", "boucherie:steak": "les steaks (boucherie)", "exotique:sechoir_poivre": "le séchoir à poivre (ferme exotique)",

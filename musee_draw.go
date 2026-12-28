@@ -515,6 +515,53 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "nov_thanks": // la corne d'abondance pleine de fruits
+		G(0xb8804a, 40, -24, 46, 22, 0, 18, -32, 30, -54, 10, -24, 0)
+		for i := 0; i < 5; i++ {
+			L(36-float64(i)*14, -20+float64(i)*6, 40-float64(i)*14, 18+float64(i)*2, 2, 0x8a5a2a)
+		}
+		C(36, -12, 14, 0xd9342b)
+		C(50, 6, 12, 0xf6a020)
+		C(24, -28, 10, 0xe8c030)
+		for _, p := range [][2]float64{{54, -22}, {60, -14}, {48, -30}, {58, -30}} {
+			C(p[0], p[1], 6, 0x7a3a9a)
+		}
+		E(20, -34, 7, 12, 0x3aa84a)
+	case "nov_diwali": // le grand rangoli, ses petites lampes
+		E(0, 20, 60, 22, 0xe8dcc8)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			c := []uint32{0xe83a8a, 0xf6a020, 0x3a8ae0}[i%3]
+			E(math.Cos(a)*36, 20+math.Sin(a)*13, 12, 6, c)
+		}
+		E(0, 20, 26, 10, 0x3aa84a)
+		E(0, 20, 16, 6, 0xf6e060)
+		E(0, 20, 6, 2.5, 0xe8403a)
+		for _, a := range []float64{0, math.Pi / 2, math.Pi, 3 * math.Pi / 2} {
+			px, py := math.Cos(a)*58, 20+math.Sin(a)*21
+			G(0xc8602a, px-7, py, px+7, py, px+4, py+5, px-4, py+5)
+			G(0xf6a020, px-2, py, px+2, py, px, py-9)
+		}
+	case "nov_toussaint": // le grand pot de chrysanthèmes
+		G(0xa8643a, -30, 10, 30, 10, 22, 50, -22, 50)
+		R(-32, 6, 64, 8, 0x8a4a1a)
+		for _, f := range [][3]float64{{-22, -10, 0xd8a8e0}, {0, -22, 0xf6f0f0}, {22, -10, 0xf6c832}, {-10, 2, 0xf6f0f0}, {12, 2, 0xd8a8e0}} {
+			for i := 0; i < 14; i++ {
+				a := float64(i) * math.Pi / 7
+				E(f[0]+math.Cos(a)*11, f[1]+math.Sin(a)*10, 5, 4, uint32(f[2]))
+			}
+			C(f[0], f[1], 5, shade32(uint32(f[2]), 0.85))
+		}
+	case "nov_anniv": // la grappe de ballons
+		for _, b := range [][3]float64{{-40, -10, 0xe8403a}, {-14, -26, 0x3a8ae0}, {14, -20, 0xf6c832}, {40, -8, 0x3aa84a}, {0, 4, 0xe83a8a}, {-26, 14, 0x8a3ab8}, {28, 16, 0xf6a020}} {
+			L(b[0], b[1]+18, 0, 50, 1, 0x8a8a8a)
+		}
+		for _, b := range [][3]float64{{-40, -10, 0xe8403a}, {-14, -26, 0x3a8ae0}, {14, -20, 0xf6c832}, {40, -8, 0x3aa84a}, {0, 4, 0xe83a8a}, {-26, 14, 0x8a3ab8}, {28, 16, 0xf6a020}} {
+			E(b[0], b[1], 13, 16, uint32(b[2]))
+			G(uint32(b[2]), b[0]-3, b[1]+15, b[0]+3, b[1]+15, b[0], b[1]+19)
+			E(b[0]-5, b[1]-7, 3, 5, 0xffffff)
+		}
+		G(0xd9342b, -6, 48, 6, 48, 0, 54) // le nœud
 	case "oct_citrouille": // la grosse citrouille éclairée
 		E(0, 30, 44, 8, 0xe8a030) // (sa lueur sur le socle)
 		R(-4, -44, 8, 14, 0x5a7a2a)

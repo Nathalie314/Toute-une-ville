@@ -55,7 +55,7 @@ var merRecipes = []recipe{
 	{"mer_moules", "Moules frites", MerFirst + 3, []Item{Moule, PommeDeTerre, HuileTournesol}, 7, 0, "Des moules (port), des frites : pommes de terre (ma ferme) et huile de tournesol (huilerie).", "port:moules,ferme:pdt,huilerie:presse_tournesol"},
 	{"mer_gambas", "Salade de gambas", MerFirst + 4, []Item{Gambas, Tomate, Orange}, 6, 160000, "Des gambas (port), des tomates (ma ferme) et des oranges (ferme exotique).", "port:gambas,ferme:tomate,exotique:oranger"},
 	{"mer_tartare", "Tartare saumon-thon", MerFirst + 5, []Item{Saumon, Thon, Citron}, 7, 0, "Du saumon et du thon (port), du citron (ferme exotique).", "port:saumon,port:thon,exotique:citronnier"},
-	{"mer_rillettes", "Rillettes de sardines", MerFirst + 6, []Item{Sardine, FromageBlanc}, 6, 250000, "Des sardines (port) et du fromage blanc (crèmerie).", "port:sardine,cremerie:fromage_blanc"},
+	{"mer_rillettes", "Rillettes de sardines", MerFirst + 6, []Item{Sardine, FromageBlanc}, 6, 250000, "Des sardines (port) et du fromage blanc (crèmerie).", "port:panier_sardine,cremerie:fromage_blanc"}, // (28/12, son testeur : « le restaurant de la mer ne reçoit pas de sardines !! » : « port:sardine » n'existait pas, les sardines du port sont là dès le départ ; ce poste ne s'ouvrait jamais),
 	{"mer_pave", "Pavé de saumon au miel", MerFirst + 7, []Item{Saumon, Miel, Chou, Riz}, 8, 0, "Du saumon (port), du miel et de la salade (ma ferme), du riz (ferme exotique).", "port:saumon,ferme:ruche,ferme:chou,exotique:riz"},
 }
 
