@@ -42,6 +42,7 @@ type FeveFam struct {
 type FeveEvent struct {
 	ID, Name string
 	Month    time.Month
+	From     int // (28/12) la première année de la fête (0 : toujours) ; décembre : 2027, rien en décembre 2026
 	Fams     []*FeveFam
 	Golds    []Feve // les fèves en or (autant que de jours au-delà de 28)
 	// les phrases propres à la fête (aucune pour l'instant : un seul mot, « trésor », pour tous les mois)
@@ -279,6 +280,25 @@ var novEvent = &FeveEvent{ID: "nov", Name: "Souvenirs, lumières et gâteaux", M
 
 func init() { FeveEvents = append(FeveEvents, novEvent) }
 
+// decEvent : (28/12, « On prépare la fête de décembre ? (par contre, vu qu'on est en décembre, il faudra faire en sorte
+// que n'apparaisse maintenant. Les évènements commenceront le 1er janvier. Décembre, ça sera pour 2027) » ; « Le 1 Le 2
+// Le 6 Le 5 » : Noël, la Saint-Nicolas, Hanoukka, le réveillon ; « Oui vas y »)
+var decEvent = &FeveEvent{ID: "dec", Name: "Sapins, chandelles et douze coups de minuit", Month: time.December, From: 2027,
+	Fams: []*FeveFam{
+		{ID: "dec_noel", Name: "Noël", Deco: "Le petit sapin décoré", Place: "vitrine",
+			Feves: feves("dec_noel", "Le sapin", "Le Père Noël", "Le renne", "La bûche de Noël", "La chaussette accrochée", "La boule de Noël", "Le sucre d'orge")},
+		{ID: "dec_nicolas", Name: "La Saint-Nicolas", Deco: "L'âne de saint Nicolas", Place: "entree",
+			Feves: feves("dec_nicolas", "Saint Nicolas", "L'âne", "La mandarine", "Le bonhomme en pain d'épice", "Le Père Fouettard", "La mitre", "Le sac de friandises")},
+		{ID: "dec_hanoukka", Name: "Hanoukka", Deco: "Le grand chandelier", Place: "vitrine",
+			Feves: feves("dec_hanoukka", "Le chandelier à neuf branches", "La toupie", "Les beignets", "L'étoile de David", "La bougie bleue", "Les pièces en chocolat", "La petite fiole d'huile")},
+		{ID: "dec_reveillon", Name: "Le réveillon du Nouvel An", Deco: "L'horloge de minuit", Place: "mur",
+			Feves: feves("dec_reveillon", "La coupe de champagne", "Les cotillons", "L'horloge de minuit", "Le chapeau haut-de-forme", "Le brin de gui", "Les serpentins", "La carte de vœux")},
+	},
+	Golds: []Feve{{ID: "dec_or_1", Name: "L'étoile d'or", Gold: true}, {ID: "dec_or_2", Name: "La clochette d'or", Gold: true},
+		{ID: "dec_or_3", Name: "Le flocon d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, decEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",
@@ -286,13 +306,21 @@ var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars"
 
 // FeveNext : la prochaine fête (après le mois en cours).
 func (g *Game) FeveNext() *FeveEvent {
-	m := dayTime(g.Today()).Month()
+	t := dayTime(g.Today())
+	m := t.Month()
 	var best *FeveEvent
 	bd := 13
 	for _, e := range FeveEvents {
 		d := (int(e.Month) - int(m) + 12) % 12
 		if d == 0 {
 			d = 12
+		}
+		y := t.Year()
+		if e.Month <= m {
+			y++
+		}
+		if y < e.From { // (pas encore commencée cette année-là)
+			continue
 		}
 		if d < bd {
 			best, bd = e, d
@@ -311,6 +339,7 @@ type FeveSave struct {
 	Ou      string          `json:",omitempty"` // la cachette : « lieu:ferme », « aide:ferme », « gains », « carte »…
 	X, Y    float64         `json:",omitempty"` // dans un lieu : la position ; dans une page : la fraction (0 à 1)
 	Indices int             `json:",omitempty"` // indices achetés aujourd'hui (0, 1, 2)
+	Annonce string          `json:",omitempty"` // (28/12) « 2027-01 » : le mois dont la fête a déjà été annoncée (la fenêtre du début du mois)
 	Onglet  int             `json:",omitempty"` // (page à onglets : « Comment jouer », l'aide de l'école) l'onglet, modulo leur nombre
 	Fini    bool            `json:",omitempty"` // la fève du jour est trouvée
 	Decos   map[string]int  `json:",omitempty"` // les décorations du musée (famille → ×n), pour toujours
@@ -341,9 +370,9 @@ func dayTime(day string) time.Time {
 
 // FeveNow : l'événement en cours (nil : aucun ce mois-ci).
 func (g *Game) FeveNow() *FeveEvent {
-	m := dayTime(g.Today()).Month()
+	t := dayTime(g.Today())
 	for _, e := range FeveEvents {
-		if e.Month == m {
+		if e.Month == t.Month() && t.Year() >= e.From {
 			return e
 		}
 	}
@@ -417,6 +446,23 @@ func (g *Game) feveState() *FeveSave {
 	}
 	return s
 }
+
+// FeveAnnounce : (28/12, sa demande : « Le 1er jour du mois, quand le joueur se connecte, il faudrait qu'une fenêtre
+// fasse la pub pour l'évènement ») la fête du mois, si elle n'a pas encore été annoncée ; nil sinon. Une seule fois par
+// mois : à la première connexion du mois (le 1er, ou plus tard si on n'a pas joué ce jour-là).
+func (g *Game) FeveAnnounce() *FeveEvent {
+	e := g.FeveNow()
+	if e == nil {
+		return nil
+	}
+	if s := g.feveState(); s.Annonce != s.Mois {
+		return e
+	}
+	return nil
+}
+
+// FeveAnnounced : la fête de ce mois a été annoncée.
+func (g *Game) FeveAnnounced() { s := g.feveState(); s.Annonce = s.Mois }
 
 // FeveState : (affichage) l'état du jour.
 func (g *Game) FeveState() *FeveSave { return g.feveState() }

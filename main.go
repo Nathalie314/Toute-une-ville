@@ -59,14 +59,15 @@ const (
 	panelStart     // première partie : « Bienvenue… » (Jouer ou Tutoriel)
 	panelPolice    // le parking du commissariat : les patrouilles
 	panelPoliceTuto
-	panelPrison     // la prison : les améliorations (points d'école)
-	panelCaserne    // la caserne : la prévention (PPI), les camions
-	panelBiblio     // la bibliothèque : les tables, l'échange des livres
-	panelHistory    // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
-	panelZooInfo    // le pupitre d'un enclos du zoo : les nouvelles, les animaux
-	panelRebalance  // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
-	panelFeves      // (26/12) l'album des fèves (les fêtes du mois)
-	panelFirstPoint // (27/12) « Bravo ! Tu as gagné ton premier point… » (first_point.go)
+	panelPrison      // la prison : les améliorations (points d'école)
+	panelCaserne     // la caserne : la prévention (PPI), les camions
+	panelBiblio      // la bibliothèque : les tables, l'échange des livres
+	panelHistory     // l'historique : les 10 derniers événements (touche J, kiosque à journaux)
+	panelZooInfo     // le pupitre d'un enclos du zoo : les nouvelles, les animaux
+	panelRebalance   // (25/12) une seule fois : le jeu a été rééquilibré, on conseille de recommencer
+	panelFeves       // (26/12) l'album des fèves (les fêtes du mois)
+	panelFirstPoint  // (27/12) « Bravo ! Tu as gagné ton premier point… » (first_point.go)
+	panelFeveAnnonce // (28/12) la fête du mois, à la première connexion du mois (feves_annonce.go)
 )
 
 type button struct {
@@ -245,6 +246,7 @@ func (g *game) Update() error {
 	}
 	g.updateTuto(step)
 	g.checkFirstPoint()
+	g.checkFeveAnnounce()
 	g.updateParticles(step)
 	if g.scene == scenePlace && g.sim.Cur != nil {
 		g.updateCamera(g.sim.Cur, real)
@@ -581,6 +583,8 @@ func (g *game) Draw(screen *ebiten.Image) {
 		g.drawFevesPanel(dst)
 	case panelFirstPoint:
 		g.drawFirstPoint(dst)
+	case panelFeveAnnonce:
+		g.drawFeveAnnounce(dst)
 	}
 	g.drawHiddenFeve(dst) // (la fève du jour, si elle se cache dans ce qui est affiché)
 	if capStudio != "" {

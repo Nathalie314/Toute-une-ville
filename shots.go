@@ -220,6 +220,12 @@ func (s *shotScript) update(g *game) error {
 		cap("11_apres_remise")
 	case 25:
 		g.goMap()
+		if os.Getenv("CAPANNONCE") != "" { // (28/12) la fenêtre du début du mois
+			g.sim.SetToday(os.Getenv("FEVES_DATE"))
+			g.openPanel(panelFeveAnnonce)
+			cap("f0_annonce")
+			break
+		}
 		cap("f1_carte")
 	case 26:
 		g.openPanel(panelFeves)

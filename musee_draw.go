@@ -515,6 +515,71 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "dec_noel": // le petit sapin décoré, son étoile, ses cadeaux
+		R(-6, 30, 12, 14, 0x7a4a24)
+		G(0x2a8a4a, -44, 34, 44, 34, 0, -6)
+		G(0x2a8a4a, -34, 10, 34, 10, 0, -28)
+		G(0x2a8a4a, -24, -14, 24, -14, 0, -46)
+		for i, p := range [][2]float64{{-26, 28}, {20, 26}, {-8, 6}, {12, 2}, {-4, -20}, {6, -30}, {-30, 30}, {32, 30}} {
+			C(p[0], p[1], 4, []uint32{0xd9342b, 0xf6c832, 0x3a8ae0}[i%3])
+		}
+		L(-32, 22, 30, 12, 1.6, 0xf6c832) // la guirlande
+		L(-20, -2, 20, -8, 1.6, 0xf6c832)
+		G(0xf6c832, 0, -60, 4, -50, 12, -50, 6, -44, 8, -36, 0, -41, -8, -36, -6, -44, -12, -50, -4, -50)
+		R(-40, 36, 18, 14, 0xd9342b)
+		R(-32, 36, 2, 14, 0xf6c832)
+		R(24, 38, 16, 12, 0x3a8ae0)
+		R(31, 38, 2, 12, 0xfafafa)
+	case "dec_nicolas": // l'âne de saint Nicolas et ses paniers
+		E(4, 14, 34, 20, 0x8a8a92)
+		E(-34, -12, 13, 17, 0x9a9aa2)
+		E(-40, 0, 9, 7, 0xc8c8d0)
+		E(-30, -36, 4, 14, 0x8a8a92)
+		E(-40, -36, 4, 14, 0x8a8a92)
+		C(-32, -14, 2.5, 0x2a2a2a)
+		for _, xx := range []float64{-20, -8, 14, 26} {
+			R(xx, 28, 6, 22, 0x7a7a82)
+		}
+		L(38, 6, 46, 20, 3, 0x7a7a82)           // la queue
+		R(-6, -4, 30, 6, 0xd9342b)              // le tapis de selle
+		for _, xx := range []float64{-14, 22} { // les paniers de mandarines et de pain d'épice
+			RR(xx-10, 4, 20, 18, 4, 0xb8864a)
+			C(xx-4, 3, 4, 0xf68a20)
+			C(xx+4, 3, 4, 0xb8703a)
+		}
+	case "dec_hanoukka": // le grand chandelier, ses neuf flammes
+		R(-24, 40, 48, 8, 0xb8860b)
+		R(-4, 0, 8, 40, 0xd8a82a)
+		for i := 1; i <= 4; i++ {
+			rr := 11 * float64(i)
+			for k := 0; k < 12; k++ {
+				a0, a1 := float64(k)*math.Pi/12, float64(k+1)*math.Pi/12
+				L(rr*math.Cos(a0), rr*math.Sin(a0), rr*math.Cos(a1), rr*math.Sin(a1), 3, 0xd8a82a)
+			}
+		}
+		for i := -4; i <= 4; i++ {
+			xx := float64(i) * 11
+			top := -12.0
+			if i == 0 {
+				top = -26
+			}
+			R(xx-3, top, 6, 12, 0xf6f6ff)
+			G(0xf6a020, xx-4, top, xx+4, top, xx, top-12)
+			G(0xfff0a0, xx-2, top, xx+2, top, xx, top-6)
+		}
+	case "dec_reveillon": // la grande horloge qui marque minuit
+		C(0, 0, 46, 0x4a3a6a)
+		C(0, 0, 40, 0xfffaf0)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			C(33*math.Sin(a), -33*math.Cos(a), 3, 0x2a2a2a)
+		}
+		L(0, 0, 0, -30, 4, 0x2a2a2a)
+		L(0, 0, 2, -22, 6, 0x2a2a2a)
+		C(0, 0, 4, 0xd8a82a)
+		for i, p := range [][2]float64{{-52, -40}, {50, -36}, {-56, 30}, {54, 34}} { // des confettis
+			R(p[0], p[1], 5, 5, []uint32{0xd9342b, 0xf6c832, 0x3a8ae0, 0x3aa84a}[i])
+		}
 	case "nov_thanks": // la corne d'abondance pleine de fruits
 		G(0xb8804a, 40, -24, 46, 22, 0, 18, -32, 30, -54, 10, -24, 0)
 		for i := 0; i < 5; i++ {

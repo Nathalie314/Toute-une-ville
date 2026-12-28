@@ -160,9 +160,21 @@ func TestFevesFevrier(t *testing.T) {
 	if nx := g.FeveNext(); nx.ID != "nov" {
 		t.Fatalf("après octobre : %s (novembre attendu)", nx.ID)
 	}
-	g.SetToday("2027-12-05")
+	g.SetToday("2027-12-05") // (décembre 2027 : 4 familles de 7 et 3 d'or)
+	if e := g.FeveNow(); e == nil || e.ID != "dec" || len(g.FeveAll(e)) != 31 || len(g.FeveGolds(e)) != 3 {
+		t.Fatalf("décembre : pas de fête, ou pas 31 trésors dont 3 d'or")
+	}
+	g.SetToday("2027-11-05")
+	if nx := g.FeveNext(); nx.ID != "dec" {
+		t.Fatalf("après novembre : %s (décembre attendu)", nx.ID)
+	}
+	g.SetToday("2026-12-28") // (sa demande : rien en décembre 2026, la première fête en janvier)
 	if g.FeveNow() != nil || g.FeveNext().ID != "rois" {
-		t.Fatalf("décembre : pas de fête, la prochaine en janvier")
+		t.Fatalf("décembre 2026 : pas de fête, la prochaine en janvier")
+	}
+	g.SetToday("2026-11-05")
+	if nx := g.FeveNext(); nx.ID != "rois" {
+		t.Fatalf("novembre 2026 : %s (janvier attendu, décembre 2026 n'existe pas)", nx.ID)
 	}
 	g.SetToday("2027-01-05")
 	if nx := g.FeveNext(); nx.ID != "fevrier" {
@@ -206,5 +218,30 @@ func TestFeveNear(t *testing.T) {
 	g.feveState().Ou = "aide"
 	if obj, _ := g.FeveNear(); obj != "" {
 		t.Fatalf("dans une page : %q", obj)
+	}
+}
+
+// TestFeveAnnounce (28/12) : la fenêtre de la fête s'ouvre une fois par mois, et jamais un mois sans fête.
+func TestFeveAnnounce(t *testing.T) {
+	g := NewGame()
+	g.SetToday("2026-12-28")
+	if g.FeveAnnounce() != nil {
+		t.Fatal("décembre 2026 : rien à annoncer")
+	}
+	g.SetToday("2027-01-01")
+	if e := g.FeveAnnounce(); e == nil || e.ID != "rois" {
+		t.Fatal("le 1er janvier : la galette des rois à annoncer")
+	}
+	g.FeveAnnounced()
+	if g.FeveAnnounce() != nil {
+		t.Fatal("déjà annoncée")
+	}
+	g.SetToday("2027-01-14")
+	if g.FeveAnnounce() != nil {
+		t.Fatal("toujours annoncée le 14")
+	}
+	g.SetToday("2027-02-03") // (pas joué le 1er : annoncée à la première connexion)
+	if e := g.FeveAnnounce(); e == nil || e.ID != "fevrier" {
+		t.Fatal("février : à annoncer")
 	}
 }
