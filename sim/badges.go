@@ -651,6 +651,7 @@ func init() {
 	B(madeBadge("mine_fer", "mine", "Âge du fer", "Fondre 1 000 lingots de fer.", LingotFer, 1000, IconCoin),
 		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
 		madeBadge("mine_argent", "mine", "Vif-argent", "Fondre 500 lingots d'argent.", LingotArgent, 500, IconCoin),
+		madeBadge("mine_platine", "mine", "Disque de platine", "Fondre 300 lingots de platine.", LingotPlatine, 300, IconCoin), // (28/12/2026)
 		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
 			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
 	// la bijouterie
@@ -659,7 +660,9 @@ func init() {
 		madeBadge("bijouterie_parure", "bijouterie", "Parure de diamants", "Fabriquer une parure de diamants.", BijItem(BijZoneOf("diamant"), 9), 1, IconStar),
 		madeBadge("bijouterie_perles", "bijouterie", "Rang de perles", "Fabriquer 100 colliers de perles.", BijItem(BijZoneOf("perle"), 6), 100, IconStar), // (19/12)
 		madeBadge("bijouterie_argenterie", "bijouterie", "Argenterie", "Fabriquer 200 bagues en argent.", BijItem(BijZoneOf("argent"), 0), 200, IconHeart),
-		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Six écrins", Desc: "Avoir les six zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
+		madeBadge("bijouterie_platine", "bijouterie", "Alliance de platine", "Fabriquer 100 bagues en platine.", BijItem(BijZoneOf("platine"), 0), 100, IconHeart), // (28/12/2026)
+		madeBadge("bijouterie_diademe", "bijouterie", "Digne d'une reine", "Fabriquer un diadème en platine et diamant.", BijItem(BijZoneOf("platine"), 8), 1, IconStar),
+		Badge{ID: "bijouterie_zones", Place: "bijouterie", Name: "Tous les écrins", Desc: "Avoir toutes les zones de la bijouterie à 5 étoiles en même temps.", Icon: IconStar,
 			Check: func(g *Game) bool {
 				p := g.Place("bijouterie")
 				if p == nil || !p.Owned {

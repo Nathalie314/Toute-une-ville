@@ -22,6 +22,7 @@ type bijTheme struct {
 var bijThemes = []bijTheme{
 	{accent: 0x5f7487, gem: 0xdfe7ee, floor: 0xeef2f5}, // argent
 	{accent: 0xb8860b, gem: 0xf1c40f, floor: 0xf7f0dc}, // or
+	{accent: 0x6b7a8f, gem: 0xcfeeff, floor: 0xf0f2f6}, // platine (28/12/2026 ; sa pierre : le diamant)
 	{accent: 0xb07a10, gem: 0xf5b82e, floor: 0xfbf1d8}, // topaze (13/12)
 	{accent: 0x23489a, gem: 0x4a7fe0, floor: 0xe6ecf7}, // saphir (à la place du jade)
 	{accent: 0x0b7a4b, gem: 0x1fc46d, floor: 0xe1f2e8}, // émeraude
@@ -368,8 +369,8 @@ func drawBijDesk(dst *ebiten.Image, b sim.Rect, th bijTheme, z int, working bool
 	line(dst, b.X+40, b.Y+30, b.X+58, b.Y+20, 2, rgb(0xb8b8c0))
 	line(dst, b.X+40, b.Y+22, b.X+58, b.Y+28, 2, rgb(0xb8b8c0))
 	roundRect(dst, b.X+66, b.Y+20, 30, 16, 4, rgb(0xe8e2d4))
-	bijIngotC(dst, b.X+75, b.Y+28, 12, sim.BijZones[z].Metal == sim.LingotArgent)
-	if sim.BijZones[z].Gem >= 0 {
+	bijIngotC(dst, b.X+75, b.Y+28, 12, sim.BijZones[z].Metal)
+	if sim.BijZones[z].Gem >= 0 || sim.BijZones[z].FineAdj != "" && it-sim.BijZones[z].Base >= sim.BijFine {
 		circle(dst, b.X+89, b.Y+28, 4, rgb(th.gem))
 		circle(dst, b.X+88, b.Y+27, 1.5, rgba(0xffffff, 0.8))
 	}
@@ -381,14 +382,17 @@ func drawBijDesk(dst *ebiten.Image, b sim.Rect, th bijTheme, z int, working bool
 }
 
 // bijIngot : un petit lingot d'or (un trapèze et son reflet).
-func bijIngot(dst *ebiten.Image, x, y, w float64) { bijIngotC(dst, x, y, w, false) }
+func bijIngot(dst *ebiten.Image, x, y, w float64) { bijIngotC(dst, x, y, w, sim.LingotOr) }
 
 // bijIngotC : un petit lingot d'or, ou d'argent.
-func bijIngotC(dst *ebiten.Image, x, y, w float64, silver bool) {
+func bijIngotC(dst *ebiten.Image, x, y, w float64, metal sim.Item) {
 	h := w * 0.5
 	c1, c2 := uint32(0xd4a017), uint32(0xf7d774)
-	if silver {
+	switch metal {
+	case sim.LingotArgent:
 		c1, c2 = 0xa9b3bc, 0xe8eef3
+	case sim.LingotPlatine: // (28/12/2026) un gris plus blanc, un peu bleuté
+		c1, c2 = 0xc3c9d3, 0xf4f7fb
 	}
 	polygon(dst, []V{{X: x - w/2, Y: y + h/2}, {X: x + w/2, Y: y + h/2}, {X: x + w/2 - w*0.18, Y: y - h/2}, {X: x - w/2 + w*0.18, Y: y - h/2}}, rgb(c1))
 	polygon(dst, []V{{X: x - w/2 + w*0.18, Y: y - h/2}, {X: x + w/2 - w*0.18, Y: y - h/2}, {X: x + w/2 - w*0.26, Y: y - h*0.1}, {X: x - w/2 + w*0.26, Y: y - h*0.1}}, rgb(c2))
@@ -433,13 +437,13 @@ func drawBijPallet(dst *ebiten.Image, s *sim.Station, th bijTheme) {
 	for y := b.Y + 12; y < b.Y+b.H; y += 30 {
 		rect(dst, b.X+6, y, b.W-12, 8, rgb(0x8a6238))
 	}
-	if s.Item == sim.LingotOr || s.Item == sim.LingotArgent { // des lingots, en briques, du bas vers le haut
+	if s.Item == sim.LingotOr || s.Item == sim.LingotArgent || s.Item == sim.LingotPlatine { // des lingots, en briques, du bas vers le haut
 		n := min(s.Pile, 30)
 		for i := 0; i < n; i++ {
 			row, col := i/6, i%6
 			x := b.X + 34 + float64(col)*30 + float64(row%2)*15
 			y := b.Y + b.H - 24 - float64(row)*16
-			bijIngotC(dst, x, y, 26, s.Item == sim.LingotArgent)
+			bijIngotC(dst, x, y, 26, s.Item)
 		}
 	} else { // trois plateaux de velours, garnis selon le stock
 		for tIdx := 0; tIdx < 3; tIdx++ {
@@ -609,12 +613,16 @@ func drawItemBijou(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 	if sim.BijZones[z].Metal == sim.LingotArgent {
 		gold, dark = rgb(0xd5dde4), rgb(0x8a96a2)
 	}
+	fine := sim.BijZones[z].FineAdj != "" && k >= sim.BijFine // (le platine : ses bijoux au diamant)
+	if sim.BijZones[z].Metal == sim.LingotPlatine {
+		gold, dark = rgb(0xe6eaf0), rgb(0x9aa3b0)
+	}
 	if sim.BijZones[z].Gem >= 0 && k >= sim.BijFine { // (les beaux bijoux des pierres : l'or, l'argent et la pierre)
 		dark = rgb(0xb4bec8)
 	}
 	gc := bijThemes[z].gem
 	gem := func(gx, gy, gr float64) {
-		if sim.BijZones[z].Gem < 0 { // les zones de l'argent et de l'or : une perle de métal
+		if sim.BijZones[z].Gem < 0 && !fine { // les zones de l'argent et de l'or : une perle de métal
 			circle(dst, gx, gy, gr, gold)
 			circle(dst, gx-gr*0.3, gy-gr*0.3, gr*0.35, rgba(0xffffff, 0.7))
 			return

@@ -129,7 +129,8 @@ var extension = map[string]float64{
 	"patisserie": 506600.0 / 204000,
 	// l'argent (12/12) : sa grotte (trois sources) et sa fonderie, 183 000 de plus ; les autres prix ne bougent pas
 	// le topaze et l'obsidienne (13/12) : deux grottes (trois sources chacune) et deux laveries ; les autres prix ne bougent pas
-	"mine": 12563400.0 / 12380400 * 17725428 / 12575449,
+	// le platine (28/12/2026) : sa grotte et sa fonderie, après l'or ; les autres prix ne bougent pas
+	"mine": 12563400.0 / 12380400 * 17725428 / 12575449 * 18152405.222048 / 17753090.403826,
 	// la zone de l'argent (12/12, ses dix bijoutiers) et la zone de l'or, qui s'achète désormais : 558 de plus
 	// (sans coefficient) ; les autres prix ne bougent pas
 	// les zones du topaze et de l'obsidienne (13/12, leurs bijoutiers) : les autres prix ne bougent pas
@@ -140,7 +141,7 @@ var extension = map[string]float64{
 	// (25/12, le magasin de meubles) les bois rares (teck, acajou, ébène : 590 000 à 630 000) ; pour rester dans la norme,
 	// tous les achats du sylviculteur coûtent 0,7 fois leur prix d'avant (demande : « diminue les prix des autres arbres »)
 	"sylvi":      4153785.2 / 1664530,
-	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6, // (19/12 : la zone des perles)
+	"bijouterie": 53941.728515625 / 53383.740234375 * 76040.594 / 53951.938 * 1.179e7 / 7.121e6 * 126922.347171 / 125815.677590, // (19/12 : la zone des perles ; 28/12/2026 : celle du platine)
 }
 
 // extCost : le prix (avant coefficient) de l'achat n° i sur n d'un lieu dont les achats montent de lo à hi ; les

@@ -2,6 +2,8 @@ package sim
 
 import "math"
 
+const dockTie = 5e-5 // (voir arrangeDocks)
+
 // (31/12, demande : « regarde les quais de chargement dans tous les lieux pour rentabiliser le déplacement des
 // drones ») arrangeDocks : les quais d'un lieu gardent leurs emplacements (la rangée reste telle qu'elle a été
 // dessinée), mais chacun prend celui où les drones des étals qu'il sert volent le moins (étal → quai → base) :
@@ -35,7 +37,11 @@ func (p *Place) arrangeDocks() {
 			c := sl.zone.C()
 			for _, s := range served {
 				above := V{s.Body.C().X, s.Body.Y - 10}
-				cost[i][k] += p.dockWeight(q, s.Item) * (above.Sub(c).Len() + c.Sub(s.DronePad().C()).Len())
+				d := above.Sub(c).Len() + c.Sub(s.DronePad().C()).Len()
+				// (28/12/2026, sa remarque sur le quai de la crèmerie, envoyé tout en bas, à l'opposé du sel : les quais
+				// d'un seul produit coûtaient presque autant partout) un petit départage : un long vol compte un peu
+				// plus que deux courts, donc à égalité, le quai dont le produit est le plus loin passe devant
+				cost[i][k] += p.dockWeight(q, s.Item) * (d + d*d*dockTie)
 			}
 		}
 	}

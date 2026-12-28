@@ -287,6 +287,7 @@ type Unlock struct {
 	Requires func() bool // condition (ex. produit débloqué à la ferme)
 	Locked   string      // texte quand la condition manque
 	Secret   bool        // pas montré (même verrouillé) tant que la condition manque
+	ShowIf   func() bool // (28/12/2026) un déblocage secret montré verrouillé (avec Locked) quand ceci est vrai
 	// Avec : (29/12, demande : « le joueur ne doit pas douter ») les lieux dont il dépend (l'un d'eux suffit) ; tant
 	// qu'aucun n'est acheté, il est montré verrouillé, même secret : « Se débloquera avec … » (AvecText)
 	Avec     []string
@@ -347,8 +348,11 @@ func (p *Place) ShowLocked(u *Unlock) bool {
 	if p.AvecWaiting(u) {
 		return true
 	}
-	if u.Done || u.Secret || u.Requires == nil || u.Requires() {
+	if u.Done || u.Requires == nil || u.Requires() {
 		return false
+	}
+	if u.Secret {
+		return u.ShowIf != nil && u.ShowIf()
 	}
 	if p.Crep != nil {
 		return p.crepPrevDone(u) // (un poste n'est montré verrouillé qu'une fois le précédent acheté)

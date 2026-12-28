@@ -4893,3 +4893,46 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   phrase dans l'aide du supermarché.
   (Le test de l'aéroport échouait parfois au hasard : de 9 à 12 vols après le chargement, il en voulait 10 ; il en
   veut maintenant 6, il vérifie seulement que l'aéroport repart.)
+- 28/12, le platine (son testeur : « après l'or à la mine, rajouter le platine, et donc une zone de plus à la
+  bijouterie » ; elle : « Je mettrai bien la platine après l'or à la mine (et ça demande de tout décaler). Les bijoux
+  sont d'abord en platine seul, puis en diamant et platine (le joueur doit attendre d'avoir les diamants pour les
+  faire) » ; « Oui vas y » pour 5 bijoux en platine seul et 5 avec diamant) :
+  - Mine : une 6e grotte (platine, après l'or ; MinePlat = 5, MineGem0 = 6), sa fonderie (« D'abord la fonderie
+    d'or » ; le topaze attend maintenant la fonderie de platine), minerai et lingot de platine (items après les
+    sauces : la vérification de sauciere.go compare avec MineraiPlatine). La mine s'allonge (MineW 14 200), la ligne du
+    charbon passe sous les voies de l'or et finit avant celles du platine (MineCoalEnd 6600), l'arrêt du train des
+    bijoux recule d'une grotte ; le train des bijoux emporte aussi les lingots de platine.
+  - Bijouterie : une zone « Platine » juste après l'or (le topaze attend la zone du platine). Bague, boucles
+    d'oreilles, pendentif, bracelet, chaîne de cheville en platine ; broche, collier, montre, diadème, parure en
+    platine et diamant. Ces cinq-là restent visibles mais verrouillés (« Il te faut les diamants de la mine ») tant
+    que la laverie des diamants n'est pas achetée (Unlock.ShowIf : un déblocage secret montré verrouillé). Réserve :
+    une palette de lingots de platine et un plateau de diamants.
+  - Prix : extension["mine"] et extension["bijouterie"] montées pour que les anciens prix ne bougent pas (TestPaliers).
+  - Badges : « Disque de platine » (300 lingots), « Alliance de platine » (100 bagues), « Digne d'une reine » (un
+    diadème en platine et diamant) ; « Six écrins » devient « Tous les écrins ». Aide, README et en.txt à jour.
+  - La sauvegarde ne change pas (tout se retrouve par les noms : grottes, zones, déblocages).
+- 28/12, port (elle : « au port, pourquoi le quai vers la crèmerie est-il totalement en bas alors que le sel est
+  totalement en haut ? » ; puis « qu'il fasse d'autres quais, je comprends. Mais qu'il se retrouve tout en bas ? A
+  l'opposé du sel ? » ; « Oui vas y ») : la rangée des quais descendait bien plus bas que les étals ; elle remonte
+  (PortDocksUp 7 : 7 quais au-dessus de la passerelle, 5 dessous ; plus de place fixée pour le Grand Restaurant et
+  l'italien, arrangeDocks décide). Et un départage (dockTie, quais.go) : les quais d'un seul produit coûtaient presque
+  autant partout ; un long vol compte maintenant un peu plus que deux courts, donc à égalité le quai dont le produit
+  est le plus loin passe devant. Port : crèmerie 3e en partant du haut (avant : 3e en partant du bas). Ailleurs, seuls
+  quelques quais à égalité ont échangé leur place (crèmerie, domaine, ferme exotique ; à la ferme, boulangerie et
+  glacier) ; le quai de la crèmerie de la ferme reste sous le lait.
+- 28/12, train des bijoux (elle : « vu le nombre de zones à la bijouterie, faudrait-il proposer l'achat d'un wagon
+  supplémentaire au train pour tout transporter ? » ; « oui ») : 6 wagons au plus (BijTrainWagonsMax ; les deux
+  autres trains restent à 5).
+- 28/12, la règle des temps (elle : à la crèmerie, « les machines à fromage de chèvre et de brebis avancent beaucoup
+  moins vite que les autres » ; « Comment détermines-tu la vitesse d'une machine ? Il serait bon, là aussi, d'avoir une
+  formule » ; « ça me paraîtrait normal […] que la vitesse de production dépende du nombre d'ingrédients » ; puis son
+  exemple : le poulet, « un ingrédient transformé une fois », « pourrait "valoir" plus que le maïs ») : sim/temps.go.
+  La cause : chaque machine avait un temps écrit à la main (3 s le fromage blanc, 6 s le fromage de brebis), et le prix
+  de ces produits suit le lait (×1,5), pas le temps : les fromages rapportaient 40 % de moins par seconde.
+  Maintenant : chaque lieu garde son rythme T (la moyenne de ses machines d'avant) ; une recette vaut la somme de ses
+  ingrédients, chacun 1 plus ⅓ par transformation déjà subie ; temps = T × (1 + (somme − 1)/3). À part : les rangements
+  (« Si ce sont des rangements […], ce ne sont pas des machines ! » : casiers, tas de grumes, réserves), les
+  laboratoires de la pharmacie, la sève, le brou et les feuilles. Crèmerie : tous les yaourts et fromages 3,3 s, les
+  milk-shakes de 4,3 s (fraise) à 8 s (caramel au beurre salé). Élevage : poulailler 3,8 s, abattoir des poulets 4,2 s.
+  Gains remesurés (trois passes) : nouveaux gainK pour 21 lieux. TestRegleTemps vérifie la règle. TestMode : 20 min au
+  lieu de 15 (la tannerie du veau un peu plus lente : les gants et le sac, servis en dernier, attendaient leur cuir).

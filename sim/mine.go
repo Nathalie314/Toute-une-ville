@@ -20,7 +20,7 @@ import (
 // sources se rejoignent par des aiguillages. Les wagonnets d'une même grotte se suivent sur la
 // voie commune sans se rentrer dedans (mineMain).
 //
-//   - Le fer, le cuivre, l'argent et l'or descendent chacun à sa fonderie ; il faut aussi du charbon :
+//   - Le fer, le cuivre, l'argent, l'or et le platine (28/12/2026) descendent chacun à sa fonderie ; il faut aussi du charbon :
 //     1 minerai + 1 charbon = 1 lingot.
 //   - Le charbon ne se vend pas : son wagonnet longe les trois fonderies (ligne du charbon, sous
 //     des ponts) et décharge dans chacune (12/12 : quatre fonderies) ce dont elle a besoin. Ce qui reste à l'aller se vide
@@ -37,7 +37,7 @@ import (
 // ---------------------------------------------------------------- géométrie
 
 const (
-	MineW       = 13100.0 // (9800 avant l'argent, 10 900 avant le topaze et l'obsidienne)
+	MineW       = 14200.0 // (9800 avant l'argent, 10 900 avant le topaze et l'obsidienne, 13 100 avant le platine)
 	MineTop     = -2050.0
 	MineGX0     = 1200.0  // l'axe de la première grotte (le charbon)
 	MineGDX     = 1100.0  // d'une grotte à la suivante
@@ -52,7 +52,7 @@ const (
 	MineLaneDX  = 30.0    // demi-écart des deux voies (aller à gauche, retour à droite)
 	MineCoalA   = -250.0  // la ligne du charbon : l'aller (en bas)
 	MineCoalR   = -330.0  // (le retour, au-dessus)
-	MineCoalEnd = 5500.0  // le bout de la ligne du charbon (avant les voies de l'or)
+	MineCoalEnd = 6600.0  // le bout de la ligne du charbon (avant les voies du platine ; 5500, avant celles de l'or, jusqu'au 28/12/2026)
 	MineCoalDX  = 200.0   // la trémie à charbon : à gauche de l'axe de la fonderie
 	MineBldY    = 20.0    // les fonderies et les machines de la laverie
 	MineBldH    = 380.0
@@ -131,8 +131,13 @@ var MineOres = []MineOre{
 	{ID: "or", Name: "Or", Raw: MineraiOr, Out: LingotOr, Kind: mineSmelt, Drill: 6, Cost: 40000, MCost: 60000,
 		Mach: "fonderie_or", MachName: "Fonderie d'or", Locked: "D'abord la fonderie d'argent",
 		SrcName: [3]string{"Source d'or", "2e source d'or", "3e source d'or"}},
+	// (28/12/2026, son testeur : « après l'or à la mine, rajouter le platine » ; elle : « Je mettrai bien le platine
+	// après l'or à la mine (et ça demande de tout décaler) ») ; les prix des grottes suivantes ne bougent pas
+	{ID: "platine", Name: "Platine", Raw: MineraiPlatine, Out: LingotPlatine, Kind: mineSmelt, Drill: 6.5, Cost: 55000, MCost: 80000,
+		Mach: "fonderie_platine", MachName: "Fonderie de platine", Locked: "D'abord la fonderie d'or",
+		SrcName: [3]string{"Source de platine", "2e source de platine", "3e source de platine"}},
 	{ID: "topaze", Name: "Topaze", Raw: TopazeBrut, Out: Topaze, Kind: mineGem, Ratio: 2, Drill: 5.5, Cost: 70000, MCost: 100000, // (13/12)
-		Mach: "laverie_topaze", MachName: "Laverie : topazes", Locked: "D'abord la fonderie d'or",
+		Mach: "laverie_topaze", MachName: "Laverie : topazes", Locked: "D'abord la fonderie de platine",
 		SrcName: [3]string{"Source de topaze", "2e source de topaze", "3e source de topaze"}},
 	{ID: "jade", Name: "Saphir", Raw: SaphirBrut, Out: Saphir, // (12/12 : le saphir remplace le jade ; l'identifiant reste « jade », pour les sauvegardes)
 		Kind: mineGem, Ratio: 3, Drill: 6, Cost: 100000, MCost: 140000, // (13/12 : trois pour un)
@@ -154,11 +159,13 @@ var MineOres = []MineOre{
 
 var mineSrcMult = [3]float64{1, 1.8, 3}
 
-// MineSilver, MineGold, MineGem0 : la grotte de l'argent, celle de l'or, la première des pierres.
+// MineSilver, MineGold, MinePlat, MineGem0 : la grotte de l'argent, celle de l'or, celle du platine (la dernière
+// fonderie), la première des pierres.
 const (
 	MineSilver = 3
 	MineGold   = 4
-	MineGem0   = 5 // (le topaze, depuis le 13/12)
+	MinePlat   = 5 // (28/12/2026)
+	MineGem0   = 6 // (le topaze, depuis le 13/12 ; après le platine, depuis le 28/12/2026)
 )
 
 // mineSmelters : les grottes qui ont une fonderie (fer, cuivre, argent, or).
@@ -181,6 +188,7 @@ var mineItems = map[Item]ItemInfo{
 	EmeraudeBrute: {"Émeraude brute", 1500000}, Emeraude: {"Émeraude", 9000000}, RubisBrut: {"Rubis brut", 1800000},
 	Rubis: {"Rubis", 14000000}, DiamantBrut: {"Diamant brut", 2000000}, Diamant: {"Diamant", 25000000},
 	MineraiArgent: {"Minerai d'argent", 550000}, LingotArgent: {"Lingot d'argent", 4300000},
+	MineraiPlatine: {"Minerai de platine", 900000}, LingotPlatine: {"Lingot de platine", 7000000}, // (28/12/2026)
 	TopazeBrut: {"Topaze brute", 800000}, Topaze: {"Topaze", 3500000}, ObsidienneBrute: {"Obsidienne brute", 1900000}, Obsidienne: {"Obsidienne", 19000000},
 }
 
@@ -464,10 +472,10 @@ func newMine(g *Game) *Place {
 					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
 			}},
 		// (12/12 : « c'est plus logique de l'agrandir là-bas » : la case était à la bijouterie)
-		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 14000, Mult: 1.8,
+		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: BijTrainWagonsMax - 1, Base: 14000, Mult: 1.8,
 			Desc: func(l int) string {
-				return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
-					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
+				return tr.F("Le train des bijoux a {n} wagon(s) (6 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
+					"n", itoa(BijTrainCarsAt(l)), "m", itoa(BijTrainCarsAt(l)*p.MineWagonTrainCap()))
 			}},
 		// (24/12) le train du bricolage : ses wagons à lui, ses points à lui
 		&Upgrade{Key: k("train_brico"), Name: "Train du bricolage : wagon", Max: TrainWagonsMax - 1, Base: 18000, Mult: 1.8,
@@ -511,6 +519,12 @@ const TrainWagonsMax = 5
 
 // TrainCars : les wagons d'un train dont la case « wagon » est au niveau l.
 func TrainCars(l int) int { return 1 + max(0, min(l, TrainWagonsMax-1)) }
+
+// BijTrainWagonsMax : (28/12/2026, demande : « vu le nombre de zones à la bijouterie, faudrait-il proposer l'achat d'un
+// wagon supplémentaire au train pour tout transporter ? » ; « oui ») le train des bijoux a un 6e wagon.
+const BijTrainWagonsMax = 6
+
+func BijTrainCarsAt(l int) int { return 1 + max(0, min(l, BijTrainWagonsMax-1)) }
 
 // TrainWagonCapAt : la contenance d'un wagon avec n points (30, +1 par point).
 func TrainWagonCapAt(n int) int { return 30 + n }
