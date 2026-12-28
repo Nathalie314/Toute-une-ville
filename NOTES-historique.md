@@ -4891,3 +4891,5 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   le magasin se remplissait quand même. « Moins de clients » : sous 3 étoiles, moins de clients à la fois (1 étoile :
   60 %, 2 : 80 % ; 3 et plus : toutes les places, donc rien ne change au départ ; SuperRepCap, superpark.go). Une
   phrase dans l'aide du supermarché.
+  (Le test de l'aéroport échouait parfois au hasard : de 9 à 12 vols après le chargement, il en voulait 10 ; il en
+  veut maintenant 6, il vérifie seulement que l'aéroport repart.)
