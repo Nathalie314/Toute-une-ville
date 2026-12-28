@@ -156,6 +156,7 @@ type Game struct {
 	comingTo map[string]*[NItems]int // (palletRoom : ce qui arrive vers chaque lieu, recalculé à chaque pas)
 	comingT  float64
 	placeIdx map[string]*Place // (Place : les lieux par identifiant)
+	bgN      int               // (28/12) compteur des pas, pour alterner les lieux qu'on ne regarde pas
 	stepping string            // lieu en train d'avancer (pour les événements)
 	Money    float64
 	Places   []*Place
@@ -450,10 +451,20 @@ func (g *Game) earnBonus(a float64, at V, place string) {
 func (g *Game) Step(dt float64) {
 	g.T += dt
 	g.Stats.Played += dt
-	for _, p := range g.Places {
+	// (28/12, sa testeuse : « le jeu commence à avoir des "lags" qui font que parfois le temps affiché s'écoule
+	// moitié moins vite que le réel ») le lieu qu'on regarde avance à chaque pas (60 par seconde, mouvements
+	// fluides) ; les autres un pas sur deux, d'un pas double (30 par seconde : le rythme de tous les tests),
+	// la moitié d'un côté, la moitié de l'autre : presque deux fois moins de calcul
+	g.bgN++
+	for i, p := range g.Places {
 		if p.Owned {
+			p.bgT += dt
+			if p != g.Cur && dt < 1.0/45 && (g.bgN+i)%2 != 0 {
+				continue
+			}
 			g.stepping = p.ID // (les sons ne s'entendent que dans le lieu où l'on est)
-			p.step(dt, p == g.Cur)
+			p.step(p.bgT, p == g.Cur)
+			p.bgT = 0
 		}
 	}
 	g.stepping = ""

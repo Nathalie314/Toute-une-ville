@@ -226,6 +226,23 @@ var aoutEvent = &FeveEvent{ID: "aout", Name: "Tentes, étoiles et voyages", Mont
 
 func init() { FeveEvents = append(FeveEvents, aoutEvent) }
 
+// septEvent : (28/12, « Le 1, Le2, Le 3 et Le 5 » : la rentrée, les vendanges, les champignons, la brocante ; « Oui
+// vas y » pour les listes) 4 familles de 7 et 2 d'or : 30 jours.
+var septEvent = &FeveEvent{ID: "sept", Name: "Cartables, vendanges et brocante", Month: time.September,
+	Fams: []*FeveFam{
+		{ID: "sept_rentree", Name: "La rentrée des classes", Deco: "Le pupitre d'écolier", Place: "vitrine",
+			Feves: feves("sept_rentree", "Le cartable", "La trousse", "Les crayons de couleur", "Le cahier", "La règle", "Le taille-crayon", "L'ardoise")},
+		{ID: "sept_vendanges", Name: "Les vendanges", Deco: "Le tonneau", Place: "entree",
+			Feves: feves("sept_vendanges", "La grappe de raisin", "La hotte du vendangeur", "Le sécateur", "Le tonneau", "Le pressoir", "La bouteille de vin", "Le tire-bouchon")},
+		{ID: "sept_foret", Name: "Les champignons et la forêt", Deco: "Le panier de champignons", Place: "vitrine",
+			Feves: feves("sept_foret", "Le cèpe", "La girolle", "L'amanite", "Le hérisson", "L'écureuil", "Le gland", "La feuille de chêne")},
+		{ID: "sept_brocante", Name: "La brocante", Deco: "La vieille horloge", Place: "mur",
+			Feves: feves("sept_brocante", "Le phonographe", "La poupée ancienne", "Le vieux réveil", "La lampe à pétrole", "La malle", "Le disque vinyle", "La théière")},
+	},
+	Golds: []Feve{{ID: "sept_or_1", Name: "Le crayon d'or", Gold: true}, {ID: "sept_or_2", Name: "La grappe d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, septEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",

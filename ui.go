@@ -1712,6 +1712,12 @@ func (g *game) drawTileBody(dst *ebiten.Image, tl tile, x, y, w, h float64, farm
 			feveIcon(dst, "fev_or_1", bx+70, by-10, 26)
 			break
 		}
+		if e := g.sim.FeveNow(); e != nil && e.ID == "sept" {
+			feveIcon(dst, "sept_rentree_1", bx-40, by-40, 44)
+			feveIcon(dst, "sept_vendanges_1", bx+30, by-70, 34)
+			feveIcon(dst, "sept_or_1", bx+70, by-10, 30)
+			break
+		}
 		if e := g.sim.FeveNow(); e != nil && e.ID == "aout" {
 			feveIcon(dst, "aout_camping_1", bx-40, by-40, 44)
 			feveIcon(dst, "aout_mer_2", bx+30, by-70, 34)
@@ -2489,25 +2495,54 @@ func (g *game) drawPlaceHelp(dst *ebiten.Image) {
 			ps = append(ps, para{wrap(t, size, w-140, tip), tip})
 			hh += float64(len(ps[len(ps)-1].lines))*lh + gap
 		}
-		if 90+40+hh+110 <= scr.VH-40 || size <= 17 { // (13/12 : une aide trop longue rapetisse au lieu de déborder)
+		// (28/12, sa testeuse : « La page d'aide de l'hôpital (contenu très utile) nécessiterait un scroll : elle est
+		// trop longue et sa fin n'est pas lisible ») une aide trop longue rapetisse un peu, puis défile
+		minSize := 21.0
+		if scr.Small {
+			minSize = 28
+		}
+		if 90+40+hh+110 <= scr.VH-40 || size <= minSize {
 			break
 		}
 		size, lh = size-1, lh*(size-1)/size
 	}
 	h := math.Min(scr.VH-40, 90+40+hh+110)
 	x, y := g.panelFrame(dst, p.Name, w, h)
-	yy := y + 40
+	vh := h - 170 // (la zone du texte ; en bas, la ligne « Comment jouer » et les boutons)
+	maxS := math.Max(0, 40+hh-vh)
+	tx, ty, tw, th := x+w-44, y+14, 24.0, vh-28
+	if maxS > 0 {
+		if g.barDrag && pointerPressed() {
+			bh := math.Max(60, th*vh/(40+hh))
+			g.scroll = (g.mouse.Y - ty - bh/2) / (th - bh) * maxS
+		} else {
+			g.barDrag = false
+		}
+	}
+	g.scroll = math.Max(0, math.Min(maxS, g.scroll))
+	sub := dst.SubImage(rectI(x, y, w-50, vh)).(*ebiten.Image)
+	yy := y + 40 - g.scroll
 	for _, pa := range ps {
 		col := rgb(0x5a4a3a)
 		if pa.tip {
-			roundRect(dst, x+50, yy-lh/2-4, w-100, float64(len(pa.lines))*lh+8, 12, rgb(0xfff0c2))
+			roundRect(sub, x+50, yy-lh/2-4, w-100, float64(len(pa.lines))*lh+8, 12, rgb(0xfff0c2))
 			col = rgb(0x6a4a10)
 		}
 		for _, l := range pa.lines {
-			say(dst, l, x+70, yy, size, pa.tip, -1, col)
+			say(sub, l, x+70, yy, size, pa.tip, -1, col)
 			yy += lh
 		}
 		yy += gap
+	}
+	if maxS > 0 { // l'ascenseur (on l'attrape et le fait glisser ; la molette marche aussi)
+		bh := math.Max(60, th*vh/(40+hh))
+		by := ty + (th-bh)*g.scroll/maxS
+		roundRect(dst, tx, ty, tw, th, 12, rgb(0xeee4cf))
+		roundRect(dst, tx+2, by, tw-4, bh, 10, rgb(0xb07a48))
+		g.addButton(tx-16, ty, tw+32, th, func() { g.barDrag = true })
+		if g.scroll < maxS {
+			say(dst, "▼", x+w/2, y+vh+4, 22, true, 0, rgb(0xb07a48))
+		}
 	}
 	sayFit(dst, "Comment jouer : le « ? » de la carte de la ville.", x+w/2, y+h-140, 22, true, 0, w-80, rgb(0x8a7a6a))
 }

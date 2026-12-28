@@ -168,14 +168,22 @@ func PolCars() int { return watchedN()/4 + 1 }
 // watchedN : les lieux de la rangée du haut où des voleurs peuvent venir (le centre aquatique,
 // lieu « tranquille », n'en a jamais : ni bureau ni voiture pour lui).
 func watchedN() int {
+	// (28/12, lenteurs signalées par sa testeuse : recalculé à chaque pas, il prenait 15 % du temps de la
+	// simulation ; la liste des lieux ne change pas pendant la partie)
+	if watchedN0 > 0 {
+		return watchedN0
+	}
 	n := 0
 	for _, id := range TopRow() {
 		if !NoThieves(id) {
 			n++
 		}
 	}
+	watchedN0 = n
 	return n
 }
+
+var watchedN0 int
 
 // PolBay : la place de parking de la voiture n° k (1, 2…), centrées sur le lieu.
 func PolBay(k int) Rect {

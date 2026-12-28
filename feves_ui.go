@@ -585,6 +585,96 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		L(dx-24*s, dy-6*s, dx+24*s, dy-6*s, 1*s, 0xa82418)
 		C(dx, dy-25*s, 2*s, 0xd9342b)
 	}
+	pencil := func(dx, dy float64, c uint32, s float64) { // un crayon couché en biais (la pointe en haut à droite)
+		ux, uy := 0.8*s, -0.6*s
+		px, py := -uy, ux
+		w := 3.5
+		G(c, dx+px*w, dy+py*w, dx+ux*40+px*w, dy+uy*40+py*w, dx+ux*40-px*w, dy+uy*40-py*w, dx-px*w, dy-py*w)
+		G(0xf0d8b0, dx+ux*40+px*w, dy+uy*40+py*w, dx+ux*52, dy+uy*52, dx+ux*40-px*w, dy+uy*40-py*w)
+		G(shade32(c, 0.6), dx+ux*48+px*1.2, dy+uy*48+py*1.2, dx+ux*52, dy+uy*52, dx+ux*48-px*1.2, dy+uy*48-py*1.2)
+		G(0xf6a0a0, dx+px*w, dy+py*w, dx-px*w, dy-py*w, dx-ux*6-px*w, dy-uy*6-py*w, dx-ux*6+px*w, dy-uy*6+py*w)
+	}
+	grapes := func(dx, dy, s float64, c uint32) { // une grappe de raisin
+		L(dx, dy-18*s, dx+2*s, dy-26*s, 2*s, 0x6a4a1a)
+		G(0x5aa04a, dx+2*s, dy-22*s, dx+14*s, dy-28*s, dx+16*s, dy-18*s, dx+6*s, dy-16*s)
+		for _, p := range [][2]float64{{-8, -14}, {0, -14}, {8, -14}, {-4, -6}, {4, -6}, {-8, 2}, {0, 2}, {8, 2}, {-4, 10}, {4, 10}, {0, 18}} {
+			C(dx+p[0]*s, dy+p[1]*s, 5*s, shade32(c, 0.75))
+			C(dx+p[0]*s, dy+p[1]*s, 4.2*s, c)
+			C(dx+(p[0]-1.5)*s, dy+(p[1]-1.5)*s, 1.2*s, 0xe8d0f0)
+		}
+	}
+	barrel := func(dx, dy, s float64) { // un tonneau couché debout
+		G(0x9a6a3a, dx-14*s, dy-20*s, dx+14*s, dy-20*s, dx+18*s, dy, dx+14*s, dy+20*s, dx-14*s, dy+20*s, dx-18*s, dy)
+		for i := -2; i <= 2; i++ {
+			L(dx+float64(i)*6*s, dy-20*s, dx+float64(i)*7*s, dy+20*s, 0.8*s, 0x7a4a1a)
+		}
+		for _, yy := range []float64{-13, 13} {
+			R(dx-16.5*s, dy+(yy-2)*s, 33*s, 4*s, 0x5a5a5a)
+		}
+		E(dx, dy-20*s, 14*s, 3*s, 0xb8804a)
+	}
+	mushroom := func(dx, dy, s float64, capC, stem uint32, dots bool) { // un champignon
+		RR(dx-6*s, dy-2*s, 12*s, 24*s, 5*s, stem)
+		RR(dx-6*s, dy-2*s, 12*s, 24*s, 5*s, shade32(stem, 0.85))
+		RR(dx-5*s, dy-1*s, 10*s, 22*s, 4*s, stem)
+		var pts []float64
+		for i := 0; i <= 16; i++ {
+			a := math.Pi + math.Pi*float64(i)/16
+			pts = append(pts, dx+math.Cos(a)*22*s, dy+math.Sin(a)*18*s)
+		}
+		G(shade32(capC, 0.75), pts...)
+		for i := range pts {
+			if i%2 == 1 {
+				pts[i] += 1.5 * s
+			} else {
+				pts[i] *= 1
+			}
+		}
+		E(dx, dy, 22*s, 3*s, shade32(capC, 0.75))
+		G(capC, pts[2:len(pts)-2]...)
+		if dots {
+			for _, p := range [][2]float64{{-12, -6}, {0, -12}, {10, -8}, {-4, -3}, {14, -2}} {
+				C(dx+p[0]*s, dy+p[1]*s, 2.4*s, 0xfffaf0)
+			}
+		} else {
+			E(dx-8*s, dy-10*s, 5*s, 2*s, shade32(capC, 1.3))
+		}
+	}
+	gland := func(dx, dy, s float64) { // un gland et son chapeau
+		E(dx, dy+6*s, 9*s, 13*s, 0xc8903a)
+		E(dx-3*s, dy+4*s, 2*s, 5*s, 0xe8b860)
+		E(dx, dy-6*s, 11*s, 6*s, 0x7a5a2a)
+		for i := -2; i <= 2; i++ {
+			C(dx+float64(i)*4*s, dy-6*s, 1*s, 0x5a3a1a)
+		}
+		L(dx, dy-11*s, dx+3*s, dy-17*s, 2*s, 0x5a3a1a)
+	}
+	oak := func(dx, dy, s float64, c uint32) { // une feuille de chêne : un contour à lobes arrondis
+		var pts []float64
+		for i := 0; i <= 64; i++ { // le bord : la largeur ondule (4 lobes de chaque côté)
+			t := float64(i) / 64        // de la queue (0) à la pointe (0,5) et retour
+			yy := 1 - 4*math.Abs(t-0.5) // 1 en bas, -1 à la pointe
+			hw := (12 - 3*math.Abs(yy+0.1)) * (0.6 + 0.4*math.Abs(math.Sin(yy*math.Pi*2.2)))
+			hw *= math.Sqrt(math.Max(0, 1-yy*yy*0.85))
+			side := 1.0
+			if t > 0.5 {
+				side = -1
+			}
+			pts = append(pts, dx+side*hw*s, dy+yy*20*s)
+		}
+		G(shade32(c, 0.7), pts...)
+		for i := 0; i < len(pts); i += 2 {
+			pts[i] = dx + (pts[i]-dx)*0.88
+			pts[i+1] = dy + (pts[i+1]-dy)*0.92
+		}
+		G(c, pts...)
+		L(dx, dy+26*s, dx, dy-18*s, 1.4*s, shade32(c, 0.55))
+		for i := 0; i < 4; i++ {
+			yy := dy + (-12+float64(i)*8)*s
+			L(dx, yy+4*s, dx-7*s, yy-1*s, 0.8*s, shade32(c, 0.55))
+			L(dx, yy+4*s, dx+7*s, yy-1*s, 0.8*s, shade32(c, 0.55))
+		}
+	}
 	crescent := func(c uint32, rr float64) { // un croissant de lune (ouvert vers la droite)
 		var pts []float64
 		for i := 0; i <= 20; i++ { // le grand bord
@@ -2299,6 +2389,218 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		E(-12, -8, 2, 4, 0xfff0a0)
 	case "aout_or_3": // l'ancre d'or
 		anchor(0xd8a82a)
+	// ---- septembre (28/12) : la rentrée, les vendanges, les champignons et la forêt, la brocante
+	case "sept_rentree_1": // le cartable
+		RR(-20, -12, 40, 32, 5, 0xc8502a)
+		RR(-20, -14, 40, 14, 5, 0xa83a1a)
+		R(-6, -2, 12, 6, 0xd8a82a)
+		L(-10, -14, -10, -22, 2, 0x8a3a1a)
+		L(10, -14, 10, -22, 2, 0x8a3a1a)
+		L(-10, -22, 10, -22, 2, 0x8a3a1a)
+	case "sept_rentree_2": // la trousse
+		RR(-24, -8, 48, 18, 8, 0x5a6ad8)
+		L(-18, -6, 18, -6, 2, 0xc8c8c8)
+		C(20, -6, 2.5, 0xd8d8d8)
+		L(-24, 2, 24, 2, 0.8, 0x3a4ab8)
+		pencil(-12, -16, 0xf6c832, 0.5)
+	case "sept_rentree_3": // les crayons de couleur
+		for i, c := range []uint32{0xd9342b, 0xf6a020, 0xf6d030, 0x3aa84a, 0x2b6cd6, 0x8a3ab8} {
+			xx := -15 + float64(i)*6
+			R(xx-2.5, -12, 5, 30, c)
+			G(0xf0d8b0, xx-2.5, -12, xx+2.5, -12, xx, -20)
+			G(c, xx-1, -17, xx+1, -17, xx, -20)
+		}
+	case "sept_rentree_4": // le cahier
+		R(-16, -22, 32, 44, 0x3a8ae0)
+		R(-14, -20, 28, 40, 0x5aa0f0)
+		for i := 0; i < 5; i++ {
+			C(-16, -16+float64(i)*8, 2, 0xc8c8c8)
+		}
+		R(-8, -10, 16, 10, 0xffffff)
+		L(-6, -6, 6, -6, 0.8, 0x9a9a9a)
+		L(-6, -3, 4, -3, 0.8, 0x9a9a9a)
+	case "sept_rentree_5": // la règle
+		G(0xf6d060, -26, 4, 22, -14, 26, -4, -22, 14)
+		for i := 0; i < 9; i++ {
+			t := float64(i) / 8
+			xx, yy := -24+46*t, 6-18*t
+			l := 3.0
+			if i%2 == 0 {
+				l = 5
+			}
+			L(xx, yy, xx+l*0.35, yy+l*0.93, 1, 0x8a6a20)
+		}
+	case "sept_rentree_6": // le taille-crayon
+		RR(-12, -10, 24, 22, 3, 0xc8c8d0)
+		RR(-12, -10, 24, 22, 3, 0x9a9aa8)
+		RR(-11, -9, 22, 20, 3, 0xd8d8e0)
+		C(-2, 1, 5, 0x5a5a6a)
+		R(4, -8, 6, 18, 0x8a8a98)
+		pencil(-24, 1, 0x2b6cd6, 0.6)
+	case "sept_rentree_7": // l'ardoise
+		R(-22, -18, 44, 34, 0xa8743a)
+		R(-18, -14, 36, 26, 0x2a3a3a)
+		L(-12, -6, -4, 4, 1.5, 0xe8e8e8)
+		L(-4, -6, -12, 4, 1.5, 0xe8e8e8)
+		L(2, -2, 12, -2, 1.5, 0xe8e8e8)
+		L(7, -7, 7, 3, 1.5, 0xe8e8e8)
+		R(10, 18, 10, 3, 0xf6f6f6)
+	case "sept_vendanges_1": // la grappe de raisin
+		grapes(0, 4, 1, 0x7a3a9a)
+	case "sept_vendanges_2": // la hotte du vendangeur
+		G(0x9a6a3a, -14, -16, 14, -16, 10, 22, -10, 22)
+		for i := 0; i < 5; i++ {
+			yy := -12 + float64(i)*8
+			L(-13+float64(i)*0.8, yy, 13-float64(i)*0.8, yy, 1, 0x7a4a1a)
+		}
+		for _, p := range [][2]float64{{-8, -18}, {0, -20}, {8, -18}, {-4, -22}, {4, -22}} {
+			C(p[0], p[1], 4, 0x7a3a9a)
+		}
+		L(-14, -14, -20, 10, 2, 0x5a3a1a)
+	case "sept_vendanges_3": // le sécateur
+		L(-4, 0, -20, 20, 4, 0xd9342b)
+		L(4, 0, 20, 20, 4, 0xd9342b)
+		G(0xb8b8c8, -4, 0, 0, -26, 4, -24, 2, 0)
+		G(0x9a9aa8, 4, 0, 0, -26, -4, -22, -2, 0)
+		C(0, 0, 3, 0x5a5a5a)
+	case "sept_vendanges_4": // le tonneau
+		barrel(0, 0, 1)
+	case "sept_vendanges_5": // le pressoir
+		R(-18, 0, 36, 20, 0x9a6a3a)
+		for i := 0; i < 6; i++ {
+			L(-15+float64(i)*6, 0, -15+float64(i)*6, 20, 1, 0x6a4a1a)
+		}
+		R(-22, 18, 44, 4, 0x5a3a1a)
+		L(0, 0, 0, -22, 3, 0x5a5a5a)
+		L(-14, -18, 14, -18, 3, 0x3a3a3a)
+		C(0, -18, 3, 0x5a5a5a)
+		C(-6, -2, 3, 0x7a3a9a)
+		C(4, -2, 3, 0x7a3a9a)
+	case "sept_vendanges_6": // la bouteille de vin
+		RR(-8, -6, 16, 30, 4, 0x2a5a2a)
+		R(-3, -22, 6, 18, 0x2a5a2a)
+		R(-3.5, -26, 7, 5, 0x8a2a3a)
+		R(-7, 4, 14, 12, 0xf6efe0)
+		R(-7, 4, 14, 12, 0xd8d0c0)
+		R(-6, 5, 12, 10, 0xfaf4e8)
+		R(-4, 8, 8, 2, 0x8a2a3a)
+		E(-4, 0, 1.5, 5, 0x5a8a5a)
+	case "sept_vendanges_7": // le tire-bouchon
+		L(-16, -18, 16, -18, 5, 0x8a5a33)
+		L(0, -18, 0, -8, 2.5, 0x8a8a98)
+		for i := 0; i < 4; i++ {
+			yy := -8 + float64(i)*7
+			L(-5, yy, 5, yy+3.5, 2, 0x9a9aa8)
+			L(5, yy+3.5, -5, yy+7, 2, 0x9a9aa8)
+		}
+	case "sept_foret_1": // le cèpe
+		mushroom(0, 0, 1, 0x8a5a2a, 0xf0e0c0, false)
+	case "sept_foret_2": // la girolle
+		G(0xf6b030, -4, 22, 4, 22, 6, 0, -6, 0)
+		G(0xf6a020, -20, -8, -6, 2, 6, 2, 20, -8, 12, -14, -12, -14)
+		E(0, -12, 16, 4, 0xf8c050)
+		L(-2, 2, -4, 18, 0.8, 0xd88a20)
+		L(2, 2, 3, 18, 0.8, 0xd88a20)
+	case "sept_foret_3": // l'amanite (rouge à pois blancs)
+		mushroom(0, 0, 1, 0xd9342b, 0xf6f0e0, true)
+	case "sept_foret_4": // le hérisson
+		for i := 0; i < 11; i++ {
+			a := math.Pi + float64(i)*math.Pi/10
+			L(4+math.Cos(a)*10, 4+math.Sin(a)*8, 4+math.Cos(a)*22, 4+math.Sin(a)*17, 3, 0x5a3a1a)
+		}
+		E(4, 6, 18, 12, 0x6a4a2a)
+		G(0xd8b890, -14, 2, -26, 10, -12, 14)
+		C(-25, 10, 2, 0x2a2a2a)
+		C(-16, 6, 1.6, 0x2a2a2a)
+		L(-6, 16, -6, 20, 2, 0x3a2a1a)
+		L(10, 16, 10, 20, 2, 0x3a2a1a)
+	case "sept_foret_5": // l'écureuil
+		E(14, -6, 10, 18, 0xc8602a)
+		E(14, -6, 6, 13, 0xd8783a)
+		E(-2, 8, 10, 12, 0xc8602a)
+		C(-8, -8, 8, 0xc8602a)
+		G(0xc8602a, -12, -14, -10, -22, -6, -14)
+		C(-11, -9, 1.6, 0x2a2a2a)
+		E(-4, 8, 5, 8, 0xf0d0a0)
+		gland(-10, 4, 0.5)
+	case "sept_foret_6": // le gland
+		gland(0, 0, 1)
+	case "sept_foret_7": // la feuille de chêne
+		oak(0, 0, 1, 0xc88a2a)
+	case "sept_brocante_1": // le phonographe
+		R(-18, 8, 36, 14, 0x8a5a33)
+		R(-18, 8, 36, 3, 0xa8703a)
+		E(-4, 8, 12, 3, 0x2a2a2a)
+		L(8, 8, 8, -6, 2, 0xb8860b)
+		G(0xd8a82a, 8, -4, 4, -8, 10, -28, 28, -18)
+		G(0xf0c850, 10, -8, 12, -24, 24, -16)
+		R(6, 10, 4, 3, 0xb8860b)
+	case "sept_brocante_2": // la poupée ancienne
+		G(0x8a3a5a, -14, 22, 14, 22, 8, -2, -8, -2)
+		G(0xf6efe0, -12, 22, 12, 22, 11, 18, -11, 18)
+		R(-6, -6, 12, 6, 0x8a3a5a)
+		C(0, -14, 8, 0xf6dcc8)
+		G(0xe8c050, -9, -16, -8, -24, 8, -24, 9, -16, 10, -6, 6, -12, -6, -12, -10, -6)
+		C(-3, -14, 1.3, 0x3a5a9a)
+		C(3, -14, 1.3, 0x3a5a9a)
+		E(0, -10, 2, 1, 0xd8606a)
+		C(-5, -11, 1.5, 0xf6b0b0)
+		C(5, -11, 1.5, 0xf6b0b0)
+	case "sept_brocante_3": // le vieux réveil
+		C(-12, -16, 6, 0xb8860b)
+		C(12, -16, 6, 0xb8860b)
+		C(0, 2, 18, 0xb8860b)
+		C(0, 2, 15, 0xfff8e8)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			C(math.Cos(a)*12, 2+math.Sin(a)*12, 0.9, 0x5a5a5a)
+		}
+		L(0, 2, 0, -8, 1.6, 0x2a2a2a)
+		L(0, 2, 7, 5, 1.6, 0x2a2a2a)
+		L(-10, 18, -14, 24, 2.5, 0x8a6a10)
+		L(10, 18, 14, 24, 2.5, 0x8a6a10)
+	case "sept_brocante_4": // la lampe à pétrole
+		E(0, 18, 14, 5, 0xb8860b)
+		E(0, 8, 12, 10, 0xd8a82a)
+		R(-4, -4, 8, 4, 0xb8860b)
+		G(0xf0f6f8, -6, -4, 6, -4, 8, -14, 4, -26, -4, -26, -8, -14)
+		G(0xc8d8e0, -6, -4, -8, -14, -4, -26, -3, -26, -5, -14, -4, -4)
+		G(0xf6a020, -2, -6, 2, -6, 0, -16)
+		G(0xf6e060, -1, -7, 1, -7, 0, -12)
+		L(12, 6, 18, 2, 2, 0x8a6a10)
+	case "sept_brocante_5": // la malle
+		RR(-24, -8, 48, 28, 4, 0x6a8a5a)
+		RR(-24, -16, 48, 12, 6, 0x5a7a4a)
+		for _, xx := range []float64{-14, 12} {
+			R(xx-2, -16, 4, 36, 0x8a5a33)
+		}
+		R(-4, -6, 8, 8, 0xd8a82a)
+		C(0, -1, 1.5, 0x5a4a1a)
+		for _, p := range [][2]float64{{-23, -15}, {23, -15}, {-23, 19}, {23, 19}} {
+			C(p[0], p[1], 2, 0xb8860b)
+		}
+	case "sept_brocante_6": // le disque vinyle
+		C(0, 0, 22, 0x1a1a1a)
+		for _, r := range []float64{18, 14, 10} {
+			ring(dst, x, y, r*k, 0.5*k, rgb(0x3a3a3a))
+		}
+		C(0, 0, 7, 0xd9342b)
+		C(0, 0, 1.5, 0xfff8ea)
+		E(-10, -10, 4, 2, 0x5a5a5a)
+	case "sept_brocante_7": // la théière
+		E(0, 6, 16, 14, 0xffffff)
+		E(0, 6, 16, 14, 0xc8c8d0)
+		E(0, 6, 15, 13, 0xffffff)
+		G(0x3a6ab8, -15, 4, 15, 4, 14, 10, -14, 10)
+		G(0xffffff, 14, 6, 28, -6, 26, -8, 12, 0)
+		L(14, 6, 27, -7, 1, 0xc8c8d0)
+		ring(dst, x-18*k, y+6*k, 6*k, 2*k, rgb(0xc8c8d0))
+		E(0, -8, 8, 3, 0xd8d8e0)
+		C(0, -12, 2.5, 0x3a6ab8)
+	case "sept_or_1": // le crayon d'or
+		pencil(-20, 14, 0xd8a82a, 1.2)
+	case "sept_or_2": // la grappe d'or
+		grapes(0, 4, 1, 0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

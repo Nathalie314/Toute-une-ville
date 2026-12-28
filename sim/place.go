@@ -38,6 +38,7 @@ const TreeTime = 1.5
 func (pl Plant) Empty() bool { return pl.G < 0 }
 
 type Station struct {
+	lvKey string // (28/12) la clé de son niveau (« lieu.id »), faite une fois pour toutes (voir Level)
 	// (22/12, lenteur sur iPad) : ce que ce quai accepte, retenu le temps d'un pas de jeu (dockAccepts)
 	accT, accListT               float64
 	acc                          []int8 // 0 : pas encore demandé, 1 : oui, 2 : non
@@ -361,6 +362,7 @@ func (p *Place) ShowLocked(u *Unlock) bool {
 // ---------------------------------------------------------------- lieu
 
 type Place struct {
+	bgT         float64 // (28/12) le temps pas encore avancé d'un lieu qu'on ne regarde pas (voir Game.Step)
 	expTick     float64 // école : rythme des paiements de la formation express
 	yardH       bool    // zone du joueur à l'horizontale (supermarché)
 	yardOff     float64 // (zone à l'horizontale : hélico et téléporteurs descendus d'autant, une ligne au-dessus d'eux)
@@ -528,7 +530,12 @@ func (p *Place) QueueAt(r *Station) int {
 func (p *Place) key(s string) string { return p.ID + "." + s }
 
 // Level renvoie le niveau d'une station (1 au départ).
-func (p *Place) Level(s *Station) int { return 1 + p.g.Levels[p.key(s.ID)] }
+func (p *Place) Level(s *Station) int {
+	if s.lvKey == "" || s.lvKey[:len(p.ID)] != p.ID { // (28/12 : sans recoller la clé à chaque appel)
+		s.lvKey = p.key(s.ID)
+	}
+	return 1 + p.g.Levels[s.lvKey]
+}
 
 func lvlFactor(l int) float64 { return 1 + 0.35*float64(l-1) }
 
@@ -804,7 +811,8 @@ func (p *Place) step(dt float64, active bool) {
 				here++
 			}
 		}
-		lim := min(p.ShopMaxCust(), 3+2*n) * 7 / 5 // (×1,4 : ceux qui arrivent en voiture comptent maintenant ; autant de clients servis qu'avant)
+		// (×1,4 : ceux qui arrivent en voiture comptent maintenant ; autant de clients servis qu'avant)
+		lim := min(p.ShopMaxCust(), 3+2*n) * 7 / 5
 		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
 			here, lim = len(p.Customers), p.ShopMaxCust()
 		}
@@ -1025,8 +1033,11 @@ func (p *Place) interact(a *Agent, dt float64) {
 	// améliorations payées en points d'école (commissariat) : d'un coup, si on les a
 	if a.Kind == PlayerAgent && !a.Moving {
 		for _, sp := range p.Spots {
+			if !sp.Zone.Has(a.Pos) { // (28/12 : d'abord la case où l'on est, le reste coûte cher à chaque pas)
+				continue
+			}
 			u := p.SpotUpgrade(sp)
-			if u == nil || u.Pts == "" || !p.SpotVisible(sp) || !sp.Zone.Has(a.Pos) {
+			if u == nil || u.Pts == "" || !p.SpotVisible(sp) {
 				continue
 			}
 			l := g.Levels[u.Key]
@@ -1041,9 +1052,12 @@ func (p *Place) interact(a *Agent, dt float64) {
 	// améliorations du lieu posées au sol (caissière, hangar, bord de route)
 	if a.Kind == PlayerAgent && !a.Moving && g.Money >= 1 {
 		for _, sp := range p.Spots {
+			if !sp.Zone.Has(a.Pos) {
+				continue
+			}
 			u := p.SpotUpgrade(sp)
 			l := g.Levels[u.Key]
-			if u.Pts != "" || l >= u.Max || (sp.Shelf != nil && l >= p.DroneMax(sp.Shelf)) || !p.SpotVisible(sp) || !sp.Zone.Has(a.Pos) {
+			if u.Pts != "" || l >= u.Max || (sp.Shelf != nil && l >= p.DroneMax(sp.Shelf)) || !p.SpotVisible(sp) {
 				continue
 			}
 			cost := u.Cost(l)
@@ -1642,8 +1656,9 @@ type Spot struct {
 }
 
 func (p *Place) SpotUpgrade(sp *Spot) *Upgrade {
+	key := p.key(sp.ID)
 	for _, u := range p.PlaceUpgrades() {
-		if u.Key == p.key(sp.ID) {
+		if u.Key == key {
 			if sp.Shelf != nil && u.Max > 1 {
 				// drones de la ferme : un 2e et un 3e seulement si le produit part vers plusieurs lieux
 				c := *u
