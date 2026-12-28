@@ -264,6 +264,7 @@ func NewGame() *Game {
 	g.applyMapPrices()
 	g.superPrices()      // (rayons et magasiniers : au palier du lieu qui fournit chaque produit)
 	g.policePrices()     // (au prix réel des lieux de la carte : la crèmerie ne coûte pas 0)
+	g.applyTimeRule()    // (les temps de fabrication, selon le nombre d'ingrédients : temps.go)
 	g.applyGainRule()    // (les prix de vente : gains.go)
 	g.applyMachineRule() // (les prix des machines, selon ce qu'elles rapportent : gains.go)
 	// l'école est ouverte dès le début, gratuitement, avec une table et un prof

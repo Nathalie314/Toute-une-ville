@@ -35,6 +35,9 @@ raconte toute l'histoire, entrée par entrée (son index par lieu est en bas de 
   Prix de vente = temps de fabrication × gainK[lieu] pour les marchandises du départ ; les suivantes : ingrédients
   ×1,5 (+10 % par ingrédient au-delà de deux) et +10 % sur le dernier produit vendu. Lieux de service : SellMult.
   Nouveau lieu : mesurer son gainK (`MESURE=1 MESURE_LIEUX=id go test ./sim -run TestMesureGains -v`), jamais de prix à la main.
+- **Temps : la règle des temps** (sim/temps.go) : aucun temps de machine à la main ; chaque lieu a son rythme, une
+  recette prend T × (1 + (c − 1)/3), c = somme de ses ingrédients (1 + ⅓ par transformation subie). Rangements,
+  laboratoires de la pharmacie, sève/brou/feuilles à part. Après un changement : remesurer les gainK.
 - Tableau des gains (clic sur l'argent) : tout lieu qui gagne de l'argent y apparaît, nouveaux lieux compris (son nom
   dans gainNames, ui.go) ; un lieu qui ne rapporte rien par définition (école, ferme d'élevage) n'y est pas :
   Place.EarnsMoney (sim/school.go, sells) doit le dire pour chaque nouveau lieu.

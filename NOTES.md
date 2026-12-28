@@ -33,13 +33,23 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Prix écrits à la main restants, mis à l'échelle (handScale) : école, supermarché, caserne, prison, bibliothèque,
   équipements du personnage, veilleur de nuit ; champs et bâtiments d'animaux.
 
+**Temps de fabrication — la règle des temps** (sim/temps.go, 28/12/2026)
+- Plus aucun temps de machine écrit à la main. Chaque lieu garde son rythme T (la moyenne de ses machines d'avant) ;
+  une recette vaut la somme de ses ingrédients, chacun 1 plus ⅓ par transformation déjà subie (maïs 1, poulet 1⅓,
+  chocolat 2 : canne, sucre en morceaux, sucre en poudre, chocolat) ; temps = T × (1 + (somme − 1) / 3).
+- À part : les rangements (ce qui entre ressort tel quel : casiers, tas de grumes, réserves), les laboratoires de la
+  pharmacie (au rythme des explorateurs), la sève, le brou et les feuilles (au rythme de leurs arbres).
+- Nouveau lieu ou nouvelle machine : rien à écrire, la règle s'applique ; mesurer ensuite le gainK (TestRegleTemps vérifie).
+
 **Prix de vente — la règle des gains** (sim/gains.go)
 - Chaque lieu regagne son prix en 1 h (ma ferme), 2 h (crèmerie), +1 h par lieu, 15 h au plus, mesuré avec ses
   marchandises du départ et ses seules ventes (l'huilerie : par le supermarché).
 - Marchandise du départ = temps de fabrication × coefficient du lieu (gainK, mesuré) ; plus tardive = ingrédients ×1,5
   (+10 % par ingrédient au-delà de deux) et +10 % sur le dernier produit vendu du lieu. Un produit a un seul prix
   (le même au supermarché). Lieux de service : tout ce qu'ils encaissent × leur coefficient.
-- Crèmerie, boulangerie, glacier, Mode, papeterie vont plus vite que prévu (ingrédients déjà chers) : gardé.
+- Crèmerie, boulangerie, glacier, Mode, papeterie vont plus vite que prévu (ingrédients déjà chers) : gardé. Depuis la
+  règle des temps (28/12/2026) : sylviculteur 12,6 h et fleuriste 13,4 h au lieu de 15, teinturerie 16,3 h (les mesures
+  bougent de ±10 % et le coefficient n’y change presque rien).
 - Ouvriers et clients jugent un prix par rapport au prix de leur lieu (priceRef).
   Un produit « cher » (plus de 20 × priceRef) ne se prend que par 1 ou 2 au lieu de 1 à 4 : depuis la règle des gains,
   presque plus rien n'est « cher » à la crèmerie et à la boulangerie, les paniers y sont plus remplis : gardé (26/12).

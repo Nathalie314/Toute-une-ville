@@ -15,7 +15,7 @@ func TestMode(t *testing.T) {
 	roule, essai := 0, 0
 	served := make([]int, len(ModeMaisons))
 	m0 := g.Money
-	for i := 0; i < 30*900; i++ {
+	for i := 0; i < 30*1200; i++ { // (28/12/2026 : 20 min ; la tannerie du veau, à 2 ingrédients, est un peu plus lente avec la règle des temps : les gants et le sac, les derniers servis, attendaient leur cuir)
 		if i%300 == 0 { // (les palettes venues d'ailleurs restent pleines : les camions, c'est TestModeCamions)
 			for _, s := range p.Stations {
 				if s.Kind == Pallet {
@@ -138,7 +138,7 @@ func TestModeCamions(t *testing.T) {
 		}
 	}
 	g.Cur = p
-	for i := 0; i < 30*900; i++ {
+	for i := 0; i < 30*1200; i++ { // (28/12/2026 : 20 min ; la tannerie du veau, à 2 ingrédients, est un peu plus lente avec la règle des temps : les gants et le sac, les derniers servis, attendaient leur cuir)
 		if i%300 == 0 { // (les réserves d'où partent les drones restent garnies)
 			for _, c := range srcs {
 				for _, s := range g.Place(c.pl).Stations {
@@ -168,7 +168,7 @@ func TestModeTrain(t *testing.T) {
 	p := modeOpen(g)
 	g.Cur = p
 	seen := false
-	for i := 0; i < 30*900; i++ {
+	for i := 0; i < 30*1200; i++ { // (28/12/2026 : 20 min ; la tannerie du veau, à 2 ingrédients, est un peu plus lente avec la règle des temps : les gants et le sac, les derniers servis, attendaient leur cuir)
 		g.Step(1.0 / 30)
 		if tr, _ := g.ModeTrainAt(); tr != nil {
 			seen = true

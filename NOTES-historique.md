@@ -4923,3 +4923,16 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - 28/12, train des bijoux (elle : « vu le nombre de zones à la bijouterie, faudrait-il proposer l'achat d'un wagon
   supplémentaire au train pour tout transporter ? » ; « oui ») : 6 wagons au plus (BijTrainWagonsMax ; les deux
   autres trains restent à 5).
+- 28/12, la règle des temps (elle : à la crèmerie, « les machines à fromage de chèvre et de brebis avancent beaucoup
+  moins vite que les autres » ; « Comment détermines-tu la vitesse d'une machine ? Il serait bon, là aussi, d'avoir une
+  formule » ; « ça me paraîtrait normal […] que la vitesse de production dépende du nombre d'ingrédients » ; puis son
+  exemple : le poulet, « un ingrédient transformé une fois », « pourrait "valoir" plus que le maïs ») : sim/temps.go.
+  La cause : chaque machine avait un temps écrit à la main (3 s le fromage blanc, 6 s le fromage de brebis), et le prix
+  de ces produits suit le lait (×1,5), pas le temps : les fromages rapportaient 40 % de moins par seconde.
+  Maintenant : chaque lieu garde son rythme T (la moyenne de ses machines d'avant) ; une recette vaut la somme de ses
+  ingrédients, chacun 1 plus ⅓ par transformation déjà subie ; temps = T × (1 + (somme − 1)/3). À part : les rangements
+  (« Si ce sont des rangements […], ce ne sont pas des machines ! » : casiers, tas de grumes, réserves), les
+  laboratoires de la pharmacie, la sève, le brou et les feuilles. Crèmerie : tous les yaourts et fromages 3,3 s, les
+  milk-shakes de 4,3 s (fraise) à 8 s (caramel au beurre salé). Élevage : poulailler 3,8 s, abattoir des poulets 4,2 s.
+  Gains remesurés (trois passes) : nouveaux gainK pour 21 lieux. TestRegleTemps vérifie la règle. TestMode : 20 min au
+  lieu de 15 (la tannerie du veau un peu plus lente : les gants et le sac, servis en dernier, attendaient leur cuir).
