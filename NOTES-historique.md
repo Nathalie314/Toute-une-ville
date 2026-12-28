@@ -4832,3 +4832,17 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   - « La page d'aide de l'hôpital (contenu très utile) nécessiterait un scroll : elle est trop longue et sa fin n'est
     pas lisible » : une aide de lieu trop longue rapetisse jusqu'à 21 (28 sur petit écran) au lieu de 17, puis défile :
     molette, ascenseur à droite qu'on fait glisser, flèche ▼ tant qu'il reste du texte en bas (drawPlaceHelp).
+- 28/12 (suite), autres retours de ses testeurs :
+  - « le jeu commence à avoir des "lags" qui font que parfois le temps affiché s'écoule moitié moins vite que le
+    réel » (compteur d'argent qui monte moins vite que les gains annoncés, + 1,0 × 10⁸ par seconde). Le jeu fait au
+    plus 10 pas de simulation par image : sur un ordinateur où un pas coûte trop, le temps du jeu ralentit. Mesure
+    (tout acheté) : 2,7 ms par pas, dont 15 % pour recompter les lieux surveillés par la police à chaque pas.
+    Maintenant : ce compte est fait une fois ; les lieux qu'on ne regarde pas avancent 30 fois par seconde au lieu de
+    60 (un pas sur deux, d'un pas double, la moitié des lieux à chaque pas : le rythme de tous les tests) ; le joueur
+    immobile ne recalcule plus toutes les cases d'achat du lieu, seulement la sienne ; les clés des niveaux des
+    machines ne sont plus recollées à chaque appel. Résultat : 1,7 ms par pas (− 39 %). Ses deux pistes (calcul
+    séparé de l'affichage, ne pas dessiner ce qui n'est pas à l'écran) étaient déjà en place (sim/ à part ; world.go
+    ne dessine que la partie visible) ; l'option « Image légère » aide aussi les ordinateurs peu puissants.
+  - « les sauces n'ont pas de logo sur les comptoirs de la saucerie ou du supermarché » : le dessin des objets du
+    cirque s'appropriait tous les produits jusqu'au dernier, donc les sauces ajoutées après lui, sans rien dessiner.
+    Il s'arrête maintenant à ses propres objets (cirque_draw.go).

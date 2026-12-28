@@ -99,6 +99,12 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Autres mois à inventer (Halloween, Noël…) : un FeveEvent de plus (familles,
   décorations), des dessins dans feveIcon et musDecoArt.
 
+**Vitesse du jeu** (28/12)
+- Le lieu qu'on regarde avance 60 fois par seconde ; les autres 30 fois (un pas sur deux, d'un pas double, la moitié
+  des lieux à chaque fois : sim/game.go Step). Les tests avancent tous par pas de 1/30 s.
+- Mesure : `go test` d'un jeu où tout est acheté, `g.Step(1.0/60)` chronométré (1,7 ms par pas le 28/12, pour un
+  budget de 16,7). Au-delà de 10 pas par image, le temps du jeu ralentit.
+
 **Textes**
 - Tout texte affiché passe par say()/tr.T/tr.F et a sa traduction dans langues/en.txt (anglais américain, $,
   Clairbourg = ClearTown) ; jamais de morceaux de phrase collés.
@@ -524,6 +530,7 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - 15/12 — Supermarché : des prix qui montent (rayons et magasiniers)
 - 18/12 — Drones toujours achetables, « P » sur le vestiaire, le cordonnier
 - 22/12 — iPad : lenteur, image saccadée, personnage bloqué (retour d'une testeuse)
+- 28/12 — Lenteurs : lieux non regardés à 30 pas par seconde ; cuivre de la Mode ; logos des sauces
 - 29/12 — Aide : les commandes des restaurants et de la pharmacie
 - 29/12 — Plus de commandes aux restaurants, sauf la crêperie et la pizzeria
 - 29/12 — Badge « Tout le troupeau » : on garde la règle

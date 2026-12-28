@@ -537,7 +537,9 @@ func strokeOval(dst *ebiten.Image, x, y, rx, ry, w float64, c interface {
 
 // drawItemCirque : les costumes, les fards et les accessoires du cirque.
 func drawItemCirque(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
-	if it < sim.CostClown || it >= sim.NItems {
+	// (28/12, sa testeuse : « les sauces n'ont pas de logo sur les comptoirs de la saucerie ou du supermarché » :
+	// ce test allait jusqu'au bout de la liste des produits, et s'appropriait les sauces, ajoutées après)
+	if it < sim.CostClown || it >= sim.SauceFirst {
 		return false
 	}
 	costume := func(body, trim uint32, dots bool) {
