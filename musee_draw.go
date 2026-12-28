@@ -515,6 +515,66 @@ func musDecoArt(dst *ebiten.Image, famID string, x, y, sc float64) {
 		C(-32, -6, 3.5, 0x2a2a2a)
 		G(0xe8e0c8, -18, -34, -2, -30, -4, -22, -20, -26) // les bouts de scotch
 		G(0xe8e0c8, 34, -32, 50, -28, 48, -20, 32, -24)
+	case "oct_citrouille": // la grosse citrouille éclairée
+		E(0, 30, 44, 8, 0xe8a030) // (sa lueur sur le socle)
+		R(-4, -44, 8, 14, 0x5a7a2a)
+		L(2, -40, 14, -48, 2, 0x5a7a2a)
+		E(-22, 0, 22, 30, 0xd8701a)
+		E(22, 0, 22, 30, 0xd8701a)
+		E(0, 0, 24, 32, 0xf08a20)
+		for _, xx := range []float64{-12, 12} {
+			L(xx, -28, xx, 28, 1.2, 0xc8601a)
+		}
+		G(0xf6d030, -24, -4, -8, -4, -16, -18)
+		G(0xf6d030, 8, -4, 24, -4, 16, -18)
+		G(0xf6d030, -4, 2, 4, 2, 0, -6)
+		G(0xf6d030, -26, 8, -14, 14, -8, 8, 0, 16, 8, 8, 14, 14, 26, 8, 18, 24, -18, 24)
+	case "oct_monstres": // le grand fantôme (son contour gris)
+		G(0xc8c4bc, -36, -12, 36, -12, 40, 49, 26, 39, 14, 51, 0, 39, -14, 51, -26, 39, -40, 49)
+		C(0, -14, 37, 0xc8c4bc)
+		L(-34, 0, -50, -14, 10, 0xc8c4bc)
+		L(34, 0, 50, -14, 10, 0xc8c4bc)
+		G(0xfaf8f4, -34, -10, 34, -10, 38, 46, 26, 36, 14, 48, 0, 36, -14, 48, -26, 36, -38, 46)
+		C(0, -14, 34, 0xfaf8f4)
+		E(-12, -16, 6, 9, 0x2a2a2a)
+		E(12, -16, 6, 9, 0x2a2a2a)
+		E(0, 8, 7, 9, 0x2a2a2a)
+		L(-34, 0, -50, -14, 6, 0xfaf8f4)
+		L(34, 0, 50, -14, 6, 0xfaf8f4)
+		E(-18, -30, 6, 4, 0xffffff)
+	case "oct_science": // le microscope
+		RR(-36, 40, 72, 10, 4, 0x3a3a4a)
+		L(16, 40, 16, -4, 9, 0x5a5a6a)
+		L(16, -4, 6, -22, 9, 0x5a5a6a)
+		L(-16, -46, 4, 12, 12, 0x3a3a4a)
+		R(-28, 10, 44, 5, 0x5a5a6a)
+		R(-16, 7, 20, 3, 0x8ad0f0)
+		R(-22, -54, 14, 8, 0x2a2a2a)
+		C(24, 10, 6, 0x8a8a98)
+		C(-12, 34, 5, 0xf6d030) // (la lampe)
+	case "oct_biere": // les fanions bleus et blancs
+		L(-70, -30, 0, -14, 2, 0x5a4a3a)
+		L(0, -14, 70, -30, 2, 0x5a4a3a)
+		for i := 0; i < 9; i++ {
+			t := float64(i) / 8
+			xx := -64 + 128*t
+			yy := -30 + 16*(1-math.Abs(2*t-1)) + 1
+			c := uint32(0x3a8ae0)
+			if i%2 == 1 {
+				c = 0xfaf8f4
+			}
+			if i%2 == 1 { // (le contour des fanions blancs)
+				G(0xb8b4ac, xx-8.5, yy-0.5, xx+8.5, yy-0.5, xx, yy+22)
+			}
+			G(c, xx-7, yy, xx+7, yy, xx, yy+20)
+			if i%2 == 1 {
+				L(xx-5, yy+2, xx, yy+16, 0.8, 0x8ab8e8)
+			}
+		}
+		for _, p := range [][2]float64{{-30, 10}, {30, 10}} { // deux bretzels pendus dessous
+			C(p[0], p[1], 7, 0xb8702a)
+			C(p[0], p[1], 4, 0xfaf0dc)
+		}
 	case "sept_rentree": // le pupitre d'écolier
 		R(-40, -10, 80, 8, 0x9a6a3a) // le plateau, un peu penché
 		G(0xb8804a, -40, -10, 40, -10, 38, -20, -38, -20)

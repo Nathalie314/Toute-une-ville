@@ -243,6 +243,24 @@ var septEvent = &FeveEvent{ID: "sept", Name: "Cartables, vendanges et brocante",
 
 func init() { FeveEvents = append(FeveEvents, septEvent) }
 
+// octEvent : (28/12, « La 1 Le 2 La 3 La 6 » : les citrouilles et les bonbons, les monstres, la fête de la science,
+// la fête de la bière ; « Oui vas y »)
+var octEvent = &FeveEvent{ID: "oct", Name: "Citrouilles, fantômes et éprouvettes", Month: time.October,
+	Fams: []*FeveFam{
+		{ID: "oct_citrouille", Name: "Les citrouilles et les bonbons", Deco: "La citrouille éclairée", Place: "vitrine",
+			Feves: feves("oct_citrouille", "La citrouille sculptée", "Le seau à bonbons", "La sucette", "La bougie", "Le chaudron", "Le chat noir", "La pomme d'amour")},
+		{ID: "oct_monstres", Name: "Les monstres", Deco: "Le grand fantôme", Place: "entree",
+			Feves: feves("oct_monstres", "Le fantôme", "La sorcière", "Le balai", "La chauve-souris", "La momie", "Le squelette", "L'araignée")},
+		{ID: "oct_science", Name: "La fête de la science", Deco: "Le microscope", Place: "vitrine",
+			Feves: feves("oct_science", "Le microscope", "L'éprouvette", "La fusée", "L'aimant", "La loupe", "L'atome", "Le globe terrestre")},
+		{ID: "oct_biere", Name: "La fête de la bière", Deco: "Les fanions bleus et blancs", Place: "mur",
+			Feves: feves("oct_biere", "Le bretzel", "La chope", "Le chapeau tyrolien", "L'accordéon", "La saucisse", "Le cœur en pain d'épice", "La culotte de peau")},
+	},
+	Golds: []Feve{{ID: "oct_or_1", Name: "La citrouille d'or", Gold: true}, {ID: "oct_or_2", Name: "La fusée d'or", Gold: true},
+		{ID: "oct_or_3", Name: "Le bretzel d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, octEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",

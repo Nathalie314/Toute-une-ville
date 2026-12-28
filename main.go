@@ -297,6 +297,12 @@ func (g *game) input(dt float64) {
 		}
 	}
 	_, wy := ebiten.Wheel()
+	// (28/12, sa testeuse puis sa belle-mère dans le navigateur : « il n'y a que 2 niveaux de zoom » à la molette) :
+	// certaines souris, et les navigateurs, envoient pour un seul cran une grosse valeur (3, voire 100) : le zoom
+	// sautait d'un bout à l'autre ; un cran compte maintenant pour un seul pas, comme les touches + et -
+	if wy != 0 {
+		wy = math.Max(-1, math.Min(1, wy))
+	}
 	wy += pinchZoom() // (deux doigts : on zoome en pinçant)
 	g.wheelAcc += wy  // (pour les listes des fenêtres, lues au dessin)
 	// Tab : la carte de la ville (et retour au lieu) ; Échap : fermer une fenêtre

@@ -758,6 +758,49 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		C(dx, dy-24*s, 3*s, 0xfffaf0)
 		heart(dx, dy-28*s, 3*s, 0xf07aa8)
 	}
+	// ---- (28/12) octobre : la citrouille, la fusée, le bretzel, un arc
+	arc := func(cx, cy, rr, a0, a1, lw float64, c uint32) { // un arc de cercle (angles en radians, y vers le bas)
+		const n = 14
+		for i := 0; i < n; i++ {
+			t0, t1 := a0+(a1-a0)*float64(i)/n, a0+(a1-a0)*float64(i+1)/n
+			L(cx+rr*math.Cos(t0), cy+rr*math.Sin(t0), cx+rr*math.Cos(t1), cy+rr*math.Sin(t1), lw, c)
+		}
+	}
+	pumpkin := func(dx, dy, s float64, c uint32, face bool) { // une citrouille (face : sculptée, éclairée)
+		R(dx-2*s, dy-20*s, 4*s, 8*s, 0x5a7a2a)
+		E(dx-10*s, dy, 10*s, 14*s, shade32(c, 0.85))
+		E(dx+10*s, dy, 10*s, 14*s, shade32(c, 0.85))
+		E(dx, dy, 11*s, 15*s, c)
+		L(dx, dy-14*s, dx, dy+14*s, 1*s, shade32(c, 0.7))
+		if face {
+			glow := uint32(0xf6d030)
+			G(glow, dx-11*s, dy-2*s, dx-3*s, dy-2*s, dx-7*s, dy-9*s)
+			G(glow, dx+3*s, dy-2*s, dx+11*s, dy-2*s, dx+7*s, dy-9*s)
+			G(glow, dx-12*s, dy+3*s, dx-6*s, dy+6*s, dx-3*s, dy+3*s, dx, dy+7*s, dx+3*s, dy+3*s, dx+6*s, dy+6*s,
+				dx+12*s, dy+3*s, dx+8*s, dy+11*s, dx-8*s, dy+11*s)
+		}
+	}
+	rocket := func(c, nose uint32) { // une fusée, ses ailerons, son hublot, sa flamme
+		G(0xf6a020, -5, 16, 5, 16, 0, 28)
+		G(0xf6e060, -2.5, 16, 2.5, 16, 0, 23)
+		G(nose, -8, 4, -16, 18, -8, 14)
+		G(nose, 8, 4, 16, 18, 8, 14)
+		RR(-8, -14, 16, 30, 4, c)
+		G(nose, -8, -12, 8, -12, 0, -28)
+		C(0, -2, 4.5, shade32(c, 0.75))
+		C(0, -2, 3.5, 0x5ab0e8)
+		R(-2, 14, 4, 3, nose)
+	}
+	pretzel := func(c uint32) { // un bretzel : deux boucles en haut, le grand arc en bas, les bras qui se croisent
+		arc(-9, -6, 10, math.Pi*0.15, math.Pi*1.95, 5, c)
+		arc(9, -6, 10, math.Pi*1.05, math.Pi*2.85, 5, c)
+		arc(0, 2, 21, math.Pi*0.08, math.Pi*0.92, 5, c)
+		L(-2, 0, 16, 12, 5, c)
+		L(2, 0, -16, 12, 5, c)
+		for _, p := range [][2]float64{{-12, -12}, {10, -13}, {-17, -3}, {16, -2}, {0, 20}, {-12, 16}, {12, 16}} {
+			C(p[0], p[1], 1.1, 0xfffaf0)
+		}
+	}
 	switch id {
 	case "rois_cour_1": // le roi
 		face(0xf2c8a0)
@@ -2601,6 +2644,271 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		pencil(-20, 14, 0xd8a82a, 1.2)
 	case "sept_or_2": // la grappe d'or
 		grapes(0, 4, 1, 0xd8a82a)
+	// ---- octobre (28/12) : les citrouilles et les bonbons, les monstres, la fête de la science, la fête de la bière
+	case "oct_citrouille_1": // la citrouille sculptée
+		pumpkin(0, 4, 1.1, 0xf08a20, true)
+	case "oct_citrouille_2": // le seau à bonbons
+		arc(0, -6, 15, math.Pi, 2*math.Pi, 2, 0x3a3a3a)
+		for _, c := range [][3]float64{{-9, -8, 0xe8403a}, {-2, -10, 0x3aa84a}, {6, -9, 0xf6d030}, {11, -7, 0x8a3ab8}, {2, -6, 0x3a8ae0}} {
+			C(c[0], c[1], 4, uint32(c[2]))
+		}
+		G(0xf08a20, -16, -6, 16, -6, 12, 22, -12, 22)
+		G(0x2a2a2a, -8, 0, -3, 0, -5.5, -4)
+		G(0x2a2a2a, 3, 0, 8, 0, 5.5, -4)
+		G(0x2a2a2a, -7, 6, 7, 6, 4, 12, -4, 12)
+	case "oct_citrouille_3": // la sucette
+		L(0, 2, 0, 28, 3, 0xf6efe0)
+		C(0, -8, 15, 0xe8403a)
+		for _, rr := range []float64{11, 7, 3} {
+			ring(dst, x, y-8*k, rr*k, 1.6*k, rgb(0xfff0f0))
+		}
+		L(-6, 6, 6, 9, 3, 0x3aa84a) // le ruban
+	case "oct_citrouille_4": // la bougie
+		E(0, 22, 14, 4, 0xd8c8a8)
+		R(-7, -6, 14, 28, 0xf6efd8)
+		R(-7, -6, 3, 28, 0xe8dcc0)
+		E(4, -6, 3, 6, 0xf6efd8) // une coulure
+		L(0, -6, 0, -10, 1.2, 0x3a3a3a)
+		G(0xf6a020, -4, -10, 4, -10, 0, -24)
+		G(0xf6e060, -2, -11, 2, -11, 0, -18)
+	case "oct_citrouille_5": // le chaudron
+		L(-12, 16, -16, 24, 3, 0x2a2a2a)
+		L(12, 16, 16, 24, 3, 0x2a2a2a)
+		E(0, 4, 20, 16, 0x2a2a2a)
+		E(0, -10, 21, 5, 0x3a3a3a)
+		E(0, -10, 18, 3.5, 0x6ac83a)
+		for _, p := range [][3]float64{{-6, -16, 3}, {4, -18, 4}, {10, -24, 2.5}, {-2, -26, 2}} {
+			C(p[0], p[1], p[2], 0x8ae05a)
+		}
+		E(-10, 2, 3, 6, 0x4a4a4a)
+	case "oct_citrouille_6": // le chat noir
+		E(0, 10, 13, 14, 0x2a2a2a)
+		C(0, -10, 10, 0x2a2a2a)
+		G(0x2a2a2a, -9, -14, -8, -26, -2, -18)
+		G(0x2a2a2a, 9, -14, 8, -26, 2, -18)
+		E(-4, -11, 2.5, 3, 0xf6d030)
+		E(4, -11, 2.5, 3, 0xf6d030)
+		E(-4, -11, 0.8, 2.5, 0x1a1a1a)
+		E(4, -11, 0.8, 2.5, 0x1a1a1a)
+		G(0xe88a9a, -1.5, -6, 1.5, -6, 0, -4)
+		arc(16, 12, 10, -math.Pi*0.5, math.Pi*0.5, 3.5, 0x2a2a2a) // la queue
+	case "oct_citrouille_7": // la pomme d'amour
+		L(0, -8, 0, -28, 2.5, 0xc8a070)
+		C(0, 6, 17, 0xc8202a)
+		E(0, 20, 16, 4, 0xa81a20)
+		E(-7, -1, 4, 6, 0xf07070)
+		G(0x3a8a2a, 0, -10, 10, -16, 4, -8)
+	case "oct_monstres_1": // le fantôme (un contour gris : blanc sur le fond crème, il disparaissait)
+		G(0xc8c4bc, -17.5, -7, 17.5, -7, 19.5, 24, 12, 19, 6, 25, 0, 19, -6, 25, -12, 19, -19.5, 24)
+		C(0, -8, 17.5, 0xc8c4bc)
+		L(-16, 0, -24, -6, 5, 0xc8c4bc)
+		L(16, 0, 24, -6, 5, 0xc8c4bc)
+		G(0xfaf8f4, -16, -6, 16, -6, 18, 22, 12, 17, 6, 23, 0, 17, -6, 23, -12, 17, -18, 22)
+		C(0, -8, 16, 0xfaf8f4)
+		E(-6, -8, 3, 4.5, 0x2a2a2a)
+		E(6, -8, 3, 4.5, 0x2a2a2a)
+		E(0, 4, 3.5, 4.5, 0x2a2a2a)
+		L(-16, 0, -24, -6, 3, 0xfaf8f4)
+		L(16, 0, 24, -6, 3, 0xfaf8f4)
+	case "oct_monstres_2": // la sorcière
+		G(0x2a2a2a, -16, 24, 16, 24, 10, 8, -10, 8) // la robe
+		C(0, 0, 10, 0x8ac85a)
+		G(0x8ac85a, 8, 0, 14, 4, 8, 4) // le nez
+		C(-4, -2, 1.5, 0x2a2a2a)
+		C(3, -2, 1.5, 0x2a2a2a)
+		L(-10, -4, -14, 14, 3, 0x8a3ab8) // les cheveux
+		L(10, -4, 14, 12, 3, 0x8a3ab8)
+		E(0, -8, 20, 4, 0x2a2a2a) // le chapeau
+		G(0x2a2a2a, -11, -8, 11, -8, 6, -22, 14, -30)
+		R(-10, -12, 20, 3, 0x8a3ab8)
+	case "oct_monstres_3": // le balai
+		L(16, -26, -6, 10, 3.5, 0x8a5a2a)
+		G(0xd8a82a, -4, 6, -10, 2, -26, 22, -12, 26)
+		G(0xe8c050, -6, 8, -12, 4, -22, 22, -14, 24)
+		L(-8, 4, -2, 10, 3, 0xc8302a)
+	case "oct_monstres_4": // la chauve-souris
+		G(0x3a2a4a, -4, -4, -28, -12, -22, -4, -26, 4, -16, 0, -12, 8, -4, 6)
+		G(0x3a2a4a, 4, -4, 28, -12, 22, -4, 26, 4, 16, 0, 12, 8, 4, 6)
+		E(0, 2, 6, 10, 0x2a1a3a)
+		C(0, -8, 6, 0x2a1a3a)
+		G(0x2a1a3a, -5, -10, -5, -18, -1, -12)
+		G(0x2a1a3a, 5, -10, 5, -18, 1, -12)
+		C(-2.5, -8, 1.3, 0xf6d030)
+		C(2.5, -8, 1.3, 0xf6d030)
+	case "oct_monstres_5": // la momie
+		RR(-11, -8, 22, 32, 6, 0xe8dcc0)
+		C(0, -14, 10, 0xe8dcc0)
+		for i := 0; i < 7; i++ {
+			yy := -20 + float64(i)*6.5
+			L(-11, yy, 11, yy+3, 1, 0xb8a888)
+		}
+		R(-8, -16, 16, 5, 0x3a2a1a)
+		C(-4, -13.5, 1.8, 0xf6f6f6)
+		C(4, -13.5, 1.8, 0xf6f6f6)
+		L(-11, 0, -20, 8, 4, 0xe8dcc0)
+		L(11, 0, 20, 8, 4, 0xe8dcc0)
+	case "oct_monstres_6": // le squelette (la tête de mort et ses os)
+		L(-20, 12, 20, 26, 4, 0xf0ece0)
+		L(20, 12, -20, 26, 4, 0xf0ece0)
+		for _, p := range [][2]float64{{-20, 12}, {20, 26}, {20, 12}, {-20, 26}} {
+			C(p[0], p[1], 3.5, 0xf0ece0)
+		}
+		C(0, -6, 15, 0xf6f2e8)
+		RR(-8, 4, 16, 9, 3, 0xf6f2e8)
+		E(-6, -6, 4.5, 5, 0x2a2a2a)
+		E(6, -6, 4.5, 5, 0x2a2a2a)
+		G(0x2a2a2a, -2, 2, 2, 2, 0, -2)
+		for i := 0; i < 4; i++ {
+			L(-5+float64(i)*3.3, 6, -5+float64(i)*3.3, 12, 0.8, 0x8a8a8a)
+		}
+	case "oct_monstres_7": // l'araignée, au bout de son fil
+		L(0, -28, 0, -6, 0.8, 0x9a9a9a)
+		for i := 0; i < 4; i++ {
+			yy := -2 + float64(i)*4
+			L(-6, yy, -16, yy-6+float64(i)*3, 1.8, 0x2a2a2a)
+			L(-16, yy-6+float64(i)*3, -22, yy+2+float64(i)*3, 1.8, 0x2a2a2a)
+			L(6, yy, 16, yy-6+float64(i)*3, 1.8, 0x2a2a2a)
+			L(16, yy-6+float64(i)*3, 22, yy+2+float64(i)*3, 1.8, 0x2a2a2a)
+		}
+		E(0, 8, 9, 11, 0x2a2a2a)
+		C(0, -4, 6, 0x3a3a3a)
+		C(-2.5, -5, 1.4, 0xe8403a)
+		C(2.5, -5, 1.4, 0xe8403a)
+	case "oct_science_1": // le microscope
+		RR(-18, 18, 36, 6, 2, 0x3a3a4a)
+		L(8, 18, 8, -2, 5, 0x5a5a6a)
+		arc(4, -2, 10, -math.Pi*0.6, 0, 5, 0x5a5a6a)
+		L(-8, -22, 2, 6, 6, 0x3a3a4a) // le tube, penché
+		R(-14, 4, 22, 3, 0x5a5a6a)    // la platine
+		R(-8, 2, 10, 2, 0x8ad0f0)     // la lame de verre
+		R(-11, -26, 7, 4, 0x2a2a2a)
+		C(12, 4, 3, 0x8a8a98)
+	case "oct_science_2": // l'éprouvette
+		RR(-7, -22, 14, 44, 7, 0xe0f0f8)
+		RR(-6, -2, 12, 23, 6, 0x5ad06a)
+		R(-6, -2, 12, 6, 0x5ad06a)
+		R(-9, -24, 18, 4, 0xc8d8e0)
+		for _, p := range [][3]float64{{-2, 8, 2}, {2, 2, 1.5}, {-1, -8, 1.8}, {2, -14, 1.2}} {
+			C(p[0], p[1], p[2], 0xd8f8d8)
+		}
+		L(-4, -16, -4, -4, 1.2, 0xffffff)
+	case "oct_science_3": // la fusée
+		rocket(0xf6f6f6, 0xd9342b)
+	case "oct_science_4": // l'aimant (en fer à cheval)
+		arc(0, 0, 14, 0, math.Pi, 9, 0xd9342b)
+		L(-14, 0, -14, -18, 9, 0xd9342b)
+		L(14, 0, 14, -18, 9, 0xd9342b)
+		R(-18.5, -26, 9, 8, 0xc8c8d0)
+		R(9.5, -26, 9, 8, 0xc8c8d0)
+		for _, p := range [][2]float64{{-26, -22}, {26, -22}, {-24, -30}, {24, -30}} {
+			L(p[0]*0.85, p[1], p[0], p[1]-2, 1.2, 0x9a9aa8)
+		}
+	case "oct_science_5": // la loupe
+		L(8, 8, 22, 24, 6, 0x8a5a2a)
+		C(-4, -4, 16, 0x8a8a98)
+		C(-4, -4, 13, 0xd8eef8)
+		E(-9, -9, 4, 2.5, 0xffffff)
+	case "oct_science_6": // l'atome : trois orbites autour du noyau
+		for _, a := range []float64{0, math.Pi / 3, 2 * math.Pi / 3} {
+			var px, py float64
+			for i := 0; i <= 24; i++ {
+				t := float64(i) * 2 * math.Pi / 24
+				ex, ey := 24*math.Cos(t), 9*math.Sin(t)
+				qx, qy := ex*math.Cos(a)-ey*math.Sin(a), ex*math.Sin(a)+ey*math.Cos(a)
+				if i > 0 {
+					L(px, py, qx, qy, 1.6, 0x3a8ae0)
+				}
+				px, py = qx, qy
+			}
+			C(24*math.Cos(a), 24*math.Sin(a), 2.5, 0x2a5ab8)
+		}
+		C(0, 0, 5, 0xd9342b)
+		C(-1.5, -1.5, 1.5, 0xf07070)
+	case "oct_science_7": // le globe terrestre
+		RR(-12, 22, 24, 5, 2, 0x8a5a2a)
+		L(0, 16, 0, 22, 3, 0x8a5a2a)
+		arc(0, -4, 21, -math.Pi*0.35, math.Pi*0.65, 2.5, 0xb8860b)
+		C(0, -4, 17, 0x3a8ae0)
+		G(0x5ab04a, -12, -14, -4, -16, -2, -8, -8, -2, -12, -6)
+		G(0x5ab04a, 2, -2, 10, -6, 14, 2, 6, 10, 2, 6)
+		E(6, -16, 4, 2, 0x5ab04a)
+	case "oct_biere_1": // le bretzel
+		pretzel(0xb8702a)
+	case "oct_biere_2": // la chope
+		ring(dst, x+14*k, y+4*k, 8*k, 3*k, rgb(0xc8c8d0))
+		RR(-12, -10, 26, 32, 4, 0xe8f0f0)
+		RR(-10, -8, 22, 28, 3, 0xf6b830)
+		for _, p := range [][3]float64{{-8, -12, 6}, {0, -14, 7}, {8, -12, 6}, {12, -8, 4}, {-12, -8, 4}} {
+			C(p[0], p[1], p[2], 0xfffaf0)
+		}
+		for _, p := range [][2]float64{{-4, 4}, {3, 10}, {6, -2}} {
+			C(p[0], p[1], 1.2, 0xfff0a0)
+		}
+	case "oct_biere_3": // le chapeau tyrolien
+		E(0, 8, 26, 7, 0x3a6a3a)
+		G(0x4a7a4a, -14, 8, 14, 8, 10, -12, 0, -16, -10, -12)
+		L(0, -15, 0, -6, 1.2, 0x2a5a2a)
+		R(-14, 1, 28, 5, 0xc8302a)
+		L(10, 2, 22, -24, 2, 0x5a4a3a) // la plume
+		L(12, -4, 18, -20, 3, 0x7a6a5a)
+		C(-8, 3.5, 2, 0xd8a82a)
+	case "oct_biere_4": // l'accordéon
+		for i := 0; i < 7; i++ {
+			c := uint32(0xd9342b)
+			if i%2 == 1 {
+				c = 0x8a1a1a
+			}
+			R(-12+float64(i)*3.5, -14, 3.5, 28, c)
+		}
+		RR(-24, -16, 12, 32, 3, 0x2a2a2a)
+		RR(12, -16, 12, 32, 3, 0x2a2a2a)
+		for i := 0; i < 4; i++ {
+			C(-18, -10+float64(i)*6.5, 1.8, 0xf6f6f6)
+			R(15, -12+float64(i)*7, 6, 4, 0xf6f6f6)
+		}
+		L(-24, -16, 24, -16, 1, 0xb8860b)
+	case "oct_biere_5": // la saucisse (et sa moutarde)
+		RR(-24, -8, 48, 16, 8, 0xc8703a)
+		RR(-22, -7, 44, 6, 3, 0xd8884a)
+		L(-24, 0, -27, -3, 2, 0x8a4a1a)
+		L(24, 0, 27, -3, 2, 0x8a4a1a)
+		for i := 0; i < 6; i++ {
+			xx := -16 + float64(i)*6
+			L(xx, -2, xx+3, 2, 2, 0xf6c832)
+			L(xx+3, 2, xx+6, -2, 2, 0xf6c832)
+		}
+	case "oct_biere_6": // le cœur en pain d'épice
+		arc(0, -14, 14, math.Pi*1.1, math.Pi*1.9, 1.5, 0x3a6ab8) // le ruban pour le porter
+		C(-9, -4, 11, 0xa8642a)
+		C(9, -4, 11, 0xa8642a)
+		G(0xa8642a, -19.5, 0, 19.5, 0, 0, 22)
+		for i := 0; i < 10; i++ { // le glaçage
+			a := math.Pi*0.8 + float64(i)*math.Pi*0.14
+			C(-9+8*math.Cos(a), -4+8*math.Sin(a), 1.1, 0xfffaf0)
+			C(9-8*math.Cos(a), -4+8*math.Sin(a), 1.1, 0xfffaf0)
+		}
+		L(-14, 2, 0, 16, 1.2, 0xfffaf0)
+		L(14, 2, 0, 16, 1.2, 0xfffaf0)
+		E(-6, 0, 3, 2, 0xd9342b)
+		E(6, 0, 3, 2, 0x3aa84a)
+	case "oct_biere_7": // la culotte de peau (et ses bretelles)
+		G(0x8a5a2a, -16, -6, 16, -6, 18, 22, 4, 22, 0, 8, -4, 22, -18, 22)
+		R(-16, -8, 32, 4, 0x6a4a1a)
+		L(-10, -6, -12, -26, 3, 0x6a4a1a)
+		L(10, -6, 12, -26, 3, 0x6a4a1a)
+		R(-11, -20, 22, 4, 0x6a4a1a) // la barre de poitrine
+		G(0x3a6a3a, -4, -22, 4, -22, 0, -16)
+		for _, p := range [][2]float64{{-10, -4}, {10, -4}} {
+			C(p[0], p[1], 1.6, 0xd8a82a)
+		}
+		L(-12, 14, -6, 14, 1, 0xd8a82a)
+		L(6, 14, 12, 14, 1, 0xd8a82a)
+	case "oct_or_1": // la citrouille d'or
+		pumpkin(0, 4, 1.1, 0xd8a82a, false)
+	case "oct_or_2": // la fusée d'or
+		rocket(0xd8a82a, 0xb8860b)
+	case "oct_or_3": // le bretzel d'or
+		pretzel(0xd8a82a)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

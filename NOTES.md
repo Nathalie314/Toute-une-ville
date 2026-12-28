@@ -81,7 +81,9 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   son pays ; le Tour de France ; la plage ; 3 en or : le coq, l'étoile, le vélo). Août : « Tentes, étoiles et
   voyages » (le camping, la nuit des étoiles, le voyage, le bord de mer et les bateaux ; 3 en or : la boussole, la
   lune, l'ancre). Septembre : « Cartables, vendanges et brocante » (la rentrée, les vendanges, les champignons et la
-  forêt, la brocante ; 2 en or : le crayon, la grappe). Octobre à décembre : pas encore.
+  forêt, la brocante ; 2 en or : le crayon, la grappe). Octobre : « Citrouilles, fantômes et éprouvettes » (les
+  citrouilles et les bonbons, les monstres, la fête de la science, la fête de la bière ; 3 en or : la citrouille, la
+  fusée, le bretzel). Novembre et décembre : pas encore.
   Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.
