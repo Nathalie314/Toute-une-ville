@@ -2570,7 +2570,7 @@ func placeDesc(id string) string {
 	if id == "ferme" {
 		return "Ta ferme fait pousser blé, maïs, légumes, fruits et fleurs, et élève poules, vaches, chèvres, brebis et abeilles. Marche dans un champ mûr pour récolter, dépose les produits sur les étals : les clients se servent et paient à la caisse. Les bâtiments (moulin, poulailler, étable…) transforment ce que tu y déposes. Le long de la route, les quais envoient les produits en camion vers tes autres lieux. Chaque zone a ses ouvriers, et un drone peut porter les produits d'un étal jusqu'à son quai."
 	}
-	txt := "L'immense supermarché vend les produits de tes lieux, espace par espace (ferme, légumes, fruits, puis crèmerie, boulangerie, glaces…). Ce qui part en camion arrive dans son entrepôt (1 objet livré = 3 en réserve). Les clients viennent en voiture et prennent un caddie : achète des places et des caddies !"
+	txt := "L'immense supermarché vend les produits de tes lieux, espace par espace (ferme, légumes, fruits, puis crèmerie, boulangerie, glaces…). Ce qui part en camion arrive dans son entrepôt (1 objet livré = 3 en réserve). Les clients viennent en voiture et prennent un caddie : achète des places et des caddies ! Soigne ta réputation : sous 3 étoiles, moins de clients viennent à la fois (60 % à 1 étoile)."
 	switch id {
 	case "boulangerie":
 		txt = "La boulangerie fait du pain et des viennoiseries : baguettes, pain blé-maïs, brioches, puis croissants et pains au chocolat (avec le beurre de la crèmerie). Les ingrédients arrivent en camion depuis le quai « → boulangerie » de la ferme."

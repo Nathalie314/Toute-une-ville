@@ -169,7 +169,7 @@ func TestAeroportSauvegarde(t *testing.T) {
 		q.step(1.0/30, true)
 	}
 	t.Logf("%d passagers retrouvés, %d vols de plus après le retour", alive, g2.Levels["aeroport.vols"]-v0)
-	if g2.Levels["aeroport.vols"]-v0 < 10 {
+	if g2.Levels["aeroport.vols"]-v0 < 6 { // (28/12 : de 9 à 12 vols selon le hasard ; il faut seulement qu'il reparte)
 		t.Fatal("l'aéroport ne repart pas après le chargement")
 	}
 }

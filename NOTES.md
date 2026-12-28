@@ -49,6 +49,7 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - Jamais de machine derrière la caissière ; tout reste « aéré ». Palettes au-dessus de leurs machines ; quais au plus
   près des drones, sous les vitrines ; un drone n'est proposé que si un quai pourra emporter le produit.
 - Une caisse sans caissière garde ses clients, qui attendent puis repartent fâchés : voulu.
+- Supermarché : sous 3 étoiles de réputation, moins de clients à la fois (1 étoile : 60 %, 2 : 80 % ; SuperRepCap).
 - Lieux où des animaux mangent : point d'école « Sélection génétique » (sauf le zoo : « Faim apaisée »).
 - Beaucoup de marchandises = plus de points de mécaniciens (camions) : voulu.
 - Chaque nouveau lieu : ses badges (+ 2 ou 3 propres), sa section de badges, son nom au tableau des gains (sauf s'il ne

@@ -113,8 +113,13 @@ func (p *Place) SuperMaxCust() int {
 			n++
 		}
 	}
-	return min(SuperMaxClients, int(float64(n*5)*(1+p.ptsF("pts_marketing"))))
+	return int(float64(min(SuperMaxClients, int(float64(n*5)*(1+p.ptsF("pts_marketing"))))) * p.SuperRepCap())
 }
+
+// SuperRepCap : (28/12, « je n'ai qu'une étoile sur 5 et j'ai quand même 400/400 clients » ; « Moins de clients »)
+// la réputation limite les clients à la fois : 3 étoiles et plus, toutes les places ; 1 étoile, 60 % (2 : 80 %).
+// (La réputation de départ, 3 étoiles, ne change rien à l'équilibre.)
+func (p *Place) SuperRepCap() float64 { return math.Min(1, 0.6+0.2*(p.Rep-1)) }
 
 // superSpawn : un client essaie de venir.
 func (p *Place) superSpawn() {
