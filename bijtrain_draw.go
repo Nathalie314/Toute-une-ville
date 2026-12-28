@@ -171,7 +171,7 @@ func (g *game) bijTrainGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		}
 		if on {
 			for yy := y0 + math.Mod(t*120, 52); yy < y1-10; yy += 52 {
-				bijIngotC(dst, hx, yy, 26, z == 0)
+				bijIngotC(dst, hx, yy, 26, sim.BijZones[z].Metal)
 			}
 		}
 		roundRect(dst, hx-60, y1-14, 120, 28, 8, rgb(0x2b2140)) // (la trappe, dans le mur)

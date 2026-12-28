@@ -46,12 +46,19 @@ type BijZoneDef struct {
 	Cost     float64 // coefficient des prix de la zone (achats)
 	Locked   string  // tant que la zone d'avant n'est pas achetée
 	Base     Item    // son premier bijou (l'argent, ajouté après coup, a ses numéros après les autres)
+	// (28/12/2026, la zone du platine : « Les bijoux sont d'abord en platine seul, puis en diamant et platine (le joueur
+	// doit attendre d'avoir les diamants pour les faire) ») une zone de métal dont les beaux bijoux (BijFine et
+	// suivants) prennent aussi une pierre ; leur nom (« en platine et diamant »)
+	FineGem Item
+	FineAdj string
 }
 
 var BijZones = []BijZoneDef{
 	{ID: "argent", Name: "Argent", Gem: -1, Metal: LingotArgent, Adj: "en argent", Cost: 0.6, Base: BijArgFirst},
 	{ID: "or", Name: "Or", Gem: -1, Metal: LingotOr, Adj: "en or", Cost: 1, Base: BijFirst},
-	{ID: "topaze", Name: "Topaze", Gem: Topaze, Metal: LingotOr, Adj: "topaze", Cost: 1.6, Base: BijTopFirst, Locked: "D'abord la zone de l'or"}, // (13/12)
+	{ID: "platine", Name: "Platine", Gem: -1, Metal: LingotPlatine, Adj: "en platine", Cost: 1.3, Base: BijPlatFirst, Locked: "D'abord la zone de l'or",
+		FineGem: Diamant, FineAdj: "en platine et diamant"}, // (28/12/2026)
+	{ID: "topaze", Name: "Topaze", Gem: Topaze, Metal: LingotOr, Adj: "topaze", Cost: 1.6, Base: BijTopFirst, Locked: "D'abord la zone du platine"}, // (13/12)
 	{ID: "jade", Name: "Saphir", Gem: Saphir, Metal: LingotOr, Adj: "saphir", Cost: 2.5, Base: BijFirst + 10, Locked: "D'abord la zone des topazes"},
 	{ID: "emeraude", Name: "Émeraude", Gem: Emeraude, Metal: LingotOr, Adj: "émeraude", Cost: 6, Locked: "D'abord la zone des saphirs", Base: BijFirst + 20},
 	{ID: "rubis", Name: "Rubis", Gem: Rubis, Metal: LingotOr, Adj: "rubis", Cost: 15, Locked: "D'abord la zone des émeraudes", Base: BijFirst + 30},
@@ -123,6 +130,9 @@ type BijNeed struct {
 func BijNeeds(z, k int) []BijNeed {
 	zd, kd := &BijZones[z], &BijKinds[k]
 	r := []BijNeed{{zd.Metal, kd.Gold}}
+	if zd.Gem < 0 && zd.FineAdj != "" && k >= BijFine { // (le platine : ses beaux bijoux prennent un diamant)
+		r = append(r, BijNeed{zd.FineGem, kd.Gems})
+	}
 	if zd.Gem >= 0 {
 		if k >= BijFine {
 			r = append(r, BijNeed{LingotArgent, kd.Gold})
@@ -144,7 +154,11 @@ func init() {
 			for _, n := range BijNeeds(z, k) {
 				mat += float64(n.N) * bijMatPrice(n.It)
 			}
-			Items[BijItem(z, k)] = ItemInfo{kd.Name + " " + zd.Adj, math.Round(mat * bijMarkup(k))}
+			adj := zd.Adj
+			if zd.FineAdj != "" && k >= BijFine {
+				adj = zd.FineAdj
+			}
+			Items[BijItem(z, k)] = ItemInfo{kd.Name + " " + adj, math.Round(mat * bijMarkup(k))}
 		}
 	}
 }
@@ -335,7 +349,7 @@ func bijCrossXs() []float64 {
 
 // Bijou : ce qui vit à la bijouterie.
 type Bijou struct {
-	Zones [9]*BijZone
+	Zones [10]*BijZone
 	Train BijTrain // le train des bijoux (bijtrain.go)
 }
 
@@ -513,6 +527,9 @@ func newBijou(g *Game) *Place {
 		}
 		if zd.Metal == LingotOr {
 			bz.Gold = pal("reserve_or_"+zd.ID, LingotOr, 0)
+		} else if zd.Metal == LingotPlatine { // (le platine, et les diamants de ses beaux bijoux)
+			bz.Gold = pal("reserve_pt_"+zd.ID, LingotPlatine, 0)
+			bz.Gem = pal("reserve_"+zd.ID, zd.FineGem, 1)
 		} else {
 			bz.Silver = pal("reserve_ag_"+zd.ID, LingotArgent, 0)
 		}
@@ -539,10 +556,17 @@ func newBijou(g *Game) *Place {
 			if kk >= 5 {
 				ty = db.Y - 30
 			}
-			p.Unlocks = append(p.Unlocks, &Unlock{ID: id, Name: Items[it].Name, Cost: bijSmithCost * math.Pow(1.5, float64(kk)) * zd.Cost,
+			u := &Unlock{ID: id, Name: Items[it].Name, Cost: bijSmithCost * math.Pow(1.5, float64(kk)) * zd.Cost,
 				Zone: Rect{db.X - 10, ty, 180, 130}, Secret: true,
 				Requires: func() bool { return zoneOpen() && (prev == "" || p.unlockDone(prev)) },
-				Hint:     "Un bijoutier et son établi : il fabrique ce bijou avec ce que les ouvriers lui apportent de la réserve ; ils le portent ensuite dans sa vitrine."})
+				Hint:     "Un bijoutier et son établi : il fabrique ce bijou avec ce que les ouvriers lui apportent de la réserve ; ils le portent ensuite dans sa vitrine."}
+			if zd.FineAdj != "" && kk >= BijFine { // (le platine : ses bijoux au diamant attendent la laverie des diamants)
+				before := u.Requires
+				u.Requires = func() bool { return before() && p.g.needsMet("mine:laverie_diamant") }
+				u.ShowIf = before
+				u.Locked = "Il te faut les diamants de la mine"
+			}
+			p.Unlocks = append(p.Unlocks, u)
 			bz.Smiths[kk] = &BijSmith{Z: z, K: kk,
 				A: &Agent{Kind: WorkerAgent, Pos: BijSeatAt(z, kk), Face: V{0, -1}, Look: 7000 + z*100 + kk*37, Team: zd.ID}}
 		}

@@ -389,7 +389,12 @@ const (
 	CirqFirst = BijFirst + 557
 	// (25/12/2026) la Saucière (sauciere.go) : les graines de moutarde, le vinaigre, puis ses treize sauces
 	SauceFirst = BijFirst + 572
-	NItems     = BijFirst + 587
+	// (28/12/2026) le platine (son testeur : « après l'or à la mine, rajouter le platine, et donc une zone de plus à
+	// la bijouterie ») : son minerai, son lingot, puis les dix bijoux de sa zone
+	MineraiPlatine = BijFirst + 587
+	LingotPlatine  = BijFirst + 588
+	BijPlatFirst   = BijFirst + 589
+	NItems         = BijFirst + 599
 )
 
 type ItemInfo struct {

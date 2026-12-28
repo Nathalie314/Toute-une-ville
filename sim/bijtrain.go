@@ -60,7 +60,7 @@ type MineDrone struct {
 // ---------------------------------------------------------------- géométrie
 
 // MineBijStop : l'avant du train des bijoux à quai, à la mine (ses wagons sous les entrepôts des pierres).
-func MineBijStop() float64 { return MineGX(7) + 900 } // (13/12 : plus à droite, avec le topaze et l'obsidienne)
+func MineBijStop() float64 { return MineGX(8) + 900 } // (13/12 : plus à droite, avec le topaze et l'obsidienne ; 28/12/2026 : et le platine)
 
 // BijHatchX : la trappe de la réserve d'une zone (le train y décharge).
 func BijHatchX(z int) float64 { return BijZoneX(z) + 1600 }
@@ -110,7 +110,7 @@ func MineToCity(i int) bool {
 // MineToBij : cette case de l'entrepôt fournit-elle la bijouterie (argent, or, pierres) ?
 func MineToBij(i int) bool {
 	o := &MineOres[i]
-	return o.Out == LingotArgent || o.Out == LingotOr || o.Kind == mineGem
+	return o.Out == LingotArgent || o.Out == LingotOr || o.Out == LingotPlatine || o.Kind == mineGem
 }
 
 // ---------------------------------------------------------------- le train

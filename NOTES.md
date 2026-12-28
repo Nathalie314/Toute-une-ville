@@ -354,6 +354,7 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
 - La mine : cadeau de la commande de la ville
 - La bijouterie (22e lieu, après la mine), étape 1 (simulation et dessin simple)
 - La mine d'argent, le train des bijoux, les trains à wagons (13/12)
+- 28/12 — Le platine : 6e grotte de la mine, zone de la bijouterie après l'or (5 bijoux en platine, 5 en platine et diamant)
 - 12/12 (suite) — Des drones chargent aussi le train de la ville
 - 12/12 (suite) — Bijouterie : les ouvriers de l'arrière-boutique ; points des trains ; lisibilité
 - 12/12 (suite) — Restaurant japonais (23e lieu) ; tapis de la mine ; cartes des points

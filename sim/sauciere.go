@@ -39,7 +39,7 @@ var SaucesSold = []Item{Vinaigre, Moutarde, MoutardeMiel, Mayonnaise, Vinaigrett
 	SaucePoivre, Hollandaise, Bearnaise, SauceTartare, SauceBarbecue, SauceCocktail}
 
 func init() {
-	if sauceEnd != NItems {
+	if sauceEnd != MineraiPlatine {
 		panic("sauciere.go : NItems à mettre à jour (items.go)")
 	}
 	// (après l'herboristerie : plus cher que ses tisanes ; chaque sauce vaut plus que ce qu'elle consomme)

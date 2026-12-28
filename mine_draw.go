@@ -14,7 +14,7 @@ import (
 // ponts), les foreuses, les wagonnets, les fonderies, la laverie, l'entrepôt, le train de la ville.
 
 // mineOreCol : la couleur de chaque minerai (le tas, le chargement du wagonnet, l'enseigne).
-var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "argent": 0xbfc7cf, "or": 0xe0b53a,
+var mineOreCol = map[string]uint32{"charbon": 0x2e2e33, "fer": 0x8f5a44, "cuivre": 0xc4743c, "argent": 0xbfc7cf, "or": 0xe0b53a, "platine": 0xdfe4ea,
 	"topaze": 0xf2b22e, "obsidienne": 0x2a2530, "jade": 0x2f5fc8, "emeraude": 0x14a05a, "rubis": 0xd3203f, "diamant": 0xcfeeff}
 
 // ---------------------------------------------------------------- les objets
@@ -75,6 +75,10 @@ func drawItemMine(dst *ebiten.Image, it sim.Item, x, y, r float64) bool {
 		ingot(0xc9763a)
 	case sim.LingotOr:
 		ingot(0xe8b930)
+	case sim.MineraiPlatine: // (28/12/2026) des reflets blanc bleuté
+		rock(0x5e6168, 0xeef2f8)
+	case sim.LingotPlatine:
+		ingot(0xe2e6ee)
 	case sim.TopazeBrut:
 		raw(0xf2b22e)
 	case sim.Topaze:
@@ -265,7 +269,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		roundRect(dst, sx-150, sy-28, 300, 56, 12, rgb(0x5b3a22))
 		roundRect(dst, sx-144, sy-22, 288, 44, 10, rgb(col))
 		txt := uint32(0xffffff)
-		if o.ID == "diamant" || o.ID == "or" || o.ID == "argent" {
+		if o.ID == "diamant" || o.ID == "or" || o.ID == "argent" || o.ID == "platine" {
 			txt = 0x3a2a10
 		}
 		say(dst, tr.F("{a}", "a", strings.ToUpper(tr.T(o.Name))), sx, sy, 26, true, 0, rgb(txt))
@@ -389,7 +393,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	}
 	rails(0)
 	if p.MineSrcOpen(0, 0) {
-		for i := 1; i < sim.MineGold; i++ { // (fer, cuivre, argent : la ligne passe sous leurs voies)
+		for i := 1; i < sim.MinePlat; i++ { // (fer, cuivre, argent, or : la ligne passe sous leurs voies)
 			if !p.MineSrcOpen(i, 0) {
 				continue
 			}
@@ -405,7 +409,7 @@ func (g *game) mineGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			rect(dst, gx+60, y0, 10, y1-y0, rgb(0x4a5560))
 		}
 		// les trémies à charbon et leur goulotte vers chaque fonderie
-		for i := 1; i <= sim.MineGold; i++ {
+		for i := 1; i <= sim.MinePlat; i++ {
 			m := p.Station(sim.MineOres[i].Mach)
 			if m == nil || !m.Built {
 				continue

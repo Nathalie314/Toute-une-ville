@@ -4893,3 +4893,21 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   phrase dans l'aide du supermarché.
   (Le test de l'aéroport échouait parfois au hasard : de 9 à 12 vols après le chargement, il en voulait 10 ; il en
   veut maintenant 6, il vérifie seulement que l'aéroport repart.)
+- 28/12, le platine (son testeur : « après l'or à la mine, rajouter le platine, et donc une zone de plus à la
+  bijouterie » ; elle : « Je mettrai bien la platine après l'or à la mine (et ça demande de tout décaler). Les bijoux
+  sont d'abord en platine seul, puis en diamant et platine (le joueur doit attendre d'avoir les diamants pour les
+  faire) » ; « Oui vas y » pour 5 bijoux en platine seul et 5 avec diamant) :
+  - Mine : une 6e grotte (platine, après l'or ; MinePlat = 5, MineGem0 = 6), sa fonderie (« D'abord la fonderie
+    d'or » ; le topaze attend maintenant la fonderie de platine), minerai et lingot de platine (items après les
+    sauces : la vérification de sauciere.go compare avec MineraiPlatine). La mine s'allonge (MineW 14 200), la ligne du
+    charbon passe sous les voies de l'or et finit avant celles du platine (MineCoalEnd 6600), l'arrêt du train des
+    bijoux recule d'une grotte ; le train des bijoux emporte aussi les lingots de platine.
+  - Bijouterie : une zone « Platine » juste après l'or (le topaze attend la zone du platine). Bague, boucles
+    d'oreilles, pendentif, bracelet, chaîne de cheville en platine ; broche, collier, montre, diadème, parure en
+    platine et diamant. Ces cinq-là restent visibles mais verrouillés (« Il te faut les diamants de la mine ») tant
+    que la laverie des diamants n'est pas achetée (Unlock.ShowIf : un déblocage secret montré verrouillé). Réserve :
+    une palette de lingots de platine et un plateau de diamants.
+  - Prix : extension["mine"] et extension["bijouterie"] montées pour que les anciens prix ne bougent pas (TestPaliers).
+  - Badges : « Disque de platine » (300 lingots), « Alliance de platine » (100 bagues), « Digne d'une reine » (un
+    diadème en platine et diamant) ; « Six écrins » devient « Tous les écrins ». Aide, README et en.txt à jour.
+  - La sauvegarde ne change pas (tout se retrouve par les noms : grottes, zones, déblocages).
