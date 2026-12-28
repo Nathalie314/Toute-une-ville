@@ -2355,6 +2355,9 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.ID == "herbo" { // (31/12, demande : on voit arriver le camion du miel de ma ferme, sur la route du nord)
 		ty = sim.HerbTop + 65
 	}
+	if p.ID == "papeterie" { // (28/12 : la route du nord, au-dessus de la réserve)
+		ty = sim.PapTop + 40 + 65
+	}
 	defer func() { truckFrom, truckTo = "ferme", "" }()
 	stop := 260.0
 	if p.ID == "super" {
@@ -2363,6 +2366,10 @@ func (g *game) backTruck(dst *ebiten.Image, p *sim.Place) {
 	if p.ID == "herbo" {
 		stop = sim.HerbColX(1, 4) // (au-dessus de la palette du miel)
 		tx = stop - 700
+	}
+	if p.ID == "papeterie" {
+		stop = sim.TeamZones(p.ID)[0].X0 + 260 // (au-dessus du chemin de la réserve)
+		tx = stop + 260
 	}
 	switch {
 	case best < 3: // il arrive par la gauche

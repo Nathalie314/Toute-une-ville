@@ -801,6 +801,51 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 			C(p[0], p[1], 1.1, 0xfffaf0)
 		}
 	}
+	// ---- (28/12) novembre : la dinde, la petite lampe, le gâteau d'anniversaire
+	turkey := func(body, tail uint32) { // une dinde, sa roue de plumes
+		for i := 0; i < 7; i++ {
+			a := math.Pi*1.1 + float64(i)*math.Pi*0.8/6
+			c := tail
+			if i%2 == 1 {
+				c = shade32(tail, 0.75)
+			}
+			E(4+math.Cos(a)*16, 2+math.Sin(a)*16, 6, 6, c)
+		}
+		E(4, 8, 14, 12, body)
+		C(-10, -4, 6, body)
+		G(0xf6a020, -16, -4, -21, -2, -16, -1)
+		C(-11, -6, 1.2, 0x2a2a2a)
+		E(-16, 2, 2, 4, 0xd9342b)
+		L(0, 18, -2, 24, 2, 0xf6a020)
+		L(8, 18, 10, 24, 2, 0xf6a020)
+	}
+	diya := func(c, flame uint32) { // la petite lampe à huile en terre, sa flamme
+		G(c, -18, 4, 18, 4, 10, 16, -10, 16)
+		E(0, 4, 18, 5, shade32(c, 1.15))
+		E(0, 4, 13, 3, 0x8a4a1a)
+		G(c, 14, 2, 24, -2, 16, 6)
+		G(flame, 18, -2, 24, -2, 22, -16)
+		G(0xf6e060, 20, -3, 23, -3, 22, -10)
+		for i := 0; i < 4; i++ {
+			C(-9+float64(i)*6, 11, 1.4, shade32(c, 0.7))
+		}
+	}
+	cake := func(c, icing uint32, candles bool) { // le gâteau d'anniversaire, ses bougies
+		E(0, 20, 22, 5, 0xe8e8ee)
+		RR(-18, -2, 36, 22, 4, c)
+		E(0, -2, 18, 5, icing)
+		for i := 0; i < 5; i++ {
+			C(-14+float64(i)*7, 2, 2.5, icing)
+		}
+		R(-18, 10, 36, 3, shade32(c, 0.8))
+		if candles {
+			for i, cc := range []uint32{0x3a8ae0, 0xe8403a, 0x3aa84a} {
+				xx := -8 + float64(i)*8
+				R(xx-1.5, -16, 3, 12, cc)
+				G(0xf6a020, xx-2, -16, xx+2, -16, xx, -23)
+			}
+		}
+	}
 	switch id {
 	case "rois_cour_1": // le roi
 		face(0xf2c8a0)
@@ -2909,6 +2954,246 @@ func feveIcon(dst *ebiten.Image, id string, x, y, r float64) {
 		rocket(0xd8a82a, 0xb8860b)
 	case "oct_or_3": // le bretzel d'or
 		pretzel(0xd8a82a)
+	// ---- novembre (28/12) : Thanksgiving, Diwali, la Toussaint, l'anniversaire
+	case "nov_thanks_1": // la dinde
+		turkey(0x8a5a2a, 0xc8702a)
+	case "nov_thanks_2": // la tarte à la citrouille
+		E(0, 8, 24, 10, 0xc8904a)
+		E(0, 5, 21, 8, 0xe07a20)
+		G(0xc8904a, -24, 8, 24, 8, 22, 14, -22, 14)
+		G(0xe07a20, 0, 5, 20, 1, 18, 9) // (une part entamée)
+		for i := 0; i < 8; i++ {
+			a := float64(i) * math.Pi / 4
+			C(math.Cos(a)*22, 6+math.Sin(a)*9, 2, 0xd8a05a)
+		}
+		C(-4, 2, 4, 0xfffaf0) // la chantilly
+	case "nov_thanks_3": // l'épi de maïs coloré
+		G(0xc8b070, -4, 20, -14, 6, -10, 24)
+		G(0xd8c080, 4, 20, 14, 4, 10, 24)
+		E(0, -2, 9, 22, 0xb8501a)
+		cols := []uint32{0xd9342b, 0xf6c832, 0x8a3ab8, 0xf6efe0, 0xe07a20}
+		for j := 0; j < 7; j++ {
+			for i := -1; i <= 1; i++ {
+				C(float64(i)*5, -18+float64(j)*5.5, 2.2, cols[(i+2+j*2)%5])
+			}
+		}
+	case "nov_thanks_4": // la corne d'abondance
+		G(0xb8804a, 18, -12, 22, 10, 0, 8, -16, 14, -26, 4, -12, 0)
+		for i := 0; i < 4; i++ {
+			L(16-float64(i)*7, -10+float64(i)*3, 18-float64(i)*7, 8+float64(i), 1, 0x8a5a2a)
+		}
+		C(18, -6, 7, 0xd9342b)
+		C(24, 2, 6, 0xf6a020)
+		grapes(26, -12, 0.45, 0x7a3a9a)
+		E(12, -14, 4, 7, 0x3aa84a)
+	case "nov_thanks_5": // le chapeau de pèlerin
+		E(0, 14, 26, 6, 0x2a2a2a)
+		G(0x2a2a2a, -14, 14, 14, 14, 11, -16, -11, -16)
+		E(0, -16, 11, 3, 0x3a3a3a)
+		R(-13, 4, 26, 6, 0x6a4a2a)
+		R(-5, 3, 10, 8, 0xd8a82a)
+		R(-3, 5, 6, 4, 0x2a2a2a)
+	case "nov_thanks_6": // les canneberges
+		G(0xd8b880, -20, 6, 20, 6, 14, 22, -14, 22) // un petit bol
+		for _, p := range [][2]float64{{-10, 2}, {0, -2}, {10, 2}, {-5, -8}, {5, -8}, {0, -14}, {-14, 6}, {14, 6}} {
+			C(p[0], p[1], 5, 0xb81a2a)
+			C(p[0]-1.5, p[1]-1.5, 1.4, 0xf07080)
+		}
+		E(8, -18, 5, 2.5, 0x3a8a2a)
+	case "nov_thanks_7": // la feuille d'érable
+		G(0xd9442b, 0, -26, 5, -14, 14, -18, 11, -6, 24, -8, 18, 2, 22, 8, 8, 8, 4, 16, 0, 12, -4, 16, -8, 8, -22, 8, -18, 2, -24, -8, -11, -6, -14, -18, -5, -14)
+		L(0, 12, 0, 26, 2, 0x8a3a1a)
+		L(0, 10, 0, -18, 1, 0xa83a1a)
+	case "nov_diwali_1": // la petite lampe à huile
+		diya(0xc8602a, 0xf6a020)
+	case "nov_diwali_2": // le rangoli
+		for i := 0; i < 8; i++ {
+			a := float64(i) * math.Pi / 4
+			c := []uint32{0xe83a8a, 0xf6a020}[i%2]
+			E(math.Cos(a)*14, math.Sin(a)*14, 7, 7, c)
+		}
+		C(0, 0, 12, 0x3a8ae0)
+		for i := 0; i < 6; i++ {
+			a := float64(i) * math.Pi / 3
+			C(math.Cos(a)*7, math.Sin(a)*7, 3, 0xf6e060)
+		}
+		C(0, 0, 4, 0x3aa84a)
+	case "nov_diwali_3": // la guirlande de fleurs orange
+		arc(0, -26, 28, math.Pi*0.15, math.Pi*0.85, 1, 0x3a8a2a)
+		for i := 0; i < 9; i++ {
+			a := math.Pi*0.15 + float64(i)*math.Pi*0.7/8
+			c := uint32(0xf6a020)
+			if i%2 == 1 {
+				c = 0xf6c832
+			}
+			C(28*math.Cos(a), -26+28*math.Sin(a), 4.5, c)
+			C(28*math.Cos(a), -26+28*math.Sin(a), 1.5, 0xd8701a)
+		}
+		for _, xx := range []float64{-24, 24} {
+			L(xx, -14, xx, 10, 1, 0x3a8a2a)
+			C(xx, 12, 4, 0xf6a020)
+		}
+	case "nov_diwali_4": // le feu de Bengale
+		L(-14, 24, 4, -2, 2.5, 0x5a5a5a)
+		for i := 0; i < 12; i++ {
+			a := float64(i) * math.Pi / 6
+			L(6, -4, 6+math.Cos(a)*16, -4+math.Sin(a)*16, 1.2, 0xf6d030)
+			C(6+math.Cos(a)*17, -4+math.Sin(a)*17, 1.3, 0xfff0a0)
+		}
+		C(6, -4, 4, 0xfffaf0)
+	case "nov_diwali_5": // les douceurs (sur une petite assiette)
+		E(0, 14, 24, 7, 0xd8a82a)
+		E(0, 12, 21, 5, 0xf0c850)
+		for _, p := range [][3]float64{{-10, 4, 0xf6a020}, {0, 2, 0xf6c832}, {10, 4, 0xf6a020}, {-5, -6, 0xe8d0a0}, {5, -6, 0xf6c832}, {0, -14, 0xf6a020}} {
+			C(p[0], p[1], 6, uint32(p[2]))
+			C(p[0]-2, p[1]-2, 1.5, 0xfff0c0)
+		}
+	case "nov_diwali_6": // la fleur de lotus
+		E(0, 18, 22, 5, 0x3a9a5a)
+		for _, a := range []float64{-0.9, -0.45, 0, 0.45, 0.9} {
+			px, py := math.Sin(a)*14, 8-math.Cos(a)*14
+			G(0xf2a0c0, 0, 14, px-6*math.Cos(a), py+4, px, py-8, px+6*math.Cos(a), py+4)
+		}
+		G(0xf8c8d8, -6, 14, 0, -10, 6, 14)
+		C(0, 10, 3, 0xf6d030)
+	case "nov_diwali_7": // l'éléphant décoré
+		E(4, 4, 18, 13, 0x8a8a9a)
+		C(-14, -2, 10, 0x8a8a9a)
+		E(-8, -2, 6, 9, 0x7a7a8a) // l'oreille
+		L(-20, 2, -24, 16, 4, 0x8a8a9a)
+		L(-24, 16, -20, 20, 3, 0x8a8a9a)
+		for _, xx := range []float64{-6, 2, 12, 18} {
+			R(xx-2.5, 12, 5, 10, 0x8a8a9a)
+		}
+		G(0xd9342b, -4, -8, 14, -8, 18, 10, -6, 10) // la couverture brodée
+		L(-4, 6, 18, 6, 1.5, 0xd8a82a)
+		C(7, -1, 2.5, 0xd8a82a)
+		G(0xd8a82a, -20, -12, -12, -12, -16, -6) // le bijou du front
+		C(-16, -2, 1.3, 0x2a2a2a)
+	case "nov_toussaint_1": // le chrysanthème
+		G(0xa8643a, -12, 6, 12, 6, 9, 24, -9, 24)
+		R(-13, 4, 26, 4, 0x8a4a1a)
+		L(0, 4, 0, -4, 2, 0x3a8a2a)
+		for i := 0; i < 16; i++ {
+			a := float64(i) * math.Pi / 8
+			E(math.Cos(a)*9, -10+math.Sin(a)*8, 4, 3, 0xd8a8e0)
+		}
+		for i := 0; i < 8; i++ {
+			a := float64(i)*math.Pi/4 + 0.3
+			E(math.Cos(a)*5, -10+math.Sin(a)*4, 3, 2.5, 0xe8c0f0)
+		}
+		C(0, -10, 3, 0xf6d070)
+	case "nov_toussaint_2": // la gerbe de fleurs (une couronne posée)
+		ring(dst, x, y, 18*k, 6*k, rgb(0x3a7a3a))
+		for i := 0; i < 10; i++ {
+			a := float64(i) * math.Pi / 5
+			c := []uint32{0xf6f0f0, 0xd8a8e0, 0xf6c832}[i%3]
+			C(math.Cos(a)*18, math.Sin(a)*18, 4, c)
+		}
+		G(0x8a3ab8, -4, 18, 4, 18, 8, 28, 0, 24, -8, 28) // le ruban
+	case "nov_toussaint_3": // la pierre tombale (avec un bouquet)
+		E(0, 22, 22, 4, 0x6a9a4a)
+		G(0xa8a8b0, -14, 22, 14, 22, 14, -8, 0, -22, -14, -8)
+		C(0, -8, 14, 0xa8a8b0)
+		R(-14, -8, 28, 30, 0xa8a8b0)
+		R(-2, -14, 4, 16, 0x8a8a92)
+		R(-7, -10, 14, 4, 0x8a8a92)
+		for _, p := range [][2]float64{{-10, 18}, {-6, 16}, {-2, 19}} {
+			C(p[0], p[1], 3, 0xd8a8e0)
+		}
+	case "nov_toussaint_4": // la lanterne du souvenir
+		R(-7, -24, 14, 4, 0x5a5a6a)
+		G(0x5a5a6a, -9, -20, 9, -20, 0, -27)
+		RR(-10, -20, 20, 34, 3, 0x6a6a7a)
+		R(-7, -17, 14, 28, 0xf6e8c0)
+		E(0, 4, 4, 6, 0xd9342b) // la bougie rouge
+		G(0xf6a020, -2, -2, 2, -2, 0, -9)
+		R(-12, 14, 24, 5, 0x5a5a6a)
+	case "nov_toussaint_5": // l'arrosoir
+		E(-2, 6, 15, 14, 0x3a8a5a)
+		R(-17, 4, 30, 16, 0x3a8a5a)
+		E(-2, 20, 15, 3, 0x2a6a4a)
+		L(12, 8, 26, -10, 4, 0x3a8a5a)
+		E(27, -11, 3, 5, 0x2a6a4a)
+		arc(-2, -6, 11, math.Pi*1.05, math.Pi*1.95, 3, 0x2a6a4a)
+	case "nov_toussaint_6": // la grille du cimetière
+		R(-26, 18, 52, 4, 0x3a3a3a)
+		R(-26, -6, 52, 3, 0x3a3a3a)
+		for i := 0; i < 8; i++ {
+			xx := -21 + float64(i)*6
+			L(xx, 20, xx, -12, 1.8, 0x3a3a3a)
+			G(0x3a3a3a, xx-2, -12, xx+2, -12, xx, -17)
+		}
+		arc(0, -6, 14, math.Pi, 2*math.Pi, 2, 0x3a3a3a)
+		C(0, -20, 2, 0x3a3a3a)
+	case "nov_toussaint_7": // l'ange de pierre
+		G(0xc8c8d0, -20, -4, -6, -10, -8, 14, -24, 6)
+		G(0xc8c8d0, 20, -4, 6, -10, 8, 14, 24, 6)
+		G(0xd8d8e0, -8, -6, 8, -6, 12, 22, -12, 22)
+		C(0, -14, 7, 0xd8d8e0)
+		ring(dst, x, y-24*k, 6*k, 1.5*k, rgb(0xd8a82a))
+		L(-4, 2, 0, 8, 1.2, 0xb8b8c0) // (les mains jointes)
+		L(4, 2, 0, 8, 1.2, 0xb8b8c0)
+		R(-14, 22, 28, 4, 0xa8a8b0)
+	case "nov_anniv_1": // le gâteau et ses bougies
+		cake(0xf2a0c0, 0xfffaf0, true)
+	case "nov_anniv_2": // le cadeau
+		RR(-18, -6, 36, 28, 2, 0x3a8ae0)
+		R(-20, -12, 40, 8, 0x2a6ac8)
+		R(-3, -12, 6, 34, 0xf6c832)
+		G(0xf6c832, 0, -12, -14, -22, -12, -12)
+		G(0xf6c832, 0, -12, 14, -22, 12, -12)
+		C(0, -12, 3, 0xe8b020)
+		for _, p := range [][2]float64{{-11, 4}, {11, 12}, {-11, 16}, {10, 0}} {
+			C(p[0], p[1], 1.5, 0xfffaf0)
+		}
+	case "nov_anniv_3": // le ballon
+		L(2, 14, -2, 30, 1, 0x8a8a8a)
+		E(0, -6, 15, 19, 0xe8403a)
+		G(0xe8403a, -3, 12, 3, 12, 0, 16)
+		E(-6, -14, 3.5, 6, 0xf6a0a0)
+	case "nov_anniv_4": // le chapeau pointu
+		G(0x8a3ab8, -16, 20, 16, 20, 0, -22)
+		for i := 0; i < 4; i++ {
+			t := float64(i+1) / 5
+			yy := -22 + 42*t
+			L(-16*t, yy, 16*t, yy, 2, 0xf6c832)
+		}
+		C(0, -24, 4, 0xf6c832)
+		E(0, 20, 16, 3, 0x6a2a98)
+	case "nov_anniv_5": // la langue de belle-mère (le serpentin qui siffle)
+		RR(-26, -4, 14, 8, 3, 0x3aa84a)
+		L(-12, 0, 6, 0, 6, 0xe8403a)
+		arc(8, -6, 6, math.Pi*0.5, math.Pi*2.2, 6, 0xe8403a)
+		for i := 0; i < 4; i++ {
+			L(-8+float64(i)*5, -3, -8+float64(i)*5, 3, 1, 0xf6c832)
+		}
+		for _, p := range [][2]float64{{16, 8}, {20, -14}, {-4, -14}} { // les petites notes de son coup de sifflet
+			C(p[0], p[1], 1.5, 0x8a8a8a)
+		}
+	case "nov_anniv_6": // les confettis
+		cols := []uint32{0xe8403a, 0xf6c832, 0x3a8ae0, 0x3aa84a, 0xe83a8a, 0x8a3ab8}
+		for i := 0; i < 22; i++ {
+			a := float64(i) * 2.4
+			d := 4 + float64(i%7)*3.3
+			px, py := math.Cos(a)*d, math.Sin(a)*d*0.85
+			if i%3 == 0 {
+				C(px, py, 2.5, cols[i%6])
+			} else {
+				L(px-2, py-1.5, px+2, py+1.5, 2.5, cols[i%6])
+			}
+		}
+	case "nov_anniv_7": // la carte d'anniversaire
+		G(0xe8d8c8, -2, -20, 22, -14, 22, 24, -2, 18)
+		RR(-22, -20, 24, 38, 2, 0xf6e0a0)
+		cake(0xf2a0c0, 0xfffaf0, false)
+		for _, p := range [][3]float64{{-16, -14, 0xe8403a}, {-6, -16, 0x3a8ae0}, {16, -8, 0xf6c832}} {
+			C(p[0], p[1], 2, uint32(p[2]))
+		}
+	case "nov_or_1": // le gâteau d'or
+		cake(0xd8a82a, 0xf0d070, true)
+	case "nov_or_2": // la dinde d'or
+		turkey(0xd8a82a, 0xb8860b)
 	}
 	// le reflet de la porcelaine
 	ellipse(dst, x-r*0.28, y-r*0.32, r*0.16, r*0.08, rgba(0xffffff, 0.75))

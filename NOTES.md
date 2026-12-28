@@ -83,7 +83,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   lune, l'ancre). Septembre : « Cartables, vendanges et brocante » (la rentrée, les vendanges, les champignons et la
   forêt, la brocante ; 2 en or : le crayon, la grappe). Octobre : « Citrouilles, fantômes et éprouvettes » (les
   citrouilles et les bonbons, les monstres, la fête de la science, la fête de la bière ; 3 en or : la citrouille, la
-  fusée, le bretzel). Novembre et décembre : pas encore.
+  fusée, le bretzel). Novembre : « Souvenirs, lumières et gâteaux » (Thanksgiving, Diwali, la Toussaint,
+  l'anniversaire — le sien est en novembre ; 2 en or, 30 jours : le gâteau, la dinde). Décembre : pas encore.
   Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.

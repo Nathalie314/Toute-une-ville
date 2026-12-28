@@ -261,6 +261,24 @@ var octEvent = &FeveEvent{ID: "oct", Name: "Citrouilles, fantômes et éprouvett
 
 func init() { FeveEvents = append(FeveEvents, octEvent) }
 
+// novEvent : (28/12, « Le 1 Le 5 », plus « la fête des morts en France (couronne de fleurs, pierre tombale, cimetière,
+// chrysanthème...) » et « le thème "anniversaire" (car mon anniversaire est en novembre) » ; « Oui vas y »)
+var novEvent = &FeveEvent{ID: "nov", Name: "Souvenirs, lumières et gâteaux", Month: time.November,
+	Fams: []*FeveFam{
+		{ID: "nov_thanks", Name: "Thanksgiving", Deco: "La corne d'abondance", Place: "vitrine",
+			Feves: feves("nov_thanks", "La dinde", "La tarte à la citrouille", "L'épi de maïs coloré", "La corne d'abondance", "Le chapeau de pèlerin", "Les canneberges", "La feuille d'érable")},
+		{ID: "nov_diwali", Name: "Diwali, la fête des lumières", Deco: "Le grand rangoli", Place: "entree",
+			Feves: feves("nov_diwali", "La petite lampe à huile", "Le rangoli", "La guirlande de fleurs orange", "Le feu de Bengale", "Les douceurs", "La fleur de lotus", "L'éléphant décoré")},
+		{ID: "nov_toussaint", Name: "La Toussaint", Deco: "Le pot de chrysanthèmes", Place: "vitrine",
+			Feves: feves("nov_toussaint", "Le chrysanthème", "La gerbe de fleurs", "La pierre tombale", "La lanterne du souvenir", "L'arrosoir", "La grille du cimetière", "L'ange de pierre")},
+		{ID: "nov_anniv", Name: "L'anniversaire", Deco: "La grappe de ballons", Place: "mur",
+			Feves: feves("nov_anniv", "Le gâteau et ses bougies", "Le cadeau", "Le ballon", "Le chapeau pointu", "La langue de belle-mère", "Les confettis", "La carte d'anniversaire")},
+	},
+	// (30 jours : deux fèves d'or seulement ; le gâteau, pour son anniversaire, et la dinde)
+	Golds: []Feve{{ID: "nov_or_1", Name: "Le gâteau d'or", Gold: true}, {ID: "nov_or_2", Name: "La dinde d'or", Gold: true}}}
+
+func init() { FeveEvents = append(FeveEvents, novEvent) }
+
 // FeveGiboulees : (26/12) les giboulées, sorties de mars pour le jour de pi, en attente d'un autre mois (leurs dessins
 // sont prêts : feveIcon, musDecoArt).
 var FeveGiboulees = &FeveFam{ID: "mar_giboulees", Name: "Les giboulées de mars", Deco: "Les bottes et le parapluie", Place: "vitrine",

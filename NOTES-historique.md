@@ -4858,3 +4858,19 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   (seules les touches + et - permettaient d'atteindre les niveaux intermédiaires) ». Certaines souris et les
   navigateurs envoient une grosse valeur pour un seul cran : le zoom sautait d'un bout à l'autre. Un cran de molette
   compte maintenant pour un seul pas (× 1,1), comme les touches (main.go) ; le pincement n'est pas touché.
+- 28/12 (suite) — La fête de novembre : « On prépare la fête de novembre ? » ; parmi six idées, « Le 1 Le 5 », plus
+  « la fête des morts en France (couronne de fleurs, pierre tombale, cimetière, chrysanthème...) » et « le thème
+  "anniversaire" (car mon anniversaire est en novembre) » ; « Oui vas y ». « Souvenirs, lumières et gâteaux » :
+  Thanksgiving (vitrine : la corne d'abondance), Diwali (hall : le grand rangoli et ses lampes), la Toussaint (vitrine :
+  le pot de chrysanthèmes ; tout en douceur : fleurs, pierre, petite lumière), l'anniversaire (mur : la grappe de
+  ballons). Novembre a 30 jours : 2 fèves d'or seulement (le gâteau, la dinde ; la lampe d'or annoncée n'a pas de
+  place). « La couronne de fleurs » (déjà traduite « flower crown ») devient « La gerbe de fleurs ».
+- 28/12 (suite) — Les sardines du restaurant de la mer (sauvegarde de son testeur) : le dernier poste (rillettes de
+  sardines et pavé de saumon) attendait « port:sardine », qui n'existe pas (les sardines du port sont là dès le départ,
+  sans achat) : il ne s'ouvrait jamais, et sans lui personne ne demande de sardines. Il attend maintenant
+  « port:panier_sardine » (mer.go). Nouveau test : tout ce qu'un achat attend d'un autre lieu y existe
+  (needs_test.go) ; c'était le seul cas.
+- 28/12 (suite) — Papeterie : « l'entrepôt se remplit mais pas de camions de livraison visibles -> rajouter la route
+  avec les camions de livraison ». Une route au nord, au-dessus de la réserve (comme l'herboristerie), un chemin qui
+  y descend ; le camion de livraison y arrive, décharge et repart, avec « Prochaine livraison » (papeterie_draw.go,
+  backTruck).

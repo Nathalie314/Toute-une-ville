@@ -23,6 +23,15 @@ func (g *game) papGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	path := rgb(0xe8dcc8)
 	zs := sim.TeamZones(p.ID)
 	x0, x1 := zs[0].X0, zs[0].X1
+	// (28/12, sa demande : « l'entrepôt se remplit mais pas de camions de livraison visibles -> rajouter la route
+	// avec les camions de livraison ») la route du nord, au-dessus de la réserve ; un chemin y descend
+	ry := sim.PapTop + 40
+	rect(dst, tl.X-10, ry, br.X-tl.X+20, 130, rgb(0x6f6f6f))
+	for x := math.Floor(tl.X/120) * 120; x < br.X; x += 120 {
+		rect(dst, x, ry+62, 60, 6, rgb(0xf2f2f2))
+	}
+	roundRect(dst, x0+180, ry+120, 160, sim.PapResY-ry-130, 20, rgb(0xb8b8b0))
+	defer g.backTruck(dst, p)
 	// la réserve : un sol de béton, des marquages jaunes
 	cy := sim.PapResY
 	roundRect(dst, x0-40, cy-40, x1-x0+80, 340, 24, rgb(0x8a8a8a))
