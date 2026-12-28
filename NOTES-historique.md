@@ -4911,3 +4911,15 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   - Badges : « Disque de platine » (300 lingots), « Alliance de platine » (100 bagues), « Digne d'une reine » (un
     diadème en platine et diamant) ; « Six écrins » devient « Tous les écrins ». Aide, README et en.txt à jour.
   - La sauvegarde ne change pas (tout se retrouve par les noms : grottes, zones, déblocages).
+- 28/12, port (elle : « au port, pourquoi le quai vers la crèmerie est-il totalement en bas alors que le sel est
+  totalement en haut ? » ; puis « qu'il fasse d'autres quais, je comprends. Mais qu'il se retrouve tout en bas ? A
+  l'opposé du sel ? » ; « Oui vas y ») : la rangée des quais descendait bien plus bas que les étals ; elle remonte
+  (PortDocksUp 7 : 7 quais au-dessus de la passerelle, 5 dessous ; plus de place fixée pour le Grand Restaurant et
+  l'italien, arrangeDocks décide). Et un départage (dockTie, quais.go) : les quais d'un seul produit coûtaient presque
+  autant partout ; un long vol compte maintenant un peu plus que deux courts, donc à égalité le quai dont le produit
+  est le plus loin passe devant. Port : crèmerie 3e en partant du haut (avant : 3e en partant du bas). Ailleurs, seuls
+  quelques quais à égalité ont échangé leur place (crèmerie, domaine, ferme exotique ; à la ferme, boulangerie et
+  glacier) ; le quai de la crèmerie de la ferme reste sous le lait.
+- 28/12, train des bijoux (elle : « vu le nombre de zones à la bijouterie, faudrait-il proposer l'achat d'un wagon
+  supplémentaire au train pour tout transporter ? » ; « oui ») : 6 wagons au plus (BijTrainWagonsMax ; les deux
+  autres trains restent à 5).

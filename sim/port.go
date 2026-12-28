@@ -55,11 +55,11 @@ const (
 	// les quais et la voie de livraison (17/12, demande : les piétons passent par une passerelle au-dessus
 	// de la route et de la voie ; les quais remontent, trois au-dessus de la passerelle, quatre dessous)
 	PortDockStep = 230.0                                           // (10/12, demande : 5 camions ; 190 avant, ils se touchaient)
-	PortDocksUp  = 3                                               // quais au-dessus de la passerelle
+	PortDocksUp  = 7                                               // quais au-dessus de la passerelle (28/12/2026, demande : 7 au lieu de 5, la rangée remonte vers le sel et les perles)
 	PortBridgeH  = 100.0                                           // largeur de la passerelle (du nord au sud)
 	PortBayX     = PortCrieeX1 + 85                                // le milieu de la voie de livraison (les camions s'y garent)
-	PortBayY0    = PortGateY - 130 - PortDocksUp*PortDockStep - 80 // (au-dessus du premier camion ; 29/12 : celui du Grand Restaurant, tout en haut)
-	PortBayY1    = PortGateY + 130 + 5*PortDockStep + 210          // (jusque sous le dernier camion et son « Départ dans… » ; 19/12 : un quai de plus, la Mode)
+	PortBayY0    = PortGateY - 130 - PortDocksUp*PortDockStep - 80 // (au-dessus du premier camion)
+	PortBayY1    = PortGateY + 130 + 3*PortDockStep + 210          // (jusque sous le dernier camion et son « Départ dans… » ; 28/12/2026 : 5 quais sous la passerelle)
 	PortParkX0   = PortRoadX + PortRoadW + 110                     // le parking, sous la zone du joueur
 	PortParkX1   = PortParkX0 + 830
 )
@@ -382,12 +382,7 @@ func newPort(g *Game) *Place {
 			id = "quai_" + to
 		}
 		y := PortDockY(i)
-		if to == "grand" { // (29/12 : en bas, plus de place ; tout en haut, au-dessus de celui du supermarché)
-			y = PortDockY(0) - PortDockStep
-		}
-		if to == "italien" { // (30/12 : le saumon et les palourdes du restaurant italien ; encore au-dessus)
-			y = PortDockY(0) - 2*PortDockStep
-		}
+		// (28/12/2026 : 7 emplacements au-dessus de la passerelle, 5 dessous ; arrangeDocks choisit qui va où)
 		q := &Station{ID: id, Name: "Quai du camion", Kind: Dock, BufMax: 20, Built: true, To: to}
 		q.Body = Rect{PortCrieeX1 - 180, y, 170, 56}
 		q.Zone = Rect{PortCrieeX1 - 190, y - 72, 200, 154} // (le texte au-dessus, le quai dessous)

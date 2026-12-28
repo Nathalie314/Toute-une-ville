@@ -116,7 +116,7 @@ func MineToBij(i int) bool {
 // ---------------------------------------------------------------- le train
 
 // BijTrainCars : les wagons du train des bijoux (1 à 5).
-func (p *Place) BijTrainCars() int { return TrainCars(p.g.Levels["mine.train_bijoux"]) } // (sa case est à la mine)
+func (p *Place) BijTrainCars() int { return BijTrainCarsAt(p.g.Levels["mine.train_bijoux"]) } // (sa case est à la mine)
 
 // BijWagonCap : la contenance d'un wagon (points du primaire).
 func (p *Place) BijWagonCap() int { return TrainWagonCapAt(p.g.Levels["mine.pts_train_cap"]) } // (les points des trains, à la mine)

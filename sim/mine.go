@@ -472,10 +472,10 @@ func newMine(g *Game) *Place {
 					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
 			}},
 		// (12/12 : « c'est plus logique de l'agrandir là-bas » : la case était à la bijouterie)
-		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: TrainWagonsMax - 1, Base: 14000, Mult: 1.8,
+		&Upgrade{Key: k("train_bijoux"), Name: "Train des bijoux : wagon", Max: BijTrainWagonsMax - 1, Base: 14000, Mult: 1.8,
 			Desc: func(l int) string {
-				return tr.F("Le train des bijoux a {n} wagon(s) (5 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
-					"n", itoa(TrainCars(l)), "m", itoa(TrainCars(l)*p.MineWagonTrainCap()))
+				return tr.F("Le train des bijoux a {n} wagon(s) (6 au plus) : il apporte {m} lingots ou pierres à chaque voyage.",
+					"n", itoa(BijTrainCarsAt(l)), "m", itoa(BijTrainCarsAt(l)*p.MineWagonTrainCap()))
 			}},
 		// (24/12) le train du bricolage : ses wagons à lui, ses points à lui
 		&Upgrade{Key: k("train_brico"), Name: "Train du bricolage : wagon", Max: TrainWagonsMax - 1, Base: 18000, Mult: 1.8,
@@ -519,6 +519,12 @@ const TrainWagonsMax = 5
 
 // TrainCars : les wagons d'un train dont la case « wagon » est au niveau l.
 func TrainCars(l int) int { return 1 + max(0, min(l, TrainWagonsMax-1)) }
+
+// BijTrainWagonsMax : (28/12/2026, demande : « vu le nombre de zones à la bijouterie, faudrait-il proposer l'achat d'un
+// wagon supplémentaire au train pour tout transporter ? » ; « oui ») le train des bijoux a un 6e wagon.
+const BijTrainWagonsMax = 6
+
+func BijTrainCarsAt(l int) int { return 1 + max(0, min(l, BijTrainWagonsMax-1)) }
 
 // TrainWagonCapAt : la contenance d'un wagon avec n points (30, +1 par point).
 func TrainWagonCapAt(n int) int { return 30 + n }
