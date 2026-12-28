@@ -87,6 +87,8 @@ améliorent les lieux ; les badges font monter les gains de leur lieu (vitrines 
   l'anniversaire — le sien est en novembre ; 2 en or, 30 jours : le gâteau, la dinde). Décembre (dec) : « Sapins, chandelles et douze coups de minuit » (Noël, la Saint-Nicolas,
   Hanoukka, le réveillon ; 3 en or : l'étoile, la clochette, le flocon), seulement à partir de 2027 (FeveEvent.From :
   sa demande, « Les évènements commenceront le 1er janvier »). Tous les mois ont leur fête.
+  Fenêtre d'annonce (feves_annonce.go) : à la première connexion de chaque mois qui a sa fête (FeveSave.Annonce),
+  un mot (« Bonne année ! » en janvier), une petite phrase, « Aller à la page évènement » ou « Jouer ».
   Pour vérifier les dessins : FEVEPLANCHE=1 avec les captures (f10_planche : les trésors du mois en grand, les décorations).
 - Album sur la carte, sous la mairie et le personnage. Un trésor par jour, tiré à la roue parmi ceux qui manquent
   (vrai hasard, or compris), relance en argent (3 tirages) ; un jour manqué est perdu.

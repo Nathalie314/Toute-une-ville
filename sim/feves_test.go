@@ -220,3 +220,28 @@ func TestFeveNear(t *testing.T) {
 		t.Fatalf("dans une page : %q", obj)
 	}
 }
+
+// TestFeveAnnounce (28/12) : la fenêtre de la fête s'ouvre une fois par mois, et jamais un mois sans fête.
+func TestFeveAnnounce(t *testing.T) {
+	g := NewGame()
+	g.SetToday("2026-12-28")
+	if g.FeveAnnounce() != nil {
+		t.Fatal("décembre 2026 : rien à annoncer")
+	}
+	g.SetToday("2027-01-01")
+	if e := g.FeveAnnounce(); e == nil || e.ID != "rois" {
+		t.Fatal("le 1er janvier : la galette des rois à annoncer")
+	}
+	g.FeveAnnounced()
+	if g.FeveAnnounce() != nil {
+		t.Fatal("déjà annoncée")
+	}
+	g.SetToday("2027-01-14")
+	if g.FeveAnnounce() != nil {
+		t.Fatal("toujours annoncée le 14")
+	}
+	g.SetToday("2027-02-03") // (pas joué le 1er : annoncée à la première connexion)
+	if e := g.FeveAnnounce(); e == nil || e.ID != "fevrier" {
+		t.Fatal("février : à annoncer")
+	}
+}

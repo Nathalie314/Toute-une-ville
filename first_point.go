@@ -38,7 +38,7 @@ func (g *game) checkFirstPoint() {
 	gs := g.sim
 	gs.FirstPointsInit()
 	switch g.panel {
-	case panelStart, panelWelcome, panelLang, panelTempWarn, panelRebalance, panelReset, panelQuit, panelFirstPoint:
+	case panelStart, panelWelcome, panelLang, panelTempWarn, panelRebalance, panelReset, panelQuit, panelFirstPoint, panelFeveAnnonce:
 		return
 	}
 	if l := gs.FirstPoint(); l >= 0 {

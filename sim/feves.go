@@ -339,6 +339,7 @@ type FeveSave struct {
 	Ou      string          `json:",omitempty"` // la cachette : « lieu:ferme », « aide:ferme », « gains », « carte »…
 	X, Y    float64         `json:",omitempty"` // dans un lieu : la position ; dans une page : la fraction (0 à 1)
 	Indices int             `json:",omitempty"` // indices achetés aujourd'hui (0, 1, 2)
+	Annonce string          `json:",omitempty"` // (28/12) « 2027-01 » : le mois dont la fête a déjà été annoncée (la fenêtre du début du mois)
 	Onglet  int             `json:",omitempty"` // (page à onglets : « Comment jouer », l'aide de l'école) l'onglet, modulo leur nombre
 	Fini    bool            `json:",omitempty"` // la fève du jour est trouvée
 	Decos   map[string]int  `json:",omitempty"` // les décorations du musée (famille → ×n), pour toujours
@@ -445,6 +446,23 @@ func (g *Game) feveState() *FeveSave {
 	}
 	return s
 }
+
+// FeveAnnounce : (28/12, sa demande : « Le 1er jour du mois, quand le joueur se connecte, il faudrait qu'une fenêtre
+// fasse la pub pour l'évènement ») la fête du mois, si elle n'a pas encore été annoncée ; nil sinon. Une seule fois par
+// mois : à la première connexion du mois (le 1er, ou plus tard si on n'a pas joué ce jour-là).
+func (g *Game) FeveAnnounce() *FeveEvent {
+	e := g.FeveNow()
+	if e == nil {
+		return nil
+	}
+	if s := g.feveState(); s.Annonce != s.Mois {
+		return e
+	}
+	return nil
+}
+
+// FeveAnnounced : la fête de ce mois a été annoncée.
+func (g *Game) FeveAnnounced() { s := g.feveState(); s.Annonce = s.Mois }
 
 // FeveState : (affichage) l'état du jour.
 func (g *Game) FeveState() *FeveSave { return g.feveState() }

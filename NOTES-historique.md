@@ -4880,3 +4880,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   le petit sapin décoré), la Saint-Nicolas (hall : son âne et ses paniers), Hanoukka (vitrine : le grand chandelier),
   le réveillon (mur : l'horloge de minuit) ; 3 fèves d'or (l'étoile, la clochette, le flocon). Nouveau champ
   FeveEvent.From = 2027 : en décembre 2026, aucune fête, la prochaine est la galette des rois (testé).
+- 28/12 (suite) — La fenêtre du début du mois : « Le 1er jour du mois, quand le joueur se connecte, il faudrait
+  qu'une fenêtre fasse la pub pour l'évènement. En janvier, ça commence par "Bonne année" puis un petit texte sympa et
+  un bouton "Aller à la page évènement" ou "Jouer" si le joueur s'en fiche. » Une fois par mois, à la première
+  connexion du mois (le 1er, ou plus tard si on n'a pas joué ce jour-là ; FeveSave.Annonce, vide dans les anciennes
+  sauvegardes) ; pas pendant le tutoriel ni par-dessus une autre fenêtre. Un mot et une phrase par fête (feveHello),
+  cinq de ses trésors, la phrase de la roue ; en janvier « Toute la ville te souhaite une belle année 2027 ! ».
