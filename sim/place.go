@@ -793,13 +793,18 @@ func (p *Place) step(dt float64, active bool) {
 				n++
 			}
 		}
-		here := 0 // ceux encore dans leur voiture ne comptent pas
+		// (28/12, elle : « par moment, comme si les gens venaient tous en même temps et repartaient tous en même temps,
+		// puis plus rien. Ça ne fait pas très réaliste ») ceux qui arrivent en voiture comptent déjà : sinon, une
+		// voiture mettant une vingtaine de secondes à se garer, une vingtaine partaient d'un coup avant que le premier
+		// soit entré, faisaient leurs courses ensemble, passaient en caisse ensemble… et ainsi de suite ; seuls ceux qui
+		// retournent à leur voiture (ils ont fini) ne comptent plus
+		here := 0
 		for _, c := range p.Customers {
-			if !c.InCar() && !c.toCar {
+			if !c.toCar && c.State != cLeave {
 				here++
 			}
 		}
-		lim := min(p.ShopMaxCust(), 3+2*n)
+		lim := min(p.ShopMaxCust(), 3+2*n) * 7 / 5 // (×1,4 : ceux qui arrivent en voiture comptent maintenant ; autant de clients servis qu'avant)
 		if p.ID == "palais" { // (comme au supermarché : tous comptent, jusque dans leur voiture ; ShopMaxCust suit les étals)
 			here, lim = len(p.Customers), p.ShopMaxCust()
 		}

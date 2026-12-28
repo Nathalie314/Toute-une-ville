@@ -2166,6 +2166,22 @@ func (g *game) drawBadges(dst *ebiten.Image) {
 	total := 0.0
 	type sect struct{ id, title string }
 	sects := []sect{{"ferme", "Ma ferme"}, {"super", "Le supermarché"}, {"boulangerie", "La boulangerie"}, {"cremerie", "La crèmerie"}, {"glacier", "Le glacier"}, {"exotique", "La ferme exotique"}, {"elevage", "La ferme d'élevage"}, {"boucherie", "La boucherie"}, {"port", "Le port"}, {"domaine", "Le domaine"}, {"creperie", "La crêperie"}, {"patisserie", "La pâtisserie"}, {"pates", "La fabrique de pâtes"}, {"huilerie", "L'huilerie"}, {"herbo", "L'herboristerie"}, {"sauciere", "La Saucière"}, {"parc", "Le parc d'attractions"}, {"pharma", "La pharmacie"}, {"pizzeria", "La pizzeria"}, {"salon", "Le salon de coiffure"}, {"zoo", "Le zoo"}, {"aqua", "Le centre aquatique"}, {"italien", "Le restaurant italien"}, {"palais", "Le Palais des Douceurs"}, {"mine", "La mine"}, {"bijouterie", "La bijouterie"}, {"japon", "Le restaurant japonais"}, {"fleuriste", "Le fleuriste"}, {"teinturerie", "La teinturerie"}, {"parfumerie", "La parfumerie"}, {"filature", "La filature"}, {"mode", "La Maison de la Mode"}, {"mer", "Le restaurant de la mer"}, {"sylvi", "Le sylviculteur"}, {"papeterie", "La papeterie"}, {"bricolage", "Le magasin de bricolage"}, {"meubles", "Le magasin de meubles"}, {"hotel", "L'hôtel"}, {"grand", "Le Grand Restaurant"}, {"aeroport", "L'aéroport"}, {"animalerie", "L'animalerie"}, {"veto", "La clinique vétérinaire"}, {"cirque", "Le cirque"}, {"ecole", "L'école"}, {"biblio", "La bibliothèque"}, {"commissariat", "Le commissariat"}, {"prison", "La prison"}, {"caserne", "La caserne de pompiers"}, {"hopital", "L'hôpital"}, {"musee", "Le musée"}, {"mairie", "La mairie"}, {"ville", "Clairbourg"}}
+	{ // (28/12, elle : « la crèmerie vient après la boulangerie alors qu'on l'achète avant. Il faudrait vérifier tous
+		// les lieux pour les mettre dans l'ordre ») les lieux à acheter dans l'ordre de la carte (TopRow), puis les autres
+		rank := map[string]int{}
+		for i, id := range sim.TopRow() {
+			if id != "musee" && id != "ecole" && id != "biblio" { // (offerts, à part : en bas avec les services)
+				rank[id] = i + 1
+			}
+		}
+		sort.SliceStable(sects, func(i, j int) bool {
+			ri, rj := rank[sects[i].id], rank[sects[j].id]
+			if ri == 0 || rj == 0 {
+				return ri != 0 && rj == 0
+			}
+			return ri < rj
+		})
+	}
 	if g.badgeSect != "" { // (ouverte devant une vitrine du musée : ses badges seulement)
 		for _, sc := range sects {
 			if sc.id == g.badgeSect {

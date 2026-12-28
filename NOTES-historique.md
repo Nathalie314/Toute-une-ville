@@ -4793,3 +4793,26 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   est de 500 et aucun badge ne récompense ça » ; « pareil pour armée de caddies » ; « Ajouter deux badges ») : les
   deux badges à 300 restent (étape, le maximum était 300 avant le 29/11) ; deux nouveaux au maximum (SuperMaxPark,
   500) : « Parking sans fin » et « Marée de caddies ». Ils font monter les gains du supermarché comme les autres.
+- 27/12, sa sauvegarde (« avec les nouveaux paramètres gain/coût, pour aider ton simulateur » ; « je suis en
+  vacances, donc, je joue moins en fractionné ») : 11 h 36 de jeu, ferme + supermarché + crèmerie + ferme exotique,
+  81 badges, école complète, 193 000 € en poche, environ 49 000 €/s. Le bot humain parti d'elle (séances de 90 min,
+  pauses d'1 h : `-depart fichier -seance 90 -pause 60`) achète la boulangerie, le glacier et le port dans les
+  20 premières minutes, l'élevage en 1 h, la boucherie en 3 h, le domaine en 5 h 30, la crêperie au réveil : ses
+  gains (badges, école, musée) dépassent de loin les prix des lieux suivants, jusqu'au domaine environ. Rien changé.
+- 28/12, page des badges (elle : « la crèmerie vient après la boulangerie alors qu'on l'achète avant. Il faudrait
+  vérifier tous les lieux pour les mettre dans l'ordre ») : les sections suivent l'ordre d'achat (sim.TopRow, ordre de
+  la carte), sauf le musée, l'école et la bibliothèque (offerts), en bas avec les services, la mairie et Clairbourg.
+  Un nouveau lieu s'y range tout seul.
+- 28/12, files aux caisses (elle : « de plus grosses queues aux caisses… comme si les gens venaient tous en même temps
+  et repartaient tous en même temps, puis plus rien. Ça ne fait pas très réaliste » ; « je m'explique mal qu'ils
+  arrivent en caisse en même temps alors qu'ils prennent des objets aléatoires » ; « à la ferme, mes clients
+  n'attendent jamais ») : la cause, dans les petits magasins (pas le supermarché) : le plafond de clients ne comptait
+  pas ceux encore en voiture. Quand un client arrive toutes les secondes (marketing, réputation, beaucoup d'étals) et
+  qu'une voiture met une vingtaine de secondes à se garer, une vingtaine partaient d'un coup : courses ensemble, caisse
+  ensemble (file de 13), départ ensemble, puis le vide ; un cycle d'1 min 30. Maintenant ceux qui arrivent comptent
+  (seuls ceux qui ont fini et retournent à leur voiture ne comptent plus) et le plafond est × 1,4 : mesuré dans sa
+  partie, autant de clients servis en 10 min (ferme 98 au lieu de 102, crèmerie 99 au lieu de 97, exotique 79 au lieu
+  de 73), mais 15 à 18 clients en permanence et 2 à 9 dans la file, sans vagues.
+  Au passage, sa remarque sur les ruptures du supermarché (elle attend des points d'école pour la ferme exotique) :
+  mesuré, ce sont les milk-shakes vanille (vide 46 % du temps) et café (32 %), la crème (29 %) et le fromage de vache
+  (25 %) ; la vanille et le café viennent de la ferme exotique.
