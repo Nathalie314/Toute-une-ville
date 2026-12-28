@@ -4886,3 +4886,8 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   connexion du mois (le 1er, ou plus tard si on n'a pas joué ce jour-là ; FeveSave.Annonce, vide dans les anciennes
   sauvegardes) ; pas pendant le tutoriel ni par-dessus une autre fenêtre. Un mot et une phrase par fête (feveHello),
   cinq de ses trésors, la phrase de la roue ; en janvier « Toute la ville te souhaite une belle année 2027 ! ».
+- 28/12 (suite) — La réputation du supermarché : « quel est l'effet d'une mauvaise réputation au supermarché ? » ;
+  « je n'ai qu'une étoile sur 5 et j'ai quand même 400/400 clients ». Elle ne jouait que sur la vitesse d'arrivée, et
+  le magasin se remplissait quand même. « Moins de clients » : sous 3 étoiles, moins de clients à la fois (1 étoile :
+  60 %, 2 : 80 % ; 3 et plus : toutes les places, donc rien ne change au départ ; SuperRepCap, superpark.go). Une
+  phrase dans l'aide du supermarché.
