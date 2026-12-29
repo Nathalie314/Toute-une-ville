@@ -99,6 +99,7 @@ type game struct {
 	polTab     int     // menu du commissariat : 0 les patrouilles, 1 la vidéosurveillance
 	vidSel     int     // … le bureau de capitaine choisi (1, 2…)
 	vidOpen    bool    // … son menu déroulant est ouvert
+	vidScrollR int     // … l’ascenseur de ses lieux (29/12 : trop de lieux, les boutons devenaient des traits)
 	polZoneIn  bool    // le joueur est sur la case des patrouilles (le menu s'est ouvert)
 	prisZoneIn bool    // … sur la case des améliorations de la prison
 	casZoneIn  bool    // … sur une case du hall de la caserne

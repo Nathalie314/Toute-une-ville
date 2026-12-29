@@ -367,16 +367,28 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 			ids = append(ids, id)
 		}
 	}
-	cols := 2
+	// (29/12 : avec tous les lieux, deux colonnes serrées sur la hauteur rendaient les boutons plus fins qu'un trait,
+	// impossibles à cliquer : comme pour les patrouilles, trois colonnes de taille fixe et un ascenseur)
+	const cols, rowSp, bh, sw = 3, 92.0, 60.0, 80.0
 	bw := (rw - float64(cols-1)*14) / float64(cols)
 	can := gs.PolWatching(g.vidSel)
-	rows := (len(ids) + cols - 1) / cols
-	rowSp := math.Min(100, (y+h-170-(ly+50))/float64(max(1, rows))) // (une ligne : le bouton, puis qui le surveille)
-	bh := rowSp - 30
+	gtop, gbot := ly+50, y+h-170
+	nrows := (len(ids) + cols - 1) / cols
+	rvis := max(1, int((gbot-gtop)/rowSp))
+	if nrows > rvis {
+		bw = (rw - sw - 10 - float64(cols-1)*14) / float64(cols)
+		scrollCol(g, dst, rx, gtop, rw, gtop+float64(rvis)*rowSp-12, x+w-30-sw, sw, &g.vidScrollR, nrows-rvis, rvis, nrows)
+	} else {
+		g.vidScrollR = 0
+	}
 	for i, id := range ids {
 		id := id
+		r := i/cols - g.vidScrollR
+		if r < 0 || r >= rvis {
+			continue
+		}
 		bx := rx + float64(i%cols)*(bw+14)
-		by := ly + 50 + float64(i/cols)*rowSp
+		by := gtop + float64(r)*rowSp
 		col := uint32(0x5b7fd6)
 		mine := gs.PolCamera(g.vidSel) == id
 		other := 0

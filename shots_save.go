@@ -320,13 +320,13 @@ func newSaveShots(dir, file string) *saveShots {
 					return "patrouilles"
 				}, func(g *game) string { g.polScroll = 99; return "patrouilles_bas" }, func(g *game) string { g.closePanel(); return "" })
 			}
-			if v == "2" {
+			if v == "2" || v == "4" { // (4 : aussi l'ascenseur de la vidéosurveillance)
 				s.queue = append(s.queue, func(g *game) string {
 					g.goPlace(g.sim.Place("commissariat"))
 					g.openPanel(panelPolice)
 					g.polTab = 1
 					return "video"
-				}, func(g *game) string { g.vidOpen = true; return "video_menu" },
+				}, func(g *game) string { g.vidScrollR = 99; return "video_bas" }, func(g *game) string { g.vidOpen = true; return "video_menu" },
 					func(g *game) string { g.vidOpen = false; g.closePanel(); return "" })
 			}
 		}

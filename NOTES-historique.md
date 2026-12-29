@@ -4939,3 +4939,8 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - 29/12, mine : la case grise d'une fonderie ou d'une laverie dit « Achète d'abord la source, en haut » (avant :
   « D'abord la source »). Un testeur ne trouvait pas comment ouvrir le platine : il essayait d'acheter la fonderie
   avant la source. Elle : « la case grise de la forge devrait indiquer clairement […] pour aider le joueur perdu ».
+- 29/12, commissariat, vidéosurveillance : avec beaucoup de lieux, les boutons des lieux (deux colonnes serrées sur la
+  hauteur) devenaient plus fins qu'un trait et on ne pouvait plus les cliquer (capture d'un testeur : « Impossible de
+  sélectionner un endroit à surveiller »). Maintenant trois colonnes de taille fixe et un ascenseur avec ses boutons
+  Haut et Bas (elle : « tu peux aussi rajouter un ascenseur avec des boutons haut bas »), comme pour les patrouilles.
+  Capture : CAPPOL=4 photographie aussi la vidéosurveillance (video, video_bas).
