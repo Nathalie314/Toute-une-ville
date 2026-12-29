@@ -417,7 +417,7 @@ func newMine(g *Game) *Place {
 		// la fonderie ou la machine de la laverie, puis sa case à l'entrepôt
 		gx := MineGX(i)
 		u := &Unlock{ID: o.Mach, Name: o.MachName, Cost: o.MCost, Zone: Rect{gx - 90, MineBldY + 130, 180, 130},
-			Requires: func() bool { return p.unlockDone(mineSrcID(i, 0)) }, Locked: "D'abord la source"}
+			Requires: func() bool { return p.unlockDone(mineSrcID(i, 0)) }, Locked: "Achète d'abord la source, en haut"} // (29/12 : un testeur cherchait à acheter la fonderie avant la source)
 		m := &Station{ID: o.Mach, Name: o.MachName, Kind: Machine, Item: o.Out, Inputs: []Item{o.Raw}, BufMax: 40, PileMax: 6, Unlock: o.Mach}
 		if o.Kind == mineSmelt {
 			u.Hint = "Elle fond le minerai avec du charbon : un minerai et un charbon pour un lingot."
