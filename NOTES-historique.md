@@ -4944,3 +4944,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   sélectionner un endroit à surveiller »). Maintenant trois colonnes de taille fixe et un ascenseur avec ses boutons
   Haut et Bas (elle : « tu peux aussi rajouter un ascenseur avec des boutons haut bas »), comme pour les patrouilles.
   Capture : CAPPOL=4 photographie aussi la vidéosurveillance (video, video_bas).
+- 29/12, herboristerie → Palais des Douceurs : l'eucalyptus des chewing-gums n'arrivait jamais (une testeuse : « pour
+  ceux à l'eucalyptus il n'y a pas de drone de prévu »). Il part tout entier à l'alambic : ni étal ni réserve, donc pas
+  de drone. Maintenant une réserve « Eucalyptus (Palais des Douceurs) » juste après l'étal de son huile, avec son drone
+  et son quai du Palais dessous (le quai de la menthe est à l'autre bout de l'herboristerie : plus de quatre minutes
+  aller-retour pour un drone). Nouveau : un quai peut n'emporter que certains produits (Station.Only) ; le quai de la
+  menthe n'emporte que la menthe, le nouveau que l'eucalyptus. Les autres plantes vendues ailleurs ont déjà leur réserve.

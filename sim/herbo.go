@@ -360,11 +360,26 @@ func newHerbo(g *Game) *Place {
 	// (25/12 : plus de quai du supermarché : ses plantes ne s'y vendent plus ; la place reste vide)
 	// (31/12, demande : « pourquoi le quai du camion vers le glacier est-il aussi loin de l'étal de menthe ? » : chaque
 	// quai sous l'étal (ou la réserve) de ce qu'il emporte ; l'entrée des clients, vers x = 1250, reste libre)
-	p.dock("quai_pizzeria", "pizzeria", 540)                // (le basilic)
-	p.dock("quai_sauciere", "sauciere", 1060)               // (25/12 : le basilic, la ciboulette et l'estragon de la Saucière)
-	p.dock("quai_italien", "italien", 800)                  // (30/12 : le basilic du restaurant italien)
-	p.dock("quai_glace", "glacier", 1400)                   // (la menthe)
-	p.dock("quai_palais", "palais", 1660)                   // (17/12 : la menthe et l'eucalyptus des chewing-gums)
+	p.dock("quai_pizzeria", "pizzeria", 540)  // (le basilic)
+	p.dock("quai_sauciere", "sauciere", 1060) // (25/12 : le basilic, la ciboulette et l'estragon de la Saucière)
+	p.dock("quai_italien", "italien", 800)    // (30/12 : le basilic du restaurant italien)
+	p.dock("quai_glace", "glacier", 1400)     // (la menthe)
+	p.dock("quai_palais", "palais", 1660)     // (17/12 : la menthe des chewing-gums)
+	p.Station("quai_palais").Only = []Item{Menthe}
+	// (29/12, une testeuse : « pour ceux à l'eucalyptus il n'y a pas de drone de prévu » : l'eucalyptus part tout entier
+	// à l'alambic, il n'avait ni étal ni réserve. Sa réserve, juste après l'étal de son huile, et son quai du Palais
+	// dessous : le quai de la menthe est à l'autre bout, un drone y mettait plus de quatre minutes aller-retour.)
+	if hs := p.Station("etal_" + itoa(int(HEEucalyptus))); hs != nil {
+		cx := hs.Body.X + hs.Body.W + 150
+		s := &Station{ID: "reserve_palais_" + itoa(int(Eucalyptus)), Name: tr.F("Réserve : {plante} (Palais des Douceurs)", "plante", Items[Eucalyptus].Name),
+			Kind: Shelf, Item: Eucalyptus, StockMax: 30, NoSale: true, Team: hs.Team, Unlock: "eucalyptus"}
+		s.Body = Rect{cx - 88, shelfY, 176, shelfH}
+		s.Zone = Rect{cx - 94, shelfY - 95, 188, 92}
+		s.Spot = V{cx, shelfY + shelfH + 38}
+		p.Stations = append(p.Stations, s)
+		p.dock("quai_palais_euca", "palais", cx-115)
+		p.Station("quai_palais_euca").Only = []Item{Eucalyptus}
+	}
 	p.dock("quai_pharma", "pharma", HerbColX(1, 4)-215)     // (15/12 : la passiflore et la verveine de la pharmacie, sous leurs réserves)
 	p.dock("quai_parfum", "parfumerie", HerbColX(2, 0)-115) // (19/12 : l'huile essentielle de lavande de la parfumerie)
 	// (31/12 : la clinique vétérinaire — thym, camomille, huiles de lavande et d'eucalyptus, savon, crème au souci,
