@@ -4936,3 +4936,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   milk-shakes de 4,3 s (fraise) à 8 s (caramel au beurre salé). Élevage : poulailler 3,8 s, abattoir des poulets 4,2 s.
   Gains remesurés (trois passes) : nouveaux gainK pour 21 lieux. TestRegleTemps vérifie la règle. TestMode : 20 min au
   lieu de 15 (la tannerie du veau un peu plus lente : les gants et le sac, servis en dernier, attendaient leur cuir).
+- 29/12, mine : la case grise d'une fonderie ou d'une laverie dit « Achète d'abord la source, en haut » (avant :
+  « D'abord la source »). Un testeur ne trouvait pas comment ouvrir le platine : il essayait d'acheter la fonderie
+  avant la source. Elle : « la case grise de la forge devrait indiquer clairement […] pour aider le joueur perdu ».
