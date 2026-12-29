@@ -2002,6 +2002,7 @@ Choisis un capitaine à gauche, puis le lieu qu'il surveille : il peut faire arr
 Pas encore construit (bureaux des capitaines) = Not built yet (captains' offices)
 Il lui faut son capitaine (case dans son bureau) = It needs its captain (tile in his office)
 Chance d'arrêter les voleurs : {p} % = Chance of arresting the thieves: {p}%
+{p} % = {p}%
 +{p} % : {prix} = +{p}%: {prix}
 Bureau n° {n} : quel lieu surveille-t-il ? = Office no. {n}: which place does he watch?
 bureau n° {n} = office no. {n}
