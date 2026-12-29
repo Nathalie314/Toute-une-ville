@@ -94,6 +94,7 @@ type Station struct {
 	Cashier   *Agent  // caisse : caissière embauchée
 	HireKey   string  // caisse : amélioration qui embauche sa caissière
 	To        string  // quai : lieu de destination du camion
+	Only      []Item  // quai : s'il y en a, il n'emporte que ces produits (29/12 : l'eucalyptus de l'herboristerie a son propre quai du Palais)
 	North     bool    // quai de ma ferme sur la route du nord (19/12)
 	place     string  // lieu où se trouve la station
 	scale     float64 // coefficient des prix du lieu (pousses) ; 0 : 1

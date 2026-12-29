@@ -1,6 +1,9 @@
 package sim
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Drones de la ferme : un par étal. Chacun prend les produits de SON étal et
 // les apporte au quai d'un camion. Les ouvriers ne s'occupent plus des quais ;
@@ -333,7 +336,7 @@ func (p *Place) droneUseful(s *Station) bool {
 // dockServes : ce quai peut-il emporter le produit de cet étal (lieu acheté) ?
 func (p *Place) dockServes(q *Station, s *Station) bool {
 	to := p.g.Place(q.To)
-	if to == nil || !to.Owned {
+	if to == nil || !to.Owned || len(q.Only) > 0 && !slices.Contains(q.Only, s.Item) {
 		return false
 	}
 	if p.g.DockActive(q) && p.g.dockAccepts(q, s.Item) {

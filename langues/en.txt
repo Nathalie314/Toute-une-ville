@@ -6127,6 +6127,7 @@ Pas encore de séance = No shows yet
 Il faut un gradin et une famille d'artistes. = You need bleachers and a family of performers.
 Nécessite l'huile d'argan = Requires argan oil
 Réserve : {plante} (clinique vétérinaire) = Storage: {plante} (veterinary clinic)
+Réserve : {plante} (Palais des Douceurs) = Storage: {plante} (Sweets Palace)
 Drone acheté pour l'armoire « {p} » ! = Drone bought for the “{p}” cabinet!
 Les camions des fournisseurs livrent la clinique plus souvent (+3 % par point). = Suppliers' trucks deliver to the clinic more often (+3% per point).
 # (25/12) la Saucière

@@ -1,6 +1,9 @@
 package sim
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // Camions : chaque quai d'expédition a son camion, qui emmène ce qu'il y a sur
 // le quai vers les palettes de la réserve du lieu de destination.
@@ -138,6 +141,9 @@ func (g *Game) dockAcceptList(dock *Station) []Item {
 func (g *Game) dockAcceptsNow(dock *Station, it Item) bool {
 	to := g.Place(dock.To)
 	if to == nil || !to.Owned || to.pallet(it) == nil {
+		return false
+	}
+	if len(dock.Only) > 0 && !slices.Contains(dock.Only, it) {
 		return false
 	}
 	if !g.palletRoom(to, it) {
