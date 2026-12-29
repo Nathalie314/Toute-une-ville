@@ -353,7 +353,13 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 			roundRect(dst, lx, ry+1, lw, rowH-2, 10, rgb(bg))
 			hd, st := officeLabel(k)
 			say(dst, hd, lx+20, ry+rowH/2, math.Min(21, rowH*0.4), true, -1, rgb(0x2b3a5a))
-			sayFit(dst, st, lx+200, ry+rowH/2, math.Min(18, rowH*0.36), false, -1, lw-220, rgb(0x5a4a3a))
+			stW := lw - 220
+			if gs.PolOfficeOwned(k) && gs.PolCaptain(k) { // (29/12, demande : la chance d'arrêter les voleurs, au bout de la ligne)
+				stW -= 90
+				p := int(math.Round(100 * gs.CatchChance(k)))
+				say(dst, tr.F("{p} %", "p", itoa(p)), lx+lw-20, ry+rowH/2, math.Min(19, rowH*0.38), true, 1, rgb(0x2b6cd6))
+			}
+			sayFit(dst, st, lx+200, ry+rowH/2, math.Min(18, rowH*0.36), false, -1, stW, rgb(0x5a4a3a))
 			g.addButton(lx, ry, lw, rowH, func() { g.vidSel, g.vidOpen = k, false })
 		}
 	}()

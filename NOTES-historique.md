@@ -4950,3 +4950,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   et son quai du Palais dessous (le quai de la menthe est à l'autre bout de l'herboristerie : plus de quatre minutes
   aller-retour pour un drone). Nouveau : un quai peut n'emporter que certains produits (Station.Only) ; le quai de la
   menthe n'emporte que la menthe, le nouveau que l'eucalyptus. Les autres plantes vendues ailleurs ont déjà leur réserve.
+- 29/12, commissariat, vidéosurveillance : dans le menu des bureaux, au bout de la ligne de chaque bureau qui a son
+  capitaine, sa chance d'arrêter les voleurs (« à côté des lieux à gauche, au bout de la ligne, indique le % de chance
+  d'attraper les voleurs »).
