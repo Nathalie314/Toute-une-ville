@@ -712,6 +712,7 @@ func (g *game) drawHUD(dst *ebiten.Image) {
 	g.drawGoal(dst, 672, 18)
 	g.drawOrderHUD(dst, 20, 124)
 	g.policeHUD(dst)
+	g.fretHUD(dst)
 	g.prisonHUD(dst)
 	g.caserneHUD(dst)
 	g.biblioHUD(dst)

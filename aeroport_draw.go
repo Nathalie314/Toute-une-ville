@@ -58,19 +58,19 @@ func (g *game) aeroportGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	say(dst, "Navette", bs, sim.RoadY-80, 20, true, 0, rgb(airNavy))
 	// la piste, la voie de circulation, le tarmac
 	ry := sim.AirRwY
-	rect(dst, -400, ry-sim.AirRwH/2-60, sim.AirW+800, sim.AirRwH+120, rgb(0x8fbf6a))
-	rect(dst, -400, ry-sim.AirRwH/2, sim.AirW+800, sim.AirRwH, rgb(0x4a4d52))
-	for x := -300.0; x < sim.AirW+400; x += 220 {
+	rect(dst, -400, ry-sim.AirRwH/2-60, sim.AirFullW+800, sim.AirRwH+120, rgb(0x8fbf6a))
+	rect(dst, -400, ry-sim.AirRwH/2, sim.AirFullW+800, sim.AirRwH, rgb(0x4a4d52))
+	for x := -300.0; x < sim.AirFullW+400; x += 220 {
 		rect(dst, x, ry-5, 120, 10, rgb(0xf4f4f4))
 	}
-	for _, xe := range []float64{-200, sim.AirW + 160} { // (les seuils)
+	for _, xe := range []float64{-200, sim.AirFullW + 160} { // (les seuils)
 		for i := 0; i < 8; i++ {
 			rect(dst, xe, ry-sim.AirRwH/2+15+float64(i)*29, 70, 16, rgb(0xf4f4f4))
 		}
 	}
 	say(dst, "09", 60, ry, 46, true, 0, rgb(0xf4f4f4))
-	say(dst, "27", sim.AirW-60, ry, 46, true, 0, rgb(0xf4f4f4))
-	rect(dst, -400, ry+sim.AirRwH/2, sim.AirW+800, sim.AirTwY-ry-sim.AirRwH/2-90, rgb(0x8fbf6a))
+	say(dst, "27", sim.AirFullW-60, ry, 46, true, 0, rgb(0xf4f4f4))
+	rect(dst, -400, ry+sim.AirRwH/2, sim.AirFullW+800, sim.AirTwY-ry-sim.AirRwH/2-90, rgb(0x8fbf6a))
 	rect(dst, 150, sim.AirTwY-90, sim.AirW-300, sim.AirY0-sim.AirTwY+90, rgb(0xb8b6b0)) // (le tarmac)
 	rect(dst, 150, sim.AirTwY-90, sim.AirW-300, 180, rgb(0x6a6d72))
 	for x := 200.0; x < sim.AirW-200; x += 90 {
@@ -85,6 +85,7 @@ func (g *game) aeroportGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 			roundRect(dst, gx-200, sim.AirParkY-500, 400, 400, 20, rgba(0xffffff, 0.12))
 		}
 	}
+	g.fretGround(dst, p)
 	// la tour de contrôle
 	tx, ty := 330.0, sim.AirY0-520
 	ellipse(dst, tx+30, ty+70, 110, 40, rgba(0x000000, 0.2))
@@ -318,6 +319,7 @@ func (g *game) aeroportDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable)
 		helped := p.AirFixerHelped(f)
 		add(f.Pos.X, f.Pos.Y, func() { drawFixer(dst, f, helped, t) })
 	}
+	ds = g.fretDrawables(dst, p, ds)
 	// la navette, la camionnette
 	if a.Bus.State > 0 {
 		bx := a.Bus.X

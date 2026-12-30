@@ -148,6 +148,7 @@ type incomeRec struct {
 }
 
 type Game struct {
+	fretList []FretClient            // (30/12) les clients possibles du fret (FretClients)
 	Feves    *FeveSave               // (26/12) les événements du mois : fèves, décorations du musée (feves.go)
 	today    string                  // la date du jour (« 2027-01-05 ») donnée par l'interface ; vide : l'horloge
 	Theft    *Theft                  // le vol en cours (événements)

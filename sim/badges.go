@@ -652,8 +652,8 @@ func init() {
 		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
 		madeBadge("mine_argent", "mine", "Vif-argent", "Fondre 500 lingots d'argent.", LingotArgent, 500, IconCoin),
 		madeBadge("mine_platine", "mine", "Disque de platine", "Fondre 300 lingots de platine.", LingotPlatine, 300, IconCoin), // (28/12/2026)
-		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
-			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
+		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Vendre 1 000 lingots au train de la ville.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["mine.vendus"] >= 1000 || g.Levels["mine.commandes"] >= 10 }}) // (30/12 : plus de commandes de la ville)
 	// la bijouterie
 	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
 	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(BijZoneOf("or"), 0), 500, IconHeart),
@@ -793,7 +793,11 @@ func init() {
 				return false
 			}},
 		Badge{ID: "aeroport_repar", Place: "aeroport", Name: "Clé à molette", Desc: "Réparer 100 pannes à l'aéroport.", Icon: IconWorker,
-			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }})
+			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }},
+		Badge{ID: "aeroport_fret", Place: "aeroport", Name: "Fret aérien", Desc: "Faire décoller 100 avions de fret.", Icon: IconTruck, // (30/12, le fret)
+			Check: func(g *Game) bool { return g.Levels["aeroport.vols_fret"] >= 100 }},
+		Badge{ID: "aeroport_clients", Place: "aeroport", Name: "Tour du monde", Desc: "Négocier avec 20 clients du fret.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["aeroport.clients"] >= 20 }})
 	// l'animalerie (31/12)
 	B(placeBadges("animalerie", "animalerie", "Bonjour les bêtes", "Toute l'animalerie", "Vendeurs au complet", "Animalerie de confiance", 1000, IconHeart)...)
 	B(Badge{ID: "animalerie_amis", Place: "animalerie", Name: "Ami des bêtes", Desc: "Vendre 500 animaux à l'animalerie.", Icon: IconHeart,

@@ -150,10 +150,8 @@ func (g *Game) eventGroups0(id string) []eventGroup {
 	if id == "aqua" { // le centre aquatique : jamais d'événement négatif (ni vol ni incendie), seulement des cars de nageurs
 		return g.aqBusEvent()
 	}
-	if id == "mine" { // la mine : pas de vol (il n'y a personne) ; les commandes spéciales de la ville, les incendies
-		if g.cityOrder() != nil {
-			gs = append(gs, eventGroup{poids: poidsGroupe, gen: g.cityOrder})
-		}
+	if id == "mine" { // la mine : pas de vol (il n'y a personne) ; les incendies (30/12, demande : plus de commande de la
+		// ville, « le train de la ville suffit largement »)
 		if n := g.HotZones(id); n > 0 && g.firesActive() {
 			gs = append(gs, eventGroup{poids: float64(10 * n), feu: true})
 		}

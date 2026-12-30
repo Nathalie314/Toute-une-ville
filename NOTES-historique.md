@@ -4976,3 +4976,36 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   retour, après plus de 2 minutes, ce temps compte comme une absence (Game.Resume, même calcul qu'au lancement :
   awayGains, sorti de Restore ; fenêtre « Pendant ton absence ») ; un vol en cours reste figé. Vaut aussi pour
   l'exe (ordinateur en veille). L'aide « Comment jouer » de la version navigateur le dit.
+
+### 30/12 — Mine : plus de commandes de la ville
+- Demande : « Je préfère qu'elle n'existe pas. […] Le train de la ville suffit largement. » La commande spéciale de lingots
+  (livrée par le train, pas par le joueur) n'est plus tirée au sort : à la mine, le seul évènement reste l'incendie.
+  Le train de la ville achète toujours le fer et le cuivre comme avant.
+- Une commande de la ville d'une ancienne sauvegarde se termine encore normalement (le code de livraison reste).
+- Badge « Au service de la ville » : désormais « Vendre 1 000 lingots au train de la ville » (compteur mine.vendus) ;
+  ceux qui avaient déjà livré 10 commandes le gardent.
+- Aide de la mine, README (FR et EN) et en.txt mis à jour.
+
+### 30/12 — Centre aquatique : un évènement par car
+- Demande : « que le jeu le considère comme ça, avec un poids de 50 chacun ». Avant : un seul évènement « car de
+  nageurs » (50), puis le lieu d'origine tiré au hasard. Maintenant : un évènement de poids 50 par lieu acheté (école,
+  caserne, commissariat, prison), comme les commandes spéciales ailleurs. Au centre aquatique, ça ne change pas les
+  chances (il n'a que ces évènements) ; c'est pour harmoniser.
+
+### 30/12 — Aéroport : le fret (idée d'un testeur)
+- Zone du fret à droite du terminal (sim/aeroport_fret.go, fret_draw.go) : l'aéroport passe de 5 400 à 9 300 de large
+  (AirFullW ; AirW reste la largeur du terminal). Dix avions de fret et un manutentionnaire par avion (améliorations,
+  comme les avions plus grands : en déblocages, la règle des paliers les aurait fait sortir de la norme — tout
+  débloquer coûtait 5,4 fois le lieu suivant). Les avions s'achètent dès la première porte d'embarquement.
+- Ses règles (demande) : le joueur choisit son client, une ville du monde + une marchandise (685 clients : une par
+  marchandise des lieux, la ville tirée d'une liste cohérente avec le lieu, fretCityList) ; il coûte des points du
+  collège selon le prix de la marchandise (FretClientCost : 10 × 2^log10(prix), de ~30 pour le maïs à ~41 000 pour le
+  foie gras). Un client négocié le reste (« Il est toujours disponible s'il veut le reprendre »).
+- L'avion emporte le surplus : un rayon plein, ou la réserve pleine d'une machine (fretTake) — jamais ce que le lieu
+  vendrait lui-même. Plein (20, +1 % par point), il décolle et la marchandise est payée à son lieu, au prix normal
+  (sans majoration) ; l'argent compte donc pour ce lieu, et pour les gains pendant l'absence. Retour au bout de 5 min.
+- Client d'une marchandise que la ville ne fait pas : l'avion attend (« c'est son problème »). Changer de client :
+  la cargaison est perdue, après une question (« L'avion contient déjà… : ce chargement sera perdu »).
+- Points du primaire : « Chargement » (capacité +1 %) et « Rotations » (chargement et retour +1 %).
+- Badges : « Fret aérien » (100 avions de fret) et « Tour du monde » (20 clients). Aide, README, en.txt (villes).
+- Captures : CAPAIR=1 CAPFRET=1.
