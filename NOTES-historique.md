@@ -5009,3 +5009,10 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Points du primaire : « Chargement » (capacité +1 %) et « Rotations » (chargement et retour +1 %).
 - Badges : « Fret aérien » (100 avions de fret) et « Tour du monde » (20 clients). Aide, README, en.txt (villes).
 - Captures : CAPAIR=1 CAPFRET=1.
+
+### 30/12 — Aéroport : le tapis des bagages
+- Remarque d'un testeur (« 2 zones d'enregistrement des bagages, mais pas de zone de retrait ») ; choix : « Offert et
+  décoratif ». Un tapis rond dans le hall, sous la sortie des arrivées (AirClaim), des valises qui tournent dessus.
+  Les passagers qui arrivent descendent sans valise, vont au tapis, attendent 2 à 5 s, prennent la leur, contournent
+  le tapis et sortent. Nouvel état apClaim, numéroté après apGone (les sauvegardes d'avant gardent leurs numéros).
+  Rien à acheter, rien de plus gagné.

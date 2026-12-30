@@ -138,7 +138,7 @@ func (p *Place) airRestore(s *AirSave) {
 				x.Want = append(x.Want, w)
 			}
 		}
-		if x.State < apBus || x.State >= apGone {
+		if x.State < apBus || (x.State >= apGone && x.State != apClaim) {
 			x.State = apGone
 		}
 		if x.Gate >= 0 && x.Seat >= 0 && a.seat[x.Gate][x.Seat] == nil {

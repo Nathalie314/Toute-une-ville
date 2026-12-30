@@ -84,3 +84,30 @@ func TestFret(t *testing.T) {
 		t.Fatal("le client doit rester négocié")
 	}
 }
+
+// Le tapis des bagages : les passagers qui arrivent y prennent leur valise avant de sortir.
+func TestAirBagages(t *testing.T) {
+	g := NewGame()
+	g.AirShowcase(1)
+	p := g.Place("aeroport")
+	claim, out := 0, 0
+	for i := 0; i < 30*240; i++ {
+		p.stepAeroport(1.0/30, false)
+		for _, c := range p.Air.Pax {
+			if !c.Arrival {
+				continue
+			}
+			switch {
+			case c.State == apClaim && c.Bag != 0:
+				t.Fatal("une valise avant le tapis")
+			case c.State == apClaim && len(c.path) == 0:
+				claim++
+			case c.State == apOut && c.Bag != 0:
+				out++
+			}
+		}
+	}
+	if claim == 0 || out == 0 {
+		t.Fatalf("tapis des bagages : %d attentes, %d sorties avec valise", claim, out)
+	}
+}

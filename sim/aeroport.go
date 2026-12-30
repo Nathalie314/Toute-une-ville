@@ -107,12 +107,26 @@ func AirSeat(k, i int) V {
 func AirShelf(i int) Rect {
 	return Rect{AirShopX + 60 + float64(i%2)*270, AirY0 + 110 + float64(i/2)*140, 200, 64}
 }
-func AirShelfAt(i int) V      { r := AirShelf(i); return V{r.C().X, r.Y + r.H + 50} }
-func AirReg() Rect            { return Rect{AirShopX + 200, AirY0 + 720, 220, 56} }
-func AirRegBack() V           { return V{AirShopX + 310, AirY0 + 690} }
-func AirRegFront(i int) V     { return V{AirShopX + 310 - float64(i)*56, AirY0 + 840} }
-func AirBusStop() float64     { return AirDoorX + 420 }
-func AirCurb(i int) V         { return V{AirBusStop() - 220 + float64(i%10)*48, roadY - 70 - float64(i/10)*40} }
+func AirShelfAt(i int) V  { r := AirShelf(i); return V{r.C().X, r.Y + r.H + 50} }
+func AirReg() Rect        { return Rect{AirShopX + 200, AirY0 + 720, 220, 56} }
+func AirRegBack() V       { return V{AirShopX + 310, AirY0 + 690} }
+func AirRegFront(i int) V { return V{AirShopX + 310 - float64(i)*56, AirY0 + 840} }
+func AirBusStop() float64 { return AirDoorX + 420 }
+func AirCurb(i int) V     { return V{AirBusStop() - 220 + float64(i%10)*48, roadY - 70 - float64(i/10)*40} }
+
+// AirClaim : le tapis de retrait des bagages (30/12, remarque d'un testeur : offert et décoratif), dans le hall après
+// la sortie des arrivées ; AirClaimR : ses demi-axes.
+func AirClaim() V { return V{AirExitX, 1060} }
+
+const AirClaimRX, AirClaimRY = 190.0, 110.0
+
+// airClaimSpot : où un passager attend sa valise (autour du tapis).
+func (p *Place) airClaimSpot() V {
+	a := math.Pi * (-0.1 + 1.2*p.rand()) // (du côté bas et sur les côtés : la sortie est en bas)
+	c := AirClaim()
+	return V{c.X + (AirClaimRX+50)*math.Cos(a), c.Y + (AirClaimRY+50)*math.Sin(a)}
+}
+
 func AirPlaneSpot(k int) Rect { return Rect{AirGateX(k) - 330, AirY0 + 600, 160, 120} } // (la case d'un avion plus grand)
 
 // ---------------------------------------------------------------- l'état
@@ -158,6 +172,7 @@ const (
 	apOut           // il sort (arrivée, ou fuite) : vers le trottoir
 	apCurb          // il attend la navette
 	apGone
+	apClaim // (30/12) une arrivée : au tapis des bagages, il attend sa valise (après apGone : les sauvegardes d'avant gardent leurs numéros)
 )
 
 // AirPax : un passager.
@@ -669,9 +684,10 @@ func (p *Place) airArrivals(k int) {
 	for i := 0; i < n; i++ {
 		look := p.rng.Intn(1 << 20)
 		c := &AirPax{A: &Agent{Kind: WorkerAgent, Pos: AirGateDoor(k), Face: V{0, 1}, Look: look}, Woman: look%2 == 0,
-			Bag: airBagCols[p.rng.Intn(len(airBagCols))], State: apOut, Desk: -1, Scan: -1, Gate: -1, Seat: -1, Smug: -1, Arrival: true}
+			State: apClaim, Desk: -1, Scan: -1, Gate: -1, Seat: -1, Smug: -1, Arrival: true}
 		c.wait = -float64(i) * 0.25
-		c.path = p.airExitPath(V{AirGateX(k), AirY0 + 120})
+		j := (p.rand() - 0.5) * 80
+		c.path = []V{{AirExitX + j, AirSecY - 90}, {AirExitX + j, AirSecY + 120}, p.airClaimSpot()} // (sa valise d'abord, au tapis)
 		p.Air.Pax = append(p.Air.Pax, c)
 	}
 	if h := p.g.Place("hotel"); h != nil && h.Owned && h.Hot != nil {
@@ -1092,6 +1108,18 @@ func (p *Place) airPaxStep(c *AirPax, dt float64, stop bool) {
 			c.A.Face = V{0, 1}
 		}
 	case apCurb:
+	case apClaim:
+		if !airWalk(c.A, &c.path, AirWalk, dt) {
+			return
+		}
+		c.A.Face = V{AirClaim().X - c.A.Pos.X, AirClaim().Y - c.A.Pos.Y}.Norm()
+		c.T += dt
+		if c.T >= 2+3*float64(c.A.Look%7)/6 { // (2 à 5 s : sa valise arrive)
+			c.T = 0
+			c.Bag = airBagCols[c.A.Look%len(airBagCols)]
+			c.State = apOut
+			c.path = append([]V{{c.A.Pos.X, AirClaim().Y + AirClaimRY + 80}}, p.airExitPath(c.A.Pos)...) // (il contourne le tapis)
+		}
 	}
 }
 
