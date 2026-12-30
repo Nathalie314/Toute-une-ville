@@ -285,6 +285,21 @@ func newPolice(g *Game) *Place {
 			Done: func(int) string { return "Nouvelle cellule de garde à vue !" }})
 	}
 	p.setupYardH(PolYardX+650, PolParkY) // (de l'autre côté de la route, comme au port)
+	{
+		// (30/12, demande : « le journal au-dessus du vestiaire et aère un peu, là c'est tout collé ») une colonne, à
+		// droite des cases déplacement : le kiosque, sa case, le vestiaire, sa case
+		cx := PolYardX + 650 + 1190
+		for _, st := range p.Stations {
+			switch st.ID {
+			case "kiosque":
+				st.Body = Rect{cx - 75, PolParkY + 40, 150, 130}
+			case "vestiaire":
+				st.Body = Rect{cx - 115, PolParkY + 340, 230, 110}
+			}
+		}
+		p.Kiosque = Rect{cx - 80, PolParkY + 200, 160, 70}
+		p.Vestiaire = Rect{cx - 90, PolParkY + 480, 180, 90}
+	}
 	return p
 }
 

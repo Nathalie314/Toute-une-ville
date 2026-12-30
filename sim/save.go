@@ -538,54 +538,7 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	g.checkBadges(false) // badges mérités avant leur invention : sans fanfare
 	g.Events = nil
 	// gains pendant l'absence
-	if s.Unix > 0 && nowUnix > s.Unix {
-		secs = float64(nowUnix - s.Unix)
-		maxS := NightHours[min(g.Levels["mairie.veilleur"], len(NightHours)-1)] * 3600
-		secs = math.Min(secs, maxS)
-		// sans personne pour encaisser, rien ne rentre
-		// 4 % du revenu, +1 % par ouvrier (jusqu'à 8 %) : l'absence aide, sans remplacer le jeu
-		// (la crêperie n'en fait pas partie : son revenu est retiré de s.Rate, RateOffline)
-		f := 0.0
-		for _, p := range g.Places {
-			if p.Owned && p.HasCashier() && p.ID != "ecole" {
-				f = math.Max(f, 0.04+0.01*math.Min(4, float64(g.Levels[p.key("ouvriers")])))
-			}
-		}
-		if sc := g.Place("ecole"); sc != nil {
-			_ = sc // (l'école est fermée quand le jeu l'est : hors ligne, seulement de l'argent)
-		}
-		// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
-		fid, nf := 0.0, 0
-		for _, p := range g.Places {
-			if p.Owned && p.sells() && p.Crep == nil && p.Jap == nil && p.Hot == nil && p.Air == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil && p.Aq == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
-				fid += p.ptsF("pts_fidele")
-				nf++
-			}
-		}
-		if nf > 0 {
-			f *= 1 + fid/float64(nf)
-		}
-		rate := s.Rate * secs
-		if v := s.Vol; v != nil && secs > v.Reste {
-			rate += v.Taux * (secs - v.Reste) // (les voleurs sont partis pendant l'absence : le lieu a repris ensuite)
-		}
-		offline = math.Round(rate * f)
-		if offline > 0 {
-			g.Money += offline
-			g.Stats.Earned += offline
-		}
-		if ph := g.Place("pharma"); ph != nil {
-			ph.PharOffline(secs) // (les explorateurs ont continué leurs voyages)
-		}
-		// à ton retour, les champs ont poussé
-		for _, p := range g.Places {
-			for _, st := range p.Stations {
-				for i := range st.Plants {
-					st.Plants[i].G = 1
-				}
-			}
-		}
-	}
+	offline, secs = g.awayGains(s.Rate, s.Vol, s.Unix, nowUnix)
 	// on garde la mémoire du revenu pour la prochaine absence
 	if s.Rate > 0 {
 		g.income = append(g.income, incomeRec{t: g.T, a: s.Rate * 60})
@@ -612,6 +565,67 @@ func (g *Game) Restore(s *Save, nowUnix int64) (offline, secs float64) {
 	g.theftRestore(s.Vol) // (s'il en reste, les voleurs sont toujours là)
 	g.sessionStart = g.T
 	return
+}
+
+// awayGains : ce que la ville gagne pendant une absence (de fromUnix à nowUnix), au taux rate0 (RateOffline) ;
+// vol : un vol en cours au départ.
+func (g *Game) awayGains(rate0 float64, vol *TheftSave, fromUnix, nowUnix int64) (offline, secs float64) {
+	if fromUnix <= 0 || nowUnix <= fromUnix {
+		return 0, 0
+	}
+	secs = float64(nowUnix - fromUnix)
+	maxS := NightHours[min(g.Levels["mairie.veilleur"], len(NightHours)-1)] * 3600
+	secs = math.Min(secs, maxS)
+	// sans personne pour encaisser, rien ne rentre
+	// 4 % du revenu, +1 % par ouvrier (jusqu'à 8 %) : l'absence aide, sans remplacer le jeu
+	// (la crêperie n'en fait pas partie : son revenu est retiré de rate0, RateOffline)
+	f := 0.0
+	for _, p := range g.Places {
+		if p.Owned && p.HasCashier() && p.ID != "ecole" {
+			f = math.Max(f, 0.04+0.01*math.Min(4, float64(g.Levels[p.key("ouvriers")])))
+		}
+	}
+	if sc := g.Place("ecole"); sc != nil {
+		_ = sc // (l'école est fermée quand le jeu l'est : hors ligne, seulement de l'argent)
+	}
+	// clients fidèles (points du collège) : moyenne de tes lieux qui vendent
+	fid, nf := 0.0, 0
+	for _, p := range g.Places {
+		if p.Owned && p.sells() && p.Crep == nil && p.Jap == nil && p.Hot == nil && p.Air == nil && p.Parc == nil && p.Salon == nil && p.Zoo == nil && p.Aq == nil { // (la crêperie et le parc ne gagnent rien en ton absence)
+			fid += p.ptsF("pts_fidele")
+			nf++
+		}
+	}
+	if nf > 0 {
+		f *= 1 + fid/float64(nf)
+	}
+	rate := rate0 * secs
+	if v := vol; v != nil && secs > v.Reste {
+		rate += v.Taux * (secs - v.Reste) // (les voleurs sont partis pendant l'absence : le lieu a repris ensuite)
+	}
+	offline = math.Round(rate * f)
+	if offline > 0 {
+		g.Money += offline
+		g.Stats.Earned += offline
+	}
+	if ph := g.Place("pharma"); ph != nil {
+		ph.PharOffline(secs) // (les explorateurs ont continué leurs voyages)
+	}
+	// à ton retour, les champs ont poussé
+	for _, p := range g.Places {
+		for _, st := range p.Stations {
+			for i := range st.Plants {
+				st.Plants[i].G = 1
+			}
+		}
+	}
+	return
+}
+
+// Resume : (30/12, demande) la page du navigateur a été cachée (le navigateur arrête alors le jeu) depuis fromUnix :
+// à son retour, ce temps compte comme une absence, avec le même calcul qu'au lancement du jeu (veilleur de nuit).
+func (g *Game) Resume(fromUnix, nowUnix int64) (offline, secs float64) {
+	return g.awayGains(g.RateOffline(), g.theftSave(), fromUnix, nowUnix) // (un vol en cours reste figé, comme le reste)
 }
 
 // migrateGlaces : la glace à la cerise est devenue la glace à la vanille (même

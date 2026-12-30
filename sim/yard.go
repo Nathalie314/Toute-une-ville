@@ -53,6 +53,16 @@ func (p *Place) setupYardH(x, y float64) {
 	p.Start = V{p.Yard.X + 150, y + 330}
 }
 
+// fitYardTele : la zone du joueur (à l'horizontale) descend assez bas pour couvrir n cases déplacement (la carte et
+// tous les lieux).
+func (p *Place) fitYardTele(n int) {
+	if !p.yardH || n <= 0 {
+		return
+	}
+	last := p.YardTele(n - 1)
+	p.Yard.H = max(p.Yard.H, last.Y+last.H+30-p.Yard.Y)
+}
+
 // YardRowY : hauteur de la rangée d'améliorations des ouvriers (pour le titre peint au sol).
 func YardRowY() float64 { return yardRow1 }
 

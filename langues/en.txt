@@ -6825,3 +6825,4 @@ Alliance de platine = Platinum wedding band
 Fabriquer 100 bagues en platine. = Make 100 platinum rings.
 Digne d'une reine = Fit for a queen
 Fabriquer un diadème en platine et diamant. = Make a platinum and diamond tiara.
+• Le navigateur met le jeu en pause quand sa page est cachée (autre onglet, navigateur réduit, écran éteint, autre application) : à ton retour, ce temps compte comme une absence (veilleur de nuit). = • Your browser pauses the game when its page is hidden (another tab, minimized browser, screen off, another app): when you come back, that time counts as time away (night watchman).
