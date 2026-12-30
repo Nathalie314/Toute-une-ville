@@ -174,6 +174,7 @@ type Pharma struct {
 	// (30/12, demande : le joueur n'avait même pas besoin d'aller chercher les boîtes) le patient dont le joueur a
 	// pris la commande au comptoir : il va chercher ses boîtes sous les armoires (« Prendre ») et les lui rapporte
 	Taken *PhaPatient
+	trip0 float64 // (la durée d'un voyage au dernier pas : voir pharExplorers)
 }
 
 // PhaServer : un pharmacien.
@@ -984,6 +985,14 @@ func (p *Place) pharExplorers(dt float64) {
 		p.g.emit(Event{Kind: EvHire, Pos: PharCampAt(len(ph.Expl) - 1)})
 	}
 	rare := p.pharRareBuilt()
+	if ph.trip0 > 0 && trip != ph.trip0 { // (30/12 : des voyages plus courts achetés : chacun garde où il en est de son
+		for _, e := range ph.Expl { // voyage, au lieu de réapparaître au camp comme un nouvel explorateur)
+			if !e.Wait {
+				e.T *= trip / ph.trip0
+			}
+		}
+	}
+	ph.trip0 = trip
 	for _, e := range ph.Expl {
 		e.T = math.Min(e.T, trip)
 		if !rare {

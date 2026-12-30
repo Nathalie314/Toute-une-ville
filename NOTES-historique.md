@@ -5043,3 +5043,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   dont la réserve est la moins remplie (pharDeliver). Sur le chemin du retour, il portait jusqu'ici une plante au
   hasard (PharPlant(1+i%9), parfois une plante d'une paillasse pas achetée) : il porte maintenant celle qu'il va
   déposer (PharExplPlant).
+- « Une animation montrait un nouvel explorateur » après l'achat de voyages plus courts : un explorateur en voyage dont
+  il restait plus que la nouvelle durée était ramené à « tout juste parti », donc dessiné au camp, puis repartait (on
+  aurait dit un nouveau). Maintenant, chacun garde où il en est de son voyage, à la même proportion (Pha.trip0).
