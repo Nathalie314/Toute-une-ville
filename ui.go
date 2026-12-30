@@ -1050,6 +1050,8 @@ func (g *game) drawHelp(dst *ebiten.Image) {
 	if isWeb {
 		lines[len(lines)-1] = "• Le jeu se sauvegarde tout seul. F11 : plein écran ou fenêtre. M : couper le son. « , ? » : cette aide." // (pas d'Échap pour quitter dans un navigateur)
 		lines[0] = "• Déplace-toi en gardant le doigt posé (ou la souris, les flèches, ZQSD). Pince à deux doigts pour zoomer. Menus : touche le bouton."
+		// (30/12, demande : le dire dans l'aide)
+		lines = append(lines[:len(lines)-1], "• Le navigateur met le jeu en pause quand sa page est cachée (autre onglet, navigateur réduit, écran éteint, autre application) : à ton retour, ce temps compte comme une absence (veilleur de nuit).", lines[len(lines)-1])
 	}
 	// Chaque point est coupé à la largeur de la fenêtre ; s'il n'y a pas la place, l'aide
 	// continue sur une autre page (petits écrans, où le texte est plus gros).

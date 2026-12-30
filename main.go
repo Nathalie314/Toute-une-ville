@@ -214,6 +214,18 @@ func (g *game) Update() error {
 	// tourner au ralenti (au plus 10 par appel ; une longue pause n'est pas rattrapée ;
 	// un appel de rattrapage du navigateur, déjà compté, n'avance pas le jeu)
 	now := time.Now()
+	// (30/12, demande) le navigateur arrête le jeu quand sa page est cachée (autre onglet, écran éteint, autre
+	// application) : au retour, après plus de 2 minutes, ce temps compte comme une absence (veilleur de nuit)
+	if !g.lastTick.IsZero() && g.shots == nil {
+		if gap := now.Sub(g.lastTick).Seconds(); gap > 120 {
+			amount, secs := g.sim.Resume(g.lastTick.Unix(), now.Unix())
+			if secs > 120 {
+				g.welcome.amount, g.welcome.secs = amount, secs
+				g.openPanel(panelWelcome)
+			}
+			g.save()
+		}
+	}
 	n := 1
 	real := dt // (le temps vraiment écoulé depuis l'image d'avant : le personnage et la caméra le suivent)
 	if !g.lastTick.IsZero() {

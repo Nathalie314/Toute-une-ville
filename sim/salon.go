@@ -1164,8 +1164,33 @@ func (p *Place) salSpawn(z int) *SalClient {
 	return c
 }
 
-// salRoute : d'un point à un autre dans la zone, par les couloirs et l'allée de service.
+// salRoute : d'un point à un autre dans la zone, par les couloirs et l'allée de service, en contournant le comptoir
+// de la caisse (30/12, sa remarque : « les clientes traversent les comptoirs au lieu de les contourner » : la file de
+// la caisse est sous le comptoir, on y descendait tout droit depuis le couloir).
 func salRoute(z int, from, to V) []V {
+	path := salRoute0(z, from, to)
+	prev := from
+	if len(path) > 1 {
+		prev = path[len(path)-2]
+	}
+	r := SalRegBody(z)
+	top, bot := r.Y-10, r.Y+r.H+10
+	if (prev.Y < top && to.Y > bot) || (prev.Y > bot && to.Y < top) {
+		xAt := func(y float64) float64 { return prev.X + (to.X-prev.X)*(y-prev.Y)/(to.Y-prev.Y) }
+		in := func(x float64) bool { return x > r.X-25 && x < r.X+r.W+25 }
+		if in(xAt(top)) || in(xAt(bot)) {
+			lx := r.X - 60 // (par la gauche, du côté de la porte)
+			y1, y2 := r.Y-50, r.Y+r.H+50
+			if prev.Y > to.Y {
+				y1, y2 = y2, y1
+			}
+			path = append(path[:len(path)-1], V{lx, y1}, V{lx, y2}, to)
+		}
+	}
+	return path
+}
+
+func salRoute0(z int, from, to V) []V {
 	corr := func(q V) float64 {
 		switch {
 		case q.Y < 360:

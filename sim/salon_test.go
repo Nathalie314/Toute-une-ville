@@ -191,3 +191,33 @@ func TestSalCutPrix(t *testing.T) {
 		t.Fatalf("zone pas achetée : %v (prix plancher)", c)
 	}
 }
+
+// TestSalonComptoir : (30/12, sa remarque) les clients contournent le comptoir de la caisse, ils ne le traversent pas.
+func TestSalonComptoir(t *testing.T) {
+	g := NewGame()
+	p := g.Place("salon")
+	p.Owned = true
+	for _, id := range []string{"bac_hommes_1", "bac_hommes_2", "poste_hommes_1", "poste_hommes_2"} {
+		p.complete(p.unlock(id))
+	}
+	g.Levels[p.key(teamKey("hommes"))] = 3
+	g.Levels[p.key("etoiles_hommes")] = 5
+	r := SalRegBody(0)
+	r = Rect{r.X + 5, r.Y + 5, r.W - 10, r.H - 10}
+	in, paid := 0, 0
+	for i := 0; i < 30*60*10; i++ {
+		g.Step(1.0 / 30)
+		for _, c := range p.Salon.Zones[0].Clients {
+			if r.Has(c.Pos) {
+				in++
+			}
+		}
+	}
+	paid = g.Levels[p.key("clients_hommes")]
+	if paid < 5 {
+		t.Fatalf("seulement %d clients ont payé", paid)
+	}
+	if in > 0 {
+		t.Fatalf("des clients dans le comptoir (%d images)", in)
+	}
+}
