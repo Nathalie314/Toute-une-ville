@@ -1831,6 +1831,17 @@ func drawAgent(dst *ebiten.Image, place string, a *sim.Agent, t float64) {
 		drawPerson(dst, a.Pos, a.Face, 0, false, lk, nil)
 		return
 	}
+	if a.Kind == sim.WorkerAgent && a.Settled && !a.Moving && a.LabWork() {
+		// (30/12, demande) le laborantin derrière sa paillasse qui fabrique : il mélange, des bulles montent du ballon
+		k := math.Mod(t*1.3+float64(a.Look), 2)
+		lk.armsUp = k < 0.35
+		drawPerson(dst, a.Pos, V{Y: 1}, 0, false, lk, nil)
+		for i := 0; i < 3; i++ {
+			f := math.Mod(t*0.8+float64(i)/3+float64(a.Look)*0.1, 1)
+			circle(dst, a.Pos.X-28+float64(i)*28, a.Pos.Y+20-f*70, 4+3*f, rgba(0xbfe6ff, 0.8*(1-f)))
+		}
+		return
+	}
 	if a.Kind == sim.WorkerAgent && a.Settled && !a.Moving {
 		drawBored(dst, a, lk, t)
 		return

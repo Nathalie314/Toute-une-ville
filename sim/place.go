@@ -152,15 +152,16 @@ const (
 )
 
 type Agent struct {
-	Kind   AgentKind
-	Pos    V
-	Face   V
-	Moving bool
-	WalkT  float64
-	holdT  float64 // joueur : depuis combien de temps il avance sans s'arrêter
-	Carry  []Item
-	Look   int
-	Team   string // ouvrier de la ferme : sa zone
+	labWork bool // (pharmacie) sa paillasse fabrique : il y travaille (dessin)
+	Kind    AgentKind
+	Pos     V
+	Face    V
+	Moving  bool
+	WalkT   float64
+	holdT   float64 // joueur : depuis combien de temps il avance sans s'arrêter
+	Carry   []Item
+	Look    int
+	Team    string // ouvrier de la ferme : sa zone
 	// ennui : temps passé sans rien à faire ; une fois installé (Bored > BoredAfter
 	// et arrivé à sa place), l'ouvrier s'assoit, bâille ou siffle (Mood 0, 1, 2)
 	Bored   float64

@@ -156,7 +156,7 @@ var pharmaZones = func() []*ShopZone {
 	var zs []*ShopZone
 	for k := 0; k < PharN; k++ {
 		m := PharMachBody(k)
-		ry := m.Y + m.H + 150
+		ry := m.Y + 6 // (30/12, demande : il attend derrière sa paillasse, pas devant à siffloter)
 		zs = append(zs, &ShopZone{ID: "labo_" + itoa(k+1), Name: tr.F("Paillasse {n}", "n", itoa(k+1)), X0: m.C().X - 330, X1: m.C().X + 330, RestY: ry, Costs: []float64{1}})
 	}
 	return zs
@@ -194,6 +194,15 @@ func (s *PhaServer) Busy() bool { return s.State != 0 }
 type PhaExplorer struct {
 	T    float64
 	Wait bool
+	// (30/12, demande : on ne le voyait pas déposer sa plante) au retour, il la porte jusqu'à sa réserve, dans le
+	// laboratoire, puis revient au camp ; deliv : 1 il y va, 2 il revient (pas sauvegardé : au chargement, il
+	// repart de son camp)
+	deliv int
+	pos   V
+	face  V
+	path  []V
+	plant Item
+	said  float64 // (sa phrase, « J'ai ramené… », pendant quelques secondes)
 }
 
 // états d'un patient
@@ -454,6 +463,14 @@ func (p *Place) stepPharma(dt float64, active bool) {
 		g.Levels[p.key(teamKey("labo_1"))] = 1
 	}
 	p.pharExplorers(dt)
+	for _, w := range p.Workers { // (30/12, demande : derrière sa paillasse, il travaille pendant qu'elle fabrique)
+		w.labWork = false
+		if strings.HasPrefix(w.Team, "labo_") {
+			if m := p.Station("paillasse_" + w.Team[5:]); m != nil && m.Built && m.Timer > 0 {
+				w.labWork = true
+			}
+		}
+	}
 	// les pharmaciens
 	for i := 0; i < 2; i++ {
 		if p.PharServerHired(i) && ph.Servers[i] == nil {
@@ -993,7 +1010,7 @@ func (p *Place) pharExplorers(dt float64) {
 		}
 	}
 	ph.trip0 = trip
-	for _, e := range ph.Expl {
+	for i, e := range ph.Expl {
 		e.T = math.Min(e.T, trip)
 		if !rare {
 			e.T, e.Wait = trip, true // (rien à chercher : il attend au camp)
@@ -1002,16 +1019,22 @@ func (p *Place) pharExplorers(dt float64) {
 		if e.Wait && e.T >= trip { // (il repart)
 			e.Wait = false
 		}
+		e.said = math.Max(0, e.said-dt)
+		if e.deliv > 0 {
+			p.pharExplWalk(i, e, dt, trip)
+			continue
+		}
 		if e.Wait {
-			if p.pharDeliver() {
-				e.Wait, e.T = false, trip
+			if p.pharNeediest() != nil {
+				e.Wait = false
+				p.pharExplGo(i, e)
 			}
 			continue
 		}
 		e.T -= dt
 		if e.T <= 0 {
-			if p.pharDeliver() {
-				e.T = trip
+			if p.pharNeediest() != nil {
+				p.pharExplGo(i, e)
 			} else {
 				e.T, e.Wait = 0, true // (les réserves sont pleines : il attend au camp)
 			}
@@ -1019,10 +1042,99 @@ func (p *Place) pharExplorers(dt float64) {
 	}
 }
 
+// LabWork : (pharmacie) sa paillasse fabrique, il y travaille.
+func (a *Agent) LabWork() bool { return a.labWork }
+
+// PharExplDoor : la porte du laboratoire, côté camp (le mur de gauche, entre les deux rangées de paillasses).
+func PharExplDoor() V { return V{960, 35} }
+
+// pharExplGo : il part du camp porter sa plante à la réserve qui en manque le plus.
+func (p *Place) pharExplGo(i int, e *PhaExplorer) {
+	pal := p.pharNeediest()
+	e.T, e.deliv, e.plant, e.pos = 0, 1, pal.Item, PharCampAt(i)
+	b := pal.Body
+	ax, ay := b.C().X, b.Y+b.H+40
+	gx := math.Max(1000, ax-350) // (par l'allée entre deux paillasses)
+	d := PharExplDoor()
+	e.path = []V{{d.X - 60, d.Y}, {d.X + 30, d.Y}, {gx, d.Y}, {gx, ay}, {ax, ay}}
+}
+
+// pharExplWalk : il marche vers la réserve (il y dépose sa plante et le dit), puis revient au camp.
+func (p *Place) pharExplWalk(i int, e *PhaExplorer, dt, trip float64) {
+	moving := false
+	var wt float64
+	if !walkPath(&e.pos, &e.face, &moving, &wt, &e.path, 170, dt) {
+		return
+	}
+	if e.deliv == 1 {
+		pal := p.pallet(e.plant)
+		if pal == nil || pal.Pile >= pal.PileMax {
+			pal = p.pharNeediest() // (pleine entre-temps : une autre réserve)
+		}
+		if pal != nil {
+			pal.Pile++
+			p.g.made(pal.Item)
+			e.plant = pal.Item
+			e.said = 4
+			p.g.emit(Event{Kind: EvDrop, Pos: pal.Body.C(), It: pal.Item})
+		}
+		e.deliv = 2
+		d := PharExplDoor()
+		e.path = []V{{e.pos.X, e.pos.Y}, {math.Max(1000, e.pos.X-350), e.pos.Y}, {math.Max(1000, e.pos.X-350), d.Y}, {d.X + 30, d.Y}, {d.X - 60, d.Y}, PharCampAt(i)}
+		if p.pallet(e.plant) != nil {
+			b := p.pallet(e.plant).Body
+			gx := math.Max(1000, b.C().X-350)
+			e.path = []V{{gx, e.pos.Y}, {gx, d.Y}, {d.X + 30, d.Y}, {d.X - 60, d.Y}, PharCampAt(i)}
+		}
+		return
+	}
+	e.deliv, e.T, e.face = 0, trip, V{0, 1} // (de retour au camp : il repart)
+}
+
+// PharExplWalking : où en est-il de sa livraison (0 : il n'en fait pas ; 1 : il porte sa plante à la réserve ;
+// 2 : il revient au camp), sa position, sa direction.
+func (p *Place) PharExplWalking(i int) (int, V, V) {
+	e := p.Pha.Expl[i]
+	return e.deliv, e.pos, e.face
+}
+
+// PharExplCarry : la plante qu'il a dans les bras (-1 : aucune).
+func (p *Place) PharExplCarry(i int) Item {
+	e := p.Pha.Expl[i]
+	switch {
+	case e.deliv == 1:
+		return e.plant
+	case e.deliv == 0 && !e.Wait:
+		if _, _, back := p.PharExplorerAt(i); back {
+			return p.PharExplPlant()
+		}
+	}
+	return -1
+}
+
+// PharExplSays : sa phrase en déposant sa plante (« » : il ne dit rien).
+func (p *Place) PharExplSays(i int) string {
+	e := p.Pha.Expl[i]
+	if e.said <= 0 || PharRareK(e.plant) < 0 {
+		return ""
+	}
+	return []string{"J'ai ramené une orchidée des brumes !", "J'ai ramené de la mousse d'argent !", "J'ai ramené une racine de dragon !",
+		"J'ai ramené une fleur de givre !", "J'ai ramené un lys des cimes !", "J'ai ramené une fougère solaire !",
+		"J'ai ramené un champignon d'ambre !", "J'ai ramené un lotus azur !", "J'ai ramené une baie de nacre !"}[PharRareK(e.plant)]
+}
+
+// PharRareK : le n° (0 à 8) de cette plante rare (-1 : ce n'en est pas une).
+func PharRareK(it Item) int {
+	if it >= OrchideeBrumes && it < OrchideeBrumes+9 {
+		return int(it - OrchideeBrumes)
+	}
+	return -1
+}
+
 // PharExplLeft : (30/12, demande) le temps avant le retour de l'explorateur n° i (0 : il est au camp).
 func (p *Place) PharExplLeft(i int) float64 {
 	e := p.Pha.Expl[i]
-	if e.Wait || e.T >= p.PharTripNow()-0.01 {
+	if e.deliv > 0 || e.Wait || e.T >= p.PharTripNow()-0.01 {
 		return 0
 	}
 	return e.T
@@ -1044,6 +1156,9 @@ func (p *Place) PharExplWhy(i int) int {
 // PharExplorerAt : où dessiner l'explorateur n° i (vis : visible ; back : il revient avec sa plante).
 func (p *Place) PharExplorerAt(i int) (pos V, vis, back bool) {
 	e := p.Pha.Expl[i]
+	if e.deliv > 0 {
+		return e.pos, true, false
+	}
 	trip := p.PharTripNow()
 	home := PharCampAt(i)
 	if e.Wait || e.T >= trip-0.01 {

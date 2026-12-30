@@ -272,7 +272,7 @@ func HopPauseMed() Rect {
 // (16/12, demande : une salle de pause, comme à la caserne, entre le ménage et les blocs ; 17/12 : elle
 // est celle des infirmiers et du personnel des salles ; le ménage a ses tables dans sa salle)
 var hopBotIDs = []string{"direction", "hall", "reserve", "sang", "menage", "pause", "bloc_1", "bloc_2", "accouch_1", "accouch_2", "radiot_1", "radiot_2"}
-var hopBotW = []float64{400, 1300, 700, 1000, 1100, 1500, 440, 440, 440, 440, 560, 560} // (18/12 : le ménage, 10 personnes ; la radiothérapie)
+var hopBotW = []float64{400, 1450, 700, 1000, 1100, 1500, 440, 440, 440, 440, 560, 560} // (18/12 : le ménage, 10 personnes ; la radiothérapie) // (30/12 : le hall 1300 → 1450 : l'infirmier d'accueil passait dans la réserve pour parler au patient de la dernière chaise)
 
 // HopBot : une salle de la rangée du bas (direction, hall, reserve, sang, menage, bloc_1…).
 func HopBot(id string) Rect {
