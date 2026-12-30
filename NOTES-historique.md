@@ -5016,3 +5016,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   Les passagers qui arrivent descendent sans valise, vont au tapis, attendent 2 à 5 s, prennent la leur, contournent
   le tapis et sortent. Nouvel état apClaim, numéroté après apGone (les sauvegardes d'avant gardent leurs numéros).
   Rien à acheter, rien de plus gagné.
+
+### 30/12 — Hôpital : chacun tient sa droite dans les couloirs
+- Demande : « le couloir est large mais les gens marchent au milieu, si bien que deux personnes marchant en sens
+  inverse se chevauchent ». hopRoute passe par hopLanes : un tronçon le long du milieu du grand couloir est décalé de
+  ±48 (22 % de sa hauteur), celui du couloir de l'aile des chambres de ±34 ; vers la droite de l'écran, côté bas ;
+  vers la gauche, côté haut. La destination ne bouge pas.

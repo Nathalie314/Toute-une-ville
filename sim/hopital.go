@@ -936,8 +936,43 @@ func hopReverse(pts []V) []V {
 }
 
 // hopRoute : d'un point à un autre (par les portes et le couloir ; l'aile des chambres, par son
-// couloir et le passage).
-func hopRoute(from, to V) []V {
+// couloir et le passage). Dans les couloirs, chacun tient sa droite (30/12, demande : ils marchaient tous au milieu
+// et se croisaient l'un dans l'autre).
+func hopRoute(from, to V) []V { return hopLanes(hopRoute0(from, to)) }
+
+// hopLanes : les tronçons d'un chemin le long du milieu d'un couloir passent sur sa droite (vers la droite de l'écran :
+// le côté bas ; vers la gauche : le côté haut). La destination ne bouge pas.
+func hopLanes(pts []V) []V {
+	out := append([]V(nil), pts...)
+	for i := 0; i < len(pts)-1; i++ {
+		var off float64
+		switch pts[i].Y {
+		case HopMidY:
+			off = HopCorH * 0.22
+		case HopWingMidY:
+			off = HopWingCorH * 0.2
+		default:
+			continue
+		}
+		dx := 0.0
+		if pts[i+1].Y == pts[i].Y {
+			dx = pts[i+1].X - pts[i].X
+		}
+		if dx == 0 && i > 0 && pts[i-1].Y == pts[i].Y {
+			dx = pts[i].X - pts[i-1].X
+		}
+		switch {
+		case dx > 0:
+			out[i].Y += off
+		case dx < 0:
+			out[i].Y -= off
+		}
+	}
+	return out
+}
+
+// hopRoute0 : le chemin par le milieu des couloirs (hopRoute y ajoute les voies).
+func hopRoute0(from, to V) []V {
 	fw, tw := hopInWing(from), hopInWing(to)
 	pass := V{HopPass().C().X, HopMidY}
 	passTop := V{pass.X, HopWingMidY}
@@ -945,9 +980,9 @@ func hopRoute(from, to V) []V {
 	case fw && tw:
 		return append(append(hopWingIn(from), hopReverse(hopWingIn(to))...), to)
 	case fw:
-		return append(append(hopWingIn(from), passTop, pass), hopRoute(pass, to)...)
+		return append(append(hopWingIn(from), passTop, pass), hopRoute0(pass, to)...)
 	case tw:
-		return append(append(hopRoute(from, pass), passTop), append(hopReverse(hopWingIn(to)), to)...)
+		return append(append(hopRoute0(from, pass), passTop), append(hopReverse(hopWingIn(to)), to)...)
 	}
 	if hopInPass(from) {
 		from = V{from.X, HopMidY}
