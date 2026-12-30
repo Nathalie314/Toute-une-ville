@@ -37,11 +37,12 @@ func (g *Game) aqBusEvent() []eventGroup {
 	if p == nil || !p.Owned || !p.AqOpen(AqGrand) || p.AqVests() == 0 || p.aqFreeBay() == nil {
 		return nil
 	}
-	ks := g.aqBusKinds()
-	if len(ks) == 0 {
-		return nil
+	// (30/12, demande : chaque car est un évènement à part, de poids 50, comme une commande de son lieu)
+	var gs []eventGroup
+	for _, k := range g.aqBusKinds() {
+		gs = append(gs, eventGroup{poids: poidsGroupe, act: func() { p.aqBusArrive(k) }})
 	}
-	return []eventGroup{{poids: poidsGroupe, act: func() { p.aqBusArrive(ks[g.rng.Intn(len(ks))]) }}}
+	return gs
 }
 
 func (p *Place) aqFreeBay() *PSpot {

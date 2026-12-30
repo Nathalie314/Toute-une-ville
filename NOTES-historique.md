@@ -4985,3 +4985,9 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Badge « Au service de la ville » : désormais « Vendre 1 000 lingots au train de la ville » (compteur mine.vendus) ;
   ceux qui avaient déjà livré 10 commandes le gardent.
 - Aide de la mine, README (FR et EN) et en.txt mis à jour.
+
+### 30/12 — Centre aquatique : un évènement par car
+- Demande : « que le jeu le considère comme ça, avec un poids de 50 chacun ». Avant : un seul évènement « car de
+  nageurs » (50), puis le lieu d'origine tiré au hasard. Maintenant : un évènement de poids 50 par lieu acheté (école,
+  caserne, commissariat, prison), comme les commandes spéciales ailleurs. Au centre aquatique, ça ne change pas les
+  chances (il n'a que ces évènements) ; c'est pour harmoniser.
