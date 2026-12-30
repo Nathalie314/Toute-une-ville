@@ -652,8 +652,8 @@ func init() {
 		madeBadge("mine_diamant", "mine", "Éclat", "Laver un diamant.", Diamant, 1, IconStar),
 		madeBadge("mine_argent", "mine", "Vif-argent", "Fondre 500 lingots d'argent.", LingotArgent, 500, IconCoin),
 		madeBadge("mine_platine", "mine", "Disque de platine", "Fondre 300 lingots de platine.", LingotPlatine, 300, IconCoin), // (28/12/2026)
-		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Livrer 10 commandes spéciales de la ville.", Icon: IconTruck,
-			Check: func(g *Game) bool { return g.Levels["mine.commandes"] >= 10 }})
+		Badge{ID: "mine_ville", Place: "mine", Name: "Au service de la ville", Desc: "Vendre 1 000 lingots au train de la ville.", Icon: IconTruck,
+			Check: func(g *Game) bool { return g.Levels["mine.vendus"] >= 1000 || g.Levels["mine.commandes"] >= 10 }}) // (30/12 : plus de commandes de la ville)
 	// la bijouterie
 	B(placeBadges("bijouterie", "bijouterie", "Premier éclat", "Toutes les vitrines", "Vendeurs au complet", "Bijouterie étoilée", 1000, IconStar)...)
 	B(madeBadge("bijouterie_bagues", "bijouterie", "Bague au doigt", "Fabriquer 500 bagues en or.", BijItem(BijZoneOf("or"), 0), 500, IconHeart),

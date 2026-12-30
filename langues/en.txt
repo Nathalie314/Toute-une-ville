@@ -3233,7 +3233,7 @@ La mine n'a aucun être humain : ni employé, ni client. Tout y est automatique.
 Les voies sont doubles (on descend à gauche, on remonte à droite) ; les voies des trois sources d'une grotte se rejoignent aux aiguillages, et les wagonnets se suivent sans se rentrer dedans. Les voies du fer et du cuivre passent sur des ponts, au-dessus de la ligne du charbon. = The tracks are double (down on the left, back up on the right); the tracks of a cave's three veins meet at the switches, and the mine carts follow each other without bumping. The iron and copper tracks cross over the coal line on bridges.
 Laverie : une machine par pierre lave et tamise les pierres brutes. Il en faut 2 de topaze, 3 de saphir, 4 d'émeraude, 6 de rubis, 8 d'obsidienne et 10 de diamant pour une pierre pure (moins avec les points de rentabilité de chaque machine : 0,1 de moins tous les 10 points, jusqu'à 1 pour 1). = Wash plant: one machine per stone washes and sifts the raw stones. It takes 2 topaz, 3 sapphire, 4 emerald, 6 ruby, 8 obsidian and 10 diamond for one pure stone (fewer with each machine's efficiency points: 0.1 less every 10 points, down to 1 for 1).
 Pas de vol à la mine (il n'y a personne à voler) et rien ne part au supermarché. = No thefts at the mine (there's no one to rob) and nothing goes to the supermarket.
-De temps en temps, la ville passe une commande spéciale de lingots de fer et de cuivre : le train la charge en priorité (elle s'affiche sur le tableau de la gare). Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais. = From time to time, the city places a special order of iron and copper ingots: the train loads it first (it shows on the station board). The smelters can catch fire: the fire station saves what it can; the veins (the rock) never burn.
+Les fonderies peuvent prendre feu : la caserne sauve ce qu'elle peut, les sources (la roche) ne brûlent jamais. = The smelters can catch fire: the fire station saves what it can; the veins (the rock) never burn.
 la ville de Clairbourg = the city of ClearTown
 Commande de la ville = City order
 Coup de pioche = First strike
@@ -3245,7 +3245,7 @@ Fondre 1 000 lingots de fer. = Smelt 1,000 iron ingots.
 Éclat = Sparkle
 Laver un diamant. = Wash a diamond.
 Au service de la ville = At the city's service
-Livrer 10 commandes spéciales de la ville. = Deliver 10 special city orders.
+Vendre 1 000 lingots au train de la ville. = Sell 1,000 ingots to the town train.
 la ville paie les lingots {n} fois plus cher = the city pays {n} times more for ingots
 Lingots ×{n} = Ingots ×{n}
 

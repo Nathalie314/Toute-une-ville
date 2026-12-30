@@ -4976,3 +4976,12 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   retour, après plus de 2 minutes, ce temps compte comme une absence (Game.Resume, même calcul qu'au lancement :
   awayGains, sorti de Restore ; fenêtre « Pendant ton absence ») ; un vol en cours reste figé. Vaut aussi pour
   l'exe (ordinateur en veille). L'aide « Comment jouer » de la version navigateur le dit.
+
+### 30/12 — Mine : plus de commandes de la ville
+- Demande : « Je préfère qu'elle n'existe pas. […] Le train de la ville suffit largement. » La commande spéciale de lingots
+  (livrée par le train, pas par le joueur) n'est plus tirée au sort : à la mine, le seul évènement reste l'incendie.
+  Le train de la ville achète toujours le fer et le cuivre comme avant.
+- Une commande de la ville d'une ancienne sauvegarde se termine encore normalement (le code de livraison reste).
+- Badge « Au service de la ville » : désormais « Vendre 1 000 lingots au train de la ville » (compteur mine.vendus) ;
+  ceux qui avaient déjà livré 10 commandes le gardent.
+- Aide de la mine, README (FR et EN) et en.txt mis à jour.

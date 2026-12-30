@@ -996,11 +996,13 @@ func (p *Place) mineCityLoad(it Item) {
 		return
 	}
 	p.Mine.Sold++
+	p.g.Levels[p.key("vendus")]++ // (le badge « Au service de la ville »)
 	price := Items[it].Price * p.g.priceMult(p) * p.SellMult
 	p.g.earn(price, at, p.ID)
 }
 
-// WhoVille : la ville, qui passe à la mine ses commandes spéciales de lingots (livrées par le train).
+// WhoVille : la ville, qui passait à la mine ses commandes spéciales de lingots (livrées par le train ; 30/12 : il n'y en a
+// plus, une commande d'une ancienne sauvegarde se termine encore).
 const WhoVille = "la ville de Clairbourg"
 
 // mineOrder : la commande spéciale de la ville en cours (nil s'il n'y en a pas).
@@ -1009,23 +1011,6 @@ func (p *Place) mineOrder() *Order {
 		return o
 	}
 	return nil
-}
-
-// cityOrder : une commande spéciale de la ville : des lingots de fer (et de cuivre, si la fonderie
-// est achetée), de 30 à 70 % d'un train plein de chaque (10 au moins), à charger en 10 minutes.
-func (g *Game) cityOrder() *Order {
-	p := g.Place("mine")
-	if p == nil || !p.Owned || !p.stationBuilt("fonderie_fer") {
-		return nil
-	}
-	capa := p.MineTrainCap()
-	n := func() int { return max(10, int(float64(capa)*(0.3+0.4*g.rng.Float64())/5)*5) }
-	o := &Order{Who: WhoVille, At: "mine", Left: schoolTime, Total: schoolTime, Fast: 180,
-		Lines: []OrderLine{{It: LingotFer, N: n()}}}
-	if p.stationBuilt("fonderie_cuivre") {
-		o.Lines = append(o.Lines, OrderLine{It: LingotCuivre, N: n()})
-	}
-	return o
 }
 
 // MineBelt : les objets sur le tapis d'une machine (positions de 0 à MineBeltLen).
@@ -1126,7 +1111,7 @@ func (p *Place) MineAnyGem() bool {
 func (p *Place) MineTrainLvl() int { return p.mineLv("train") }
 
 // MineShowcase : une mine pour les captures d'écran : 1 toute équipée, 2 tout juste achetée,
-// 3 équipée avec une commande de la ville, 4 équipée et en feu.
+// 3 équipée (autrefois : avec une commande de la ville), 4 équipée et en feu.
 func (g *Game) MineShowcase(mode int) {
 	p := g.Place("mine")
 	p.Owned = true
@@ -1135,11 +1120,6 @@ func (g *Game) MineShowcase(mode int) {
 	}
 	defer func() {
 		switch mode {
-		case 3:
-			g.Theft, g.Boost = nil, nil
-			o := g.cityOrder()
-			o.Gift = giftOf(o.Who)
-			g.Order = o
 		case 4:
 			g.Order = nil
 			g.startFire("mine")
