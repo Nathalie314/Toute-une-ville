@@ -111,3 +111,44 @@ func TestAirBagages(t *testing.T) {
 		t.Fatalf("tapis des bagages : %d attentes, %d sorties avec valise", claim, out)
 	}
 }
+
+// La pharmacie sans pharmacien : le joueur prend la commande au comptoir, va chercher les boîtes sous les armoires
+// (« Prendre ») et les rapporte.
+func TestPharJoueurSert(t *testing.T) {
+	g := NewGame()
+	g.PharShowcase(1)
+	p := g.Place("pharma")
+	g.Levels[p.key("pharmacien")], g.Levels[p.key("pharmacienne")] = 0, 0
+	p.Pha.Servers = [2]*PhaServer{}
+	g.Enter(p)
+	pl := g.Player
+	step := func(n int) {
+		for i := 0; i < n; i++ {
+			g.Step(1.0 / 30)
+		}
+	}
+	walk := func(to V) { pl.Pos, pl.Moving = to, false; step(20) }
+	for k := 0; k < 30*120 && p.pharFront(0) == nil; k++ {
+		step(1)
+	}
+	c := p.pharFront(0)
+	if c == nil {
+		t.Fatal("pas de patient au comptoir 1")
+	}
+	walk(PharPlayerZone(0).C())
+	if p.Pha.Taken != c || len(c.Got) != 0 {
+		t.Fatalf("la commande n'est pas prise (ou servie sans aller aux armoires) : %v %v", p.Pha.Taken == c, c.Got)
+	}
+	for _, it := range c.Wants {
+		if a := p.PharArmoire(PharMedK(it)); a != nil && p.PickWanted(a) {
+			walk(a.PickZone().C())
+		}
+	}
+	if len(pl.Carry) == 0 {
+		t.Fatal("le joueur n'a rien pris sous les armoires")
+	}
+	walk(PharPlayerZone(0).C())
+	if p.Pha.Taken != nil || len(c.Got) == 0 || c.State == pcQueue {
+		t.Fatalf("pas servi : %v %v %d", p.Pha.Taken != nil, c.Got, c.State)
+	}
+}

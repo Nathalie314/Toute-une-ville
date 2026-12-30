@@ -286,6 +286,23 @@ func (g *game) pharmaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	if ph == nil {
 		return ds
 	}
+	if n := len(ph.Expl); n > 0 { // (30/12, demande : le tableau des voyages, à gauche du feu de camp)
+		bx, by := c.X+25, c.Y+290
+		ds = append(ds, drawable{x: bx, y: by - 400, fn: func() {
+			h := 40 + 21*float64(n)
+			roundRect(dst, bx+4, by+6, 250, h, 12, rgba(0x000000, 0.2))
+			roundRect(dst, bx, by, 250, h, 12, rgb(0x6e4f2c))
+			roundRect(dst, bx+5, by+5, 240, h-10, 9, rgb(0xf3e6c8))
+			say(dst, "Voyages", bx+125, by+21, 18, true, 0, rgb(0x6e4322))
+			for i := 0; i < n; i++ {
+				txt := tr.F("{n} : au camp", "n", itoa(i+1))
+				if left := p.PharExplLeft(i); left > 0 {
+					txt = tr.F("{n} : retour dans {t}", "n", itoa(i+1), "t", durShort(left))
+				}
+				sayFit(dst, txt, bx+18, by+44+21*float64(i), 16, true, -1, 220, rgb(0x4a3a28))
+			}
+		}})
+	}
 	for i, s := range ph.Servers {
 		if s == nil {
 			continue
@@ -333,13 +350,24 @@ func (g *game) pharmaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			lk := lookFrom(53011 + i*997)
 			lk.shirt, lk.pants, lk.hat, lk.hatC, lk.boots = 0xb8a070, 0x6e6440, 1, 0xc9b27a, 0x4a3a28
 			var carry []sim.Item
-			if back {
-				carry = []sim.Item{sim.PharPlant(1 + i%9)}
+			if it := p.PharExplPlant(); back && it >= 0 {
+				carry = []sim.Item{it} // (30/12 : la plante qu'il va déposer, celle qui manque le plus)
 			}
 			drawPerson(dst, pos, V{Y: 1}, t, pos != sim.PharCampAt(i), lk, carry)
 			// le sac à dos
 			roundRect(dst, pos.X-18, pos.Y-112, 14, 34, 5, rgb(0x6a5a3a))
 		}})
+	}
+	// (30/12, demande) ce qu'il pense, quand il attend au camp : au-dessus du premier qui attend, une bulle de pensée
+	for i := range ph.Expl {
+		why := p.PharExplWhy(i)
+		if why == 0 {
+			continue
+		}
+		pos := sim.PharCampAt(i)
+		txt := []string{"", "J'attends qu'une paillasse ait besoin d'une plante rare…", "Les réserves de plantes sont pleines…"}[why]
+		ds = append(ds, drawable{x: pos.X, y: pos.Y + 3000, fn: func() { thoughtBubble(dst, pos.X+10, pos.Y-150, txt, 0x5a4a2a) }})
+		break
 	}
 	return ds
 }

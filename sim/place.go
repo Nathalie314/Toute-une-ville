@@ -124,10 +124,17 @@ func (s *Station) PickZone() Rect { return Rect{s.Spot.X + 30, s.Spot.Y - 18, 64
 // cet étal (en comptant ce que le joueur porte déjà) ?
 func (p *Place) PickWanted(s *Station) bool {
 	o := p.g.Order
-	if s.Kind != Shelf || s.NoSale || o == nil || o.Place() != p.ID || p.g.Player == nil {
+	if s.Kind != Shelf || s.NoSale || p.g.Player == nil {
 		return false
 	}
-	return o.Need(s.Item) > p.g.Player.count(s.Item)
+	need := 0
+	if o != nil && o.Place() == p.ID {
+		need = o.Need(s.Item)
+	}
+	if p.Pha != nil && p.Pha.Taken != nil { // (la pharmacie : la commande prise au comptoir, en plus)
+		need += countItem(p.Pha.Taken.Wants, s.Item)
+	}
+	return need > p.g.Player.count(s.Item)
 }
 
 // PlaceID : le lieu de la station.

@@ -149,7 +149,7 @@ func PharCamp() Rect          { return Rect{140, -620, 640, 760} }
 func PharCampAt(i int) V      { return V{250 + float64(i%5)*100, 20 + float64(i/5)*75} }
 func PharTrailEnds() (V, V)   { return V{460, -560}, V{460, PharTop - 120} } // (le sentier vers la forêt)
 func PharExplHire() Rect      { return Rect{180, 190, 140, 124} }
-func PharExplSpeedSpot() Rect { return Rect{340, 190, 140, 124} }
+func PharExplSpeedSpot() Rect { return Rect{380, 190, 140, 124} } // (30/12 : écartée, les prix en points ne se chevauchent plus)
 
 // pharmaZones : une équipe par paillasse (son laborantin).
 var pharmaZones = func() []*ShopZone {
@@ -171,6 +171,9 @@ type Pharma struct {
 	Servers  [2]*PhaServer // le pharmacien (comptoir 1) et la pharmacienne (comptoir 2), une fois formés
 	Expl     []*PhaExplorer
 	spawnT   float64
+	// (30/12, demande : le joueur n'avait même pas besoin d'aller chercher les boîtes) le patient dont le joueur a
+	// pris la commande au comptoir : il va chercher ses boîtes sous les armoires (« Prendre ») et les lui rapporte
+	Taken *PhaPatient
 }
 
 // PhaServer : un pharmacien.
@@ -289,8 +292,8 @@ func newPharma(g *Game) *Place {
 		p.Stations = append(p.Stations, &Station{ID: "comptoir_" + itoa(i+1), Name: "Comptoir", Kind: Trash, Built: true, Body: PharCounterBody(i), Zone: off})
 	}
 	trash := &Station{ID: "poubelle", Name: "Poubelle", Kind: Trash}
-	trash.Body = Rect{1010, 420, 84, 76}
-	trash.Zone = Rect{990, 375, 124, 150}
+	trash.Body = Rect{640, 470, 84, 76} // (30/12, demande : dans l'herbe, entre la zone du joueur et la pharmacie)
+	trash.Zone = Rect{620, 425, 124, 150}
 	p.Stations = append(p.Stations, trash)
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true}
 	p.Stations = append(p.Stations, cmd)
@@ -691,31 +694,77 @@ func (p *Place) pharCounter(i int, dt float64, active bool) {
 		p.pharServerStep(s, i, dt)
 		return
 	}
+	ph := p.Pha
+	if ph.Taken != nil && (ph.Taken.State != pcQueue || ph.Taken.Counter == i && ph.Servers[i] != nil) {
+		ph.Taken = nil // (il est parti, ou le pharmacien de ce comptoir est arrivé)
+	}
 	pl := g.Player
-	if !active || pl == nil || !PharPlayerZone(i).Has(pl.Pos) {
+	if !active || pl == nil || pl.Moving || !PharPlayerZone(i).Has(pl.Pos) {
 		return
+	}
+	if c := ph.Taken; c != nil && c.Counter == i {
+		// de retour au comptoir : il donne ce qu'il rapporte (tout ou en partie) ; s'il n'y a plus rien à aller
+		// chercher, le patient paie ce qu'il a eu
+		got := false
+		for _, it := range c.Wants {
+			if pl.count(it) > 0 && countItem(c.Got, it) < countItem(c.Wants, it) {
+				got = true
+			}
+		}
+		if !got && p.pharCanFetch(c) {
+			return
+		}
+		var order []Item
+		for _, it := range c.Wants { // (dans l'ordre de sa liste : les coches au-dessus de sa tête)
+			if pl.remove(it) {
+				order = append(order, it)
+			}
+		}
+		c.Got, c.Done = order, len(c.Wants)
+		ph.Taken = nil
+		p.pharPay(c)
+		return
+	}
+	if ph.Taken != nil {
+		return // (une commande à la fois)
 	}
 	c := p.pharFront(i)
 	if c == nil {
 		return
 	}
-	c.serving = true
-	c.pT += dt
-	if c.pT < p.pharTakeT() {
-		return
+	c.serving = true // (il prend sa commande : le patient attend sans s'impatienter)
+	ph.Taken = c
+	p.pharSortWants(c, PharCounterX(i))
+}
+
+// pharWantsTaken : combien de boîtes de ce médicament le joueur doit encore aller chercher pour la commande prise au
+// comptoir (en comptant ce qu'il porte déjà).
+func (p *Place) pharWantsTaken(it Item) int {
+	c := p.Pha.Taken
+	if c == nil || p.g.Player == nil {
+		return 0
 	}
-	c.pT = 0
-	if c.Done < len(c.Wants) { // (le joueur va chercher le médicament suivant dans son armoire)
-		it := c.Wants[c.Done]
-		c.Done++
-		if a := p.PharArmoire(PharMedK(it)); a != nil && a.Built && a.Stock > 0 {
-			a.Stock--
-			c.Got = append(c.Got, it)
-			g.emit(Event{Kind: EvTake, Pos: a.Spot, It: it})
+	return countItem(c.Wants, it) - p.g.Player.count(it)
+}
+
+// pharCanFetch : reste-t-il, dans les armoires, une boîte qu'il demande et que le joueur n'a pas encore ?
+func (p *Place) pharCanFetch(c *PhaPatient) bool {
+	for _, it := range c.Wants {
+		if p.pharWantsTaken(it) > 0 && p.pharHas(it) {
+			return true
 		}
-		return
 	}
-	p.pharPay(c)
+	return false
+}
+
+func countItem(l []Item, it Item) int {
+	n := 0
+	for _, x := range l {
+		if x == it {
+			n++
+		}
+	}
+	return n
 }
 
 // pharServerStep : le pharmacien prend le patient du comptoir, va aux armoires, revient, encaisse.
@@ -745,6 +794,10 @@ func (p *Place) pharServerStep(s *PhaServer, i int, dt float64) {
 		return true
 	}
 	next := func() { // vers l'armoire suivante, ou de retour au comptoir
+		for len(s.todo) > 0 && !p.pharHas(s.todo[0]) { // (30/12 : une armoire pas construite ou vide, il n'y va pas : il sait qu'il n'en a pas)
+			s.todo = s.todo[1:]
+			s.cur.Done++
+		}
 		if len(s.todo) > 0 {
 			x := PharArmX(PharMedK(s.todo[0]))
 			s.path = []V{{a.Pos.X, PharTakeY}, {x, PharTakeY}}
@@ -775,6 +828,7 @@ func (p *Place) pharServerStep(s *PhaServer, i int, dt float64) {
 		}
 		s.cur = c
 		c.serving = true
+		p.pharSortWants(c, PharCounterX(i))
 		s.todo = append([]Item(nil), c.Wants...)
 		next()
 	case 1:
@@ -821,6 +875,33 @@ func (p *Place) pharServerStep(s *PhaServer, i int, dt float64) {
 	}
 }
 
+// pharHas : l'armoire de ce médicament est construite et en a.
+func (p *Place) pharHas(it Item) bool {
+	ar := p.PharArmoire(PharMedK(it))
+	return ar != nil && ar.Built && ar.Stock > 0
+}
+
+// pharSortWants : (30/12, demande : il allait d'une armoire à l'autre, de gauche à droite, au hasard de la liste) les
+// médicaments du patient, rangés dans l'ordre du chemin : d'abord le bout le plus proche du comptoir (cx), puis
+// l'autre. Seules comptent les armoires où il ira.
+func (p *Place) pharSortWants(c *PhaPatient, cx float64) {
+	lo, hi := math.Inf(1), math.Inf(-1)
+	for _, it := range c.Wants {
+		if p.pharHas(it) {
+			x := PharArmX(PharMedK(it))
+			lo, hi = math.Min(lo, x), math.Max(hi, x)
+		}
+	}
+	up := math.IsInf(lo, 1) || math.Abs(cx-lo) <= math.Abs(cx-hi)
+	sort.SliceStable(c.Wants, func(a, b int) bool {
+		xa, xb := PharArmX(PharMedK(c.Wants[a])), PharArmX(PharMedK(c.Wants[b]))
+		if up {
+			return xa < xb
+		}
+		return xa > xb
+	})
+}
+
 // pharPay : il paie ce qu'il a eu ; content s'il a tout, sinon fâché.
 func (p *Place) pharPay(c *PhaPatient) {
 	g := p.g
@@ -858,6 +939,26 @@ func (p *Place) pharRareBuilt() bool {
 
 // pharDeliver : un explorateur rapporte la plante rare qui manque le plus (faux : toutes les réserves sont pleines).
 func (p *Place) pharDeliver() bool {
+	best := p.pharNeediest()
+	if best == nil {
+		return false
+	}
+	best.Pile++
+	p.g.made(best.Item)
+	return true
+}
+
+// PharExplPlant : (30/12) la plante qu'un explorateur rapporterait s'il arrivait maintenant (celle qui manque le
+// plus ; -1 : aucune), pour la dessiner dans ses bras sur le chemin du retour.
+func (p *Place) PharExplPlant() Item {
+	if s := p.pharNeediest(); s != nil {
+		return s.Item
+	}
+	return -1
+}
+
+// pharNeediest : la réserve de plante rare la moins remplie (nil : toutes pleines, ou aucune paillasse achetée).
+func (p *Place) pharNeediest() *Station {
 	var best *Station
 	for k := 1; k < PharN; k++ {
 		if !p.PharHas(k) {
@@ -871,12 +972,7 @@ func (p *Place) pharDeliver() bool {
 			best = s
 		}
 	}
-	if best == nil {
-		return false
-	}
-	best.Pile++
-	p.g.made(best.Item)
-	return true
+	return best
 }
 
 func (p *Place) pharExplorers(dt float64) {
@@ -912,6 +1008,28 @@ func (p *Place) pharExplorers(dt float64) {
 			}
 		}
 	}
+}
+
+// PharExplLeft : (30/12, demande) le temps avant le retour de l'explorateur n° i (0 : il est au camp).
+func (p *Place) PharExplLeft(i int) float64 {
+	e := p.Pha.Expl[i]
+	if e.Wait || e.T >= p.PharTripNow()-0.01 {
+		return 0
+	}
+	return e.T
+}
+
+// PharExplWhy : pourquoi l'explorateur n° i attend au camp (30/12, demande : on ne comprenait pas qu'il ne fasse
+// rien) : 0 il n'attend pas ; 1 aucune paillasse à plante rare n'est achetée ; 2 les réserves sont pleines.
+func (p *Place) PharExplWhy(i int) int {
+	e := p.Pha.Expl[i]
+	switch {
+	case !p.pharRareBuilt():
+		return 1
+	case e.Wait && e.T < p.PharTripNow():
+		return 2
+	}
+	return 0
 }
 
 // PharExplorerAt : où dessiner l'explorateur n° i (vis : visible ; back : il revient avec sa plante).
