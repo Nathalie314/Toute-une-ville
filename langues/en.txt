@@ -6946,3 +6946,4 @@ Anchorage = Anchorage
 Boston = Boston
 Oxford = Oxford
 Houston = Houston
+Bagages = Baggage claim

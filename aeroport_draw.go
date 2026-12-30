@@ -142,6 +142,24 @@ func (g *game) aeroportGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 		wx = gx + 70
 	}
 	rect(dst, wx, sim.AirSecY-14, x1-wx, 28, rgb(0xcfc7ba))
+	// le tapis de retrait des bagages (30/12) : un anneau qui tourne, des valises dessus
+	{
+		c := sim.AirClaim()
+		rx, ry := sim.AirClaimRX, sim.AirClaimRY
+		ellipse(dst, c.X+8, c.Y+12, rx+30, ry+30, rgba(0x000000, 0.15))
+		ellipse(dst, c.X, c.Y, rx+28, ry+28, rgb(0x9a9aa4))
+		ellipse(dst, c.X, c.Y, rx+18, ry+18, rgb(0x3a3a44))
+		ellipse(dst, c.X, c.Y, rx-22, ry-22, rgb(0xb8b4ac))
+		ellipse(dst, c.X, c.Y, rx-34, ry-34, rgb(0xd8d4cc))
+		for i := 0; i < 9; i++ {
+			a := g.t*0.35 + float64(i)*2*math.Pi/9
+			if i%3 == 2 { // (des trous : pas une valise partout)
+				continue
+			}
+			airSuitcase(dst, c.X+(rx-2)*math.Cos(a), c.Y+(ry-2)*math.Sin(a), 0.85, []uint32{0xd23a3a, 0x2f6fd0, 0x2a8a3a, 0x7a4aa0, 0xf0a030, 0x3a3a44, 0xe05a9a, 0x1fa8a0}[(i*5)%8])
+		}
+		airPanel(dst, c.X, c.Y-ry-60, "Bagages", airNavy)
+	}
 	// l'atelier de maintenance (les réparateurs)
 	fr := sim.AirFixRoom()
 	rect(dst, fr.X, fr.Y, fr.W, fr.H, rgb(0xb4b0a8))
