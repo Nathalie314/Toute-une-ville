@@ -2166,10 +2166,8 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	if strings.HasPrefix(sp.ID, "voiture_") {
 		icon = "voiture"
 	}
-	if p.Zoo == nil || !zooSpotIcon(dst, sp, r.C().X, r.Y+30) {
-		spotIcon(dst, icon, r.C().X, r.Y+30)
-	}
 	title := sp.Label
+	level := "" // (30/12 : le niveau, sur sa propre ligne)
 	switch {
 	case p.Zoo != nil && strings.HasPrefix(sp.ID, "animal_"): // (une espèce : combien il y en a, sur 10)
 		title = tr.F("{nom} {n}/{max}", "nom", tr.T(sp.Label), "n", itoa(p.ZooCount(sim.ZooSpecByID(sp.ID[7:]))), "max", itoa(sim.ZooSpecMax))
@@ -2201,18 +2199,40 @@ func (g *game) drawSpot(dst *ebiten.Image, p *sim.Place, sp *sim.Spot) {
 	case sp.Room != nil && strings.HasPrefix(sp.ID, "tables_"):
 		title = "Table +1"
 	case u.Max > 1: // (21/12, demande d'une nouvelle testeuse : le niveau sur le total, « niv. 4/12 »)
-		title += " niv. " + itoa(l) + "/" + itoa(u.Max)
+		level = tr.F("niv. {n}/{m}", "n", itoa(l), "m", itoa(u.Max))
 	}
-	if textWidth(title, 19, true) > r.W-8 && strings.Contains(title, " : ") {
-		// trop long pour la case (« Train de la ville : wagon +1 niv. 2 ») : sur deux lignes
-		head, tail, _ := strings.Cut(title, " : ")
+	// (30/12, demande : « les mots sont écrits tellement petits qu'ils sont illisibles… pourquoi ne pas prendre toute
+	// la case ? ») le nom sur une ou deux lignes, en gros, le niveau en jaune dessous ; s'il faut trois lignes, la
+	// petite image laisse sa place au texte.
+	const fs = 22.0
+	var lines []string
+	if head, tail, ok := strings.Cut(tr.T(title), " : "); ok && textWidth(tr.T(title), fs, true) > r.W-10 {
 		if rs := []rune(tail); len(rs) > 0 {
-			tail = strings.ToUpper(string(rs[:1])) + string(rs[1:]) // (« Wagon +1 niv. 2 »)
+			tail = strings.ToUpper(string(rs[:1])) + string(rs[1:]) // (« Train de la ville » / « Wagon +1 »)
 		}
-		sayFit(dst, head, r.C().X, r.Y+r.H-66, 15, true, 0, r.W-8, rgb(0xffffff))
-		sayFit(dst, tail, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+		lines = []string{head, tail}
 	} else {
-		sayFit(dst, title, r.C().X, r.Y+r.H-46, 19, true, 0, r.W-8, rgb(0xffffff))
+		lines = wrap(title, fs, r.W-10, true)
+	}
+	if len(lines) > 2 { // (au-delà de deux lignes : les dernières ensemble, rétrécies)
+		lines = []string{lines[0], strings.Join(lines[1:], " ")}
+	}
+	n := len(lines)
+	if level != "" {
+		n++
+	}
+	y := r.Y + r.H - 42 - float64(n-1)*21
+	if y-12 >= r.Y+58 { // (l'image en haut de la case, s'il reste de la place au-dessus du texte)
+		if p.Zoo == nil || !zooSpotIcon(dst, sp, r.C().X, r.Y+30) {
+			spotIcon(dst, icon, r.C().X, r.Y+30)
+		}
+	}
+	for _, ln := range lines {
+		sayFit(dst, ln, r.C().X, y, fs, true, 0, r.W-10, rgb(0xffffff))
+		y += 21
+	}
+	if level != "" {
+		sayOutlined(dst, level, r.C().X, y, fs, 0, rgb(0xffe066), rgb(0x1e2a12))
 	}
 	if u.Pts != "" {
 		pricePill(dst, ptsPrice(u.Pts, int(cost)), r.C().X, r.Y+r.H-4, r.W+60)

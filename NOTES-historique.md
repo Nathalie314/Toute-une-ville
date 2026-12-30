@@ -5016,3 +5016,33 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   Les passagers qui arrivent descendent sans valise, vont au tapis, attendent 2 à 5 s, prennent la leur, contournent
   le tapis et sortent. Nouvel état apClaim, numéroté après apGone (les sauvegardes d'avant gardent leurs numéros).
   Rien à acheter, rien de plus gagné.
+
+### 30/12 — Hôpital : chacun tient sa droite dans les couloirs
+- Demande : « le couloir est large mais les gens marchent au milieu, si bien que deux personnes marchant en sens
+  inverse se chevauchent ». hopRoute passe par hopLanes : un tronçon le long du milieu du grand couloir est décalé de
+  ±48 (22 % de sa hauteur), celui du couloir de l'aile des chambres de ±34 ; vers la droite de l'écran, côté bas ;
+  vers la gauche, côté haut. La destination ne bouge pas.
+
+### 30/12 — Pharmacie : pharmaciens, joueur au comptoir, explorateurs, compost ; cases d'achat plus lisibles
+- Le pharmacien allait aux armoires dans l'ordre de la liste du patient (des allers-retours de gauche à droite) et même
+  devant les armoires pas construites ou vides : il range la liste dans l'ordre du chemin (pharSortWants) et saute les
+  armoires où il n'y a rien (pharHas).
+- Demande : « quand le joueur remplace un pharmacien, il n'a même pas besoin d'aller chercher le produit ». Derrière
+  le comptoir, le joueur prend la commande (Pha.Taken, le patient ne s'impatiente plus) ; les cases « Prendre »
+  apparaissent sous les armoires de ce qu'il demande (PickWanted compte aussi Pha.Taken) ; de retour au comptoir, il
+  donne ce qu'il porte, tout ou en partie, et le patient paie ce qu'il a eu (s'il ne reste rien à aller chercher, il
+  paie tout de suite). Une commande à la fois. Aide mise à jour.
+- Explorateurs : une bulle de pensée au camp quand ils attendent (« J'attends qu'une paillasse ait besoin d'une plante
+  rare… » : aucune paillasse à plante rare achetée ; « Les réserves de plantes sont pleines… ») et le tableau
+  « Voyages » (retour dans … / au camp). La case « Voyages plus courts » écartée de « Explorateur » (prix qui se
+  chevauchaient).
+- Le compost dans l'herbe, entre la zone du joueur et le bâtiment.
+- Toutes les cases d'achat (drawSpot) : le nom sur une ou deux lignes en 22 (au lieu d'une ligne rétrécie), le niveau
+  « niv. n/m » en jaune sur sa propre ligne ; à trois lignes, la petite image laisse la place au texte.
+- Question : « à quel moment la fleur que l'explorateur ramène est-elle déterminée ? » À son arrivée au camp : la plante
+  dont la réserve est la moins remplie (pharDeliver). Sur le chemin du retour, il portait jusqu'ici une plante au
+  hasard (PharPlant(1+i%9), parfois une plante d'une paillasse pas achetée) : il porte maintenant celle qu'il va
+  déposer (PharExplPlant).
+- « Une animation montrait un nouvel explorateur » après l'achat de voyages plus courts : un explorateur en voyage dont
+  il restait plus que la nouvelle durée était ramené à « tout juste parti », donc dessiné au camp, puis repartait (on
+  aurait dit un nouveau). Maintenant, chacun garde où il en est de son voyage, à la même proportion (Pha.trip0).

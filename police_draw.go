@@ -516,6 +516,23 @@ func speechBubble(dst *ebiten.Image, x, y float64, txt string, col uint32) {
 	say(dst, txt, x, y+1, 18, true, 0, rgb(col))
 }
 
+// thoughtBubble : une bulle de pensée au-dessus de la tête (hx, hy) : un nuage, à droite, et de petites bulles
+// qui descendent vers la tête.
+func thoughtBubble(dst *ebiten.Image, hx, hy float64, txt string, col uint32) {
+	txt = tr.T(txt)
+	w := math.Max(60, textWidth(txt, 18, true)+40)
+	x, y := hx+w/2-30, hy-75
+	for k, r := range []float64{6, 9, 12} {
+		circle(dst, hx+float64(k)*8, y+70-float64(k)*16, r, rgb(0xffffff))
+	}
+	for k := 0.0; k <= 1; k += 1.0 / math.Max(2, math.Round(w/70)) { // (le bord en festons)
+		circle(dst, x-w/2+18+k*(w-36), y-18, 18, rgb(0xffffff))
+		circle(dst, x-w/2+18+k*(w-36), y+20, 18, rgb(0xffffff))
+	}
+	roundRect(dst, x-w/2, y-24, w, 50, 22, rgb(0xffffff))
+	say(dst, txt, x, y+1, 18, true, 0, rgb(col))
+}
+
 // chiefLife : le commissaire prend aussi son café, de temps en temps (jamais pendant un
 // interrogatoire : il reste à son bureau).
 func (g *game) chiefLife() lifeState {
