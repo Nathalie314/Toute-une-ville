@@ -5046,3 +5046,17 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - « Une animation montrait un nouvel explorateur » après l'achat de voyages plus courts : un explorateur en voyage dont
   il restait plus que la nouvelle durée était ramené à « tout juste parti », donc dessiné au camp, puis repartait (on
   aurait dit un nouveau). Maintenant, chacun garde où il en est de son voyage, à la même proportion (Pha.trip0).
+
+### 30/12 — Pharmacie : les explorateurs rangent leur plante ; le laborantin derrière sa paillasse
+- Demande : « aucune animation ne les a montrés mettant les plantes dans l'entrepôt… avec une petite phrase « J'ai
+  ramené […] » ». Au retour, l'explorateur va du camp à la réserve qui manque le plus (pharExplGo : un chemin de terre,
+  une porte dans le mur de gauche du laboratoire, PharExplDoor, l'allée entre les paillasses), y dépose sa plante (la
+  plante compte à ce moment-là ; pleine entre-temps : une autre réserve), dit « J'ai ramené une orchidée des brumes ! »
+  (une phrase par plante, pour l'article) pendant 4 s, puis revient au camp et repart. Le tableau « Voyages » dit
+  « range sa plante » / « revient au camp ». Rien de sauvegardé de nouveau (au chargement : il repart du camp).
+- Demande : « le laborantin derrière sa paillasse pour créer le médicament, pas devant à siffloter ». Son point de
+  repos est derrière la paillasse (RestY = haut de la paillasse) ; pendant qu'elle fabrique (Timer > 0, Agent.labWork),
+  il mélange (bras levés de temps en temps, des bulles montent) au lieu de siffloter.
+- Hôpital (demande) : « l'infirmier d'accueil se rend dans la réserve et traverse le mur pour parler avec le patient le
+  plus à droite ». Il se place à droite du patient (chaise + 45) : la dernière chaise était à 20 du mur. Le hall passe de
+  1300 à 1450 de large (hopBotW) ; tout ce qui est à sa droite se décale (le bâtiment s'élargit de 150).

@@ -72,6 +72,14 @@ func (g *game) pharmaGround(dst *ebiten.Image, p *sim.Place, tl, br V) {
 	for y := -640.0; y < sim.PharWallY; y += 80 {
 		line(dst, x0, y, x1, y, 1, rgba(0xa8b8c0, 0.5))
 	}
+	{ // (30/12) la porte des explorateurs, dans le mur de gauche, et son chemin de terre jusqu'au camp
+		d := sim.PharExplDoor()
+		cp := sim.PharCamp()
+		roundRect(dst, cp.X+cp.W-30, d.Y-30, d.X-(cp.X+cp.W)+20, 60, 24, rgb(0xcdb48a))
+		rect(dst, x0-24, d.Y-55, 30, 110, rgb(0xe6eef0))
+		rect(dst, x0-30, d.Y-55, 6, 110, rgb(0x8a9a98))
+		rect(dst, x0+4, d.Y-55, 6, 110, rgb(0x8a9a98))
+	}
 	// chaque paillasse : son coin, son nom
 	for k := 0; k < sim.PharN; k++ {
 		m := sim.PharMachBody(k)
@@ -296,7 +304,13 @@ func (g *game) pharmaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 			say(dst, "Voyages", bx+125, by+21, 18, true, 0, rgb(0x6e4322))
 			for i := 0; i < n; i++ {
 				txt := tr.F("{n} : au camp", "n", itoa(i+1))
-				if left := p.PharExplLeft(i); left > 0 {
+				d, _, _ := p.PharExplWalking(i)
+				switch left := p.PharExplLeft(i); {
+				case d == 1:
+					txt = tr.F("{n} : range sa plante", "n", itoa(i+1))
+				case d == 2:
+					txt = tr.F("{n} : revient au camp", "n", itoa(i+1))
+				case left > 0:
 					txt = tr.F("{n} : retour dans {t}", "n", itoa(i+1), "t", durShort(left))
 				}
 				sayFit(dst, txt, bx+18, by+44+21*float64(i), 16, true, -1, 220, rgb(0x4a3a28))
@@ -349,13 +363,21 @@ func (g *game) pharmaDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 		ds = append(ds, drawable{x: pos.X, y: pos.Y, fn: func() {
 			lk := lookFrom(53011 + i*997)
 			lk.shirt, lk.pants, lk.hat, lk.hatC, lk.boots = 0xb8a070, 0x6e6440, 1, 0xc9b27a, 0x4a3a28
+			_ = back
 			var carry []sim.Item
-			if it := p.PharExplPlant(); back && it >= 0 {
+			if it := p.PharExplCarry(i); it >= 0 {
 				carry = []sim.Item{it} // (30/12 : la plante qu'il va déposer, celle qui manque le plus)
 			}
-			drawPerson(dst, pos, V{Y: 1}, t, pos != sim.PharCampAt(i), lk, carry)
+			face := V{Y: 1}
+			if d, _, f := p.PharExplWalking(i); d > 0 && f.Len() > 0 {
+				face = f
+			}
+			drawPerson(dst, pos, face, t, pos != sim.PharCampAt(i), lk, carry)
 			// le sac à dos
 			roundRect(dst, pos.X-18, pos.Y-112, 14, 34, 5, rgb(0x6a5a3a))
+			if txt := p.PharExplSays(i); txt != "" { // (30/12, demande : « J'ai ramené… »)
+				speechBubble(dst, pos.X+10, pos.Y-150, txt, 0x5a4a2a)
+			}
 		}})
 	}
 	// (30/12, demande) ce qu'il pense, quand il attend au camp : au-dessus du premier qui attend, une bulle de pensée
