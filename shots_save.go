@@ -227,6 +227,25 @@ func newSaveShots(dir, file string) *saveShots {
 		if v := os.Getenv("CAPAIR"); v != "" { // CAPAIR=1 : un aéroport tout équipé (2 : tout juste acheté ; 3 : le premier de chaque)
 			n, _ := strconv.Atoi(v)
 			g.sim.AirShowcase(n)
+			if os.Getenv("CAPFRET") != "" { // CAPFRET=1 (avec CAPAIR=1) : des clients du fret, puis le menu du fret
+				g.sim.FretShowcase()
+				s.queue = append(s.queue, func(g *game) string {
+					g.goPlace(g.sim.Place("aeroport"))
+					g.fretSel, g.fretTab = 0, 0
+					g.openPanel(panelFret)
+					return "fret_clients"
+				}, func(g *game) string {
+					g.fretTab, g.fretPlace = 1, ""
+					return "fret_lieux"
+				}, func(g *game) string {
+					g.fretPlace = "domaine"
+					return "fret_negocier"
+				}, func(g *game) string {
+					g.fretTab = 0
+					g.fretConfirm, g.fretConfirmIt = true, -1
+					return "fret_question"
+				}, func(g *game) string { g.fretConfirm = false; g.closePanel(); return "" })
+			}
 		}
 		if v := os.Getenv("CAPANIM"); v != "" { // CAPANIM=1 : une animalerie toute équipée (2 : tout juste achetée)
 			n, _ := strconv.Atoi(v)

@@ -793,7 +793,11 @@ func init() {
 				return false
 			}},
 		Badge{ID: "aeroport_repar", Place: "aeroport", Name: "Clé à molette", Desc: "Réparer 100 pannes à l'aéroport.", Icon: IconWorker,
-			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }})
+			Check: func(g *Game) bool { return g.Levels["aeroport.reparations"] >= 100 }},
+		Badge{ID: "aeroport_fret", Place: "aeroport", Name: "Fret aérien", Desc: "Faire décoller 100 avions de fret.", Icon: IconTruck, // (30/12, le fret)
+			Check: func(g *Game) bool { return g.Levels["aeroport.vols_fret"] >= 100 }},
+		Badge{ID: "aeroport_clients", Place: "aeroport", Name: "Tour du monde", Desc: "Négocier avec 20 clients du fret.", Icon: IconStar,
+			Check: func(g *Game) bool { return g.Levels["aeroport.clients"] >= 20 }})
 	// l'animalerie (31/12)
 	B(placeBadges("animalerie", "animalerie", "Bonjour les bêtes", "Toute l'animalerie", "Vendeurs au complet", "Animalerie de confiance", 1000, IconHeart)...)
 	B(Badge{ID: "animalerie_amis", Place: "animalerie", Name: "Ami des bêtes", Desc: "Vendre 500 animaux à l'animalerie.", Icon: IconHeart,

@@ -129,10 +129,11 @@ type Airport struct {
 	gateQ  [AirGates][]*AirPax
 	payQ   []*AirPax
 	seat   [AirGates][AirSeats]*AirPax
-	Desk   [AirDesks]float64 // (dessin) un comptoir travaille : sa valise part sur le tapis
-	Belt   []AirBag          // les valises sur le tapis
-	Breaks []*AirBreak       // les pannes en cours (aeroport_fix.go)
-	Fixers []*AqFixer        // les réparateurs
+	Desk   [AirDesks]float64      // (dessin) un comptoir travaille : sa valise part sur le tapis
+	Belt   []AirBag               // les valises sur le tapis
+	Breaks []*AirBreak            // les pannes en cours (aeroport_fix.go)
+	Fixers []*AqFixer             // les réparateurs
+	Fret   [FretPlanes]*FretPlane // les avions de fret (aeroport_fret.go)
 }
 
 // AirBag : une valise sur le tapis des bagages (X : où elle en est).
@@ -298,16 +299,16 @@ func (p *Place) AirHot() int {
 func (g *Game) AirSupplier(it Item) string { return g.SourceOf(it) }
 
 func newAeroport(g *Game) *Place {
-	p := &Place{ID: "aeroport", Name: "L'aéroport", W: AirW, H: ParkH, Top: AirTop, g: g, rng: rand.New(rand.NewSource(907)),
+	p := &Place{ID: "aeroport", Name: "L'aéroport", W: AirFullW, H: ParkH, Top: AirTop, g: g, rng: rand.New(rand.NewSource(907)),
 		Rep: 1, SellMult: 1}
 	a := &Airport{}
 	p.Air = a
 	p.Gate = V{AirDoorX, roadY + 40}
 	p.SpawnL = V{-250, laneE}
-	p.SpawnR = V{AirW + 250, laneW}
+	p.SpawnR = V{AirFullW + 250, laneW}
 	p.Inside = V{AirDoorX, AirY1 - 100}
 	p.RestSpot = V{AirDoorX, AirY1 - 100}
-	a.Bus = AirBus{State: 0, X: AirW + 400, T: 2}
+	a.Bus = AirBus{State: 0, X: AirFullW + 400, T: 2}
 	k := p.key
 	prev := func(id func(int) string, n int) func() bool {
 		if n == 0 {
@@ -396,6 +397,7 @@ func newAeroport(g *Game) *Place {
 	for n := 0; n < AirGates; n++ {
 		a.Planes[n] = &AirPlane{State: plAway, T: 3 + 9*float64(n), Look: n} // (décalés : ils ne se suivent pas tous)
 	}
+	p.fretSetup()
 	p.setupYardH(900, AirTop+100) // (au-dessus de la piste)
 	return p
 }
@@ -429,6 +431,8 @@ func (p *Place) airSpotVisible(sp *Spot) bool {
 		return p.AirHasShelf(0)
 	case "reparateurs":
 		return p.AirOpen()
+	case "manutention", "avions_fret":
+		return p.fretSpotVisible(sp.ID)
 	}
 	for n := 0; n < AirGates; n++ {
 		if sp.ID == "avion_"+itoa(n+1) {
@@ -451,6 +455,7 @@ func (p *Place) stepAeroport(dt float64, active bool) {
 	for k := 0; k < AirGates; k++ {
 		p.airPlane(k, dt, stop)
 	}
+	p.fretStep(dt, stop)
 	for _, c := range a.Pax {
 		p.airPaxStep(c, dt, stop)
 	}
@@ -542,7 +547,7 @@ func (p *Place) airBus(dt float64, stop bool) {
 	case 0:
 		b.T -= dt
 		if b.T <= 0 && !stop {
-			b.State, b.X = 1, AirW+400
+			b.State, b.X = 1, AirFullW+400
 		}
 	case 1:
 		b.X -= v * dt
@@ -717,7 +722,7 @@ func AirPlanePos(k int, pl *AirPlane) (pos, dir V, alt float64) {
 		if q, ok := seg(t, 0.4, 0.5, V{300, AirTwY}, V{300, AirRwY}); ok {
 			return q, V{0, -1}, 0
 		}
-		q, _ := seg(t, 0.5, 1, V{300, AirRwY}, V{AirW + 900, AirRwY})
+		q, _ := seg(t, 0.5, 1, V{300, AirRwY}, V{AirFullW + 900, AirRwY})
 		return q, V{1, 0}, math.Max(0, (t-0.72)/0.28)
 	}
 	return V{-5000, -5000}, V{1, 0}, 1
@@ -1167,6 +1172,8 @@ func (p *Place) airPointKinds(add func(key, t, grp, name, desc string, val func(
 	add("pts_caisse", "ouvrier", "Enregistrement", "Comptoirs", "On enregistre les passagers et on encaisse plus vite au drugstore (+2 % par point).", x2)
 	add("pts_surete", "ouvrier", "Sûreté", "Portiques", "Les passagers passent les portiques plus vite (+2 % par point).", x2)
 	add("pts_embarq", "ouvrier", "Embarquement", "Escales", "On embarque plus vite, et les avions reviennent plus tôt (+1 % par point).", pctVal)
+	add("pts_fret_cap", "ouvrier", "Fret", "Chargement", "Les avions de fret emportent plus de marchandises (+1 % par point).", pctVal)
+	add("pts_fret_vit", "ouvrier", "Fret", "Rotations", "Les avions de fret chargent plus vite et reviennent plus tôt de voyage (+1 % par point).", pctVal)
 	add("pts_repar", "ouvrier", "Réparateurs", "Réparations", "Les réparateurs réparent les pannes plus vite (+1 % par point).", pctVal)
 	add("pts_comptable", "comptable", "Comptables", "Gains", "Les billets rapportent plus (+1 % par point).", pctVal)
 }

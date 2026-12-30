@@ -17,6 +17,7 @@ type AirSave struct {
 	Belt   []AirBag       `json:",omitempty"`
 	Breaks []AirBreakSave `json:",omitempty"`
 	Fixers []AirFixerSave `json:",omitempty"`
+	Fret   []FretPlane    `json:",omitempty"` // (30/12) les avions de fret
 }
 
 // AirPaxSave : un passager.
@@ -90,6 +91,9 @@ func (p *Place) airSave() *AirSave {
 	s.PayQ = q(a.payQ)
 	for _, pl := range a.Planes {
 		s.Planes = append(s.Planes, *pl)
+	}
+	for _, pl := range a.Fret {
+		s.Fret = append(s.Fret, *pl)
 	}
 	fx := map[*AqFixer]int{}
 	for i, f := range a.Fixers {
@@ -172,6 +176,13 @@ func (p *Place) airRestore(s *AirSave) {
 		if lost {
 			p.airLeave(c)
 		}
+	}
+	for k := 0; k < len(s.Fret) && k < FretPlanes; k++ {
+		pl := s.Fret[k]
+		if pl.State < frPark || pl.State > frIn {
+			pl.State, pl.T = frPark, 0
+		}
+		*a.Fret[k] = pl
 	}
 	for k := 0; k < len(s.Planes) && k < AirGates; k++ {
 		pl := s.Planes[k]
