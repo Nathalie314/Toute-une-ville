@@ -163,7 +163,7 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 			ids = append(ids, id)
 		}
 	}
-	const cols, rh = 4, 92.0
+	const cols, rh = 2, 92.0 // (30/12, demande : deux colonnes)
 	bw := (rw - float64(cols-1)*12) / float64(cols)
 	gtop, gbot := ly+56, bottom-150
 	nrows := (len(ids) + cols - 1) / cols
@@ -191,16 +191,14 @@ func (g *game) drawPolicePanel(dst *ebiten.Image) {
 		case k > 0 || g.patrolledBy(id) > 0:
 			col = 0x9a8ab8
 		}
-		g.btn(dst, mapNames[id], bx, by, bw, 60, col, can, func() {
+		g.placeBtn(dst, id, bx, by, bw, 60, col, can, func() {
 			if mine {
 				gs.SetPatrol(g.polSel, g.polSlot, "") // (re-cliquer : la voiture rentre)
 			} else {
 				gs.SetPatrol(g.polSel, g.polSlot, id)
 			}
 		})
-		if o := g.patrolledBy(id); o > 0 {
-			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(o)), bx+bw/2, by+74, 15, mine, 0, bw, rgb(0x6a5a8a))
-		}
+		// (30/12, demande : plus de « voiture n° x » sous le bouton, les logos le disent)
 	}
 	if !gs.PolDriven(g.polSel) && gs.PolCarOwned(g.polSel) {
 		say(dst, "Sans son lieutenant, la voiture ne patrouille pas (le lieu choisi reste sans protection).", x+w/2, bottom-28, 18, false, 0, rgb(0xb03a3a))
@@ -375,7 +373,7 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	}
 	// (29/12 : avec tous les lieux, deux colonnes serrées sur la hauteur rendaient les boutons plus fins qu'un trait,
 	// impossibles à cliquer : comme pour les patrouilles, trois colonnes de taille fixe et un ascenseur)
-	const cols, rowSp, bh, sw = 3, 92.0, 60.0, 80.0
+	const cols, rowSp, bh, sw = 2, 92.0, 60.0, 80.0 // (30/12, demande : deux colonnes)
 	bw := (rw - float64(cols-1)*14) / float64(cols)
 	can := gs.PolWatching(g.vidSel)
 	gtop, gbot := ly+50, y+h-170
@@ -414,20 +412,15 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		if attack {
 			col = 0xc0504d
 		}
-		g.btn(dst, mapNames[id], bx, by, bw, bh, col, can && !car && !attack, func() {
+		g.placeBtn(dst, id, bx, by, bw, bh, col, can && !car && !attack, func() {
 			if mine {
 				gs.SetCamera(g.vidSel, "")
 			} else {
 				gs.SetCamera(g.vidSel, id)
 			}
 		})
-		switch {
-		case attack:
+		if attack { // (30/12, demande : plus de « bureau n° x » ni « voiture n° x » sous le bouton, les logos le disent)
 			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+bh+17, 15, true, 0, bw, rgb(0xc0504d))
-		case other > 0 && !mine:
-			sayFit(dst, tr.F("bureau n° {n}", "n", itoa(other)), bx+bw/2, by+bh+17, 15, false, 0, bw, rgb(0x6a5a8a))
-		case g.patrolledBy(id) > 0:
-			sayFit(dst, tr.F("voiture n° {n}", "n", itoa(g.patrolledBy(id))), bx+bw/2, by+bh+17, 15, false, 0, bw, rgb(0x6a5a8a))
 		}
 	}
 	// la garde à vue
@@ -441,4 +434,62 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 	}
 	tr.Seen(txt)
 	sayFit(dst, txt, x+w/2, y+h-130, 20, true, 0, w-60, rgb(0x2b3a5a))
+}
+
+// placeBtn : le bouton d'un lieu (patrouilles, vidéosurveillance), avec dedans, après son nom, ses logos (30/12,
+// demande : « il n'est pas très simple de s'assurer de quelles zones sont surveillées ou pas et par qui » ; puis « le
+// logo dans le bouton bleu après le nom du lieu, pas à côté ») : une petite voiture de police si une patrouille protège
+// ce lieu, une caméra si un capitaine le surveille.
+func (g *game) placeBtn(dst *ebiten.Image, id string, x, y, w, h float64, col uint32, enabled bool, fn func()) {
+	var icons []func(cx, cy float64)
+	if g.patrolledBy(id) > 0 {
+		icons = append(icons, func(cx, cy float64) { policeCarIcon(dst, cx, cy) })
+	}
+	for c := 1; c <= sim.PolOffices(); c++ {
+		if g.sim.PolCamera(c) == id && g.sim.PolWatching(c) {
+			icons = append(icons, func(cx, cy float64) { cameraIcon(dst, cx, cy) })
+			break
+		}
+	}
+	g.btn(dst, "", x, y, w, h, col, enabled, fn)
+	yy := y
+	if enabled && g.hover(x, y, w, h) {
+		yy -= 2
+	}
+	const iw = 52.0 // un logo et sa pastille
+	iconsW := float64(len(icons)) * iw
+	tw := w - 24 - iconsW
+	fs := math.Min(30, h*0.45)
+	lw := math.Min(tw, textWidth(mapNames[id], fs, true))
+	tx := x + (w-lw-iconsW)/2 // (le nom et ses logos, centrés ensemble)
+	sayFit(dst, mapNames[id], tx, yy+h/2, fs, true, -1, tw, rgb(0xffffff))
+	for k, f := range icons {
+		cx := tx + lw + 8 + float64(k)*iw + iw/2
+		roundRect(dst, cx-iw/2+3, yy+h/2-17, iw-6, 34, 10, rgba(0xffffff, 0.85))
+		f(cx, yy+h/2+1)
+	}
+}
+
+// policeCarIcon : une petite voiture de police vue de côté, centrée sur (cx, cy) (environ 40 × 24).
+func policeCarIcon(dst *ebiten.Image, cx, cy float64) {
+	roundRect(dst, cx-20, cy-3, 40, 12, 4, rgb(0x2b4a8a))  // la caisse
+	roundRect(dst, cx-11, cy-11, 22, 10, 4, rgb(0x2b4a8a)) // l'habitacle
+	rect(dst, cx-8, cy-9, 7, 6, rgb(0xcfe3f7))             // les vitres
+	rect(dst, cx+1, cy-9, 7, 6, rgb(0xcfe3f7))             //
+	rect(dst, cx-20, cy+1, 40, 3, rgb(0xffffff))           // la bande blanche
+	rect(dst, cx-6, cy-14, 5, 3, rgb(0xe04040))            // le gyrophare
+	rect(dst, cx+1, cy-14, 5, 3, rgb(0x3a7ae0))            //
+	circle(dst, cx-11, cy+9, 4.5, rgb(0x222222))           // les roues
+	circle(dst, cx+11, cy+9, 4.5, rgb(0x222222))           //
+}
+
+// cameraIcon : une caméra de surveillance sur son bras, centrée sur (cx, cy) (environ 40 × 24).
+func cameraIcon(dst *ebiten.Image, cx, cy float64) {
+	rect(dst, cx+12, cy-10, 4, 20, rgb(0x6a6a6a))          // le mur
+	line(dst, cx+12, cy+2, cx+4, cy-2, 3, rgb(0x6a6a6a))   // le bras
+	roundRect(dst, cx-18, cy-11, 26, 13, 3, rgb(0xe8e8e8)) // le boîtier
+	rect(dst, cx-16, cy-13, 22, 3, rgb(0x9a9a9a))          // la visière
+	circle(dst, cx-18, cy-4.5, 5, rgb(0x2b2b2b))           // l'objectif
+	circle(dst, cx-18, cy-4.5, 2, rgb(0x5a8ad6))           //
+	circle(dst, cx+4, cy-8, 1.6, rgb(0xe04040))            // le voyant
 }

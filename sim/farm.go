@@ -27,7 +27,7 @@ const (
 	NSerre    = 7 // colonnes de la serre (le concombre, 7e, est venu après)
 	VergerX   = SerreX + NSerre*ColumnW + 100
 	FleursX   = VergerX + 7*ColumnW + 100 // (18/12 : 7 arbres, le mûrier)
-	FarmW     = FleursX + 910             // (champ de fleurs doublé : 6 colonnes ; 19/12, demande : la ferme s'arrête après les ruches, les quais de trop passent au nord)
+	FarmW     = FleursX + 1020            // (champ de fleurs doublé : 6 colonnes ; 19/12, demande : la ferme s'arrête après les ruches, les quais de trop passent au nord ; 30/12, une testeuse : le quai du nord le plus à droite, près des ruches, dépassait à moitié : la ferme s'allonge de 110)
 	FarmTop   = -540.0                    // (19/12 : on monte jusqu'aux quais du nord ; avant -420)
 	// la route du nord (19/12, demande) : seulement pour les camions de livraison qui ne tiennent plus en bas
 	FarmNRoadY   = -770.0                  // haut de la route

@@ -320,8 +320,12 @@ func (g *game) policeDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) [
 	return ds
 }
 
-// polMachine : le distributeur de boissons chaudes, au bout du parking (à gauche).
-func polMachine() V { return V{X: sim.PolBay(1).X - sim.PolParkM + 75, Y: sim.PolParkY + 175} }
+// polMachine : le distributeur de boissons chaudes, au bout du parking (à droite ; 30/12 : la case des patrouilles a
+// pris sa place à gauche).
+func polMachine() V {
+	bn := sim.PolBay(sim.PolCars())
+	return V{X: bn.X + bn.W + sim.PolParkM - 75, Y: sim.PolParkY + 175}
+}
 
 // policeLife : où sont les capitaines (une pause café de temps en temps : la vidéosurveillance tourne
 // toute seule) et les lieutenants sans patrouille, et ce qu'ils font.

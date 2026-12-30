@@ -4953,3 +4953,18 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - 29/12, commissariat, vidéosurveillance : dans le menu des bureaux, au bout de la ligne de chaque bureau qui a son
   capitaine, sa chance d'arrêter les voleurs (« à côté des lieux à gauche, au bout de la ligne, indique le % de chance
   d'attraper les voleurs »).
+- 30/12, commissariat : la case « Patrouilles » passe à gauche du parking (une testeuse : à droite, « elle ne sert à
+  rien là-bas »), le distributeur de boissons à droite. Dans les deux onglets (patrouilles, vidéosurveillance), les
+  lieux sur deux colonnes, et dans chaque bouton, après le nom du lieu, ses logos (placeBtn) : une petite voiture de
+  police s'il est protégé par une patrouille, une caméra s'il est surveillé par un capitaine (d'abord à côté du bouton :
+  « ça ne me plait pas », elle les voulait dedans).
+- 30/12, commissariat : les lieutenants (points du collège) et le second lieu de chaque voiture (points du primaire,
+  100 fois plus) montent de ×2 d'une voiture à la suivante, au lieu de ×5 (sa remarque : « le second lieu voiture 5 =
+  625 000 points primaire, plus de 78 h de jeu actif 24/24 » ; il en coûte maintenant 16 000). Comme les capitaines.
+- 30/12, ma ferme : le quai du nord le plus à droite (près des ruches) dépassait à moitié du bord de la ferme
+  (une testeuse) : la ferme s'allonge de 110 (FarmW). Les quais gardent leurs emplacements, que les drones se
+  répartissent au mieux (arrangeDocks) : les déplacer tous vers la gauche aurait éloigné des ruches celui qui en a besoin.
+- 30/12, salon de coiffure : les clients contournent le comptoir de la caisse par la gauche (sa remarque : « les
+  client(e)s traversent les comptoirs au lieu de les contourner ») : la file de la caisse est sous le comptoir, ils y
+  descendaient tout droit depuis le couloir (salRoute ; TestSalonComptoir). Commissariat : plus de « voiture n° x » ni
+  « bureau n° x » sous les boutons des lieux (les logos le disent) ; « attaque en cours » reste.

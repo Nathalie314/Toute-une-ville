@@ -16,7 +16,7 @@ import (
 //     rangée du haut, et n'existe que si ce lieu existe. La première est offerte avec le
 //     commissaire ; la 2e coûte le prix du 4e lieu, la 3e du 8e, la 4e du 12e, la 5e du 16e…
 //   - Les lieutenants : un par voiture, formé sur la case sous sa voiture (points du collège :
-//     10, 50, 250… ×5 d'une voiture à la suivante). Le lieutenant n° k conduit la voiture n° k ; sans voiture (ou sans
+//     10, 20, 40… ×2 d'une voiture à la suivante). Le lieutenant n° k conduit la voiture n° k ; sans voiture (ou sans
 //     patrouille), il erre sur le parking en sifflotant.
 //   - Le parking (menu) : chaque voiture conduite par son lieutenant patrouille dans un lieu de
 //     la rangée du haut. Ce lieu ne peut plus être attaqué par les voleurs ; on y voit passer,
@@ -38,7 +38,7 @@ const (
 	PolYardX   = 300.0                                 // le bord gauche de la zone du joueur (à l'horizontale, 2150 de large)
 	PolParkX0  = PolYardX + 2150 + 200                 // le bord gauche du parking
 	PolParkH   = 540.0                                 // (sous chaque place : la case de son lieutenant)
-	PolParkM   = 270.0                                 // de la place à gauche et à droite des voitures (la case des patrouilles à droite)
+	PolParkM   = 270.0                                 // de la place à gauche et à droite des voitures (la case des patrouilles à gauche, le distributeur à droite)
 	PolBayW    = 300.0                                 // une place de parking
 	PolBayGap  = 140.0                                 // (de la place entre deux voitures : le jeu reste aéré)
 	PolRoomW   = 640.0                                 // le bureau du commissaire, le hall
@@ -192,13 +192,15 @@ func PolBay(k int) Rect {
 }
 
 // PolPatrolZone : la case du parking qui ouvre le menu des patrouilles.
+// (30/12, une testeuse : à droite, « elle ne sert à rien là-bas » ; à gauche, elle est du côté de la zone du joueur)
 func PolPatrolZone() Rect {
-	b := PolBay(PolCars())
-	return Rect{b.X + b.W + 50, PolParkY + 150, 190, 150}
+	b := PolBay(1)
+	return Rect{b.X - 50 - 190, PolParkY + 150, 190, 150}
 }
 
-// LieutCost : points du collège pour former le lieutenant n° k (10, 50, 250… : ×5).
-func LieutCost(k int) int { return 10 * int(math.Pow(5, float64(k-1))) }
+// LieutCost : points du collège pour former le lieutenant n° k (10, 20, 40… : ×2 ; 30/12, demande : avec ×5, le
+// second lieu de la voiture n° 5 coûtait 625 000 points du primaire, « plus de 78 h de jeu actif 24/24 »).
+func LieutCost(k int) int { return 10 * int(math.Pow(2, float64(k-1))) }
 
 // DoubleCost : points du primaire (mécaniciens) pour qu'une voiture protège deux lieux.
 func DoubleCost(k int) int { return 100 * LieutCost(k) }
