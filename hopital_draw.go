@@ -411,6 +411,9 @@ func (g *game) hopitalDrawables(dst *ebiten.Image, p *sim.Place, ds []drawable) 
 			})
 		case "radio", "echo", "scanner", "irm", "radiot":
 			add(c.X, c.Y-100, func() { drawHopMachine(dst, rm.Kind, c, rm.Busy != nil, t) }) // (sous le patient allongé)
+			if a := rm.Area; a.Y < sim.HopCorY && rm.Kind != "radiot" { // (30/12, demande : l'appareil cachait le nom de la salle)
+				add(c.X, c.Y-99, func() { hopPlate(dst, sim.HopExamName[rm.Kind], a.C().X, a.Y+24, a.W-30, 1) })
+			}
 		case "sang":
 			add(c.X, c.Y+30, func() {
 				drawOfficeChair(dst, c, -1, 0xc0607a)

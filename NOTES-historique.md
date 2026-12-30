@@ -5060,3 +5060,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Hôpital (demande) : « l'infirmier d'accueil se rend dans la réserve et traverse le mur pour parler avec le patient le
   plus à droite ». Il se place à droite du patient (chaise + 45) : la dernière chaise était à 20 du mur. Le hall passe de
   1300 à 1450 de large (hopBotW) ; tout ce qui est à sa droite se décale (le bâtiment s'élargit de 150).
+- Hôpital (demande) : « la radio est à moitié cachée et le Scanner disparaît entièrement ». Le panneau du nom était peint
+  au sol, sous l'appareil (bras de la radio, anneau du scanner, tunnel de l'IRM) : pour les salles d'examen du haut, il
+  est redessiné juste au-dessus de l'appareil (hopital_draw.go). Vérifié en capture : radio, échographie, scanner, IRM ;
+  radiothérapie, blocs, maternité (nom en bas) n'étaient pas touchés.
