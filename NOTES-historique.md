@@ -5079,3 +5079,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Cirque (testeur : « Pourquoi ne puis-je pas acheter les stands de douceurs ? ») : chaque stand demande sa machine
   au Palais des Douceurs (barbe à papa, pommes d'amour, sucettes à la cerise, nougat), mais la case disait seulement
   « Il faut le Palais des Douceurs » (needsText ne connaissait pas ces machines). Elle nomme maintenant la machine.
+- Commissariat (demande : « le supermarché subit une épidémie ; sous Supermarché, il est écrit Attaque en cours ») :
+  UnderAttack ne compte plus les épidémies (ni les incendies, déjà) ; la page dit « épidémie en cours » (en vert) et
+  on peut y placer un capitaine (pas de voleurs). La carte du haut et la tuile du lieu le disaient déjà.
