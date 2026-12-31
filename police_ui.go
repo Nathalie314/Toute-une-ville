@@ -421,6 +421,8 @@ func (g *game) drawVideoTab(dst *ebiten.Image, x, y, w, h float64) {
 		})
 		if attack { // (30/12, demande : plus de « bureau n° x » ni « voiture n° x » sous le bouton, les logos le disent)
 			sayFit(dst, tr.T("attaque en cours"), bx+bw/2, by+bh+17, 15, true, 0, bw, rgb(0xc0504d))
+		} else if gs.EpidAt(id) { // (31/12, demande : elle y lisait « attaque en cours »)
+			sayFit(dst, tr.T("épidémie en cours"), bx+bw/2, by+bh+17, 15, true, 0, bw, rgb(0x2e8b57))
 		}
 	}
 	// la garde à vue

@@ -6968,3 +6968,4 @@ la barbe à papa (Palais des Douceurs) = the cotton candy (Sweets Palace)
 les pommes d'amour (Palais des Douceurs) = the candy apples (Sweets Palace)
 les sucettes à la cerise (Palais des Douceurs) = the cherry lollipops (Sweets Palace)
 le nougat (Palais des Douceurs) = the nougat (Sweets Palace)
+épidémie en cours = epidemic in progress

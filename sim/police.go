@@ -545,7 +545,7 @@ func (g *Game) SetCamera(n int, id string) {
 
 // UnderAttack : des voleurs sont en train de dévaliser ce lieu (pas un incendie).
 func (g *Game) UnderAttack(id string) bool {
-	return g.Theft != nil && !g.Theft.Fire && g.Theft.Place == id
+	return g.Theft != nil && !g.Theft.Fire && !g.Theft.Epid && g.Theft.Place == id // (31/12 : une épidémie n'est pas une attaque)
 }
 
 // CameraOf : le capitaine qui surveille ce lieu (0 : aucun).
