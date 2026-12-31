@@ -5064,3 +5064,12 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   au sol, sous l'appareil (bras de la radio, anneau du scanner, tunnel de l'IRM) : pour les salles d'examen du haut, il
   est redessiné juste au-dessus de l'appareil (hopital_draw.go). Vérifié en capture : radio, échographie, scanner, IRM ;
   radiothérapie, blocs, maternité (nom en bas) n'étaient pas touchés.
+
+### 31/12 — Animalerie : les graines de tournesol et de lin ; caserne : « tout acheté » à l'herboristerie
+- Testeur : « L'animalerie ne reçoit ni graine de tournesol ni graine de lin ». À l'huilerie, ces graines vont du champ
+  droit à la presse : aucune réserve ni vitrine ne les garde, et le camion (airBuy) ne prenait que dans une vitrine, une
+  réserve ou une sortie de machine. Il cueille maintenant, en dernier recours, une plante mûre d'un champ du fournisseur
+  (TestAnimGraines : 0 → environ 80 graines en 20 minutes).
+- Elle (sa sauvegarde) : la page des camions de pompiers disait l'herboristerie à 75/85. Les 10 manquants : des drones
+  d'étals dont aucun quai n'emportera jamais le produit (laurier, tisanes…), dont la case n'apparaît donc pas.
+  FireElemsMax ne les compte plus (75/75). Ses autres lieux étaient déjà complets.

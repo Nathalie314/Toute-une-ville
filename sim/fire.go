@@ -405,6 +405,9 @@ func (g *Game) FireElemsMax(id string) int {
 	}
 	for _, sp := range p.Spots {
 		if u := p.SpotUpgrade(sp); u != nil && fireSpot(sp) {
+			if sp.Shelf != nil && g.Levels[u.Key] == 0 && !p.dockEver(sp.Shelf) {
+				continue // (31/12 : le drone d'un produit qu'aucun quai n'emportera jamais : sa case n'apparaît pas, on ne peut pas l'acheter)
+			}
 			if perLevel(sp) {
 				n += u.Max
 			} else if u.Max > 0 {
