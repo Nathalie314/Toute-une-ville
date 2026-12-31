@@ -5073,3 +5073,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Elle (sa sauvegarde) : la page des camions de pompiers disait l'herboristerie à 75/85. Les 10 manquants : des drones
   d'étals dont aucun quai n'emportera jamais le produit (laurier, tisanes…), dont la case n'apparaît donc pas.
   FireElemsMax ne les compte plus (75/75). Ses autres lieux étaient déjà complets.
+- Animalerie (demande, après la remarque du testeur « pas de vitrines pour vendre les animaux ») : les animaux se
+  vendent dans leur enclos, par son vendeur. Un enclos sans vendeur avait une petite étiquette « Sans vendeur » peu
+  visible : à la place, une bulle « Il faut un vendeur » (en rouge, qui flotte, par-dessus tout) à côté de l'enclos.

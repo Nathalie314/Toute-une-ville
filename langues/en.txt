@@ -6963,3 +6963,4 @@ J'ai ramené un lotus azur ! = I brought back an azure lotus!
 J'ai ramené une baie de nacre ! = I brought back a pearl berry!
 {n} : range sa plante = {n}: storing the plant
 {n} : revient au camp = {n}: heading back to camp
+Il faut un vendeur = A seller is needed
