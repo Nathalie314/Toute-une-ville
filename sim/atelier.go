@@ -437,7 +437,9 @@ func needsText(needs string) string {
 		"ferme:etable": "l'étable (ma ferme)", "ferme:poulailler": "le poulailler (ma ferme)", "port:marais": "le marais salant (port)", "port:perles": "le parc à huîtres perlières (port)",
 		"huilerie:noisetier": "les noisetiers (huilerie)", "huilerie:noyer": "les noyers (huilerie)", "huilerie:presse_tournesol": "la presse à tournesol (huilerie)",
 		"domaine:alcool_poire": "l'alcool de poire (domaine)", "domaine:vodka": "la vodka (domaine)", "palais:pectine": "le chaudron à pectine",
-		"palais:four_chicle": "le four à chiclé", "exotique:stock_seve": "la réserve de sève (ferme exotique)", "exotique:sapotillier": "le sapotillier (ferme exotique)",
+		"palais:four_chicle": "le four à chiclé",
+		"palais:barbe_papa":  "la barbe à papa (Palais des Douceurs)", "palais:pomme_amour": "les pommes d'amour (Palais des Douceurs)", // (31/12, testeur : les stands du cirque disaient « Il faut le Palais des Douceurs »)
+		"palais:sucette_cerise": "les sucettes à la cerise (Palais des Douceurs)", "palais:nougat": "le nougat (Palais des Douceurs)", "exotique:stock_seve": "la réserve de sève (ferme exotique)", "exotique:sapotillier": "le sapotillier (ferme exotique)",
 		"herbo:menthe": "la menthe (herboristerie)", "ferme:murier": "le mûrier (ma ferme)", "herbo:eucalyptus": "l'eucalyptus (herboristerie)",
 		"huilerie:presse_lin": "la presse à lin (huilerie)", "huilerie:stock_brou": "la réserve de brou (huilerie)", "ferme:stock_cire": "la réserve de cire (ma ferme)",
 		"fleuriste:res_dahlias": "la réserve de dahlias (fleuriste)", "fleuriste:res_iris": "la réserve d'iris (fleuriste)",

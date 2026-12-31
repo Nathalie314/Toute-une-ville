@@ -88,9 +88,9 @@ func (g *game) animalerieDrawables(dst *ebiten.Image, p *sim.Place, ds []drawabl
 				drawPerson(dst, at, face, 0, false, lk, nil)
 			})
 		} else {
-			add(at.X, at.Y, func() {
-				roundRect(dst, at.X-52, at.Y-14, 104, 28, 8, rgba(0x2b2140, 0.55))
-				say(dst, "Sans vendeur", at.X, at.Y, 14, true, 0, rgb(0xffffff))
+			add(at.X, at.Y+2000, func() { // (31/12, demande : une bulle, par-dessus tout, au-dessus de la place du vendeur)
+				circle(dst, at.X, at.Y, 10, rgba(0x2b2140, 0.25))
+				speechBubble(dst, at.X+60, at.Y-50+3*math.Sin(t*2+float64(k)), "Il faut un vendeur", 0xc0392b)
 			})
 		}
 	}
