@@ -529,12 +529,21 @@ func (p *Place) airBuy(it Item) bool {
 	if q == nil || !q.Owned || q.robbed() {
 		return false
 	}
-	for pass := 0; pass < 2; pass++ {
+	for pass := 0; pass < 3; pass++ {
 		for _, s := range q.Stations {
 			if !s.Built || s.Item != it {
 				continue
 			}
 			ok := false
+			if pass == 2 && s.Kind == Field { // (31/12, testeur : les graines de tournesol et de lin ne vont que du champ à la presse : le camion cueille une plante mûre)
+				for i := range s.Plants {
+					if s.Plants[i].G >= 1 && s.Plants[i].Young <= 0 {
+						s.Plants[i].G = 0
+						ok = true
+						break
+					}
+				}
+			}
 			switch {
 			case pass == 0 && (s.Kind == Shelf || s.Kind == Store) && s.Stock > 0:
 				s.Stock--

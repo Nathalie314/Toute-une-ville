@@ -107,3 +107,25 @@ func TestAnimalerie(t *testing.T) {
 		}
 	}
 }
+
+// TestAnimGraines : (31/12, testeur) le camion trouve des graines de tournesol et de lin à l'huilerie (elles ne vont
+// que du champ à la presse : il cueille une plante mûre).
+func TestAnimGraines(t *testing.T) {
+	g := NewGame()
+	g.AnimShowcase(1)
+	p := g.Place("animalerie")
+	n := [2]int{}
+	for i := 0; i < 30*1200; i++ {
+		g.Step(1.0 / 30)
+		if i%30 == 0 {
+			for k, it := range []Item{Tournesol, Lin} {
+				if p.airBuy(it) {
+					n[k]++
+				}
+			}
+		}
+	}
+	if n[0] == 0 || n[1] == 0 {
+		t.Fatalf("graines achetées en 20 min : tournesol %d, lin %d", n[0], n[1])
+	}
+}
