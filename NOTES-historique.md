@@ -5076,3 +5076,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Animalerie (demande, après la remarque du testeur « pas de vitrines pour vendre les animaux ») : les animaux se
   vendent dans leur enclos, par son vendeur. Un enclos sans vendeur avait une petite étiquette « Sans vendeur » peu
   visible : à la place, une bulle « Il faut un vendeur » (en rouge, qui flotte, par-dessus tout) à côté de l'enclos.
+- Cirque (testeur : « Pourquoi ne puis-je pas acheter les stands de douceurs ? ») : chaque stand demande sa machine
+  au Palais des Douceurs (barbe à papa, pommes d'amour, sucettes à la cerise, nougat), mais la case disait seulement
+  « Il faut le Palais des Douceurs » (needsText ne connaissait pas ces machines). Elle nomme maintenant la machine.
