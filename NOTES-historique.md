@@ -5086,3 +5086,16 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 ### 01/01 — Aide du zoo : les points d'université
 - Demande : « L'aide du zoo ne parle pas des points universités ». Une phrase ajoutée (et sa traduction) : un
   vétérinaire par enclos, qui fait baisser le nombre de repas avant l'envie d'un petit (jusqu'à −90 %).
+- Commande du zoo (demande : « commande de carcasse de bœuf pour le zoo, mais aucune case Prendre sous le frigo ») :
+  PickWanted refusait les étals qui ne vendent pas aux clients (NoSale : les frigos de l'élevage, la grange à foin de
+  ma ferme). Il les accepte : la case PRENDRE apparaît sous le frigo (et sous la grange, pour le foin du zoo).
+- Maison de la Mode (testeuse : « tout ce qui se trouve au-dessus du tapis roulant ne possède pas d'amélioration de
+  stock ») : Stockable excluait tout ce qui est en haut (Body.Y < 400) à la Mode, comme à la teinturerie (les cuves).
+  Mais à la Mode, la rangée du haut des ateliers et l'atelier du cuir ont la place : la Mode n'est plus exclue.
+- Salon de coiffure (demande : « le panneau de commande se retrouve sur les cases de téléportation ») : le panneau des
+  commandes va à droite des cases déplacement (au-dessus du vestiaire), et la zone du joueur remonte de trois rangées
+  (salYardY) et s'allonge (fitYardTele, comme au commissariat) : les cases de tous les lieux tiennent sans déborder
+  sur les bandeaux FEMMES / GARÇONS.
+- Carte du vol en cours (question : « D'habitude, j'ai les deux, non ? ») : quand la vidéosurveillance a repéré les
+  voleurs, la carte ne montrait que « Repérés… » à la place de la somme volée. Elle s'allonge maintenant d'une ligne
+  et montre les deux (theft_draw.go).

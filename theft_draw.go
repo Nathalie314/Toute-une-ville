@@ -42,6 +42,10 @@ func drawRobber(dst *ebiten.Image, r *sim.Robber, t float64) {
 func (g *game) drawTheftHUD(dst *ebiten.Image, x, y float64) {
 	th := g.sim.Theft
 	w, h := 420.0, 104.0
+	both := th.Spotted && th.Stolen > 0 && !th.Fire && !th.Epid // (01/01, demandé : repérés ET la somme volée)
+	if both {
+		h += 26
+	}
 	k := 0.5 + 0.5*math.Sin(g.t*5)
 	roundRect(dst, x, y, w, h, 16, rgba(0x5a1010, 0.85))
 	roundRect(dst, x+10, y+6, w-20, 26, 8, rgba(0xd9342b, 0.8+0.2*k))
@@ -71,6 +75,13 @@ func (g *game) drawTheftHUD(dst *ebiten.Image, x, y float64) {
 		sayFit(dst, tr.F("Les pompiers sauveront {n} élément(s).", "n", itoa(g.sim.SaveCapacity())), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	case th.Spotted:
 		sayFit(dst, "Repérés par la vidéosurveillance : la police les attend !", x+20, y+82, 15, true, -1, w-40, rgb(0x9fe0ff))
+		if both {
+			stolen := tr.F("Volé dans les caisses : {prix}", "prix", money(th.Stolen))
+			if th.Place == "bijouterie" {
+				stolen = tr.F("Volé (caisses et vitrines) : {prix}", "prix", money(th.Stolen))
+			}
+			sayFit(dst, stolen, x+20, y+108, 15, true, -1, w-40, rgb(0xffe066))
+		}
 	case th.Stolen > 0 && th.Place == "bijouterie": // (les caisses et les bijoux des vitrines)
 		sayFit(dst, tr.F("Volé (caisses et vitrines) : {prix}", "prix", money(th.Stolen)), x+20, y+82, 15, true, -1, w-40, rgb(0xffe066))
 	case th.Stolen > 0:

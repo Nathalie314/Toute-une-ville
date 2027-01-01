@@ -124,7 +124,7 @@ func (s *Station) PickZone() Rect { return Rect{s.Spot.X + 30, s.Spot.Y - 18, 64
 // cet étal (en comptant ce que le joueur porte déjà) ?
 func (p *Place) PickWanted(s *Station) bool {
 	o := p.g.Order
-	if s.Kind != Shelf || s.NoSale || p.g.Player == nil {
+	if s.Kind != Shelf || p.g.Player == nil { // (01/01, demande : aussi les étaux qui ne vendent pas aux clients : le frigo des carcasses, la grange à foin, pour les commandes du zoo)
 		return false
 	}
 	need := 0
@@ -1809,7 +1809,7 @@ func (s *Station) Stockable() bool {
 	if s.IsCasier() {
 		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
 	}
-	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature" || s.place == "mode") && s.Body.Y < 400 {
+	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature") && s.Body.Y < 400 {
 		return false // (la teinturerie : les cuves et la réserve de gomme, sans case « Stock + » : la rangée reste aérée)
 	}
 	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" || s.ID == "feuilles" {

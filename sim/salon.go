@@ -89,24 +89,25 @@ func SalShelfItems(z int) []Item { return append(append([]Item{}, SalShampoo...)
 
 // géométrie (y croît vers le bas ; la route est en roadY, sous le bâtiment)
 const (
-	SalZW       = 1500.0 // largeur d'une zone
-	SalGap      = 80.0   // le mur entre deux zones
-	SalX0       = 300.0  // le bord gauche de la première zone
-	SalTop      = 0.0    // le mur du haut (les miroirs y sont accrochés)
-	SalBot      = 1500.0 // le mur du bas (la porte des clients)
-	SalSinkY    = 600.0  // les bacs à shampoing
-	SalRegY     = 1100.0 // le comptoir de la caisse
-	SalStripY   = -560.0 // les cases des formations, au-dessus de chaque zone (deux lignes de 5)
-	SalShelfMax = 6      // objets par étagère
-	salRefill   = 20.0   // secondes pour qu'un objet apparaisse sur son étagère (fournisseurs)
-	SalSeats    = 5      // bacs, postes : au plus
-	SalStaffCap = 5      // coiffeurs par zone : au plus (7/12, demande ; 11 avant)
-	SalWaitN    = 8      // chaises de la salle d'attente
-	SalStep     = 30.0   // durée d'une étape (shampoing, coupe) au départ
-	SalPatience = 180.0  // attente au-delà de laquelle un client s'en va
-	salCorrA    = 300.0  // couloir sous les postes de coiffure
-	salCorrB    = 540.0  // couloir au-dessus des bacs
-	salCorrC    = 900.0  // couloir sous les bacs
+	SalZW       = 1500.0          // largeur d'une zone
+	SalGap      = 80.0            // le mur entre deux zones
+	SalX0       = 300.0           // le bord gauche de la première zone
+	salYardY    = -1150.0 - 3*112 // la zone du joueur (six rangées de cases déplacement)
+	SalTop      = 0.0             // le mur du haut (les miroirs y sont accrochés)
+	SalBot      = 1500.0          // le mur du bas (la porte des clients)
+	SalSinkY    = 600.0           // les bacs à shampoing
+	SalRegY     = 1100.0          // le comptoir de la caisse
+	SalStripY   = -560.0          // les cases des formations, au-dessus de chaque zone (deux lignes de 5)
+	SalShelfMax = 6               // objets par étagère
+	salRefill   = 20.0            // secondes pour qu'un objet apparaisse sur son étagère (fournisseurs)
+	SalSeats    = 5               // bacs, postes : au plus
+	SalStaffCap = 5               // coiffeurs par zone : au plus (7/12, demande ; 11 avant)
+	SalWaitN    = 8               // chaises de la salle d'attente
+	SalStep     = 30.0            // durée d'une étape (shampoing, coupe) au départ
+	SalPatience = 180.0           // attente au-delà de laquelle un client s'en va
+	salCorrA    = 300.0           // couloir sous les postes de coiffure
+	salCorrB    = 540.0           // couloir au-dessus des bacs
+	salCorrC    = 900.0           // couloir sous les bacs
 )
 
 // les étagères : deux rangées entre les postes et les bacs, avec un passage au milieu (en face
@@ -472,7 +473,7 @@ const (
 
 func newSalon(g *Game) *Place {
 	W := SalW
-	p := &Place{ID: "salon", Name: "Le salon de coiffure", W: W, H: ParkH, Top: -1250, g: g, rng: rand.New(rand.NewSource(131)),
+	p := &Place{ID: "salon", Name: "Le salon de coiffure", W: W, H: ParkH, Top: salYardY - 100, g: g, rng: rand.New(rand.NewSource(131)),
 		Rep: 3, SellMult: 1}
 	p.Salon = &Salon{}
 	p.Gate = V{W / 2, roadY + 40}
@@ -602,11 +603,11 @@ func newSalon(g *Game) *Place {
 			p.Parks = append(p.Parks, &PSpot{Pos: V{x, ParkRow1}}, &PSpot{Pos: V{x, ParkRow2}})
 		}
 	}
-	p.setupYardH(W/2-1075+650, -1150)
+	p.setupYardH(W/2-1075+650, salYardY) // (01/01 : remontée de trois rangées : toutes les cases déplacement au-dessus des bandeaux)
 	// la caisse des commandes (photo de classe, mariage), dans la zone du joueur
 	cmd := &Station{ID: "commande", Name: "Commandes", Kind: OrderBox, Built: true, yard: true}
-	cmd.Body = Rect{W/2 - 1075 + 650 + 700, -1150 + 236, 180, 60}
-	cmd.Zone = Rect{-1000, -1000, 0, 0} // (rien à y déposer : les clients viennent se faire coiffer)
+	cmd.Body = Rect{W/2 - 1075 + 650 + 1030, salYardY + 160, 180, 60} // (01/01, demande : il était sur les cases déplacement ; à droite d'elles, au-dessus du vestiaire)
+	cmd.Zone = Rect{-1000, -1000, 0, 0}                               // (rien à y déposer : les clients viennent se faire coiffer)
 	p.Stations = append(p.Stations, cmd)
 	return p
 }

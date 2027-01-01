@@ -242,7 +242,8 @@ func NewGame() *Game {
 	for _, p := range g.Places {
 		p.arrangeDocks() // (les quais au plus près des étals qu'ils servent : quais.go)
 	}
-	if p := g.Place("commissariat"); p != nil {
+	for _, id := range []string{"commissariat", "salon"} { // (01/01 : le salon aussi)
+		p := g.Place(id)
 		p.fitYardTele(len(g.Places) + 1) // (30/12, demande : la zone du joueur couvre toutes les cases déplacement)
 	}
 	for _, p := range g.Places {
