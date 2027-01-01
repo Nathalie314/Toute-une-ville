@@ -5096,3 +5096,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
   commandes va à droite des cases déplacement (au-dessus du vestiaire), et la zone du joueur remonte de trois rangées
   (salYardY) et s'allonge (fitYardTele, comme au commissariat) : les cases de tous les lieux tiennent sans déborder
   sur les bandeaux FEMMES / GARÇONS.
+- Carte du vol en cours (question : « D'habitude, j'ai les deux, non ? ») : quand la vidéosurveillance a repéré les
+  voleurs, la carte ne montrait que « Repérés… » à la place de la somme volée. Elle s'allonge maintenant d'une ligne
+  et montre les deux (theft_draw.go).
