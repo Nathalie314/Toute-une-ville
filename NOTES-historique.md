@@ -5089,3 +5089,10 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Commande du zoo (demande : « commande de carcasse de bœuf pour le zoo, mais aucune case Prendre sous le frigo ») :
   PickWanted refusait les étals qui ne vendent pas aux clients (NoSale : les frigos de l'élevage, la grange à foin de
   ma ferme). Il les accepte : la case PRENDRE apparaît sous le frigo (et sous la grange, pour le foin du zoo).
+- Maison de la Mode (testeuse : « tout ce qui se trouve au-dessus du tapis roulant ne possède pas d'amélioration de
+  stock ») : Stockable excluait tout ce qui est en haut (Body.Y < 400) à la Mode, comme à la teinturerie (les cuves).
+  Mais à la Mode, la rangée du haut des ateliers et l'atelier du cuir ont la place : la Mode n'est plus exclue.
+- Salon de coiffure (demande : « le panneau de commande se retrouve sur les cases de téléportation ») : le panneau des
+  commandes va à droite des cases déplacement (au-dessus du vestiaire), et la zone du joueur remonte de trois rangées
+  (salYardY) et s'allonge (fitYardTele, comme au commissariat) : les cases de tous les lieux tiennent sans déborder
+  sur les bandeaux FEMMES / GARÇONS.

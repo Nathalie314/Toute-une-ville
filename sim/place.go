@@ -1809,7 +1809,7 @@ func (s *Station) Stockable() bool {
 	if s.IsCasier() {
 		return false // (le fleuriste : les casiers de la chambre froide ont déjà 40 places)
 	}
-	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature" || s.place == "mode") && s.Body.Y < 400 {
+	if (s.place == "teinturerie" || s.place == "parfumerie" || s.place == "filature") && s.Body.Y < 400 {
 		return false // (la teinturerie : les cuves et la réserve de gomme, sans case « Stock + » : la rangée reste aérée)
 	}
 	if s.ID == "seve" || s.ID == "brou" || s.ID == "cire" || s.ID == "feuilles" {
