@@ -5082,3 +5082,7 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 - Commissariat (demande : « le supermarché subit une épidémie ; sous Supermarché, il est écrit Attaque en cours ») :
   UnderAttack ne compte plus les épidémies (ni les incendies, déjà) ; la page dit « épidémie en cours » (en vert) et
   on peut y placer un capitaine (pas de voleurs). La carte du haut et la tuile du lieu le disaient déjà.
+
+### 01/01 — Aide du zoo : les points d'université
+- Demande : « L'aide du zoo ne parle pas des points universités ». Une phrase ajoutée (et sa traduction) : un
+  vétérinaire par enclos, qui fait baisser le nombre de repas avant l'envie d'un petit (jusqu'à −90 %).
