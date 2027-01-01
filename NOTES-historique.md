@@ -5086,3 +5086,6 @@ autres ». Le premier garde son prix, les suivants +10 % chacun (Produits de la 
 ### 01/01 — Aide du zoo : les points d'université
 - Demande : « L'aide du zoo ne parle pas des points universités ». Une phrase ajoutée (et sa traduction) : un
   vétérinaire par enclos, qui fait baisser le nombre de repas avant l'envie d'un petit (jusqu'à −90 %).
+- Commande du zoo (demande : « commande de carcasse de bœuf pour le zoo, mais aucune case Prendre sous le frigo ») :
+  PickWanted refusait les étals qui ne vendent pas aux clients (NoSale : les frigos de l'élevage, la grange à foin de
+  ma ferme). Il les accepte : la case PRENDRE apparaît sous le frigo (et sous la grange, pour le foin du zoo).
